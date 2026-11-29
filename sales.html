@@ -1519,7 +1519,7 @@ overlay=c=>{const m=cache[c]||(cache[c]=new Map());for(const x of sbQ.q){if(x.c!
 emit=c=>{const f=cbs[c];if(!f)return;const m=cache[c]||new Map();f[0]({docs:[...m].map(([id,d])=>({id,data:()=>d}))})},
 load=async c=>{try{if(!R.cl)throw{message:'offline'};const m=new Map();for(let a=0;;a+=1000){const r=await R.cl.from('kv').select('id,data').eq('coll',c).range(a,a+999);if(r.error)throw r.error;r.data.forEach(x=>m.set(x.id,x.data));if(r.data.length<1000)break}cache[c]=m;overlay(c);saveCache();window.__lastSync=Date.now();emit(c);return true}
 catch(x){if(window.fbLoad)window.fbLoad(c).then(fm=>{if(fm&&R.stale){cache[c]=fm;overlay(c);saveCache();emit(c);if(c!='meta')render()}}).catch(()=>{});try{const ic=await window.__idbP;if(ic&&(!lc||(ic.__ts||0)>=(lc.__ts||0))){lc=ic;if(ic.__ts)window.__lastSync=ic.__ts}}catch(y){}R.stale=true;window.SBOFF=true;sbStatus();if(!lc){window.SBNOCACHE=true;if(!window.__nct){window.__nct=1;toast('لا يوجد اتصال بالإنترنت ولا نسخة محلية بعد — سيعمل البرنامج عند عودة الاتصال')}return false}cache[c]=fromCache(c);overlay(c);emit(c);return false}};
-R.reload=()=>Object.keys(cbs).forEach(c=>load(c));
+R.reload=()=>Object.keys(cbs).forEach(c=>load(c));let dl=Date.now();R.delta=async()=>{if(!R.cl)return 0;const t0=Date.now(),since=new Date(dl-180e3).toISOString();const r=await R.cl.from('kv').select('coll,id,data,updated_at').gt('updated_at',since).neq('coll','_backup').order('updated_at').limit(2000);if(r.error)throw r.error;const ch=new Set();for(const x of r.data||[]){let c=x.coll,id=String(x.id),del=false;if(c=='_del'){const d=x.data||{};c=d.c;id=String(d.id);del=true}if(!c||!cbs[c]||!cache[c]||sbPend(c,id))continue;if(del){if(!cache[c].has(id))continue;cache[c].delete(id)}else{const o=cache[c].get(id);if(o&&JSON.stringify(o)===JSON.stringify(x.data))continue;cache[c].set(id,x.data)}ch.add(c)}dl=t0;if(ch.size){saveCache();window.__lastSync=Date.now();ch.forEach(c=>emit(c));if([...ch].some(c=>c!='meta'))render()}return ch.size};
 let rt=false;R.attach=()=>{if(rt||!R.cl)return;rt=true;R.cl.channel('kv-sync').on('postgres_changes',{event:'*',schema:'public',table:'kv'},p=>{const n=p.new&&p.new.coll?p.new:null,o=p.old&&p.old.coll?p.old:null,c=(n||o||{}).coll;if(!c||!cache[c])return;const id=(n||o).id;if(sbPend(c,id))return;if(p.eventType=='DELETE'){if(!o)return;cache[c].delete(o.id)}else cache[c].set(n.id,n.data);saveCache();emit(c);if(c!='meta')render()}).subscribe()};
 R.attach();
 const enq=op=>{if(op.t!='bk'&&!op.ts)op.ts=Date.now();const i=sbQ.q.findIndex(x=>x.t!='bk'&&x.c==op.c&&x.id==op.id);if(i>=0)sbQ.q.splice(i,1);sbQ.q.push(op);sbQsave();try{window.fbMirror&&window.fbMirror(op)}catch(y){}sbFlush()};
@@ -2012,6 +2012,25 @@ let ac=null;const get=()=>{try{ac=ac||new (window.AudioContext||window.webkitAud
 ['pointerdown','touchstart','keydown'].forEach(ev=>document.addEventListener(ev,()=>{get()},{passive:true,capture:true}));
 window.scBeep=ok=>{const a=get();if(!a)return;const t=a.currentTime+0.01;const tone=(f,s,d)=>{const o=a.createOscillator(),g=a.createGain();o.type='square';o.frequency.value=f;g.gain.setValueAtTime(0.0001,t+s);g.gain.exponentialRampToValueAtTime(0.3,t+s+0.01);g.gain.exponentialRampToValueAtTime(0.0001,t+s+d);o.connect(g);g.connect(a.destination);o.start(t+s);o.stop(t+s+d+0.03)};
 if(ok)tone(2600,0,0.13);else{tone(420,0,0.16);tone(420,0.24,0.16)}};
+})();
+</script>
+<script>/* v188: مزامنة أسرع بين الأجهزة (تحديث عند الرجوع للتطبيق + فحص كل 30 ثانية) وتنبيه بوجود نسخة جديدة */
+(function(){
+let hidAt=0,busy=false;
+const run=async full=>{const R=window.SBR;if(busy||!R||!R.cl||window.SBOFF||!navigator.onLine)return;busy=true;
+try{if(full&&R.reload)R.reload();else if(R.delta)await R.delta()}catch(x){console.warn('resync',x)}finally{busy=false}};
+document.addEventListener('visibilitychange',()=>{if(document.hidden){hidAt=Date.now();return}
+const away=hidAt?Date.now()-hidAt:0;hidAt=0;if(away>15*60e3)run(true);else if(away>3e3)run(false);if(window.sbFlush)try{sbFlush()}catch(x){}chk()});
+window.addEventListener('focus',()=>run(false));
+window.addEventListener('pageshow',ev=>{if(ev.persisted)run(true)});
+setInterval(()=>{if(!document.hidden)run(false)},30e3);
+const web=/github\.io$/.test(location.hostname);let v0=null,shown=false,lastChk=0;
+async function chk(){if(!web||shown||Date.now()-lastChk<60e3)return;lastChk=Date.now();
+try{const j=await fetch('version.json?'+Date.now(),{cache:'no-store'}).then(r=>r.json());const v=+j.version||0;if(v0==null){v0=v;return}
+if(v>v0){shown=true;const b=document.createElement('button');b.textContent='⬆ في نسخة جديدة من البرنامج — اكبس هون للتحديث';
+b.style.cssText='position:fixed;left:50%;transform:translateX(-50%);top:10px;z-index:9999;background:#16a34a;color:#fff;border:0;border-radius:999px;padding:10px 18px;font-size:14px;font-weight:bold;box-shadow:0 2px 10px #0006;cursor:pointer';
+b.onclick=()=>{try{if(typeof V!='undefined'&&V.cart&&V.cart.length&&!confirm('في فاتورة مفتوحة — أكيد بدك تحدّث هلأ؟'))return}catch(x){}location.reload()};document.body.appendChild(b)}}catch(x){}}
+if(web){setTimeout(chk,5e3);setInterval(()=>{if(!document.hidden)chk()},10*60e3)}
 })();
 </script>
 </body></html>
