@@ -2088,7 +2088,7 @@ const s=sum(F);
 return `<div class=card id=ivf>
 <div class=ivh><div class=ivk>${['sal','ret','pur'].map(k=>`<button data-a=ivk data-id=${k} class="${F.k==k?'on':''}">${KN[k]}</button>`).join('')}</div>
 <div class=ivn><button data-a=ivnav data-id=first title="أول فاتورة" ${n?'':'disabled'}>⏮</button><button data-a=ivnav data-id=prev title="السابقة" ${n?'':'disabled'}>◀</button><input id=ivno value="${e(F.no)}" title="اكتب رقم الفاتورة واكبس Enter"><button data-a=ivnav data-id=next title="التالية" ${n?'':'disabled'}>▶</button><button data-a=ivnav data-id=last title="آخر فاتورة" ${n?'':'disabled'}>⏭</button></div></div>
-<h3 style="margin:0 0 8px">${KN[F.k]} ${isNew?'<span class=ivflag>جديدة</span>':`#${e(F.no)}${F.ono!=null&&F.ono!==''&&F.ono!=F.no?` <small class=mut style="font-weight:normal">(رقمها القديم ${e(F.ono)})</small>`:''}`}${F.dirty?'<span class=ivflag>تعديلات مش محفوظة</span>':''}${F.lock?'<span class=ivflag style="background:#fee2e2;color:#991b1b">مضى عليها أكثر من شهر — للعرض بس</span>':''}<small class=mut style="font-weight:normal;margin-inline-start:8px">${isNew?'':(ix+1)+' من '+n}</small></h3>
+<h3 style="margin:0 0 8px">${KN[F.k]} ${isNew?'<span class=ivflag>جديدة</span>':`#${e(F.no)}`}${F.dirty?'<span class=ivflag>تعديلات مش محفوظة</span>':''}${F.lock?'<span class=ivflag style="background:#fee2e2;color:#991b1b">مضى عليها أكثر من شهر — للعرض بس</span>':''}<small class=mut style="font-weight:normal;margin-inline-start:8px">${isNew?'':(ix+1)+' من '+n}</small></h3>
 <div class=ivg>
 <label>رقم الفاتورة<input value="${e(F.no)}" disabled></label>
 <label>التاريخ<input type=date data-fh=d value="${F.d}" ${dis} ${isNew&&!pur?'disabled title="الفاتورة الجديدة بتنحفظ بتاريخ اليوم"':''}></label>
@@ -2122,7 +2122,7 @@ if(t.dataset.fh){F[t.dataset.fh]=t.value;F.dirty=true;if(t.dataset.fh=='pay'){if
 document.addEventListener('change',ev=>{const t=ev.target;if(V.F&&t&&t.dataset&&t.dataset.fh&&t.closest&&t.closest('#ivf')){V.F[t.dataset.fh]=t.value;V.F.dirty=true}},true);
 document.addEventListener('keydown',ev=>{const t=ev.target;if(!t||V.tab!='ivf'||ev.key!='Enter')return;
 if(t.id=='ivq'){ev.preventDefault();ev.stopPropagation();const id=best(t.value);if(id)addItem(id);else{res(t.value);toast('اختار المادة من القائمة')}}
-else if(t.id=='ivno'){ev.preventDefault();ev.stopPropagation();const v=t.value.trim(),F=V.F;const hit=list(F.k).find(([,r])=>String(r.no)==v)||list(F.k).find(([,r])=>r.ono!=null&&String(r.ono)==v);if(!hit)return toast('ما في '+KN[F.k]+' بهالرقم');if(!okLeave())return;load(F.k,hit[0]);render(true)}},true);
+else if(t.id=='ivno'){ev.preventDefault();ev.stopPropagation();const v=t.value.trim(),F=V.F;const hit=list(F.k).find(([,r])=>String(r.no)==v);if(!hit)return toast('ما في '+KN[F.k]+' بهالرقم');if(!okLeave())return;load(F.k,hit[0]);render(true)}},true);
 A.ivbar=d=>{if(d.id=='items'||d.id=='cl'){if(V.tab=='ivf'&&!okLeave())return;return A.tab({id:d.id})}openF(d.id)};
 A.ivk=d=>openF(d.id);
 A.ivnav=d=>{const F=V.F;if(!F)return;const L=list(F.k);if(!L.length)return;let i=F.id?L.findIndex(x=>x[0]==F.id):L.length;
