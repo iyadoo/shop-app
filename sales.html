@@ -2214,7 +2214,7 @@ sales:I('<rect x="3" y="18" width="5" height="9" fill="#22c55e"/><rect x="10" y=
 const LC=()=>!!window.LOCAL;
 function groups(t){if(t=='lst')return[['الأدلة',[['=items','دليل المواد','items'],['=cl','دليل العملاء','cust']]],['الأرشيف',[['@rbarch','أرشفة سنة','arch'],['arv','عرض الأرشيف','list']]]];if(t=='sys')return[
 ['الحماية',[['@chlp','رمز دخول البرنامج','key'],['@chpw','رمز الأقسام والإعدادات','lock'],['@admchg','حساب الإعدادات','key'],['@staffpg','الموظفون والصلاحيات','staff']]],
-['المظهر',[['@pgset','الثيم وإعدادات الصفحة','theme']]],
+['المظهر',[['@pgset','الثيم وإعدادات الصفحة','theme'],['@ui35','تصميم 2035 (تشغيل/إيقاف)','theme']]],
 ['قواعد البيانات',[['@sbpg','الربط مع Supabase','db'],['#fb','نسخة Firebase','fire'],['#xs','المطابقة بين الخادمين','sync'],['@rbbk','نسخة احتياطية سحابية','bkp'],['@bkp','تنزيل نسخة احتياطية','bkp']]],
 ['التحديثات والصيانة',[['@updpg','التحديثات','upd'],['@diag','فحص النظام','diag'],['@setupwiz','شاشة التثبيت','setup'],['@zerosales','تصفير المبيعات','zero']]]];
 return[
@@ -2364,6 +2364,65 @@ tr.ixnew td{background:color-mix(in srgb,var(--ok) 12%,var(--card))!important}
 try{const k=T.findIndex(t=>t[0]=='items');if(k>=0&&!T[k].ix){const f=T[k][2];T[k][2]=()=>V.nwon?nwPage(f()):view();T[k].ix=1}}catch(x){console.error('v199',x)}
 try{const ot=A.tab;A.tab=d=>{if(d&&d.id=='items')V.nwon=false;return ot(d)};if(A.ivbar){const ob=A.ivbar;A.ivbar=d=>{if(d&&d.id=='items')V.nwon=false;return ob(d)}}}catch(x){}
 try{const R0=window.render;if(typeof R0=='function'&&!R0.__ix){const W=function(f){if(!f&&V.tab=='items'&&!V.nwon){const a=document.activeElement;if(a&&a.closest&&a.closest('#ixw')&&(a.tagName=='INPUT'||a.tagName=='SELECT'))return}const r=R0.apply(this,arguments);try{const m=document.getElementById('main');if(m&&V.tab=='items')m.classList.add('wide')}catch(x){}return r};for(const k in R0)W[k]=R0[k];W.__ix=1;window.render=W}}catch(x){console.error('v199r',x)}
+})();
+</script>
+<script>/* v201: تصميم 2035 + زر إغلاق الصندوق الأخضر الزجاجي + إزالة رأس وتذييل المتصفح من طباعة الفاتورة */
+(function(){
+const ON=()=>{try{return localStorage.getItem('ui35')!=='0'}catch(x){return true}};
+const apply=()=>document.documentElement.classList.toggle('ui35',ON());apply();
+A.ui35=()=>{try{localStorage.setItem('ui35',ON()?'0':'1')}catch(x){}apply();toast(ON()?'✨ تم تشغيل تصميم 2035':'تم الرجوع للتصميم الكلاسيكي');render(true)};
+const S=`
+@media print{@page{margin:0}#rc{padding:3mm 2mm!important;box-sizing:border-box}#rc.wide{padding:8mm!important}}
+@media screen{
+:is(.qa,.abs) button.cls{background:linear-gradient(135deg,rgba(34,197,94,.92),rgba(16,185,129,.78))!important;color:#fff!important;border:1px solid rgba(255,255,255,.4)!important;-webkit-backdrop-filter:blur(10px) saturate(1.4);backdrop-filter:blur(10px) saturate(1.4);box-shadow:0 10px 26px -10px rgba(22,163,74,.75),inset 0 1px 0 rgba(255,255,255,.5),inset 0 -8px 16px -8px rgba(0,0,0,.15)!important;text-shadow:0 1px 2px rgba(0,0,0,.2)}
+:is(.qa,.abs) button.cls svg{color:#fff!important}:is(.qa,.abs) button.cls span{color:#fff!important}
+:is(.qa,.abs) button.cls:hover{filter:brightness(1.07);transform:translateY(-1px)}
+
+html.ui35{--r1:14px;--r2:20px;--gl:color-mix(in srgb,var(--card) 74%,transparent);--gb:color-mix(in srgb,var(--fg) 9%,transparent);--ac2:color-mix(in srgb,var(--pri) 55%,#7c3aed);--sh:0 10px 34px -16px color-mix(in srgb,var(--fg) 35%,transparent)}
+html.ui35 body{background:transparent!important}
+html.ui35{min-height:100%;background:
+ radial-gradient(1100px 600px at 100% -10%,color-mix(in srgb,var(--pri) 20%,transparent),transparent 60%),
+ radial-gradient(900px 600px at -10% 10%,color-mix(in srgb,var(--ac2) 16%,transparent),transparent 60%),
+ radial-gradient(800px 500px at 50% 110%,color-mix(in srgb,var(--pri) 12%,transparent),transparent 60%),
+ var(--bg)!important;background-attachment:fixed!important}
+html.ui35 body{font-family:'Segoe UI Variable Text','Segoe UI',system-ui,Tahoma,Arial,sans-serif;letter-spacing:.1px}
+html.ui35 #nav{background:var(--gl)!important;-webkit-backdrop-filter:blur(18px) saturate(1.5);backdrop-filter:blur(18px) saturate(1.5);border-color:var(--gb)!important;box-shadow:var(--sh)}
+html.ui35 #nav button{border-radius:var(--r1);border-color:transparent;background:transparent;transition:background .2s,transform .15s,box-shadow .2s}
+html.ui35 #nav button:hover{background:color-mix(in srgb,var(--pri) 12%,transparent)}
+html.ui35 #nav button.on{background:linear-gradient(135deg,var(--pri),var(--ac2))!important;color:#fff!important;box-shadow:0 8px 20px -8px var(--pri)}
+html.ui35 .card,html.ui35 .rbw,html.ui35 .rbp,html.ui35 .ixt,html.ui35 .ixbar,html.ui35 .ixgw,html.ui35 .xw{background:var(--gl)!important;-webkit-backdrop-filter:blur(16px) saturate(1.4);backdrop-filter:blur(16px) saturate(1.4);border:1px solid var(--gb)!important;border-radius:var(--r2)!important;box-shadow:var(--sh),inset 0 1px 0 color-mix(in srgb,#fff 35%,transparent)}
+html.ui35 .card h3,html.ui35 .card h4{letter-spacing:.2px}
+html.ui35 .card>h3:first-child{display:flex;align-items:center;gap:8px}
+html.ui35 .card>h3:first-child::before{content:"";width:5px;height:1.05em;border-radius:4px;background:linear-gradient(var(--pri),var(--ac2));flex:none}
+html.ui35 button{border-radius:var(--r1);border-color:var(--gb);background:color-mix(in srgb,var(--card) 82%,transparent);transition:transform .15s ease,box-shadow .2s ease,background .2s ease,border-color .2s ease}
+html.ui35 button:not(:disabled):hover{transform:translateY(-1px);box-shadow:0 8px 18px -10px color-mix(in srgb,var(--fg) 45%,transparent);border-color:color-mix(in srgb,var(--pri) 40%,transparent)}
+html.ui35 button:not(:disabled):active{transform:translateY(0) scale(.98)}
+html.ui35 button.pri,html.ui35 button.on{background:linear-gradient(135deg,var(--pri),var(--ac2))!important;border-color:transparent!important;color:#fff!important;box-shadow:0 8px 22px -10px var(--pri),inset 0 1px 0 rgba(255,255,255,.3)}
+html.ui35 .rbt button.on,html.ui35 .ixn.on{background:linear-gradient(135deg,var(--pri),var(--ac2))!important;color:#fff!important}
+html.ui35 .rbt button.on{box-shadow:none}
+html.ui35 .rbi:hover,html.ui35 .ixn:hover{transform:translateY(-1px)}
+html.ui35 input:not([type=checkbox]):not([type=radio]):not([type=range]):not(.ixi),html.ui35 select,html.ui35 textarea{border-radius:12px!important;border:1px solid var(--gb)!important;background:color-mix(in srgb,var(--card) 88%,transparent);transition:border-color .2s,box-shadow .2s}
+html.ui35 input:not(.ixi):focus,html.ui35 select:focus,html.ui35 textarea:focus{outline:none;border-color:var(--pri)!important;box-shadow:0 0 0 4px color-mix(in srgb,var(--pri) 22%,transparent)}
+html.ui35 table th{background:linear-gradient(color-mix(in srgb,var(--pri) 14%,var(--card)),color-mix(in srgb,var(--pri) 8%,var(--card)))}
+html.ui35 table tr{transition:background .15s}
+html.ui35 #m{-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+html.ui35 #m .box{border-radius:24px!important;background:color-mix(in srgb,var(--card) 90%,transparent)!important;-webkit-backdrop-filter:blur(20px) saturate(1.5);backdrop-filter:blur(20px) saturate(1.5);border:1px solid var(--gb)!important;box-shadow:0 30px 80px -20px rgba(0,0,0,.45)}
+html.ui35 .hmc{border-radius:24px!important;background:var(--gl)!important;-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border:1px solid var(--gb)!important;box-shadow:var(--sh);transition:transform .2s,box-shadow .25s}
+html.ui35 .hmc:hover{transform:translateY(-3px);box-shadow:0 20px 40px -18px color-mix(in srgb,var(--pri) 60%,transparent)}
+html.ui35 .hmc svg{color:var(--pri);filter:drop-shadow(0 6px 10px color-mix(in srgb,var(--pri) 35%,transparent))}
+html.ui35 .kt{border-radius:18px!important;background:linear-gradient(160deg,color-mix(in srgb,var(--pri) 10%,var(--card)),var(--card))!important;border:1px solid var(--gb)!important;box-shadow:var(--sh)}
+html.ui35 .kt b{background:linear-gradient(135deg,var(--pri),var(--ac2));-webkit-background-clip:text;background-clip:text;color:transparent}
+html.ui35 .abs button:not(.cls){border-radius:16px;background:var(--gl);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+html.ui35 .abs button:not(.cls) svg{color:var(--pri)}
+html.ui35 .gbk{background:var(--gl)!important;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+html.ui35 ::-webkit-scrollbar{width:10px;height:10px}
+html.ui35 ::-webkit-scrollbar-thumb{background:color-mix(in srgb,var(--pri) 35%,transparent);border-radius:10px;border:2px solid transparent;background-clip:padding-box}
+html.ui35 ::-webkit-scrollbar-thumb:hover{background:color-mix(in srgb,var(--pri) 60%,transparent);background-clip:padding-box}
+html.ui35 ::-webkit-scrollbar-track{background:transparent}
+html.ui35 ::selection{background:color-mix(in srgb,var(--pri) 30%,transparent)}
+@media (prefers-reduced-motion:reduce){html.ui35 *{transition:none!important}}
+}`;
+const st=document.createElement('style');st.id='ui35css';st.textContent=S;document.head.appendChild(st);
 })();
 </script>
 </body></html>
