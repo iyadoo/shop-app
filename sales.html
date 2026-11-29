@@ -2930,4 +2930,39 @@ const old=document.getElementById('rbgrid');if(old)old.remove();
 const st=document.createElement('style');st.id='rbgrid2';st.textContent=css;document.head.appendChild(st);
 })();
 </script>
+<script>/* v212: اعتماد تصميم Apple كثيم ثابت + اختيار لون البرنامج بنفس المظهر */
+(function(){
+try{localStorage.setItem('ui35','1')}catch(x){}
+document.documentElement.classList.add('ui35');
+const COL=[['#0f766e','أخضر بترولي'],['#007aff','أزرق'],['#0a84a8','سماوي'],['#34a853','أخضر'],['#5856d6','نيلي'],['#af52de','بنفسجي'],['#ff2d55','زهري'],['#ff3b30','أحمر'],['#f57c00','برتقالي'],['#a2845e','بني'],['#1c1c1e','أسود'],['#636366','رمادي']];
+const css=`.acg{display:grid;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:14px 6px;margin:10px 0 4px}
+.acb{display:flex;flex-direction:column;align-items:center;gap:6px;background:none!important;border:0!important;box-shadow:none!important;padding:4px 0!important;cursor:pointer;font-size:12px;color:var(--fg)!important;font-family:inherit;min-height:0!important}
+.acb i{position:relative;width:46px;height:46px;border-radius:50%;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 0 0 .5px rgba(0,0,0,.1),0 6px 14px -6px rgba(0,0,0,.35);transition:transform .15s}
+.acb:hover i{transform:scale(1.08)}.acb:active i{transform:scale(.92)}
+html:not(#z):not(#y):not(#x) .acb.on i{box-shadow:0 0 0 3px var(--card,#fff),0 0 0 5.5px var(--c,#888)!important,0 6px 14px -6px rgba(0,0,0,.35)}
+.acb.on i:after{content:'';position:absolute;left:50%;top:46%;width:9px;height:17px;border:solid #fff;border-width:0 3px 3px 0;transform:translate(-50%,-50%) rotate(45deg)}
+.acb input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+.acb .rb{background:conic-gradient(#ff3b30,#ff9500,#ffcc00,#34c759,#00c7be,#007aff,#5856d6,#af52de,#ff2d55,#ff3b30)}
+.acp{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px;padding:14px;border-radius:18px;background:rgba(118,118,128,.08)}
+.acp .b1{padding:9px 18px;border-radius:999px;background:var(--pri);color:var(--on,#fff);font-weight:600;font-size:14px}
+.acp .b2{padding:9px 18px;border-radius:999px;background:color-mix(in srgb,var(--pri) 14%,transparent);color:var(--pri);font-weight:600;font-size:14px}
+.acp .tg{width:46px;height:28px;border-radius:999px;background:var(--pri);position:relative}.acp .tg:after{content:'';position:absolute;top:2px;right:2px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 2px 4px rgba(0,0,0,.25)}
+.acp .ln{flex:1;min-width:80px;height:6px;border-radius:3px;background:linear-gradient(90deg,var(--pri) 62%,rgba(118,118,128,.2) 62%)}
+html.ui35 .rbi[data-a=ui35]{display:none!important}
+html:not(#z):not(#y):not(#x) .acg .acb,html:not(#z):not(#y):not(#x) .acg .acb:is(.on,:hover,:focus,:active){background:none!important;border:0!important;box-shadow:none!important;outline:none!important;padding:4px 0!important;min-height:0!important;height:auto!important;width:auto!important}`;
+const st=document.createElement('style');st.id='acccss';st.textContent=css;document.head.appendChild(st);
+const box=()=>{let u={};try{u=UI()||{}}catch(x){}const cur=(u.pri||'#0f766e').toLowerCase();const known=COL.some(([c])=>c==cur);
+return `<label class=mut style="display:block;margin-top:14px">لون البرنامج</label>
+<div class=acg>${COL.map(([c,l])=>`<button type=button class="acb ${cur==c?'on':''}" data-a=acc data-id="${c}" style="--c:${c}"><i style="background:${c}"></i><span style="color:var(--fg)">${l}</span></button>`).join('')}
+<label class="acb ${known?'':'on'}" style="--c:${known?'#888':cur}"><i class=rb style="${known?'':`background:${cur}`}"><input type=color value="${cur}" onchange="A.acc({id:this.value})"></i><span style="color:var(--fg)">لون مخصص</span></label></div>
+<div class=acp><span class=b1>زر رئيسي</span><span class=b2>زر ثانوي</span><span class=tg></span><span class=ln></span></div>
+<p class=mut style="margin:6px 2px 0;font-size:12.5px">التصميم ثابت بشكل Apple، واللون يتغيّر على الأزرار والأيقونات والتحديد بكل الشاشات.</p>`};
+A.acc=d=>{const c=String(d.id||'').toLowerCase();if(!/^#[0-9a-f]{6}$/.test(c))return;saveUI({pri:c,skin:'',theme:'light'})};
+try{const P0=window.pageSet;if(typeof P0=='function'&&!P0.__acc){const P=function(){let h=P0.apply(this,arguments);
+const a=h.indexOf('<label class=mut style="display:block;margin-top:12px">ثيمات البرنامج</label>');
+const b=h.indexOf('<label class=mut style="display:block;margin-top:12px">حجم الأيقونات');
+if(a>=0&&b>a)h=h.slice(0,a)+box()+h.slice(b);
+return h};P.__acc=1;window.pageSet=P;try{pageSet=P}catch(x){}}}catch(x){console.error('v212',x)}
+})();
+</script>
 </body></html>
