@@ -2214,7 +2214,7 @@ sales:I('<rect x="3" y="18" width="5" height="9" fill="#22c55e"/><rect x="10" y=
 const LC=()=>!!window.LOCAL;
 function groups(t){if(t=='lst')return[['الأدلة',[['=items','دليل المواد','items'],['=cl','دليل العملاء','cust']]],['الأرشيف',[['@rbarch','أرشفة سنة','arch'],['arv','عرض الأرشيف','list']]]];if(t=='sys')return[
 ['الحماية',[['@chlp','رمز دخول البرنامج','key'],['@chpw','رمز الأقسام والإعدادات','lock'],['@admchg','حساب الإعدادات','key'],['@staffpg','الموظفون والصلاحيات','staff']]],
-['المظهر',[['@pgset','الثيم وإعدادات الصفحة','theme'],['@ui35','تصميم 2035 (تشغيل/إيقاف)','theme']]],
+['المظهر',[['@pgset','الثيم وإعدادات الصفحة','theme']]],
 ['قواعد البيانات',[['@sbpg','الربط مع Supabase','db'],['#fb','نسخة Firebase','fire'],['#xs','المطابقة بين الخادمين','sync'],['@rbbk','نسخة احتياطية سحابية','bkp'],['@bkp','تنزيل نسخة احتياطية','bkp']]],
 ['التحديثات والصيانة',[['@updpg','التحديثات','upd'],['@diag','فحص النظام','diag'],['@setupwiz','شاشة التثبيت','setup'],['@zerosales','تصفير المبيعات','zero']]]];
 return[
@@ -2368,9 +2368,9 @@ try{const R0=window.render;if(typeof R0=='function'&&!R0.__ix){const W=function(
 </script>
 <script>/* v201: تصميم 2035 + زر إغلاق الصندوق الأخضر الزجاجي + إزالة رأس وتذييل المتصفح من طباعة الفاتورة */
 (function(){
-const ON=()=>{try{return localStorage.getItem('ui35')!=='0'}catch(x){return true}};
+const ON=()=>true;
 const apply=()=>document.documentElement.classList.toggle('ui35',ON());apply();
-A.ui35=()=>{try{localStorage.setItem('ui35',ON()?'0':'1')}catch(x){}apply();toast(ON()?'✨ تم تشغيل تصميم 2035':'تم الرجوع للتصميم الكلاسيكي');render(true)};
+A.ui35=()=>{};
 const S=`
 @media print{@page{margin:0}#rc{padding:3mm 2mm!important;box-sizing:border-box}#rc.wide{padding:8mm!important}}
 @media screen{
