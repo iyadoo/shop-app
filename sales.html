@@ -1874,7 +1874,7 @@ admforgot:async()=>{const rec=D.meta.pw&&D.meta.pw.h?D.meta.pw:(D.meta.lp&&D.met
 });
 try{const k=T.findIndex(t=>t[0]=='set');if(k>=0&&!T[k].adm){const f=T[k][2];T[k][2]=()=>{if(!V.admOk){focus1();return loginPage()}return acctCard()+f()};T[k].adm=1}
 const i=LK.indexOf('set');if(i>=0)LK.splice(i,1);
-const ot=A.tab;A.tab=d=>{if(V.tab=='set'&&d&&d.id!='set')V.admOk=false;return ot(d)};
+const ot=A.tab;A.tab=d=>{return ot(d)};
 for(const n of ['lock','logout']){const o=A[n];if(typeof o=='function')A[n]=(...x)=>{V.admOk=false;return o(...x)}}}catch(x){console.error('adm init',x)}
 })();
 </script>
@@ -2233,21 +2233,22 @@ return `<div class=rbp><div class=rbph><span>📌 رسائل التذكير</spa
 <a href="#" data-a=rbbk>إجراء نسخة احتياطية</a><a href="#" data-a=updpg>التحديثات الجديدة</a><a href="#" data-a=diag>فحص النظام</a>
 <div class=rbst><span>الصندوق: <b>${sh?'مفتوح':'مسكّر'}</b></span><span>فواتير اليوم: <b>${today.filter(i=>!i.ret).length}</b></span><span>مرتجعات اليوم: <b>${today.filter(i=>i.ret).length}</b></span><span>صافي اليوم: <b>${M(s)} ${CUR}</b></span><span>آخر مزامنة: <b dir=ltr>${sync}</b></span></div></div></div>`}
 function sysBody(orig){const d=document.createElement('div');d.innerHTML=orig;d.querySelectorAll('.sgrp').forEach(x=>x.remove());const s=d.querySelector('#stq');if(s){const c=s.closest('.card');if(c)c.remove()}d.querySelectorAll('#ivbar').forEach(x=>x.remove());return d.innerHTML}
-const st=document.createElement('style');st.textContent=`.rbw{margin:-2px 0 10px;border:1px solid #c7ccd4;border-radius:10px;overflow:hidden;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.08)}
-.rbt{display:flex;gap:2px;padding:6px 8px 0;background:linear-gradient(#f3f5f8,#e6eaf0);border-bottom:1px solid #c7ccd4}
-.rbt button{border:1px solid transparent;border-bottom:0;border-radius:8px 8px 0 0;background:transparent!important;color:#374151!important;padding:7px 18px;font-weight:600;font-size:14px;cursor:pointer;margin-bottom:-1px}
-.rbt button.on{background:#fff!important;border-color:#c7ccd4;color:#1d4ed8!important}
-.rbn{display:flex;overflow-x:auto;background:linear-gradient(#ffffff,#eef1f5);padding:6px 4px 0}
-.rbg{display:flex;flex-direction:column;flex:none;border-inline-end:1px solid #d1d5db;padding:0 4px}
-.rbg:last-child{border-inline-end:0}.rbr{display:flex;gap:2px;flex:1}
-.rbc{text-align:center;font-size:11.5px;color:#4b5563;padding:3px 0 5px;border-top:1px solid #e5e7eb;margin-top:4px}
-.rbi{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:3px;width:78px;min-height:78px;padding:5px 3px;border:1px solid transparent;border-radius:6px;background:transparent!important;color:#111827!important;cursor:pointer;font-size:11.5px;line-height:1.25;text-align:center;box-shadow:none}
-.rbi:hover{background:linear-gradient(#fff7d6,#ffe9a3)!important;border-color:#e0b84c}
-.rbi span{display:block;white-space:normal;color:#111827!important}
-.rbp{border:1px solid #c7ccd4;border-radius:8px;background:#fff;overflow:hidden;max-width:920px;margin:0 auto 10px}
-.rbph{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;background:linear-gradient(#f9fafb,#eef1f5);border-bottom:1px solid #d1d5db;font-weight:bold;color:#111827}
-.rbpb{padding:12px 16px;display:flex;flex-direction:column;gap:8px}.rbpb a{color:#1d4ed8;text-decoration:underline;font-weight:600;width:max-content}
-.rbst{display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:6px;padding-top:10px;border-top:1px dashed #d1d5db;color:#374151;font-size:13.5px}`;document.head.appendChild(st);
+const st=document.createElement('style');st.textContent=`.rbw{margin:-2px 0 12px;border:1px solid var(--bd);border-radius:14px;overflow:hidden;background:var(--card);box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.rbt{display:flex;gap:4px;padding:6px 8px 0;background:color-mix(in srgb,var(--pri) 9%,var(--card));border-bottom:1px solid var(--bd)}
+.rbt button{border:1px solid transparent;border-bottom:0;border-radius:10px 10px 0 0;background:transparent!important;color:var(--mut)!important;padding:8px 18px;font-weight:600;font-size:14px;cursor:pointer;margin-bottom:-1px;box-shadow:none}
+.rbt button.on{background:var(--card)!important;border-color:var(--bd);color:var(--pri)!important;box-shadow:inset 0 3px 0 var(--pri)}
+.rbn{display:flex;overflow-x:auto;background:var(--card);padding:8px 4px 0}
+.rbg{display:flex;flex-direction:column;flex:none;border-inline-end:1px solid var(--bd);padding:0 5px}
+.rbg:last-child{border-inline-end:0}.rbr{display:flex;gap:3px;flex:1}
+.rbc{text-align:center;font-size:11.5px;color:var(--mut);padding:4px 0 6px;border-top:1px solid var(--bd);margin-top:4px;font-weight:600}
+.rbi{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:4px;width:80px;min-height:80px;padding:6px 3px;border:1px solid transparent;border-radius:10px;background:transparent!important;color:var(--fg)!important;cursor:pointer;font-size:11.5px;line-height:1.25;text-align:center;box-shadow:none;transition:background .15s,border-color .15s}
+.rbi:hover{background:color-mix(in srgb,var(--pri) 12%,transparent)!important;border-color:color-mix(in srgb,var(--pri) 40%,transparent)}
+.rbi svg{filter:drop-shadow(0 1px 1px rgba(0,0,0,.15))}
+.rbi span{display:block;white-space:normal;color:var(--fg)!important}
+.rbp{border:1px solid var(--bd);border-radius:12px;background:var(--card);overflow:hidden;max-width:920px;margin:0 auto 10px}
+.rbph{display:flex;justify-content:space-between;align-items:center;padding:9px 14px;background:color-mix(in srgb,var(--pri) 9%,var(--card));border-bottom:1px solid var(--bd);font-weight:bold;color:var(--fg)}
+.rbpb{padding:12px 16px;display:flex;flex-direction:column;gap:8px}.rbpb a{color:var(--pri);text-decoration:underline;font-weight:600;width:max-content}
+.rbst{display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:6px;padding-top:10px;border-top:1px dashed var(--bd);color:var(--mut);font-size:13.5px}.rbst b{color:var(--fg)}`;document.head.appendChild(st);
 A.rbt=d=>{V.rbt=d.id;render(true)};
 A.rbgo=d=>{V.rbt='sys';render(true);setTimeout(()=>{const k=d.id=='fb'?'Firebase':'المطابقة';const c=[...document.querySelectorAll('#main .card h3')].find(h=>h.textContent.includes(k));if(c){c.scrollIntoView({behavior:'smooth',block:'start'});const card=c.closest('.card');if(card){card.style.outline='3px solid #f59e0b';setTimeout(()=>card.style.outline='',1800)}}},60)};
 A.rbbk=async()=>{try{toast('جاري حفظ نسخة احتياطية على السحابة…');await cloudBackup('نسخة يدوية من الإعدادات')}catch(x){toast('تعذر حفظ النسخة: '+(x.message||x))}};
@@ -2256,4 +2257,11 @@ try{const k=T.findIndex(t=>t[0]=='set');if(k>=0&&!T[k].rb){const f=T[k][2];T[k][
 try{const R0=window.render;if(typeof R0=='function'&&!R0.__rb){const W=function(){const r=R0.apply(this,arguments);try{const m=document.getElementById('main');if(m&&V.tab=='set'&&V.admOk&&!V.sv)m.classList.add('wide')}catch(x){}return r};W.__rb=1;W.__iv=R0.__iv;W.__adm=R0.__adm;window.render=W}}catch(x){}
 })();
 </script>
+<script>/* v196: زر رجوع بكل الشاشات */
+(function(){let last=null,skip=false;V.hist=V.hist||[];
+A.goback=()=>{if(V.tab=='set'&&V.sv){V.sv=null;render(true);return}const p=V.hist.pop();skip=true;V.tab=p||'home';render(true)};
+const st=document.createElement('style');st.textContent='.gbk{display:inline-flex;align-items:center;gap:6px;margin:0 0 10px;padding:7px 16px;border:1px solid var(--bd);border-radius:999px;background:var(--card)!important;color:var(--fg)!important;font-weight:600;cursor:pointer;font-size:14px;box-shadow:0 1px 2px rgba(0,0,0,.06)}.gbk:hover{border-color:var(--pri);color:var(--pri)!important}';document.head.appendChild(st);
+try{const R0=window.render;if(typeof R0=='function'&&!R0.__gb){const W=function(){try{if(V.admOk&&!V.unlocked)V.unlocked=true}catch(x){}const r=R0.apply(this,arguments);try{const cur=V.tab;if(last!==null&&cur!==last&&!skip){V.hist.push(last);if(V.hist.length>30)V.hist.shift()}skip=false;last=cur;if(cur=='home')V.hist=[];
+const m=document.getElementById('main');if(m&&cur!='home'&&(V.hist.length||(cur=='set'&&V.sv))&&!m.querySelector(':scope>.gbk'))m.insertAdjacentHTML('afterbegin','<button class=gbk data-a=goback>→ رجوع</button>')}catch(x){}return r};for(const k in R0)W[k]=R0[k];W.__gb=1;window.render=W}}catch(x){console.error('v196',x)}
+})();</script>
 </body></html>
