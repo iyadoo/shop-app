@@ -2101,7 +2101,7 @@ ${F.lock?'':`<div class=ivs style="margin-bottom:8px"><input id=ivq placeholder=
 <div style="overflow:auto"><table><thead><tr><th>#</th><th>المادة</th><th>الكمية</th><th>الإفرادي</th><th>الإجمالي</th><th></th></tr></thead><tbody>${rowsHtml(F)}</tbody></table></div>
 ${F.extra?`<p class=mut>فيه ${F.extra} سطر لمواد محذوفة من النظام، بيضلوا محفوظين بالفاتورة زي ما هم.</p>`:''}
 <div class=ivt>${pur?'':`<span>الدفع: <b id=ivpay>${e(payTxt(F))}</b></span>`}${F.disc?`<span>الخصم: <b>${M(F.disc)}</b></span>`:''}<span>عدد القطع: <b id=ivcnt>${N(F.lines.reduce((a,l)=>a+(+l.q||0),0))}</b></span><span>المجموع الصافي: <b id=ivsum>${M(s)} ${CUR}</b></span></div>
-<div class=btns style="margin-top:12px"><button class=pri data-a=ivsave ${F.lock?'disabled':''}>💾 ${isNew?'حفظ الفاتورة':'حفظ التعديلات'}</button><button data-a=ivnew>＋ ${KN[F.k]} جديدة</button>${!pur&&!isNew?'<button data-a=ivprint>🖨 طباعة</button>':''}${F.dirty&&!isNew?'<button data-a=ivundo>↩ تراجع عن التعديلات</button>':''}</div>
+<div class=btns style="margin-top:12px"><button class=pri data-a=ivsave ${F.lock?'disabled':''}>💾 ${isNew?'حفظ الفاتورة':'حفظ التعديلات'}</button><button data-a=ivnew>＋ ${KN[F.k]} جديدة</button>${!pur&&!isNew?'<button data-a=ivprint>🖨 طباعة</button>':''}${!pur&&!isNew?'<button class=bad data-a=ivdelf>🗑 حذف الفاتورة نهائياً</button>':''}${F.dirty&&!isNew?'<button data-a=ivundo>↩ تراجع عن التعديلات</button>':''}</div>
 </div>`}
 function spPay(F){const s=F.sp||{};return{cash:r3(s.cash),visa:r3(s.visa),click:r3(s.click),debt:r3(s.debt)}}
 function payTxt(F){if(F.pay!='split')return PAYN[F.pay]||'';const p=spPay(F);return Object.entries(p).filter(v=>v[1]).map(([k,v])=>PAYN[k].replace(' (آجل)','')+' '+M(v)).join(' + ')||'—'}
@@ -3076,6 +3076,28 @@ const box=()=>{const u=U();return `<div class=wabx style="margin-top:14px"><labe
 <div class=btns style="margin-top:6px"><button data-a=wareset>↺ رجّع النص الأصلي</button></div></div>`};
 A.wareset=()=>saveUI({wam:''});
 try{const P0=window.pageSet;if(typeof P0=='function'&&!P0.__wa){const P=function(){let h=P0.apply(this,arguments);const k=h.indexOf('<label class=mut style="display:block;margin-top:12px">العملة</label>');if(k<0)return h;return h.slice(0,k)+box()+h.slice(k)};P.__wa=1;window.pageSet=P;try{pageSet=P}catch(x){}}}catch(x){console.error('v216',x)}
+})();
+</script>
+<script>/* v219: حذف فاتورة مبيعات/مرتجع نهائياً من شاشة الفواتير + إرجاع المواد + إعادة الترقيم */
+(function(){
+A.ivdelf=()=>{const F=V.F;if(!F||!F.id||F.k=='pur')return;if(typeof can=='function'&&!can('edit'))return noPerm();
+const id=F.id,i=D.invs[id];if(!i)return toast('الفاتورة غير موجودة');
+const rs=!!i.rs,no=+i.no||0;
+const later=Object.entries(D.invs).filter(([k,x])=>k!==id&&!!x.rs===rs&&(+x.no||0)>no);
+const kind=i.ret?'المرتجع':'الفاتورة';
+cdel('حذف '+kind+' رقم '+i.no+' ('+M(i.total)+' '+CUR+') نهائياً؟\n• المواد بترجع للمخزون زي قبل '+(i.ret?'المرتجع':'البيع')+'\n• الدين على العميل (إن وجد) بينشال\n'+(later.length?'• '+later.length+' '+(i.ret?'مرتجع':'فاتورة')+' بعدها بينزل رقمها واحد، والرقم الجاي بيرجع زي ما كان':'• الرقم الجاي بيرجع '+no)+'\nما في تراجع عن هالعملية.',()=>{
+V.quiet=true;try{
+const g=i.ret?-1:1;
+for(const l of i.lines||[]){const it=D.items[l.id];if(it)put('items',l.id,{...it,qty:(it.qty||0)+g*(+l.q||0)})}
+const p=pm(i);if((p.debt||0)>0&&i.cust){const cid=Object.keys(D.custs).find(k=>D.custs[k].name==i.cust);if(cid){const c=D.custs[cid];put('custs',cid,{...c,bal:(c.bal||0)-g*p.debt})}}
+const lg=((D.meta.dlog||{}).list)||[];put('meta','dlog',{list:[{at:Date.now(),by:V.staff?V.staff.name:'',id,inv:i,full:1},...lg].slice(0,50)});
+del('invs',id);
+for(const [k,x] of later)put('invs',k,{...x,no:(+x.no||0)-1});
+const sh=D.shifts[i.sh];if(sh&&sh.close){try{const u=closeSum(i.sh,{});put('shifts',i.sh,{...sh,sum:u,exp:sh.oa+u.cash,det:shiftDet(i.sh)})}catch(x){}}
+}finally{V.quiet=false}
+if(V.inv==id)V.inv=null;if(V.pe==id){V.pe=null;V.cart=[]}if(V.last==id)V.last=null;
+V.F=null;toast('تم حذف '+kind+' رقم '+no+(later.length?' وإعادة ترقيم '+later.length:''));
+try{ivOpen(F.k)}catch(x){render(true)}})};
 })();
 </script>
 </body></html>
