@@ -3063,14 +3063,15 @@ el.innerHTML=`<div class=wt><span class=wi>${WA}</span><span class=wn><b>عمي�
 el.querySelector('.wx').onclick=hide;el.querySelector('.wl').onclick=hide;el.querySelector('a').onclick=()=>{try{const c=D.clients[p];if(c){const q=V.quiet;V.quiet=true;try{put0('clients',p,{...c,wa:Date.now()})}finally{V.quiet=q}}}catch(x){}setTimeout(hide,400)};
 setTimeout(()=>el.classList.add('on'),30);clearTimeout(tm);tm=setTimeout(hide,45000)}
 window.waWelcome=show;
+function auto(id,p,n){if(U().waoff||!ph(p))return;let w=null;try{w=window.open(link(p,n),'_blank')}catch(x){}if(w){try{const c=D.clients[id];if(c){const q=V.quiet;V.quiet=true;try{put0('clients',id,{...c,wa:Date.now()})}finally{V.quiet=q}}}catch(x){}setTimeout(()=>{try{toast('📲 انفتح واتساب برسالة الترحيب — اكبس إرسال')}catch(x){}},300)}else setTimeout(()=>show(p,n),700)}
 const put0=window.put;
-if(typeof put0=='function'&&!put0.__wa){const W=function(c,id,o){const isNew=c=='clients'&&!V.quiet&&o&&o.phone&&!(D.clients&&D.clients[id]);const r=put0.apply(this,arguments);if(isNew)setTimeout(()=>show(o.phone,o.name),700);return r};W.__wa=1;window.put=W;try{put=W}catch(x){}}
+if(typeof put0=='function'&&!put0.__wa){const W=function(c,id,o){const isNew=c=='clients'&&!V.quiet&&o&&o.phone&&!(D.clients&&D.clients[id]);const r=put0.apply(this,arguments);if(isNew&&!V.ret)auto(id,o.phone,o.name);return r};W.__wa=1;window.put=W;try{put=W}catch(x){}}
 A.wasend=d=>{const c=D.clients&&D.clients[d.id];if(c)show(c.phone||d.id,c.name)};
 /* إعدادات الرسالة */
 const box=()=>{const u=U();return `<div class=wabx style="margin-top:14px"><label class=mut style="display:block">رسالة ترحيب واتساب للعملاء الجدد</label>
 <label class=mut style="display:block;margin-top:8px;font-size:12.5px">رابط التقييم على جوجل</label><input dir=ltr placeholder="https://g.page/r/.../review" value="${e(u.wrv||'')}" onchange="saveUI({wrv:this.value.trim()})" autocomplete=off>
 <label class=mut style="display:block;margin-top:8px;font-size:12.5px">نص الرسالة — استعمل {الاسم} و {المحل} و {الرابط}</label><textarea oninput="waPrev(this)" onchange="saveUI({wam:this.value})">${e(u.wam||DEF)}</textarea><div class=wap>${e(msg('أحمد'))}</div>
-<label style="display:flex;align-items:center;gap:8px;margin-top:8px;font-size:13.5px"><input type=checkbox ${u.waoff?'':'checked'} onchange="saveUI({waoff:!this.checked})" style="width:auto;margin:0"> اعرض زر الإرسال تلقائياً لما ينضاف عميل جديد</label>
+<label style="display:flex;align-items:center;gap:8px;margin-top:8px;font-size:13.5px"><input type=checkbox ${u.waoff?'':'checked'} onchange="saveUI({waoff:!this.checked})" style="width:auto;margin:0"> افتح واتساب تلقائياً برسالة الترحيب لما ينضاف عميل جديد</label>
 <div class=btns style="margin-top:6px"><button data-a=wareset>↺ رجّع النص الأصلي</button></div></div>`};
 A.wareset=()=>saveUI({wam:''});
 try{const P0=window.pageSet;if(typeof P0=='function'&&!P0.__wa){const P=function(){let h=P0.apply(this,arguments);const k=h.indexOf('<label class=mut style="display:block;margin-top:12px">العملة</label>');if(k<0)return h;return h.slice(0,k)+box()+h.slice(k)};P.__wa=1;window.pageSet=P;try{pageSet=P}catch(x){}}}catch(x){console.error('v216',x)}
