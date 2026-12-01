@@ -87,7 +87,7 @@ return `<tr><td>${chk('f.'+k+'.on',f.on)}</td><td><b>${lb}</b>${k=='tx'?`<br><in
 <td>${k=='bc'?'':`<label style="display:flex;gap:4px;align-items:center;margin:0">${chk('f.'+k+'.b',f.b)} عريض</label>`}</td>
 <td style="white-space:nowrap"><button data-a=lbup data-id=${k} ${n==0?'disabled style="opacity:.35"':''} title="لفوق">▲</button> <button data-a=lbdn data-id=${k} ${last?'disabled style="opacity:.35"':''} title="لتحت">▼</button></td></tr>`}
 window.lblPage=function(){const c=C(),s=sample();
-return `<div class=card><div class=top><h3 style="margin:0">🎨 تنسيق ملصق الباركود</h3><button data-a=tab data-id=items>↩ رجوع للمواد</button></div>
+return `<div class=card><div class=top><h3 style="margin:0">🎨 تنسيق ملصق الباركود</h3></div>
 <p class=mut style="margin:4px 2px 10px">غيّر المقاس والمحتوى وشوف النتيجة بالمعاينة مباشرة. لما تخلص اضغط <b>حفظ التنسيق</b>، وكل الملصقات اللي بتطبعها بعدها بتطلع بنفس الشكل.</p>
 <div style="display:flex;gap:18px;flex-wrap:wrap;align-items:flex-start">
 <div style="flex:1 1 340px;min-width:300px">
