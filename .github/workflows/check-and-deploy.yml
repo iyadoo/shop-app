@@ -1,9 +1,11 @@
 # فحص تلقائي مع كل رفع: فاحص الكود + الاختبارات. إذا فشل إشي، الموقع ما بيتحدّث.
 # (بيشتغل على بيانات وهمية بس — بيانات المحل الحقيقية ما بتنحط على GitHub)
+# main    → البرنامج الحقيقي:   https://iyadoo.github.io/shop-app/
+# staging → نسخة التجربة:       https://iyadoo.github.io/shop-app/staging/  (بيانات وهمية، معزولة عن السحابة)
 name: فحص ونشر
 on:
   push:
-    branches: [main]
+    branches: [main, staging]
   pull_request:
   workflow_dispatch:
 permissions:
@@ -32,15 +34,24 @@ jobs:
         run: python dev/tests/run_tests.py sales.html
   deploy:
     needs: check
-    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     environment:
       name: github-pages
       url: ${{ steps.dep.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+        with: { ref: main, path: site }
+      - name: نسخة التجربة تحت /staging/
+        run: |
+          if git ls-remote --exit-code --heads "https://github.com/${{ github.repository }}" staging >/dev/null; then
+            git clone --depth 1 --branch staging "https://github.com/${{ github.repository }}" site/staging
+          else
+            mkdir -p site/staging && cp -r site/*.* site/dev site/staging/ 2>/dev/null || true
+          fi
+          rm -rf site/.git site/staging/.git site/.github site/staging/.github
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
-        with: { path: '.' }
+        with: { path: site }
       - id: dep
         uses: actions/deploy-pages@v4

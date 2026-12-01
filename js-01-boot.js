@@ -1,3 +1,15 @@
+/* v238: نسخة التجربة (رابط فيه /staging/): معزولة تماماً عن بيانات المحل — تخزين بالذاكرة، بيانات وهمية، وما في اتصال بالسحابة */
+(function(){if(!/\/staging\//.test(location.pathname))return;window.STAGING=true;
+const mem={};const mk=()=>({getItem:k=>Object.prototype.hasOwnProperty.call(mem,k)?mem[k]:null,setItem:(k,v)=>{mem[k]=String(v)},removeItem:k=>{delete mem[k]},clear:()=>{for(const k in mem)delete mem[k]},key:i=>Object.keys(mem)[i]??null,get length(){return Object.keys(mem).length}});
+try{Object.defineProperty(window,'localStorage',{value:mk(),configurable:true})}catch(x){document.write('<h2 style="color:red">نسخة التجربة ما اشتغلت بهالمتصفح</h2>');throw x}
+const real=window.indexedDB;try{Object.defineProperty(window,'indexedDB',{value:{open:(n,v)=>real.open('staging_'+n,v),deleteDatabase:n=>real.deleteDatabase('staging_'+n),cmp:(a,b)=>real.cmp(a,b),databases:()=>Promise.resolve([])},configurable:true})}catch(x){}
+const block=u=>/supabase\.co|firebase|googleapis\.com\/identitytoolkit|securetoken/.test(String(u&&u.url||u));
+const f0=window.fetch;window.fetch=(u,o)=>block(u)?Promise.reject(new Error('staging: no cloud')):f0(u,o);
+const X0=XMLHttpRequest.prototype.open;XMLHttpRequest.prototype.open=function(m,u){if(block(u))throw new Error('staging: no cloud');return X0.apply(this,arguments)};
+const W0=window.WebSocket;window.WebSocket=function(u,p){if(block(u))throw new Error('staging: no cloud');return new W0(u,p)};
+try{const x=new XMLHttpRequest();x.open('GET','dev/demo-data.json',false);x.send();if(x.status==200)mem.shopdata=x.responseText}catch(x){}
+const bar=()=>{if(!document.body)return setTimeout(bar,50);const b=document.createElement('div');b.textContent='🧪 نسخة تجربة — بيانات وهمية، وما بينحفظ إشي على بيانات المحل';b.style.cssText='position:fixed;bottom:0;left:0;right:0;z-index:99999;background:#dc2626;color:#fff;text-align:center;font:bold 14px sans-serif;padding:6px;pointer-events:none';document.body.appendChild(b)};bar()})();
+;
 /* v238: تسجيل أخطاء البرنامج بـ Supabase (مجموعة _errors) — بنعرف بالغلط قبل ما يوصلنا من المحل. ما بيسجّل بيانات زباين ولا مبالغ */
 (function(){const seen=new Set(),Q=[];let n=0;
 const flush=()=>{try{if(!Q.length||typeof db=='undefined'||!db)return;while(Q.length){const o=Q.shift();db.collection('_errors').doc(o.at.toString(36)+Math.random().toString(36).slice(2,6)).set(o).catch(()=>{})}}catch(x){}};

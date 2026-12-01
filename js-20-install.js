@@ -1,7 +1,7 @@
 /* ===== كتلة 44 ===== */
 /* v229: تثبيت البرنامج على الكمبيوتر وفتحه بدون إنترنت */
 (function(){
-if('serviceWorker' in navigator&&location.protocol==='https:'){window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(x=>console.warn('sw',x))})}
+if('serviceWorker' in navigator&&location.protocol==='https:'&&!window.STAGING){window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(x=>console.warn('sw',x))})}
 let dp=null;const inst=()=>window.matchMedia&&matchMedia('(display-mode: standalone)').matches;
 window.addEventListener('beforeinstallprompt',ev=>{ev.preventDefault();dp=ev;try{render(true)}catch(x){}});
 window.addEventListener('appinstalled',()=>{dp=null;toast('✓ تم تثبيت البرنامج — بتلاقي أيقونته على سطح المكتب');try{render(true)}catch(x){}});
