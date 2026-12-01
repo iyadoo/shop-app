@@ -1,0 +1,41 @@
+/* ===== كتلة 17 ===== */
+/* v186: باركود ملصقات أوضح (رمز البطاقة + عرض بنقاط الطابعة) وصوت عند قراءة الكاميرا */
+(function(){
+function enc(s){const out=[];let set=null,i=0;const isD=j=>j<s.length&&s.charCodeAt(j)>=48&&s.charCodeAt(j)<=57;
+const run=j=>{let k=j;while(isD(k))k++;return k-j};
+const toB=()=>{if(set!=='B'){out.push(set===null?104:100);set='B'}},toC=()=>{if(set!=='C'){out.push(set===null?105:99);set='C'}};
+while(i<s.length){const r=run(i);
+if(r>=4||(r>=2&&i==0&&r==s.length&&r%2==0)){let n=r;if(n%2){toB();out.push(s.charCodeAt(i)-32);i++;n--}toC();for(let k=0;k<n;k+=2){out.push(+s.substr(i,2));i+=2}}
+else{toB();out.push(s.charCodeAt(i)-32);i++}}
+let sum=out[0];for(let j=1;j<out.length;j++)sum+=j*out[j];out.push(sum%103,106);return out}
+window.bc128enc=enc;
+window.bcSvg=(s,f,c)=>{f=f||{};c=c||{w:50,pad:0};const P=enc(String(s)).map(x=>C128[x]);let m=10;for(const p of P)for(const ch of p)m+=+ch;
+const dpi=+f.dpi||203,dot=25.4/dpi,avail=Math.max(5,((+c.w||50)-2*(+c.pad||0))*((+f.wp||100)/100)),k=Math.floor(avail/(m*dot)),wmm=k>=1?m*k*dot:avail;
+let x=5,r='';for(const p of P)for(let q=0;q<p.length;q++){const w=+p[q];if(q%2==0)r+=`<rect x="${x}" y="0" width="${w}" height="10"/>`;x+=w}
+return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${m} 10" preserveAspectRatio="none" style="width:${wmm.toFixed(3)}mm;height:${+f.h||10}mm;display:block;margin:.4mm auto;shape-rendering:crispEdges;flex:none" fill="#000">${r}</svg>`};
+let ac=null;const get=()=>{try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state=='suspended')ac.resume()}catch(x){}return ac};
+['pointerdown','touchstart','keydown'].forEach(ev=>document.addEventListener(ev,()=>{get()},{passive:true,capture:true}));
+window.scBeep=ok=>{const a=get();if(!a)return;const t=a.currentTime+0.01;const tone=(f,s,d)=>{const o=a.createOscillator(),g=a.createGain();o.type='square';o.frequency.value=f;g.gain.setValueAtTime(0.0001,t+s);g.gain.exponentialRampToValueAtTime(0.3,t+s+0.01);g.gain.exponentialRampToValueAtTime(0.0001,t+s+d);o.connect(g);g.connect(a.destination);o.start(t+s);o.stop(t+s+d+0.03)};
+if(ok)tone(2600,0,0.13);else{tone(420,0,0.16);tone(420,0.24,0.16)}};
+})();
+
+;
+/* ===== كتلة 18 ===== */
+/* v188: مزامنة أسرع بين الأجهزة (تحديث عند الرجوع للتطبيق + فحص كل 30 ثانية) وتنبيه بوجود نسخة جديدة */
+(function(){
+let hidAt=0,busy=false;
+const run=async full=>{const R=window.SBR;if(busy||!R||!R.cl||window.SBOFF||!navigator.onLine)return;busy=true;
+try{if(full&&R.reload)R.reload();else if(R.delta)await R.delta()}catch(x){console.warn('resync',x)}finally{busy=false}};
+document.addEventListener('visibilitychange',()=>{if(document.hidden){hidAt=Date.now();return}
+const away=hidAt?Date.now()-hidAt:0;hidAt=0;if(away>15*60e3)run(true);else if(away>3e3)run(false);if(window.sbFlush)try{sbFlush()}catch(x){}chk()});
+window.addEventListener('focus',()=>run(false));
+window.addEventListener('pageshow',ev=>{if(ev.persisted)run(true)});
+setInterval(()=>{if(!document.hidden)run(false)},30e3);
+const web=/github\.io$/.test(location.hostname);let v0=null,shown=false,lastChk=0;
+async function chk(){if(!web||shown||Date.now()-lastChk<60e3)return;lastChk=Date.now();
+try{const j=await fetch('version.json?'+Date.now(),{cache:'no-store'}).then(r=>r.json());const v=+j.version||0;if(v0==null){v0=v;return}
+if(v>v0){shown=true;const b=document.createElement('button');b.textContent='⬆ في نسخة جديدة من البرنامج — اكبس هون للتحديث';
+b.style.cssText='position:fixed;left:50%;transform:translateX(-50%);top:10px;z-index:9999;background:#16a34a;color:#fff;border:0;border-radius:999px;padding:10px 18px;font-size:14px;font-weight:bold;box-shadow:0 2px 10px #0006;cursor:pointer';
+b.onclick=()=>{try{if(typeof V!='undefined'&&V.cart&&V.cart.length&&!confirm('في فاتورة مفتوحة — أكيد بدك تحدّث هلأ؟'))return}catch(x){}location.reload()};document.body.appendChild(b)}}catch(x){}}
+if(web){setTimeout(chk,5e3);setInterval(()=>{if(!document.hidden)chk()},10*60e3)}
+})();
