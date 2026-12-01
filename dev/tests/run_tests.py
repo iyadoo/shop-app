@@ -1,0 +1,206 @@
+"""POS BY IYAD — اختبارات تلقائية
+تشغيل:  python tests/run_tests.py [path/to/sales.html]
+بتفتح البرنامج بمتصفح Chromium مخفي، ببيانات وهمية، بدون إنترنت وبدون Supabase.
+ما بتلمس بيانات المحل أبداً.
+"""
+import sys, json, pathlib
+from playwright.sync_api import sync_playwright
+
+HTML = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else pathlib.Path(__file__).parent.parent / 'sales.html').resolve()
+URL = 'file://' + str(HTML)
+
+SETUP = r"""()=>{V.quiet=true;for(const c of ['items','invs','shifts','purchases','expenses','custs','clients'])for(const k of Object.keys(D[c]||{}))delete D[c][k];V.quiet=false;
+D.items.a={name:'قميص',qty:10,price:15,cost:9,code:'A100',tag:1};
+D.items.b={name:'بنطلون',qty:1,price:2.334,cost:1,code:'B200',tag:2};
+D.items.z={name:'صفر',qty:0,price:5,cost:2,code:'Z300',tag:3};
+D.shifts.s1={open:Date.now(),oa:0};V.cart=[];V.ret=false;V.disc=null;V.staff=null;D.meta.neg=null;return true}"""
+
+TESTS = {}
+def test(name):
+    def deco(f): TESTS[name] = f; return f
+    return deco
+
+@test('البيع: الفاتورة والمخزون والدفع')
+def t_sale(pg):
+    r = pg.evaluate("""()=>{A.add({id:'a'});A.add({id:'a'});A.commit({cash:30});const i=Object.values(D.invs).pop();
+      return {total:i.total,pay:i.pay.cash,qty:D.items.a.qty,lines:i.lines.length,ret:!!i.ret}}""")
+    assert r == {'total': 30, 'pay': 30, 'qty': 8, 'lines': 1, 'ret': False}, r
+
+@test('المرتجع: ترقيم منفصل والمخزون بيرجع')
+def t_return(pg):
+    r = pg.evaluate("""()=>{A.add({id:'a'});A.commit({cash:15});V.ret=true;A.add({id:'a'});A.commit({cash:15});
+      const L=Object.values(D.invs);const rt=L.find(i=>i.ret);return {qty:D.items.a.qty,rs:rt.rs,no:rt.no,sales:L.filter(i=>!i.ret).length}}""")
+    assert r['qty'] == 10 and r['rs'] == 1 and r['no'] == 1 and r['sales'] == 1, r
+
+@test('الكسور: المبالغ بتنحفظ بـ3 خانات')
+def t_round(pg):
+    r = pg.evaluate("""()=>{put('invs','x1',{no:50,ts:Date.now(),lines:[{id:'b',q:3,p:2.334}],disc:0.501,total:7.002000000000001,pay:{cash:7.002000000000001}});
+      const i=D.invs.x1;return [i.total,i.pay.cash,i.disc,!!i.adj]}""")
+    assert r == [7.002, 7.002, 0, True], r
+
+@test('الإلغاء: الرقم محجوز والمخزون بيرجع')
+def t_void(pg):
+    r = pg.evaluate("""async()=>{A.add({id:'a'});A.commit({cash:15});const id=Object.keys(D.invs).pop();D.meta.pw={h:'x',n:4};const pv=pinVerify;pinVerify=async()=>true;voidInv(id);
+      await new Promise(r=>setTimeout(r,100));pinVerify=pv;const i=D.invs[id];return {void:!!i.void,no:i.no,qty:D.items.a.qty,next:nextNo()}}""")
+    assert r['void'] and r['qty'] == 10 and r['next'] == r['no'] + 1, r
+
+@test('منع البيع تحت الصفر (لما يكون مفعّل)')
+def t_neg(pg):
+    r = pg.evaluate("""()=>{D.meta.neg={on:true};D.meta.pw=null;A.add({id:'z'});const a=V.cart.length;A.add({id:'a'});const b=V.cart.length;D.meta.neg=null;return [a,b]}""")
+    assert r == [0, 1], r
+
+@test('الرموز: تشفير PBKDF2 والرموز القديمة بتتحوّل')
+def t_pin(pg):
+    r = pg.evaluate("""async()=>{const h=await pinHash('1234');const ok=await pinOk('1234',h),bad=await pinOk('9999',h);
+      const old=await sha('4321');D.meta.lp={h:old,n:4};const lok=await pinOk('4321',old);await new Promise(r=>setTimeout(r,1500));
+      return [h.startsWith('p2$'),ok,bad,lok,String(D.meta.lp.h).startsWith('p2$')]}""")
+    assert r == [True, True, False, True, True], r
+
+@test('المزامنة: جهازين بيبيعوا نفس المادة + رقم مكرر')
+def t_sync(pg):
+    r = pg.evaluate(r"""async()=>{const server={items:{a:{name:'A',qty:10}},invs:{}};
+      const chain=res=>{const p=new Proxy(function(){},{get:(t,k)=>k=='then'?(ok)=>ok(res()):(...a)=>p,apply:()=>p});return p};
+      const cl={rpc:async(fn,a)=>{if(fn=='kv_item_apply'){const it=server.items[a.p_id];it.qty+=a.p_dq;const o={...a.p_o,qty:it.qty};server.items[a.p_id]=o;return{data:o,error:null}}
+        let o=a.p_o;if(Object.values(server.invs).some(x=>x.no==o.no))o={...o,no:o.no+1};server.invs[a.p_id]=o;return{data:o,error:null}},
+        from:()=>chain(()=>({data:[],error:null})),channel:()=>({on(){return this},subscribe(){return this}}),auth:{getSession:async()=>({data:{session:{}}})}};
+      const R={cl,cfg:{}};window.SBR=R;sbQ.q=[];const db2=sbDb(R);let local=10;const items=db2.collection('items');
+      items.onSnapshot(s=>{const a=s.docs.find(d=>d.id=='a');if(a)local=a.data().qty},()=>{});const invs=db2.collection('invs');invs.onSnapshot(()=>{},()=>{});
+      await new Promise(r=>setTimeout(r,200));await items.doc('a').set({name:'A',qty:10});await new Promise(r=>setTimeout(r,300));
+      server.items.a.qty=8; local-=1;await items.doc('a').set({name:'A',qty:local}); local-=1;await items.doc('a').set({name:'A',qty:local});
+      server.invs.o={no:7};await invs.doc('i2').set({no:7,lines:[],total:0});
+      await sbFlush();await new Promise(r=>setTimeout(r,300));window.SBR=null;return [server.items.a.qty,local,server.invs.i2.no,sbQ.q.length]}""")
+    assert r == [6, 6, 8, 0], r
+
+@test('النسخ الاحتياطي التلقائي بيكتب بالمجلد')
+def t_backup(pg):
+    r = pg.evaluate("""async()=>{window.__files={};const mk=p=>({name:p,queryPermission:async()=>'granted',requestPermission:async()=>'granted',getDirectoryHandle:async n=>mk(p+'/'+n),
+      getFileHandle:async n=>({createWritable:async()=>{let s=[];return{write:async b=>s.push(b),close:async()=>{window.__files[p+'/'+n]=(await new Blob(s).text()).length}}}})});
+      window.showDirectoryPicker=async()=>mk('C');await new Promise(r=>setTimeout(r,6500));await BK.pick();await new Promise(r=>setTimeout(r,800));
+      window.__files={};put('items','a',{...D.items.a,price:16});await new Promise(r=>setTimeout(r,5000));return Object.keys(window.__files).sort()}""")
+    assert any(k.endswith('ShopData-latest.json') for k in r), r
+
+@test('سجل التدقيق: كل عملية مرة وحدة')
+def t_audit(pg):
+    r = pg.evaluate("""()=>{const calls=[];const old=db;db={collection:c=>({doc:id=>({set:async o=>{calls.push([c,o.type])},delete:async()=>{}})})};
+      put('items','a',{...D.items.a,price:20});D.invs.v={no:9,lines:[{id:'a',q:1,p:10}],total:10,pay:{cash:10},ts:Date.now()};
+      put('invs','v',{...D.invs.v,lines:[{id:'a',q:2,p:10}],total:20,pay:{cash:20}});db=old;return calls.filter(x=>x[0]=='_audit').map(x=>x[1])}""")
+    assert r == ['item_edit', 'inv_edit'], r
+
+@test('ملصق الباركود: آخر المواد + المحتوى بيصغر إذا أكبر من الملصق')
+def t_label(pg):
+    r = pg.evaluate("""()=>{V.nwl=2;const c=lblCfg();c.w=30;c.h=12;c.f.bc.h=20;const t=document.createElement('div');t.style.cssText='position:fixed;left:-9999px';t.innerHTML=lblOne(D.items.a,c);document.body.appendChild(t);
+      const k=lblFit(t);t.remove();return k<1}""")
+    assert r is True, r
+
+@test('الحفظ الذري: الفاتورة والمخزون بعملية وحدة')
+def t_atomic(pg):
+    r = pg.evaluate(r"""async()=>{const server={items:{a:{name:'A',qty:10},b:{name:'B',qty:5}},invs:{}};let calls=[],fail=false;
+      const chain=res=>{const p=new Proxy(function(){},{get:(t,k)=>k=='then'?(ok)=>ok(res()):(...a)=>p,apply:()=>p});return p};
+      const cl={rpc:async(fn,a)=>{calls.push(fn);if(fn!='kv_batch')return{error:{code:'X',message:'unexpected '+fn}};
+        if(fail)return{data:null,error:{code:'P0001',message:'boom'}};const snap=JSON.parse(JSON.stringify(server)),res=[];
+        for(const o of a.p_ops){if(o.c=='items'&&o.dq!=null){server.items[o.id].qty+=o.dq;res.push({c:'items',id:o.id,data:{...o.o,qty:server.items[o.id].qty}})}else if(o.c=='invs'){server.invs[o.id]=o.o;res.push({c:'invs',id:o.id,data:o.o})}}return{data:res,error:null}},
+        from:()=>chain(()=>({data:[],error:null})),channel:()=>({on(){return this},subscribe(){return this}}),auth:{getSession:async()=>({data:{session:{}}})}};
+      const R={cl,cfg:{}};window.SBR=R;sbQ.q=[];const db2=sbDb(R);const items=db2.collection('items'),invs=db2.collection('invs');
+      items.onSnapshot(()=>{},()=>{});invs.onSnapshot(()=>{},()=>{});await new Promise(r=>setTimeout(r,200));
+      await items.doc('a').set({name:'A',qty:10});await items.doc('b').set({name:'B',qty:5});await new Promise(r=>setTimeout(r,300));calls=[];
+      // بيع: فاتورة + مادتين بنفس اللحظة
+      invs.doc('s1').set({no:1,total:30});items.doc('a').set({name:'A',qty:8});items.doc('b').set({name:'B',qty:4});
+      await new Promise(r=>setTimeout(r,0));const q1=sbQ.q.length,t1=sbQ.q[0]&&sbQ.q[0].t;await sbFlush();await new Promise(r=>setTimeout(r,200));
+      const ok1=[server.items.a.qty,server.items.b.qty,!!server.invs.s1,calls.join()];
+      // بيع ثاني والسيرفر رافض: ولا إشي بينحفظ والعملية بتضل بالانتظار
+      fail=true;window.__noBatch=false;invs.doc('s2').set({no:2,total:15});items.doc('a').set({name:'A',qty:7});await new Promise(r=>setTimeout(r,0));
+      const before=JSON.stringify(server);await sbFlush();await new Promise(r=>setTimeout(r,200));const same=before===JSON.stringify(server);
+      window.SBR=null;window.__noBatch=false;return [q1,t1,ok1,same]}""")
+    assert r[2] == [8, 4, True, 'kv_batch'] and r[3] is True, r
+
+@test('الرجوع: سجل واحد بدون تكرار، وبيمر من فحص الصلاحيات')
+def t_back(pg):
+    r = pg.evaluate("""()=>{V.li=true;V.unlocked=true;V.admOk=true;A.tab({id:'home'});A.tab({id:'pos'});A.tab({id:'inv'});A.tab({id:'box'});
+      const h1=JSON.stringify(V.hist);A.goback();const t1=V.tab,h2=JSON.stringify(V.hist);let via=0;const ot=A.tab;A.tab=d=>{via++;return ot(d)};A.goback();A.tab=ot;
+      const t2=V.tab;A.tab({id:'home'});return [h1,t1,h2,t2,via,V.hist.length]}""")
+    assert r == ['["home","pos","inv"]', 'inv', '["home","pos"]', 'pos', 1, 0], r
+
+@test('واتساب: زبون جديد والمتصفح منع النافذة → الزر بيعلّم الزبون إنه انبعتله')
+def t_wa(pg):
+    r = pg.evaluate("""async()=>{window.open=()=>null;put('clients','c1',{phone:'0791234567',name:'سامي'});await new Promise(r=>setTimeout(r,900));
+      const a=document.querySelector('#wash a');if(!a)return 'no popup';a.click();return !!D.clients.c1.wa}""")
+    assert r is True, r
+
+@test('الرجوع لفاتورة المبيعات ما بيطلب الرمز مرة ثانية، وبعد القفل ما في رجوع لصفحة مقفولة')
+def t_back_pin(pg):
+    r = pg.evaluate("""async()=>{V.li=true;V.admOk=false;V.unlocked=false;D.meta.pw={h:'x',n:4};let asked=0;const pv=pinVerify;pinVerify=async()=>{asked++;return true};
+      A.tab({id:'home'});ivOpen('sal');await new Promise(r=>setTimeout(r,50));const t0=V.tab;
+      for(let k=0;k<3;k++){A.tab({id:'pos'});A.goback()}const t1=V.tab;
+      A.lock();const h=V.hist.length;A.tab({id:'pos'});A.goback();const t2=V.tab;pinVerify=pv;return [t0,t1,asked,h,t2]}""")
+    assert r == ['ivf', 'ivf', 1, 0, 'home'], r
+
+@test('شاشة البيع (?m=pos): ما في تعديل ولا حذف للفواتير، وزر الفاتورة السابقة موجود')
+def t_pos_noedit(pg):
+    pg.goto(URL + '?m=pos'); pg.wait_for_timeout(2500); pg.evaluate(SETUP)
+    r = pg.evaluate("""()=>{V.li=true;A.add({id:'a'});A.commit({cash:15});const id=Object.keys(D.invs).pop();const L=[];const ot=toast;toast=m=>L.push(m);
+      V.tab='inv';V.inv=null;render(true);const list=document.querySelectorAll('#main [data-a=iedit],#main [data-a=invdel]').length;
+      V.inv=id;render(true);const det=document.querySelectorAll('#main [data-a=iedit],#main [data-a=invdel]').length;
+      V.tab='pos';V.inv=null;render(true);const prev=!!document.querySelector('#main [data-a=pinv]');
+      A.iedit({id});A.invdel({id});toast=ot;const i=D.invs[id];
+      return [MODE,list,det,prev,L.length,!!i.void,V.ei||null]}""")
+    assert r == ['pos', 0, 0, True, 2, False, None], r
+
+@test('البرنامج العادي: أزرار تعديل وحذف الفاتورة لسا موجودة')
+def t_acc_edit(pg):
+    r = pg.evaluate("""()=>{V.li=true;A.add({id:'a'});A.commit({cash:15});const id=Object.keys(D.invs).pop();V.tab='inv';V.inv=id;render(true);
+      const n=document.querySelectorAll('#main [data-a=iedit],#main [data-a=invdel]').length;V.tab='pos';V.inv=null;render(true);return [MODE,n,!!document.querySelector('#main [data-a=pinv]')]}""")
+    assert r == ['acc', 2, True], r
+
+@test('زر رجوع واحد بس بكل شاشة')
+def t_one_back(pg):
+    r = pg.evaluate("""async()=>{V.li=true;V.unlocked=true;V.admOk=true;const bad=[];const cnt=()=>[...document.querySelectorAll('button,[data-a]')].filter(b=>b.offsetParent&&(b.dataset.a=='goback'||b.dataset.a=='pgback'||(b.dataset.a=='tab'&&/رجوع/.test(b.textContent)))).length;
+      A.tab({id:'home'});const h=cnt();for(const t of T){A.tab({id:'home'});A.tab({id:t[0]});await new Promise(r=>setTimeout(r,20));if(cnt()>1)bad.push(t[0])}
+      A.tab({id:'home'});A.tab({id:'set'});for(const s of ['acc','sys','ui','staff','print','page','kpi']){V.sv=s;render(true);if(cnt()>1)bad.push('set:'+s)}return [h,bad]}""")
+    assert r == [0, []], r
+
+@test('كل زر بكل شاشة إله أمر شغّال (data-a موجود بـ A)')
+def t_actions(pg):
+    r = pg.evaluate("""async()=>{V.li=true;V.unlocked=true;V.admOk=true;const miss=new Set();const scan=w=>{for(const b of document.querySelectorAll('#main [data-a],#nav [data-a]')){const a=b.dataset.a;if(typeof A[a]!='function')miss.add(a+'@'+w)}};
+      for(const t of T){A.tab({id:'home'});A.tab({id:t[0]});await new Promise(r=>setTimeout(r,20));scan(t[0])}
+      A.tab({id:'set'});for(const k of ['acc','sys','lst']){V.rbt=k;V.sv=null;render(true);scan('set/'+k)}
+      for(const s of ['acc','sys','ui','staff','print','page','kpi']){V.sv=s;render(true);scan('set:'+s)}return [...miss].sort()}""")
+    assert r == [], r
+
+@test('أزرار الإعدادات بتفتح فواتير المبيعات والمرتجعات والمشتريات والمواد والعملاء')
+def t_settings_open(pg):
+    r = pg.evaluate("""()=>{V.li=true;V.unlocked=true;V.admOk=true;const out=[];for(const k of ['sal','ret','pur','items','cl']){A.tab({id:'set'});V.rbt=k=='items'||k=='cl'?'lst':'acc';render(true);
+      const b=document.querySelector('#main [data-a=ivbar][data-id='+k+']');if(!b){out.push(k+':no-button');continue}b.click();out.push(k+':'+V.tab+(V.tab=='ivf'&&V.F?'/'+V.F.k:''))}return out}""")
+    assert r == ['sal:ivf/sal', 'ret:ivf/ret', 'pur:ivf/pur', 'items:items', 'cl:cl'], r
+
+@test('تسجيل الأخطاء: الخطأ بينحفظ بـ _errors مرة وحدة وبدون تكرار')
+def t_errlog(pg):
+    r = pg.evaluate("""async()=>{const calls=[];const old=db;db={collection:c=>({doc:id=>({set:async o=>{calls.push([c,o.msg,o.line,typeof o.at])}})})};
+      for(let k=0;k<3;k++)window.dispatchEvent(new ErrorEvent('error',{message:'تجربة خطأ',filename:'js-04-core.js',lineno:12}));
+      window.dispatchEvent(new PromiseRejectionEvent('unhandledrejection',{promise:Promise.resolve(),reason:new Error('رفض')}));
+      window.__errLog.flush();db=old;return calls}""")
+    assert r == [['_errors', 'تجربة خطأ', 12, 'number'], ['_errors', 'promise: رفض', 0, 'number']], r
+
+def main():
+    res = []
+    with sync_playwright() as p:
+        b = p.chromium.launch()
+        for name, fn in TESTS.items():
+            ctx = b.new_context(); pg = ctx.new_page(); errs = []
+            pg.on('pageerror', lambda e: errs.append(str(e)))
+            pg.route('**/*', lambda r: r.abort() if not r.request.url.startswith('file:') else r.continue_())
+            try:
+                pg.goto(URL); pg.wait_for_timeout(2500); pg.evaluate(SETUP)
+                fn(pg)
+                if errs: raise AssertionError('page errors: ' + '; '.join(errs[:2]))
+                res.append((name, 'PASS', ''))
+            except Exception as e:
+                res.append((name, 'FAIL', str(e)[:300]))
+            ctx.close()
+        b.close()
+    for n, s, m in res: print(f'{s:4}  {n}  {m}')
+    fails = sum(1 for r in res if r[1] == 'FAIL')
+    print(f'\n{len(res)-fails}/{len(res)} PASS')
+    sys.exit(1 if fails else 0)
+
+if __name__ == '__main__':
+    main()

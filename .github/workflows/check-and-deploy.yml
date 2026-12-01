@@ -1,0 +1,46 @@
+# فحص تلقائي مع كل رفع: فاحص الكود + الاختبارات. إذا فشل إشي، الموقع ما بيتحدّث.
+# (بيشتغل على بيانات وهمية بس — بيانات المحل الحقيقية ما بتنحط على GitHub)
+name: فحص ونشر
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: تحقق إنه كل ملف بينقرأ
+        run: for f in js-*.js sw.js; do node --check "$f"; done
+      - name: فاحص الكود
+        run: npm i --no-save --no-package-lock eslint@10 acorn && node dev/lint.mjs
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - name: تجهيز المتصفح للاختبارات
+        run: pip install playwright && python -m playwright install --with-deps chromium
+      - name: الاختبارات
+        run: python dev/tests/run_tests.py sales.html
+  deploy:
+    needs: check
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.dep.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with: { path: '.' }
+      - id: dep
+        uses: actions/deploy-pages@v4

@@ -33,7 +33,7 @@ window.addEventListener('pageshow',ev=>{if(ev.persisted)run(true)});
 setInterval(()=>{if(!document.hidden)run(false)},30e3);
 const web=/github\.io$/.test(location.hostname);let v0=null,shown=false,lastChk=0;
 async function chk(){if(!web||shown||Date.now()-lastChk<60e3)return;lastChk=Date.now();
-try{const j=await fetch('version.json?'+Date.now(),{cache:'no-store'}).then(r=>r.json());const v=+j.version||0;if(v0==null){v0=v;return}
+try{const j=await fetch('version.json?'+Date.now(),{cache:'no-store'}).then(r=>r.json());const v=+j.version||0;if(v0==null){v0=v;window.__appVer=v;return}
 if(v>v0){shown=true;const b=document.createElement('button');b.textContent='⬆ في نسخة جديدة من البرنامج — اكبس هون للتحديث';
 b.style.cssText='position:fixed;left:50%;transform:translateX(-50%);top:10px;z-index:9999;background:#16a34a;color:#fff;border:0;border-radius:999px;padding:10px 18px;font-size:14px;font-weight:bold;box-shadow:0 2px 10px #0006;cursor:pointer';
 b.onclick=()=>{try{if(typeof V!='undefined'&&V.cart&&V.cart.length&&!confirm('في فاتورة مفتوحة — أكيد بدك تحدّث هلأ؟'))return}catch(x){}location.reload()};document.body.appendChild(b)}}catch(x){}}

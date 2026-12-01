@@ -1,3 +1,12 @@
+/* v238: تسجيل أخطاء البرنامج بـ Supabase (مجموعة _errors) — بنعرف بالغلط قبل ما يوصلنا من المحل. ما بيسجّل بيانات زباين ولا مبالغ */
+(function(){const seen=new Set(),Q=[];let n=0;
+const flush=()=>{try{if(!Q.length||typeof db=='undefined'||!db)return;while(Q.length){const o=Q.shift();db.collection('_errors').doc(o.at.toString(36)+Math.random().toString(36).slice(2,6)).set(o).catch(()=>{})}}catch(x){}};
+const rec=(msg,src,line,col,stack)=>{try{msg=String(msg||'').slice(0,300);const k=msg+'|'+src+'|'+line;if(seen.has(k)||n>=20)return;seen.add(k);n++;
+Q.push({at:Date.now(),msg,src:String(src||'').replace(location.origin,'').slice(0,120),line:line||0,col:col||0,stack:String(stack||'').slice(0,1200),ver:window.__appVer||0,mode:window.MODE||'',tab:(window.V&&window.V.tab)||'',ua:navigator.userAgent.slice(0,160)});flush()}catch(x){}};
+window.addEventListener('error',e=>rec(e.message,e.filename,e.lineno,e.colno,e.error&&e.error.stack));
+window.addEventListener('unhandledrejection',e=>{const r=e.reason;rec('promise: '+((r&&r.message)||r),'',0,0,r&&r.stack)});
+setInterval(flush,15000);window.__errLog={Q,flush,rec}})();
+;
 /* ===== كتلة 0 ===== */
 /* v179: نسخة محلية كاملة بـIndexedDB للعمل بدون إنترنت */(function(){const DB='shopcache',ST='c',K='sbcache';window.__idbP=new Promise(ok=>{let done=false;const fin=v=>{if(!done){done=true;ok(v)}};setTimeout(()=>fin(null),4000);try{const r=indexedDB.open(DB,1);r.onupgradeneeded=()=>{try{r.result.createObjectStore(ST)}catch(x){}};r.onsuccess=()=>{const d=r.result;window.__idbOK=true;window.__idbPut=o=>{try{d.transaction(ST,'readwrite').objectStore(ST).put(o,K)}catch(x){}};try{const g=d.transaction(ST).objectStore(ST).get(K);g.onsuccess=()=>{window.__idbC=g.result||null;fin(g.result||null)};g.onerror=()=>fin(null)}catch(x){fin(null)}};r.onerror=()=>fin(null)}catch(x){fin(null)}})})();
 ;
