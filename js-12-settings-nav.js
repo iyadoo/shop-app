@@ -85,11 +85,10 @@ try{const k=T.findIndex(t=>t[0]=='set');if(k>=0&&!T[k].rb){const f=T[k][2];T[k][
 ;
 /* ===== كتلة 22 ===== */
 /* v196: زر رجوع بكل الشاشات */
-(function(){let last=null,skip=false;V.hist=V.hist||[];
-A.goback=()=>{if(V.tab=='set'&&V.sv){V.sv=null;render(true);return}const p=V.hist.pop();skip=true;V.tab=p||'home';render(true)};
+/* السجل وزر الرجوع صاروا بـ js-04-core.js (leaveHook و goBack و render) — هون بس الشكل */
+(function(){
 const st=document.createElement('style');st.textContent='.gbk{display:inline-flex;align-items:center;gap:6px;margin:0 0 10px;padding:7px 16px;border:1px solid var(--bd);border-radius:999px;background:var(--card)!important;color:var(--fg)!important;font-weight:600;cursor:pointer;font-size:14px;box-shadow:0 1px 2px rgba(0,0,0,.06)}.gbk:hover{border-color:var(--pri);color:var(--pri)!important}';document.head.appendChild(st);
-window.navTrack=function(){{const cur=V.tab;if(last!==null&&cur!==last&&!skip){V.hist.push(last);if(V.hist.length>30)V.hist.shift()}skip=false;last=cur;if(cur=='home')V.hist=[];
-const m=document.getElementById('main');if(m&&cur!='home'&&(V.hist.length||(cur=='set'&&V.sv))&&!m.querySelector(':scope>.gbk'))m.insertAdjacentHTML('afterbegin','<button class=gbk data-a=goback>→ رجوع</button>')}};/* بينادى من render */
+
 })();
 ;
 /* ===== كتلة 23 ===== */
@@ -193,6 +192,6 @@ tr.ixnew td{background:color-mix(in srgb,var(--ok) 12%,var(--card))!important}
 .ixcat{color:var(--mut)}
 @media(max-width:820px){.ixl{grid-template-columns:1fr}.ixt{position:static}.ixtb2{max-height:230px}.ixbar{position:static}}`;document.head.appendChild(st);
 try{const k=T.findIndex(t=>t[0]=='items');if(k>=0&&!T[k].ix){const f=T[k][2];T[k][2]=()=>V.nwon?nwPage(f()):view();T[k].ix=1}}catch(x){console.error('v199',x)}
-/* A.tab و A.ivbar مدموجين بأصلهم */
+/* A.tab مدموج بأصله */
 /* render مدموج بـ js-04-core.js */
 })();

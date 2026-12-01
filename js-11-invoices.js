@@ -18,18 +18,11 @@ const sum=F=>r3(F.lines.reduce((s,l)=>s+(+l.q||0)*(+l.p||0),0));
 const okLeave=()=>!(V.F&&V.F.dirty)||confirm('في تعديلات مش محفوظة على الفاتورة — بدك تتركها؟');
 function openF(k,id){if(V.tab=='ivf'&&!okLeave())return;if(id===undefined){const L=list(k);id=L.length?L[L.length-1][0]:null}load(k,id);if(V.tab=='ivf')render(true);else A.tab({id:'ivf'})}
 window.ivOpen=openF;
-const icon={sal:'<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6M9 16h3"/>',ret:'<path d="M9 14L4 9l5-5"/><path d="M4 9h11a5 5 0 010 10h-3"/>',pur:'<circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.5 12h12l2-8H6.2"/>',items:'<path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/>',cl:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0113 0"/><path d="M16 4.5a3.5 3.5 0 010 7M18.5 20a6.5 6.5 0 00-3-5.5"/>'};
-const BAR=[['sal','فواتير المبيعات','#16a34a'],['ret','مرتجعات المبيعات','#dc2626'],['pur','فواتير المشتريات','#2563eb'],['items','دليل المواد','#d97706'],['cl','دليل العملاء','#7c3aed']];
-function bar(){if((typeof MODE!='undefined'&&MODE=='pos')||true){document.querySelectorAll('#ivbar').forEach(x=>x.remove());return}const main=document.getElementById('main');if(!main)return;let b=main.querySelector('#ivbar');
-if(!b){document.querySelectorAll('#ivbar').forEach(x=>x.remove());b=document.createElement('div');b.id='ivbar';main.prepend(b)}
-const act=k=>(V.tab=='ivf'&&V.F&&V.F.k==k)||V.tab==k;
-b.innerHTML=BAR.map(([k,l,c])=>`<button data-a=ivbar data-id=${k} class="${act(k)?'on':''}" style="--ic:${c}"><span class=ivi><svg viewBox="0 0 24 24" width=26 height=26 fill=none stroke=currentColor stroke-width=1.8 stroke-linecap=round stroke-linejoin=round>${icon[k]}</svg></span><span class=ivl>${l}</span></button>`).join('')}
-const st=document.createElement('style');st.textContent=`#ivbar{display:flex;gap:8px;overflow-x:auto;padding:8px;margin-bottom:10px;background:var(--card);border:1px solid var(--bd);border-radius:14px;justify-content:center}
-#ivbar button{flex:none;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:84px;padding:8px 6px;border-radius:12px;border:1px solid #e5e7eb;background:#fff!important;color:#111827!important;cursor:pointer}
-#ivbar .ivi{display:grid;place-items:center;width:42px;height:42px;border-radius:12px;background:var(--ic);color:#fff;box-shadow:0 2px 6px rgba(0,0,0,.18)}
-#ivbar .ivl{font-size:12px;font-weight:600;white-space:nowrap}
-#ivbar button.on{border-color:var(--ic);box-shadow:inset 0 -3px 0 var(--ic);background:#fff!important;color:#111827!important}#ivbar .ivl{color:#111827!important}
-#ivbar button:hover{transform:translateY(-1px)}
+const st=document.createElement('style');st.textContent=`
+
+
+
+
 #ivf .ivh{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:10px}
 #ivf .ivh h3{margin:0}#ivf .ivn{display:flex;gap:4px;align-items:center;direction:ltr}
 #ivf .ivn button{min-width:38px}#ivf .ivn input{width:90px;text-align:center}
@@ -89,7 +82,7 @@ document.addEventListener('change',ev=>{const t=ev.target;if(V.F&&t&&t.dataset&&
 document.addEventListener('keydown',ev=>{const t=ev.target;if(!t||V.tab!='ivf'||ev.key!='Enter')return;
 if(t.id=='ivq'){ev.preventDefault();ev.stopPropagation();const id=best(t.value);if(id)addItem(id);else{res(t.value);toast('اختار المادة من القائمة')}}
 else if(t.id=='ivno'){ev.preventDefault();ev.stopPropagation();const v=t.value.trim(),F=V.F;const hit=list(F.k).find(([,r])=>String(r.no)==v);if(!hit)return toast('ما في '+KN[F.k]+' بهالرقم');if(!okLeave())return;load(F.k,hit[0]);render(true)}},true);
-A.ivbar=d=>{if(d&&d.id=='items'){V.nwon=false;V.ixc=null;V.ixo={};V.ixq=''}if(d.id=='items'||d.id=='cl'){if(V.tab=='ivf'&&!okLeave())return;return A.tab({id:d.id})}openF(d.id)};
+
 A.ivk=d=>openF(d.id);
 A.ivnav=d=>{const F=V.F;if(!F)return;const L=list(F.k);if(!L.length)return;let i=F.id?L.findIndex(x=>x[0]==F.id):L.length;
 i=d.id=='first'?0:d.id=='last'?L.length-1:d.id=='prev'?Math.max(0,i-1):Math.min(L.length-1,i+1);if(L[i][0]==F.id)return toast(d.id=='prev'||d.id=='first'?'هاي أول فاتورة':'هاي آخر فاتورة');if(!okLeave())return;load(F.k,L[i][0]);render(true)};
@@ -121,6 +114,5 @@ V.pe=null;V.disc=null;V.ret=F.k=='ret';V.cart=F.lines.map(l=>({id:l.id,tg:l.tg,n
 try{A.commit(F.pay=='split'?{...spPay(F),cust:custN}:{[F.pay]:tot,cust:custN})}finally{V.cart=sv.cart||[];V.ret=sv.ret;V.disc=sv.disc;V.pe=sv.pe;V.sel=sv.sel;V.cpre=sv.cpre}
 const nid=V.last;if(!nid||nid==lastB||!D.invs[nid])return render(true);if(nt)put('invs',nid,{...D.invs[nid],nt});V.tab='ivf';load(F.k,nid);render(true)})()};
 try{if(!T.find(t=>t[0]=='ivf'))T.push(['ivf','الفواتير',view]);if(Array.isArray(LK)&&!LK.includes('ivf'))LK.push('ivf')}catch(x){console.error('v191',x)}
-window.ivBar=bar;/* render مدموج بـ js-04-core.js */
-setTimeout(()=>{try{bar()}catch(x){}},500);
+/* render مدموج بـ js-04-core.js */
 })();

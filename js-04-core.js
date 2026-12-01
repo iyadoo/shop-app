@@ -442,7 +442,7 @@ const NI={home:IC('<path d="M3 11l9-8 9 8"/><path d="M5 10v10h5v-6h4v6h5V10"/>')
 NI.wifi=IC('<path d="M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0"/><circle cx="12" cy="19" r=".8"/>');
 NI.logout=IC('<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/>');
 function leaveHook(){const cur=V.tab,pt=V._pt;V._pt=cur;if(pt===undefined||pt===cur){V._bk=false;return}
-if(!V._bk){V.hist=V.hist||[];if(V.hist[V.hist.length-1]!==pt)V.hist.push(pt);if(V.hist.length>25)V.hist.shift()}V._bk=false;
+if(!V._bk){V.hist=V.hist||[];if(V.hist[V.hist.length-1]!==pt)V.hist.push(pt);if(V.hist.length>25)V.hist.shift()}V._bk=false;if(cur=='home')V.hist=[];
 ['iq','dq','cq','sqq','mq','plq','pq','rq','aq','eq'].forEach(k=>V[k]='');
 const R={pos:()=>{V.q='';V.cat='';V.sa=false;V.si=0},inv:()=>{V.inv=null;V.rg=false;V.ei=null;V.ec=null;V.idt=tdy();V.idt2=tdy()},box:()=>{V.stm=null},stock:()=>{V.sm=null;V.cnt=null;V.jr=null;V.jt=''},buy:()=>{V.pv=null;V.pn=false;V.pc=[];V.pp={};V.ps='';V.pd=tdy()},rep:()=>{V.rv=null;V.mv=null;V.mall=false;V.dx=null;V.rf=undefined;V.rt=undefined},acc:()=>{V.af=undefined;V.at=undefined;V.ac=null},cl:()=>{V.cl=null},arv:()=>{V.ai=null;V.ad=null;V.ay=null;V.aerr=''},debt:()=>{},items:()=>{},imp:()=>{},set:()=>{V.sv=null;V.kf=undefined;V.kg=null}};
 try{(R[pt]||(()=>{}))()}catch(x){}}
@@ -450,7 +450,7 @@ function goBack(){const t=V.tab;let d=true;
 if(t=='inv'&&(V.inv||V.ei)){V.inv=null;V.ei=null;V.ec=null}else if(t=='buy'&&(V.pv||V.pn)){V.pv=null;V.pn=false}else if(t=='rep'&&(V.mv||V.rv)){if(V.mv)V.mv=null;else V.rv=null}else if(t=='box'&&V.stm)V.stm=null;else if(t=='cl'&&V.cl)V.cl=null;else if(t=='arv'&&V.ai)V.ai=null;else if(t=='set'&&V.sv)V.sv=null;else if(t=='stock'&&V.sm)V.sm=null;else d=false;
 if(d)return render(true);
 const h=V.hist||[];let p;while(h.length){p=h.pop();if(p&&p!==t)break;p=null}
-if(!p)return toast('لا توجد صفحة سابقة');V._bk=true;A.tab({id:p})}
+if(!p)return toast('لا توجد صفحة سابقة');V._bk=true;A.tab({id:p,back:1})}
 const canBack=()=>{const t=V.tab;return !!((V.hist||[]).length||(t=='inv'&&(V.inv||V.ei))||(t=='buy'&&(V.pv||V.pn))||(t=='rep'&&(V.mv||V.rv))||(t=='box'&&V.stm)||(t=='cl'&&V.cl)||(t=='arv'&&V.ai)||(t=='set'&&V.sv)||(t=='stock'&&V.sm))};
 NI.back=IC('<path d="M5 12h14"/><path d="M13 6l6 6-6 6"/>');
 let _ac=0;let _as='';function autoCost(){const n=Date.now(),sg=Object.keys(D.items).length+'/'+Object.keys(D.invs).length+'/'+Object.keys(D.purchases).length;if(sg==_as&&_ac&&n-_ac<2500)return;_ac=n;_as=sg;try{fixCosts(null)}catch(x){}}
@@ -465,17 +465,15 @@ const r=render12(f);
 /* v221 شريط الفاتورة الملغاة */if(V17)try{if(V.tab=='ivf'&&V.F&&V.F.id){const i=D.invs[V.F.id];const m=document.getElementById('main');if(i&&m&&!m.querySelector('.vban')){const card=m.querySelector('.card');if(i.void){if(card)card.insertAdjacentHTML('afterbegin',`<div class=vban>🚫 هالفاتورة ملغاة${i.vt?' بتاريخ '+fd(i.vt):''}${i.vby?' — '+e(i.vby):''} — المبلغ الأصلي ${M((i.vo||{}).total||0)} ${CUR}</div>`);const b=m.querySelector('[data-a=ivdelf]');if(b)b.remove()}else if(isClosed(i)&&card)card.insertAdjacentHTML('afterbegin','<div class=vban style="background:rgba(118,118,128,.1);color:#3a3a3c">🔒 صندوق هالفاتورة مسكّر — للتصحيح اعمل فاتورة مرتجع</div>')}}}catch(x){}
 return r}
 function render12(f){
-const NT=window.navTrack;/* موجود بعد تحميل js-12 */
 /* v199 شاشة المواد: الكتابة بالجدول ما بتعيد رسم الصفحة */
-if(NT&&!f&&V.tab=='items'&&!V.nwon){const a=document.activeElement;if(a&&a.closest&&a.closest('#ixw')&&(a.tagName=='INPUT'||a.tagName=='SELECT'))return}
-/* v196 */if(NT)try{if(V.admOk&&!V.unlocked)V.unlocked=true}catch(x){}
+if(!f&&V.tab=='items'&&!V.nwon){const a=document.activeElement;if(a&&a.closest&&a.closest('#ixw')&&(a.tagName=='INPUT'||a.tagName=='SELECT'))return}
+/* v196 */try{if(V.admOk&&!V.unlocked)V.unlocked=true}catch(x){}
 let r;
 /* v191 شاشة الفاتورة: الكتابة جوّا الفاتورة ما بتعيد رسم الصفحة */
-const IV=window.ivBar;if(IV&&!f&&V.tab=='ivf'&&(a=>a&&a.closest&&a.closest('#ivf'))(document.activeElement))IV();
-else{r=renderBase(f);if(IV)try{IV();const m=document.getElementById('main');if(m)m.classList.toggle('wide',V.tab=='pos'||V.tab=='ivf')}catch(x){}}
-if(NT){
+const IV=window.ivOpen;/* موجود بعد تحميل js-11 */if(!(IV&&!f&&V.tab=='ivf'&&(a=>a&&a.closest&&a.closest('#ivf'))(document.activeElement))){r=renderBase(f);if(IV)try{const m=document.getElementById('main');if(m)m.classList.toggle('wide',V.tab=='pos'||V.tab=='ivf')}catch(x){}}
+{
 /* v195 الإعدادات عريضة */try{const m=document.getElementById('main');if(m&&V.tab=='set'&&V.admOk&&!V.sv)m.classList.add('wide')}catch(x){}
-/* v196 سجل الرجوع + زر رجوع */try{NT()}catch(x){}
+/* v196 زر رجوع بأول الصفحة (نفس سجل زر الرجوع فوق) */try{const m=document.getElementById('main');if(m&&V.tab!='home'&&canBack()&&!m.querySelector(':scope>.gbk'))m.insertAdjacentHTML('afterbegin','<button class=gbk data-a=goback>→ رجوع</button>')}catch(x){}
 /* v198 زر فاتورة مشتريات جديدة */try{if(V.tab=='ivf'&&V.F&&V.F.k=='pur'){const f=document.getElementById('ivf');if(f&&!f.querySelector('.ivnwt'))f.insertAdjacentHTML('afterbegin','<div class=ivnwt><button class=pri data-a=ivnew>＋ إنشاء فاتورة مشتريات جديدة</button></div>')}}catch(x){}
 /* v199 المواد عريضة */try{const m=document.getElementById('main');if(m&&V.tab=='items')m.classList.add('wide')}catch(x){}}
 return r}
@@ -728,7 +726,7 @@ function gate(tab){if(db&&!V.mr)return toast('جاري التحميل، حاول
 const pg=(T.find(t=>t[0]==tab)||[])[1]||'';V.kpPage=pg;if(!h){const pr=pinNew('أنشئ رمز الأقسام المحمية');V.kpPage='';return pr.then(async p=>{if(!p)return;if(D.meta.lp&&await pinOk(p,D.meta.lp.h)){toast('اختر رمزاً مختلفاً عن رمز دخول البرنامج');return gate(tab)}put('meta','pw',{h:await pinHash(p),n:4});toast('تم إنشاء رمز الإعدادات');go()})}
 const pv=pinVerify('أدخل رمز المرور',D.meta.pw);V.kpPage='';pv.then(ok=>{if(ok)go()})}
 const A={
-tab:d=>{if(d&&d.id=='items'){V.nwon=false;V.ixc=null;V.ixo={};V.ixq=''}if(MODE=='pos'&&!POSOK.includes(d.id))d={...d,id:'pos'};const nd=TABP[d.id];if(nd&&!can(nd))return noPerm();V.rg=false;V.sv=null;V.rv=null;if(LK.includes(d.id)&&!V.unlocked)return gate(d.id);V.sa=false;V.pv=null;V.ei=null;V.ec=null;V.tab=d.id;V.inv=null;V.stm=null;V.cl=null;render(true);focusMain()},
+tab:d=>{if(d&&d.id=='items'){V.nwon=false;V.ixc=null;V.ixo={};V.ixq=''}if(MODE=='pos'&&!POSOK.includes(d.id))d={...d,id:'pos'};const nd=TABP[d.id];if(nd&&!can(nd))return noPerm();V.rg=false;V.sv=null;V.rv=null;if(LK.includes(d.id)&&!V.unlocked&&!d.back)return gate(d.id);/* الرجوع لصفحة كنت فيها بهالجلسة ما بيطلب الرمز مرة ثانية — القفل والخروج بيمسحوا السجل */V.sa=false;V.pv=null;V.ei=null;V.ec=null;V.tab=d.id;V.inv=null;V.stm=null;V.cl=null;render(true);focusMain()},
 wait:()=>{if(V.pe)return toast('أنت تعدّل فاتورة سابقة — ادفع للحفظ أو الغِ التعديل');if(!V.cart.length)return toast('الفاتورة فارغة');put('holds',uid(),{ts:Date.now(),cart:V.cart,ret:V.ret});V.cart=[];V.ret=false;V.sel=-1;toast('تم تعليق الفاتورة — ابدأ فاتورة جديدة');render(true)},
 resume:d=>{const h=D.holds[d.id];if(!h)return;if(V.cart.length)put('holds',uid(),{ts:Date.now(),cart:V.cart,ret:V.ret});V.cart=h.cart.map(l=>({...l}));V.ret=!!h.ret;V.sel=-1;del('holds',d.id)},
 delhold:d=>ask('حذف الفاتورة المعلّقة؟',[],()=>del('holds',d.id)),
@@ -752,7 +750,7 @@ staffedit:d=>{const S=D.meta.staff||{list:{}},x=(S.list||{})[d.id];if(!x)return;
 staffpin:async d=>{const S=D.meta.staff||{list:{}},x=(S.list||{})[d.id];if(!x)return;const pin=await pinNew('رمز جديد لـ '+x.name);if(!pin)return;put('meta','staff',{...S,list:{...S.list,[d.id]:{...x,h:await pinHash(pin),n:4}}});toast('تم تغيير الرمز')},
 staffact:d=>{const S=D.meta.staff||{list:{}},x=(S.list||{})[d.id];if(!x)return;if(stfSave(S,{...S.list,[d.id]:{...x,active:x.active===false}}))render(true)},
 staffdel:d=>{const S=D.meta.staff||{list:{}},x=(S.list||{})[d.id];if(!x)return;ask('حذف الموظف «'+x.name+'»؟ (فواتيره السابقة تبقى باسمه)',[],()=>{const l={...S.list};delete l[d.id];if(stfSave(S,l))render(true)})},
-bkp:async()=>{try{const x=await claude.use('downloads');if(!x)return toast('الحفظ غير متاح هنا');const dd=new Date(),z=n=>String(n).padStart(2,'0'),nm='POS-backup-'+dd.getFullYear()+z(dd.getMonth()+1)+z(dd.getDate())+'-'+z(dd.getHours())+z(dd.getMinutes())+'.json';await x.save({filename:nm,data:new Blob([JSON.stringify(D)],{type:'application/json'})});toast('تم تنزيل النسخة الاحتياطية')}catch(x){toast('لم يتم الحفظ')}},
+
 goback:()=>goBack(),pickm:()=>ask('جرد المواد — اختر طريقة الجرد',[['m','طريقة الجرد','sel','',[['item',{name:'1 - جرد المادة'}],['cat',{name:'2 - جرد الصنف'}]],'— اختر —']],o=>{if(!o.m){toast('اختر طريقة الجرد');return A.pickm()}V.sm=o.m;V.sqq='';render(true)}),
 padd:d=>{const it=D.items[d.id];if(!it)return;let i=V.pc.findIndex(l=>l.id==d.id);if(i<0){V.pc.push({id:d.id,tg:it.tag,n:it.name,q:1,p:it.cost||0});i=V.pc.length-1}render(true);A.pedit({i})},
 pedit:d=>{const l=V.pc[d.i];if(!l)return;ask(l.n,[['q','الكمية','number',l.q],['p','السعر الإفرادي ('+CUR+')','number',l.p]],o=>{if(o.q<=0)return toast('الكمية يجب أن تكون أكبر من صفر');l.q=o.q;l.p=o.p;render(true)})},
@@ -785,7 +783,7 @@ xdl:async()=>{if(noCats())return;if(typeof XLSX=='undefined')return toast('تع�
 const wb=XLSX.utils.book_new(),CL=catCodes(),w1=XLSX.utils.aoa_to_sheet([['الاسم','الباركود','كود الصنف (إجباري)','سعر البيع','حد التنبيه','الصنف (تلقائي)','','الأكواد المعتمدة','اسم الصنف'],...CL.map(c=>['','','','','','','',c.code.toUpperCase(),c.name])]),w3=XLSX.utils.aoa_to_sheet([['كود الصنف','اسم الصنف','كود المجموعة','اسم المجموعة'],...Object.values(D.cats).map(c=>[c.code||'',c.name,gC(grpOf()[c.grp]),gN(grpOf()[c.grp])])]),w2=XLSX.utils.aoa_to_sheet([['تعليمات تعبئة النموذج'],['1. عبّي الورقة الأولى (المواد) تحت العناوين، كل مادة بسطر، ولا تغيّر أسماء العناوين.'],['2. الاسم إجباري. الباركود والصنف وحد التنبيه اختيارية.'],['3. كود الصنف إجباري، ويجب أن يكون من الأكواد التي عرّفتها أنت في شاشة المواد (انظر العمودين H وI في الورقة الأولى وورقة الأصناف). السطر بدون كود أو بكود غير معرّف يتم رفضه مع ذكر رقم السطر.'],['4. الكمية والتكلفة ما إلها أعمدة، لأنها بتنزل من فاتورة المشتريات.'],['5. المادة الموجودة (نفس الباركود أو الاسم) بتتحدّث بدل ما تتكرر.'],[''],['مثال على سطر: بدلة رسمية | 1001 | A | 45 | 3']]);
 for(let r=2;r<=500;r++)w1['F'+r]={t:'s',f:'IF(C'+r+'="","",IFERROR(VLOOKUP(UPPER(C'+r+'),$H$2:$I$100,2,FALSE),"كود غير صحيح"))',v:''};w1['!ref']='A1:I500';w1['!cols']=[{wch:32},{wch:18},{wch:20},{wch:12},{wch:12},{wch:24},{wch:3},{wch:16},{wch:26}];w2['!cols']=[{wch:80}];w3['!cols']=[{wch:14},{wch:26},{wch:14},{wch:26}];XLSX.utils.book_append_sheet(wb,w1,'المواد');XLSX.utils.book_append_sheet(wb,w3,'الأصناف');XLSX.utils.book_append_sheet(wb,w2,'تعليمات');
 const buf=XLSX.write(I18N.wb(wb),{bookType:'xlsx',type:'array'});try{const d=await claude.use('downloads');if(!d)return toast('الحفظ غير متاح هنا');await d.save({filename:'items-template.xlsx',data:new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})})}catch(x){toast('لم يتم الحفظ')}},
-logout:()=>{V.admOk=false;V.staff=null;V.pend=false;const m=$('#m');if(m)m.style.display='none';V.pt=false;V.li=false;V.lgm='';V.tab='home';V.unlocked=false;render(true)},
+logout:()=>{V.admOk=false;V.hist=[];V.staff=null;V.pend=false;const m=$('#m');if(m)m.style.display='none';V.pt=false;V.li=false;V.lgm='';V.tab='home';V.unlocked=false;render(true)},
 login:async()=>{const a=($('#lp')||{}).value||'';if(!D.meta.lp){const b=($('#lp2')||{}).value||'';if(a.length<4)return lgErr('كلمة المرور 4 أحرف على الأقل');if(a!==b)return lgErr('كلمتا المرور غير متطابقتين');put('meta','lp',{h:await pinHash(a)})}else if(!await pinOk(a,D.meta.lp.h)){lgErr('كلمة المرور خاطئة');const f=$('#lp');if(f){f.value='';f.focus()}return}
 V.li=true;V.tab='home';V.unlocked=false;render(true);if(!curShift())A.open()},
 invr:()=>{V.rg=true;V.idt=tdy();V.idt2=tdy();V.rq='';V.inv=null;V.ei=null;V.ec=null;V.sa=false;V.pv=null;V.tab='inv';render(true)},itoday:()=>{V.idt=tdy();V.idt2=tdy();V.rq='';render(true)},
@@ -810,7 +808,7 @@ const sh=D.shifts[old.sh];if(sh&&sh.close){const u=closeSum(old.sh,{});put('shif
 }finally{V.quiet=false}V.ei=null;V.ec=null;toast('تم حفظ التعديلات');render(true)},
 keys:()=>{const m=$('#m'),r=[['F1','عرض هذه القائمة'],['F2','إغلاق الفاتورة (شاشة البيع)'],['F3','الانتظار (شاشة البيع)'],['F4','البحث عن مادة'],['↑ ↓','التنقل بين النتائج أو مواد الفاتورة'],['Enter','اختيار النتيجة المظلّلة'],['Tab','تغيير سعر المادة المحددة بالفاتورة'],['Esc','إغلاق النافذة أو مسح البحث'],['1 – 5','اختيار نوع البيع عند إغلاق الفاتورة'],['Alt + 1…4','التنقل بين الشاشات']];
 m.innerHTML=`<div class=box><h3>اختصارات الكيبورد</h3>${r.map(([k,v])=>`<div class=kv><b dir=ltr>${k}</b><span>${v}</span></div>`).join('')}<div class=row><button class=pri id=no>إغلاق</button></div></div>`;m.style.display='flex';$('#no').onclick=()=>m.style.display='none';$('#no').focus()},
-lockinfo:()=>toast('الأقسام المحمية مقفلة — ادخل لأي قسم محمي بكلمة المرور'),lock:()=>{V.admOk=false;V.unlocked=false;if(LK.includes(V.tab))V.tab='home';V.inv=null;V.stm=null;render(true)},
+lockinfo:()=>toast('الأقسام المحمية مقفلة — ادخل لأي قسم محمي بكلمة المرور'),lock:()=>{V.admOk=false;V.unlocked=false;V.hist=[];if(LK.includes(V.tab))V.tab='home';V.inv=null;V.stm=null;render(true)},
 chpw:async()=>{const pw=D.meta.pw;if(pw&&pw.h&&!await pinVerify('الرمز الحالي للإعدادات والأقسام',pw))return;const n=await pinNew('رمز الإعدادات والأقسام الجديد');if(!n)return;if(D.meta.lp&&await pinOk(n,D.meta.lp.h))return toast('اختر رمزاً مختلفاً عن رمز دخول البرنامج');put('meta','pw',{h:await pinHash(n),n:4});toast('تم تغيير رمز الإعدادات والأقسام')},
 chlp:async()=>{const lp=D.meta.lp;if(lp&&lp.h&&!await pinVerify('رمز دخول البرنامج الحالي',lp))return;const n=await pinNew('رمز دخول البرنامج الجديد');if(!n)return;if(D.meta.pw&&await pinOk(n,D.meta.pw.h))return toast('اختر رمزاً مختلفاً عن رمز الإعدادات');put('meta','lp',{h:await pinHash(n),n:4});toast('تم تغيير رمز دخول البرنامج')},
 cat:d=>{V.cat=d.id;render(true)},
