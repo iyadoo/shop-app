@@ -83,6 +83,8 @@ document.addEventListener('keydown',ev=>{const t=ev.target;if(!t||V.tab!='ivf'||
 if(t.id=='ivq'){ev.preventDefault();ev.stopPropagation();const id=best(t.value);if(id)addItem(id);else{res(t.value);toast('اختار المادة من القائمة')}}
 else if(t.id=='ivno'){ev.preventDefault();ev.stopPropagation();const v=t.value.trim(),F=V.F;const hit=list(F.k).find(([,r])=>String(r.no)==v);if(!hit)return toast('ما في '+KN[F.k]+' بهالرقم');if(!okLeave())return;load(F.k,hit[0]);render(true)}},true);
 
+/* فتح الفواتير والمواد والعملاء من أزرار الإعدادات (المفاتيح اللي بتبلش بـ = بـ js-12) */
+A.ivbar=d=>{if(d&&d.id=='items'){V.nwon=false;V.ixc=null;V.ixo={};V.ixq=''}if(d.id=='items'||d.id=='cl'){if(V.tab=='ivf'&&!okLeave())return;return A.tab({id:d.id})}openF(d.id)};
 A.ivk=d=>openF(d.id);
 A.ivnav=d=>{const F=V.F;if(!F)return;const L=list(F.k);if(!L.length)return;let i=F.id?L.findIndex(x=>x[0]==F.id):L.length;
 i=d.id=='first'?0:d.id=='last'?L.length-1:d.id=='prev'?Math.max(0,i-1):Math.min(L.length-1,i+1);if(L[i][0]==F.id)return toast(d.id=='prev'||d.id=='first'?'هاي أول فاتورة':'هاي آخر فاتورة');if(!okLeave())return;load(F.k,L[i][0]);render(true)};
