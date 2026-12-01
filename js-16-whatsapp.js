@@ -30,16 +30,15 @@ function show(p,name){if(U().waoff)return;if(!ph(p))return;if(!el){el=document.c
 const noR=false;
 el.innerHTML=`<div class=wt><span class=wi>${WA}</span><span class=wn><b>عميل جديد: ${e(name||'بدون اسم')}</b><small>+${e(ph(p))}</small></span><button class=wx type=button title="إغلاق">✕</button></div>
 <div class=wb><a href="${link(p,name)}" target=_blank rel=noopener>${WA} إرسال ترحيب واتساب</a><button type=button class=wl>لاحقاً</button></div>${noR?'<div class=wwarn>⚠ ما في رابط تقييم جوجل — أضفه من الإعدادات ← الثيم وإعدادات الصفحة</div>':''}`;
-el.querySelector('.wx').onclick=hide;el.querySelector('.wl').onclick=hide;el.querySelector('a').onclick=ev=>{ev.preventDefault();openWA(p,name);try{const c=D.clients[p];if(c){const q=V.quiet;V.quiet=true;try{put0('clients',p,{...c,wa:Date.now()})}finally{V.quiet=q}}}catch(x){}setTimeout(hide,400)};
+el.querySelector('.wx').onclick=hide;el.querySelector('.wl').onclick=hide;el.querySelector('a').onclick=ev=>{ev.preventDefault();openWA(p,name);try{const c=D.clients[p];if(c){const q=V.quiet;V.quiet=true;try{putBase('clients',p,{...c,wa:Date.now()})}finally{V.quiet=q}}}catch(x){}setTimeout(hide,400)};
 setTimeout(()=>el.classList.add('on'),30);clearTimeout(tm);tm=setTimeout(hide,45000)}
 window.waWelcome=show;
 const isDesk=()=>!/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
 function openWA(p,n){const num=ph(p),t=encodeURIComponent(msg(n));if(isDesk()){if((U().wamode||'web')=='app'){const a=document.createElement('a');a.href='whatsapp://send?phone='+num+'&text='+t;document.body.appendChild(a);a.click();a.remove();return {}}const W=Math.min(520,screen.availWidth-40),H=Math.min(780,screen.availHeight-60),L=Math.max(0,screen.availWidth-W-30),T=Math.max(0,Math.round((screen.availHeight-H)/2));return window.open('https://web.whatsapp.com/send?phone='+num+'&text='+t,'grandwa','popup=yes,width='+W+',height='+H+',left='+L+',top='+T)}return window.open('https://wa.me/'+num+'?text='+t,'_blank')}
 window.openWA=openWA;
 {const s2=document.createElement('style');s2.textContent='.clx{display:inline-flex;gap:6px;margin-inline-start:10px;vertical-align:middle}.clx button{width:34px;height:34px;min-height:0!important;padding:0!important;border-radius:50%!important;border:0!important;box-shadow:none!important;background:rgba(118,118,128,.12)!important;font-size:15px;cursor:pointer;line-height:1}.clx .cldb{background:rgba(255,59,48,.12)!important}.clx .clw{background:rgba(37,211,102,.16)!important}';document.head.appendChild(s2)}
-function auto(id,p,n){if(U().waoff||!ph(p))return;let w=null;try{w=openWA(p,n)}catch(x){}if(w){try{const c=D.clients[id];if(c){const q=V.quiet;V.quiet=true;try{put0('clients',id,{...c,wa:Date.now()})}finally{V.quiet=q}}}catch(x){}setTimeout(()=>{try{toast('📲 انفتح واتساب برسالة الترحيب — اكبس إرسال')}catch(x){}},300)}else setTimeout(()=>show(p,n),700)}
-const put0=window.put;
-if(typeof put0=='function'&&!put0.__wa){const W=function(c,id,o){const isNew=c=='clients'&&!V.quiet&&o&&o.phone&&!(D.clients&&D.clients[id]);const r=put0.apply(this,arguments);if(isNew&&!V.ret)auto(id,o.phone,o.name);return r};W.__wa=1;window.put=W;try{put=W}catch(x){}}
+function auto(id,p,n){if(U().waoff||!ph(p))return;let w=null;try{w=openWA(p,n)}catch(x){}if(w){try{const c=D.clients[id];if(c){const q=V.quiet;V.quiet=true;try{putBase('clients',id,{...c,wa:Date.now()})}finally{V.quiet=q}}}catch(x){}setTimeout(()=>{try{toast('📲 انفتح واتساب برسالة الترحيب — اكبس إرسال')}catch(x){}},300)}else setTimeout(()=>show(p,n),700)}
+window.waWelcome=auto;/* بينادى من put */
 A.wasend=d=>{const c=D.clients&&D.clients[d.id];if(c){const w=openWA(c.phone||d.id,c.name);if(!w)show(c.phone||d.id,c.name)}};
 /* إعدادات الرسالة */
 const box=()=>{const u=U();return `<div class=wabx style="margin-top:14px"><label class=mut style="display:block">رسالة ترحيب واتساب للعملاء الجدد</label>

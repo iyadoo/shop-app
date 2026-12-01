@@ -40,11 +40,10 @@ admforgot:async()=>{const rec=D.meta.pw&&D.meta.pw.h?D.meta.pw:(D.meta.lp&&D.met
 });
 try{const k=T.findIndex(t=>t[0]=='set');if(k>=0&&!T[k].adm){const f=T[k][2];T[k][2]=()=>{if(!V.admOk){focus1();return loginPage()}return acctCard()+f()};T[k].adm=1}
 const i=LK.indexOf('set');if(i>=0)LK.splice(i,1);
-const ot=A.tab;A.tab=d=>{return ot(d)};
-for(const n of ['lock','logout']){const o=A[n];if(typeof o=='function')A[n]=(...x)=>{V.admOk=false;return o(...x)}}}catch(x){console.error('adm init',x)}
+}catch(x){console.error('adm init',x)}
 })();
 
 ;
 /* ===== كتلة 14 ===== */
 /* v178: منع التعليق بصفحة دخول الإعدادات */
-(function(){try{const R0=window.render;if(typeof R0!='function'||R0.__adm)return;const W=function(f){if(!f&&V.tab=='set'&&!V.admOk)return;return R0.apply(this,arguments)};W.__adm=1;window.render=W}catch(x){console.error('v178',x)}})();
+/* (مدموج بـ render بالملف js-04-core.js) */

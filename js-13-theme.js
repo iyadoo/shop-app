@@ -198,9 +198,9 @@ const clk=()=>{const d=new Date();return d.toLocaleTimeString('en-GB',{hour:'2-d
 const dte=()=>new Date().toLocaleDateString('ar-JO-u-nu-latn',{weekday:'long',day:'numeric',month:'long'});
 setInterval(()=>{const c=document.getElementById('x35clk');if(c)c.textContent=clk()},15000);
 let lastTab=null;
-try{const R0=window.render;if(typeof R0=='function'&&!R0.__x35){const W=function(){const r=R0.apply(this,arguments);try{if(document.documentElement.classList.contains('ui35')){const m=document.getElementById('main');if(m){
+window.ui35Head=function(){{if(document.documentElement.classList.contains('ui35')){const m=document.getElementById('main');if(m){
 if(lastTab!==V.tab){m.classList.remove('x35in');void m.offsetWidth;m.classList.add('x35in');setTimeout(()=>m.classList.remove('x35in'),700);lastTab=V.tab}
-if(V.tab!='home'&&V.tab!='pos'&&!m.querySelector(':scope>.x35h')){const h=document.createElement('div');h.className='x35h';h.innerHTML=`<div class=x35t><b>${e(ttl())}</b><small>${e(dte())}</small></div><span class=x35s></span><span class="x35c x35k">🕒 <span id=x35clk>${clk()}</span></span><span class=x35c><i class=x35d style="${navigator.onLine?'':'background:#ef4444;box-shadow:0 0 10px #ef4444'}"></i>${navigator.onLine?'متصل':'غير متصل'}</span>`;const g=m.querySelector(':scope>.gbk');if(g)h.prepend(g);m.prepend(h)}}}}catch(x){}return r};for(const k in R0)W[k]=R0[k];W.__x35=1;window.render=W}}catch(x){console.error('v202',x)}
+if(V.tab!='home'&&V.tab!='pos'&&!m.querySelector(':scope>.x35h')){const h=document.createElement('div');h.className='x35h';h.innerHTML=`<div class=x35t><b>${e(ttl())}</b><small>${e(dte())}</small></div><span class=x35s></span><span class="x35c x35k">🕒 <span id=x35clk>${clk()}</span></span><span class=x35c><i class=x35d style="${navigator.onLine?'':'background:#ef4444;box-shadow:0 0 10px #ef4444'}"></i>${navigator.onLine?'متصل':'غير متصل'}</span>`;const g=m.querySelector(':scope>.gbk');if(g)h.prepend(g);m.prepend(h)}}}}};/* بينادى من render */
 try{render(true)}catch(x){}
 })();
 
@@ -445,6 +445,6 @@ return `<div class=cofb style="margin-top:12px"><label class=mut style="display:
 </div><div class=cofp>${e(u.co||'GRAND')}</div><div class=btns style="margin-top:8px"><button data-a=cofrs>↺ رجوع للخط الأصلي</button></div></div>`};
 A.cofrs=()=>saveUI({cof:'',cos:0,cow:0,col:''});
 try{const P0=window.pageSet;if(typeof P0=='function'&&!P0.__cof){const P=function(){const h=P0.apply(this,arguments);const k=h.indexOf('placeholder="مثال: GRAND" autocomplete=off>');if(k<0)return h;const j=k+'placeholder="مثال: GRAND" autocomplete=off>'.length;return h.slice(0,j)+box()+h.slice(j)};P.__cof=1;window.pageSet=P;try{pageSet=P}catch(x){}}}catch(x){console.error('v208',x)}
-try{const R0=window.render;if(typeof R0=='function'&&!R0.__cof){const W=function(){try{apply()}catch(x){}return R0.apply(this,arguments)};for(const k in R0)W[k]=R0[k];W.__cof=1;window.render=W}}catch(x){}
+window.cofApply=apply;/* بينادى من render */
 apply();
 })();
