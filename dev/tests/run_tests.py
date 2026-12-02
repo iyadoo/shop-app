@@ -215,14 +215,12 @@ def t_prt_cart(pg):
       printInv=op;toast=ot;V.cart=[];return {empty,ok}}""")
     assert r == {'empty': [0, 1], 'ok': [2, 17.334, True, False]}, r
 
-@test('الطباعة اختيارية: بعد إتمام البيع بيسأل، "لا" و Esc ما بيطبعوا، "اطبع" بيطبع نفس الفاتورة')
-def t_ask_print(pg):
-    r = pg.evaluate("""()=>{V.li=true;V.tab='pos';render(true);const P=[];const op=printInv;printInv=o=>P.push(o.no);const m=$('#m'),vis=()=>m.style.display=='flex';const out=[];
-      A.add({id:'a'});A.commit({cash:15});out.push(vis(),!!$('#m #ok'));$('#no').click();out.push(vis(),P.length);
-      A.add({id:'a'});A.commit({cash:15});const no2=D.invs[V.last].no;$('#ok').click();out.push(vis(),P.join()==String(no2));
-      A.add({id:'a'});A.commit({cash:15});document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));out.push(vis(),P.length);
-      V.tab='home';A.add({id:'a'});A.commit({cash:15});out.push(vis());printInv=op;V.tab='pos';return out}""")
-    assert r == [True, True, False, 0, False, True, False, 1, False], r
+@test('الطباعة من فاتورة سابقة: زر "فاتورة سابقة" ثم طباعة بيطبع نفس الفاتورة، وما في أي سؤال بعد البيع')
+def t_prev_print(pg):
+    r = pg.evaluate("""()=>{V.li=true;V.tab='pos';render(true);const P=[];const op=printInv;printInv=o=>P.push(o.no);
+      A.add({id:'a'});A.commit({cash:15});const asked=$('#m').style.display=='flex';const no=D.invs[V.last].no;
+      A.pinv();A.prt();printInv=op;V.pe=null;V.cart=[];return [asked,P.join()==String(no),P.length]}""")
+    assert r == [False, True, 1], r
 
 def main():
     res = []
