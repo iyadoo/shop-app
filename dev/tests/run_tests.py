@@ -194,6 +194,15 @@ def t_modules(pg):
     assert r['src'] == mods, ('الترتيب مختلف', r['src'], mods)
     assert r['miss'] == [], r['miss']
 
+@test('حماية خلط النسخ: صفحة قديمة + قائمة ملفات جديدة = إعادة تحميل مرة وحدة بس')
+def t_modfix(pg):
+    mods = (HTML.parent / 'modules.txt').read_text(encoding='utf-8')
+    r = pg.evaluate("""async(mods)=>{let n=0;const rl=()=>{n++};sessionStorage.removeItem('modfix');const q0=__errLog.Q.length;
+      const a=await __modCheck(mods,rl);const b=await __modCheck(mods+'\\njs-99-new.js',rl);const c=await __modCheck(mods+'\\njs-99-new.js',rl);
+      const logged=__errLog.Q.slice(q0).map(o=>o.msg.split(':')[0]);__errLog.Q.length=q0;const d=await __modCheck(mods,rl);
+      const e=await __modCheck('<html>…</html>',rl);return [a,b,c,d,e,n,logged,sessionStorage.getItem('modfix')]}""", mods)
+    assert r == ['ok', 'reload', 'skip', 'ok', 'ok', 1, ['mixed files'], None], r
+
 def main():
     res = []
     with sync_playwright() as p:

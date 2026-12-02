@@ -33,4 +33,14 @@ window.LOCAL=true;window.claude={use:async n=>{
 if(n=='db')return{collection:c=>({doc:id=>({set:o=>call('PUT','/api/doc/'+c+'/'+encodeURIComponent(id),JSON.stringify(o)),delete:()=>call('DELETE','/api/doc/'+c+'/'+encodeURIComponent(id))}),onSnapshot:(ok,er)=>{ld().then(a=>{const m=a[c]||{};ok({docs:Object.keys(m).map(id=>({id,data:()=>m[id]}))})}).catch(()=>er&&er())}})};
 if(n=='downloads')return{save:async o=>{try{const r=await call('POST','/api/save?name='+encodeURIComponent(o.filename),o.data),pth=await r.text();if(window.toast)toast('تم الحفظ: '+pth)}catch(x){const u=URL.createObjectURL(o.data instanceof Blob?o.data:new Blob([o.data])),a=document.createElement('a');a.href=u;a.download=o.filename;document.body.appendChild(a);a.click();a.remove();if(window.toast)toast('تم تنزيل الملف في مجلد التنزيلات')}}};
 return null}};
-const ping=()=>fetch('/api/ping').catch(()=>{});ping();setInterval(ping,10000)})()}
+const ping=()=>fetch('/api/ping').catch(()=>{});ping();setInterval(ping,10000)})()};
+/* v242: حماية من خلط النسخ بعد تقسيم الملفات. إذا الصفحة (sales.html) طلعت قديمة من الكاش وقائمة الملفات (modules.txt) طلعت جديدة من النت،
+   بتكون الصفحة ناقصها ملفات. بنجيب sales.html جديدة (بتنحفظ بالكاش) وبنعيد التحميل مرة وحدة. إذا ضل الفرق بعدها بينسجّل بـ _errors */
+(function(){const js=a=>a.filter(f=>/^js-[\w-]+\.js$/.test(f));
+window.__modCheck=async(txt,reload)=>{const want=js(String(txt||'').split('\n').map(s=>s.trim())),have=js([...document.scripts].map(s=>s.getAttribute('src')||''));
+if(!want.length||want.join()==have.join()){try{sessionStorage.removeItem('modfix')}catch(x){}return 'ok'}
+let again=true;try{again=!!sessionStorage.getItem('modfix');if(!again)sessionStorage.setItem('modfix','1')}catch(x){}
+if(again){try{window.__errLog&&__errLog.rec('mixed files: page='+have.length+' modules='+want.length,'modules.txt',0,0,'')}catch(x){}return 'skip'}
+try{await fetch('sales.html',{cache:'no-store'})}catch(x){}(reload||(()=>location.reload()))();return 'reload'};
+if(location.protocol=='file:')return;
+document.addEventListener('DOMContentLoaded',()=>fetch('modules.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>t&&__modCheck(t)).catch(()=>{}))})();

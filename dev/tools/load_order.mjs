@@ -95,7 +95,7 @@ function load(dir) {
   // المداخل: كل جملة بأعلى الملف (وكل خاصية من A لحالها، لأنها ممكن تنتقل بـ Object.assign(A,{…}))
   const E = new Map();
   const put = (key, names, fi, si, where) => {
-    if (E.has(key)) key += '·' + E.size;
+    if (E.has(key)) { let k = 2; while (E.has(key + '·' + k)) k++; key += '·' + k; }
     const m = {}; for (const n of [...names].sort()) { const s = state(n, fi, si); if (s) m[n] = s; }
     E.set(key, { m, where });
   };
@@ -107,6 +107,7 @@ function load(dir) {
   };
   for (const p of P) p.ast.body.forEach((st, si) => {
     const where = p.f + ':' + (p.src.slice(0, st.start).split('\n').length);
+    if (st.type === 'EmptyStatement') return;
     if (st.type === 'FunctionDeclaration') return put('function ' + st.id.name + '#' + h(p.txt(st.start, st.end)), [], p.fi, si, where);
     const obj = objOf(st);
     if (obj) {
