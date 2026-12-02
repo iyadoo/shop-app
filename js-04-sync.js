@@ -4,7 +4,10 @@
    ════════════════════════════════════════════════════════════ */
 
 /* ── السحابة Supabase: المزامنة، الطابور، النسخ والاسترجاع ── */
-const SBL = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js';
+const SBL = [
+  'lib/supabase.min.js',
+  'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js'
+];
 const sbCfg = () => {
   try {
     const c = JSON.parse(localStorage.getItem('sbcfg') || 'null');
@@ -16,14 +19,12 @@ const sbCfg = () => {
 const sbLib = () =>
   window.supabase && window.supabase.createClient
     ? Promise.resolve()
-    : new Promise((ok, no) => {
-        const x = document.createElement('script');
-        x.src = SBL;
-        x.integrity = 'sha384-GFr3yTh5lJznCbZfpTtXnwboFsxqtTQoeTZCRHhE0579KrRmlCzen5AA8ohaB5ug';
-        x.crossOrigin = 'anonymous';
-        x.onload = () => (window.supabase ? ok() : no(new Error('lib')));
-        x.onerror = () => no(new Error('تعذر تحميل مكتبة Supabase (تحقق من الإنترنت)'));
-        document.head.appendChild(x);
+    : libLoad(
+        SBL,
+        'sha384-GFr3yTh5lJznCbZfpTtXnwboFsxqtTQoeTZCRHhE0579KrRmlCzen5AA8ohaB5ug',
+        () => window.supabase && window.supabase.createClient
+      ).catch(() => {
+        throw new Error('تعذر تحميل مكتبة Supabase (تحقق من الإنترنت)');
       });
 async function sbClient(c) {
   await sbLib();

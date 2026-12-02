@@ -1,5 +1,6 @@
 # فحص تلقائي مع كل رفع: فاحص الكود + الاختبارات. إذا فشل إشي، الموقع ما بيتحدّث.
 # (بيشتغل على بيانات وهمية بس — بيانات المحل الحقيقية ما بتنحط على GitHub)
+# النسخ مثبّتة (Ubuntu 24.04، Playwright 1.65.3، eslint 10، acorn 8) عشان تحديث خارجي ما يكسر الفحص لحاله
 # main    → البرنامج الحقيقي:   https://iyadoo.github.io/shop-app/
 # staging → نسخة التجربة:       https://iyadoo.github.io/shop-app/staging/  (بيانات وهمية، معزولة عن السحابة)
 name: فحص ونشر
@@ -18,40 +19,40 @@ concurrency:
   cancel-in-progress: false
 jobs:
   check:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v6
         with: { node-version: 22 }
       - name: تحقق إنه كل ملف بينقرأ
         run: for f in js-*.js sw.js; do node --check "$f"; done
       - name: فاحص الكود
-        run: npm i --no-save --no-package-lock eslint@10 acorn && node dev/lint.mjs
+        run: npm i --no-save --no-package-lock eslint@10 acorn@8 && node dev/lint.mjs
       - name: ترتيب تحميل الملفات
         run: node dev/tools/load_order.mjs .
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v6
         with: { python-version: '3.12' }
       - name: تجهيز المتصفح للاختبارات
-        run: pip install playwright && python -m playwright install --with-deps chromium
+        run: pip install playwright==1.65.3 && python -m playwright install --with-deps chromium
       - name: الاختبارات
         run: python dev/tests/run_tests.py sales.html
   # GitHub بيسمح بس لفرع main ينشر الموقع، فلما يتغيّر staging بنطلب من main يعيد النشر (وهو بيجيب آخر staging معه)
   publish-staging:
     needs: check
     if: github.event_name == 'push' && github.ref == 'refs/heads/staging'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - run: gh workflow run check-and-deploy.yml --repo "${{ github.repository }}" --ref main
         env: { GH_TOKEN: '${{ github.token }}' }
   deploy:
     needs: check
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     environment:
       name: github-pages
       url: ${{ steps.dep.outputs.page_url }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with: { ref: main, path: site }
       - name: نسخة التجربة تحت /staging/
         run: |
@@ -61,8 +62,8 @@ jobs:
             mkdir -p site/staging && cp -r site/*.* site/dev site/staging/ 2>/dev/null || true
           fi
           rm -rf site/.git site/staging/.git site/.github site/staging/.github
-      - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
         with: { path: site }
       - id: dep
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5

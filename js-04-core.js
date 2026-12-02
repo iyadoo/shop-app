@@ -77,6 +77,28 @@ function saveLS() {
     localStorage.setItem('shopdata', JSON.stringify(D));
   } catch (x) {}
 }
+/* v248: تحميل مكتبة خارجية: من مجلد lib/ جوّا البرنامج أول، وإذا ما زبط من الرابط اللي بعده (jsdelivr).
+   نفس البصمة (integrity) بكل الروابط، فما بينحمّل إلا الملف الأصلي بالضبط */
+function libLoad(srcs, sri, ready) {
+  return new Promise((ok, no) => {
+    const go = i => {
+      if (i >= srcs.length) return no(new Error('lib'));
+      const x = document.createElement('script');
+      x.src = srcs[i];
+      if (sri) {
+        x.integrity = sri;
+        x.crossOrigin = 'anonymous';
+      }
+      x.onload = () => (ready() ? ok() : go(i + 1));
+      x.onerror = () => {
+        x.remove();
+        go(i + 1);
+      };
+      document.head.appendChild(x);
+    };
+    go(0);
+  });
+}
 function toast(t) {
   const x = $('#t');
   x.textContent = t;
@@ -2794,17 +2816,13 @@ const dt = t => new Date(t).toLocaleDateString('en-GB');
 const scLoadZX = () =>
   window.ZXing
     ? Promise.resolve()
-    : new Promise((ok, no) => {
-        const x = document.createElement('script');
-        x.src = window.LOCAL ? '/zxing.js' : 'https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js';
-        if (!window.LOCAL) {
-          x.integrity = 'sha384-BzBxP10ZE72aitqj5UMmUsbKFliP/DZqA8Wq+BNNhlIJDGoEd1tpkMYXOg9+n6sB';
-          x.crossOrigin = 'anonymous';
-        }
-        x.onload = () => (window.ZXing ? ok() : no());
-        x.onerror = no;
-        document.head.appendChild(x);
-      });
+    : window.LOCAL
+      ? libLoad(['/zxing.js'], null, () => window.ZXing)
+      : libLoad(
+          ['lib/zxing.min.js', 'https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js'],
+          'sha384-BzBxP10ZE72aitqj5UMmUsbKFliP/DZqA8Wq+BNNhlIJDGoEd1tpkMYXOg9+n6sB',
+          () => window.ZXing
+        );
 function zxDec(cv) {
   const Z = window.ZXing;
   if (!Z) return null;

@@ -1,6 +1,6 @@
 /* POS BY IYAD — يخلي البرنامج يفتح حتى لو النت مقطوع.
    ملفات البرنامج: من الإنترنت أولاً (عشان التحديثات)، وإذا ما في نت من النسخة المحفوظة.
-   المكتبات والخطوط: من النسخة المحفوظة أولاً.
+   المكتبات (lib/) جزء من ملفات البرنامج، ومكتبة Supabase بتنحفظ من أول مرة. الخطوط: من النسخة المحفوظة أولاً.
    طلبات Supabase وFirebase ما بنلمسها أبداً. */
 const CACHE = 'posiyad-v2';
 const LIBS = /^https:\/\/(cdn\.jsdelivr\.net|fonts\.googleapis\.com|fonts\.gstatic\.com)\//;
@@ -8,7 +8,7 @@ const LIBS = /^https:\/\/(cdn\.jsdelivr\.net|fonts\.googleapis\.com|fonts\.gstat
 self.addEventListener('install', e => {
   e.waitUntil(fetch('./modules.txt', { cache: 'no-store' }).then(r => r.ok ? r.text() : 'sales.html')
     .catch(() => 'sales.html')
-    .then(t => caches.open(CACHE).then(c => c.addAll(['./manifest.webmanifest', './icon-192.png', './icon-512.png', ...t.split('\n').filter(Boolean).map(f => './' + f.trim())])))
+    .then(t => caches.open(CACHE).then(c => c.addAll(['./manifest.webmanifest', './icon-192.png', './icon-512.png', './lib/supabase.min.js', ...t.split('\n').filter(Boolean).map(f => './' + f.trim())])))
     .then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', e => {

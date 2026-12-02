@@ -222,6 +222,48 @@ def t_prev_print(pg):
       A.pinv();A.prt();printInv=op;V.pe=null;V.cart=[];return [asked,P.join()==String(no),P.length]}""")
     assert r == [False, True, 1], r
 
+@test('المكتبات من lib/ جوّا البرنامج، وإذا الملف ناقص أو متلاعب فيه بيرجع للإنترنت بنفس البصمة')
+def t_libs(pg):
+    import threading, functools, http.server
+    H = functools.partial(http.server.SimpleHTTPRequestHandler, directory=str(HTML.parent))
+    class Q(H.func):
+        def log_message(self, *a): pass
+    srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Q, directory=str(HTML.parent)))
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    base = f'http://localhost:{srv.server_address[1]}/'  # مش 127.0.0.1: هاد عنوان نسخة الوندز المحلية (LOCAL)
+    SB = (HTML.parent / 'lib' / 'supabase.min.js').read_bytes()
+    out = {}
+    try:
+        for mode in ('local', 'missing', 'tampered'):
+            c2 = pg.context.browser.new_context(service_workers='block'); p2 = c2.new_page(); seen = []  # بدون service worker: كل طلب بيوصل للـ route
+            def mk(mode, seen):  # (Playwright بيبعت وسيط ثاني للدالة إذا إلها وسيطين، فبنستعمل دالة بترجّع دالة)
+             def route(r):
+                 u = r.request.url
+                 if 'cdn.jsdelivr.net' in u and 'supabase' in u: seen.append('cdn'); return r.fulfill(status=200, body=SB, headers={'content-type': 'application/javascript', 'access-control-allow-origin': '*'})
+                 if u.endswith('lib/supabase.min.js'):
+                     seen.append('lib')
+                     if mode == 'missing': return r.fulfill(status=404, body='')
+                     if mode == 'tampered': return r.fulfill(status=200, body=SB + b'\n;window.__hacked=1', headers={'content-type': 'application/javascript'})
+                 if u.startswith(base) or u.startswith('file:'): return r.continue_()
+                 return r.abort()
+             return route
+            p2.route('**/*', mk(mode, seen))
+            p2.goto(base + 'sales.html'); p2.wait_for_timeout(2000)
+            r = p2.evaluate("""async()=>{try{await sbLib();return [typeof supabase.createClient, !!window.__hacked]}catch(e){return ['ERR '+e.message]}}""")
+            out[mode] = [r, seen[:]]
+            c2.close()
+        c3 = pg.context.browser.new_context(service_workers='block'); p3 = c3.new_page()
+        p3.route('**/*', lambda r: r.continue_() if r.request.url.startswith(base) else r.abort())
+        p3.goto(base + 'sales.html'); p3.wait_for_timeout(1500)
+        out['zxing'] = p3.evaluate("async()=>{await scLoadZX();return typeof ZXing.BrowserMultiFormatReader+'|'+typeof ZXing.MultiFormatReader}")
+        c3.close()
+    finally:
+        srv.shutdown()
+    assert out['local'] == [['function', False], ['lib']], out
+    assert out['missing'] == [['function', False], ['lib', 'cdn']], out
+    assert out['tampered'] == [['function', False], ['lib', 'cdn']], out
+    assert out['zxing'].startswith('function') or out['zxing'].endswith('function'), out
+
 def main():
     res = []
     with sync_playwright() as p:
