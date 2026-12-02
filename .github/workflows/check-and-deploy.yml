@@ -27,6 +27,8 @@ jobs:
         run: for f in js-*.js sw.js; do node --check "$f"; done
       - name: فاحص الكود
         run: npm i --no-save --no-package-lock eslint@10 acorn && node dev/lint.mjs
+      - name: ترتيب تحميل الملفات
+        run: node dev/tools/load_order.mjs .
       - uses: actions/setup-python@v5
         with: { python-version: '3.12' }
       - name: تجهيز المتصفح للاختبارات

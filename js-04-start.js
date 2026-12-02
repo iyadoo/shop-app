@@ -1,0 +1,286 @@
+/* ════════════════════════════════════════════════════════════
+   js-04-start.js — تشغيل البرنامج
+   جدول الشاشات T، أحداث الصفحة (كبس، كتابة، لوحة المفاتيح)، وأول رسم.
+   لازم ينحمّل بعد ملفات الشاشات، لأنه بيأشر عليهم وبيرسم أول شاشة.
+   ════════════════════════════════════════════════════════════ */
+
+/* ── جدول الشاشات T (كل تبويب والدالة اللي بترسمه) ── */
+const T = [
+  ['home', 'الرئيسية', home],
+  ['pos', 'بيع', pos],
+  ['inv', 'الفواتير', invs],
+  ['box', 'الصندوق', box],
+  ['items', 'المواد', items],
+  ['stock', 'جرد المواد', stock],
+  ['buy', 'فاتورة مشتريات', buy],
+  ['rep', 'التقارير', rep],
+  ['debt', 'الديون', debt],
+  ['cl', 'العملاء', cl],
+  ['imp', 'استيراد البيانات', imp],
+  ['acc', 'المحاسبة', acc],
+  ['arv', 'الأرشيف', arv],
+  ['set', 'الإعدادات', settings]
+];
+
+/* ── أحداث الصفحة (كبس، كتابة، لوحة المفاتيح) وأول رسم ── */
+document.addEventListener('click', ev => {
+  const b = ev.target.closest('[data-a]');
+  if (b && A[b.dataset.a]) A[b.dataset.a](b.dataset);
+});
+document.addEventListener('input', ev => {
+  const t = ev.target;
+  if (t.id == 'q') {
+    V.q = t.value;
+    const qq = t.value.trim().toLowerCase();
+    V.si = (R => {
+      let k = R.findIndex(x => String(x[1].code || '').toLowerCase() == qq);
+      if (k < 0) k = R.findIndex(x => String(x[1].tag || '') == qq);
+      return Math.max(0, k);
+    })(spRes(qq));
+    sp();
+  } else if (t.id == 'cu') V.cust = t.value.trim();
+  else if (t.id == 'rq') {
+    V.rq = t.value;
+    $('#rl').innerHTML = invList();
+  } else if (t.id == 'sq') {
+    V.sqq = t.value;
+    $('#sl').innerHTML = sRows();
+  } else if (t.id == 'pd') V.pd = t.value;
+  else if (t.id == 'ps') V.ps = t.value;
+  else if (t.id == 'pq') {
+    V.pq = t.value;
+    $('#pg').innerHTML = pGrid();
+  } else if (t.id == 'plq') {
+    V.plq = t.value;
+    $('#pll').innerHTML = pList();
+  } else if (t.id == 'mq') {
+    V.mq = t.value;
+    $('#ml').innerHTML = mvList();
+  } else if (t.id == 'iq') {
+    V.iq = t.value;
+    $('#il').innerHTML = itemsList();
+  } else if (t.id == 'af' || t.id == 'at') {
+    V[t.id] = t.value;
+    $('#acr').innerHTML = accBody();
+  } else if (t.id == 'cq') {
+    V.cq = t.value;
+    $('#cll').innerHTML = clList();
+  } else if (t.id == 'dq') {
+    V.dq = t.value;
+    $('#dl').innerHTML = debtList();
+  } else if (t.id == 'idt' || t.id == 'idt2') {
+    V[t.id] = t.value;
+    $('#rl').innerHTML = invList();
+  } else if (t.id == 'ed') V.ec.d = t.value;
+  else if (t.id == 'et') V.ec.t = t.value;
+  else if (t.id == 'eq') {
+    V.eq = t.value;
+    $('#er').innerHTML = eRes();
+  } else if (t.id == 'rf' || t.id == 'rt') {
+    V[t.id] = t.value;
+    [
+      ['#rr', repRes],
+      ['#mr', mvRes],
+      ['#dr', dayRes]
+    ].forEach(([q, fn]) => {
+      const x = $(q);
+      if (x) x.innerHTML = fn();
+    });
+  }
+});
+document.addEventListener('keydown', ev => {
+  if ((ev.target.id == 'lp' || ev.target.id == 'lp2') && ev.key == 'Enter') {
+    ev.preventDefault();
+    A.login();
+    return;
+  }
+  if (window.__kp) {
+    window.__kp(ev);
+    return;
+  }
+  if (!V.li) return;
+  if (V.pt) {
+    const b = [...document.querySelectorAll('#m [data-pt]')];
+    if (ev.key >= '1' && ev.key <= '5') {
+      ev.preventDefault();
+      const x = b[+ev.key - 1];
+      if (x) x.click();
+      return;
+    }
+    if (ev.key == 'Enter') {
+      ev.preventDefault();
+      const p = $('#pok');
+      if (p) p.click();
+      return;
+    }
+    if (ev.key == 'Escape') {
+      ev.preventDefault();
+      $('#no').click();
+      return;
+    }
+    if (ev.key == 'ArrowDown' || ev.key == 'ArrowUp') {
+      ev.preventDefault();
+      const i = b.indexOf(document.activeElement),
+        n = ev.key == 'ArrowDown' ? (i + 1) % b.length : (i - 1 + b.length) % b.length;
+      b[n].click();
+    }
+    return;
+  }
+  const mo0 = $('#m').style.display == 'flex';
+  if (ev.key == 'Escape' && mo0) {
+    const n = $('#no');
+    if (n) n.click();
+    else $('#m').style.display = 'none';
+    return;
+  }
+  if (mo0) return;
+  if (ev.key == 'F1') {
+    ev.preventDefault();
+    A.keys();
+    return;
+  }
+  if (ev.altKey && ev.key == 'ArrowLeft' && !document.querySelector('#pp.show,#pp[style*=flex]')) {
+    ev.preventDefault();
+    goBack();
+    return;
+  }
+  if (ev.altKey && /^Digit[1-4]$/.test(ev.code)) {
+    ev.preventDefault();
+    A.tab({ id: NAV[+ev.code.slice(5) - 1] });
+    return;
+  }
+  if (V.tab == 'pos' && (ev.key == 'F2' || ev.key == 'F3')) {
+    ev.preventDefault();
+    if (ev.key == 'F2') A.save();
+    else A.wait();
+    return;
+  }
+  if (ev.key == 'F4') {
+    ev.preventDefault();
+    V.tab = 'pos';
+    V.pv = null;
+    V.inv = null;
+    V.stm = null;
+    V.sa = true;
+    V.si = 0;
+    render(true);
+    const f = $('#q');
+    if (f) {
+      f.focus();
+      f.select();
+    }
+    return;
+  }
+  const nv = ev.target.dataset && ev.target.dataset.nav;
+  if (nv) {
+    const rows = [...document.querySelectorAll('[data-nr="' + nv + '"]')],
+      kk = ev.key;
+    let i = rows.findIndex(r => r.classList.contains('act'));
+    if (kk == 'ArrowDown' || kk == 'ArrowUp') {
+      if (!rows.length) return;
+      ev.preventDefault();
+      i = kk == 'ArrowDown' ? Math.min(i + 1, rows.length - 1) : Math.max(i - 1, 0);
+      rows.forEach((r, j) => r.classList.toggle('act', j == i));
+      rows[i].scrollIntoView({ block: 'nearest' });
+      return;
+    }
+    if (kk == 'Enter') {
+      ev.preventDefault();
+      if (rows[i]) rows[i].click();
+      return;
+    }
+    if (kk == 'Escape') {
+      ev.target.value = '';
+      ev.target.dispatchEvent(new Event('input', { bubbles: true }));
+      return;
+    }
+    return;
+  }
+  const k = ev.key,
+    inq = ev.target.id == 'q',
+    on = () => V.q.trim() || V.sa,
+    mo = $('#m').style.display == 'flex',
+    fld = /^(INPUT|TEXTAREA|SELECT)$/.test(ev.target.tagName);
+  if (mo || V.tab != 'pos' || (fld && !inq)) return;
+  if (inq && k == 'Escape') {
+    V.q = '';
+    V.sa = false;
+    ev.target.value = '';
+    sp();
+    return;
+  }
+  if (inq && on()) {
+    if (k == 'ArrowDown' || k == 'ArrowUp') {
+      const n = spRes(V.q.trim()).length;
+      if (!n) return;
+      ev.preventDefault();
+      V.si = k == 'ArrowDown' ? Math.min((V.si || 0) + 1, n - 1) : Math.max((V.si || 0) - 1, 0);
+      sp();
+      return;
+    }
+    if (k == 'Enter') {
+      ev.preventDefault();
+      const r = spRes(V.q.trim());
+      if (!r.length) return toast('لا توجد مادة مطابقة');
+      const x = r[Math.min(V.si || 0, r.length - 1)];
+      V.q = '';
+      V.sa = false;
+      V.si = 0;
+      A.add({ id: x[0] });
+      const f = $('#q');
+      if (f) f.focus();
+    }
+    return;
+  }
+  if (k == 'ArrowDown' || k == 'ArrowUp') {
+    if (!V.cart.length) return;
+    ev.preventDefault();
+    V.sel = k == 'ArrowDown' ? Math.min(V.sel + 1, V.cart.length - 1) : Math.max(V.sel - 1, 0);
+    document.querySelectorAll('#main tr[data-a=pr]').forEach((r, i) => r.classList.toggle('sel', i == V.sel));
+    const r = document.querySelector('#main tr.sel');
+    if (r) r.scrollIntoView({ block: 'nearest' });
+    return;
+  }
+  if (k == 'Tab' && !ev.shiftKey && V.cart[V.sel]) {
+    ev.preventDefault();
+    A.chg();
+  }
+});
+document.addEventListener('mousemove', ev => {
+  if (ev.clientX === V.mx && ev.clientY === V.my) return;
+  V.mx = ev.clientX;
+  V.my = ev.clientY;
+  const nr = ev.target.closest && ev.target.closest('[data-nr]');
+  if (nr && !nr.classList.contains('act')) {
+    document.querySelectorAll('[data-nr="' + nr.dataset.nr + '"].act').forEach(x => x.classList.remove('act'));
+    nr.classList.add('act');
+  }
+  const r = ev.target.closest && ev.target.closest('#pt .irow[data-n]');
+  if (!r) return;
+  const n = +r.dataset.n;
+  if (V.si === n) return;
+  V.si = n;
+  document.querySelectorAll('#pt .irow[data-n]').forEach(x => x.classList.toggle('act', x === r));
+});
+document.addEventListener('input', ev => {
+  if (ev.target.id == 'isz') document.documentElement.style.setProperty('--is', ev.target.value);
+});
+document.addEventListener('change', ev => {
+  const t = ev.target;
+  if (t.id == 'isz') saveUI({ is: +t.value });
+  if (t.id == 'co') saveUI({ co: t.value.trim() });
+  else if (t.id == 'cc') saveUI({ pri: t.value });
+});
+document.addEventListener(
+  'toggle',
+  ev => {
+    const d = ev.target;
+    if (d.dataset && d.dataset.k && !(V.iq || '').trim()) {
+      (V.op = V.op || {})[d.dataset.k] = d.open;
+    }
+  },
+  true
+);
+document.addEventListener('focusout', () => setTimeout(() => render(), 80));
+new MutationObserver(navSync).observe(document.body, { childList: true, subtree: true });
+render(true);

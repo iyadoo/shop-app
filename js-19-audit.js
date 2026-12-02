@@ -5,7 +5,7 @@ const uid2=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 const who=()=>V.staff?V.staff.name:'';
 /* ١) سجل تدقيق دائم على Supabase (مجموعة _audit، ما بتنمسح ولا بتنقص) */
 let lastA='',lastT=0;window.auditLog=(type,o)=>{try{if(!db)return;const key=type+'|'+(o&&o.ref);if(key===lastA&&Date.now()-lastT<2000)return;lastA=key;lastT=Date.now();db.collection('_audit').doc(uid2()).set({at:Date.now(),by:who(),type,...o})}catch(x){console.warn('audit',x)}};
-/* put و del مدموجين بـ js-04-core.js (auditPut) */
+/* put و del مدموجين بـ js-04-save.js (auditPut) */
 const TY={inv_void:'إلغاء فاتورة',inv_delete:'حذف فاتورة',inv_edit:'تعديل فاتورة',pur_edit:'تعديل مشتريات',pur_delete:'حذف مشتريات',item_edit:'تعديل مادة',delete_items:'حذف مادة',delete_invs:'حذف فاتورة',delete_purchases:'حذف مشتريات',delete_expenses:'حذف مصروف',shift_reclose:'إعادة إغلاق صندوق'};
 const desc=x=>{if(x.type=='item_edit')return e(x.name||'')+': '+Object.entries(x.ch||{}).map(([k,v])=>({price:'السعر',cost:'التكلفة',name:'الاسم',code:'الكود'}[k]||k)+' '+e(String(v[0]??''))+' ← '+e(String(v[1]??''))).join('، ');
  const b=x.before||{};if(x.type=='inv_edit')return 'فاتورة #'+e(String(x.no||''))+': '+M(b.total||0)+' ← '+M((x.after||{}).total||0);
@@ -24,7 +24,7 @@ A.bkverify=()=>{const f=document.createElement('input');f.type='file';f.accept='
 /* ٣) منع البيع تحت الصفر (بموافقة المدير) — مطفي افتراضياً */
 const negOn=()=>!!(D.meta.neg&&D.meta.neg.on);
 A.negtog=()=>{const on=!negOn();const go=()=>{put('meta','neg',{on,at:Date.now(),by:who()});auditLog('setting',{ref:'neg',on});toast(on?'تم تفعيل منع البيع تحت الصفر':'تم إيقاف منع البيع تحت الصفر');render(true)};if(D.meta.pw&&D.meta.pw.h)pinVerify('رمز المدير',D.meta.pw).then(ok=>{if(ok)go()});else go()};
-/* الحماية مدموجة بـ A.add/addq/inc بـ js-04-core.js (negGate) */
+/* الحماية مدموجة بـ A.add/addq/inc بـ js-04-pos.js (negGate) */
 /* ٤) الكرت بشاشة الصندوق */
 try{const k=T.findIndex(t=>t[0]=='box');if(k>=0&&!T[k].v228){const f=T[k][2];T[k][2]=function(){return f.apply(this,arguments)+`<div class=card><h3>السجل والحماية</h3>
 <div class=btns><button data-a=audopen>📜 سجل التعديلات والإلغاءات</button><button data-a=bkverify>🔎 فحص ملف نسخة احتياطية</button></div>

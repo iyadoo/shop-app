@@ -4,6 +4,10 @@ js-01-boot.js
 js-02-i18n.js
 js-03-xlsx.js
 js-04-core.js
+js-04-save.js
+js-04-pos.js
+js-04-start.js
+js-04-sync.js
 js-05-input.js
 js-06-stocktake.js
 js-07-labels.js

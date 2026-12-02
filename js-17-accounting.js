@@ -17,7 +17,7 @@ put('invs',id,{...i,void:1,vt:Date.now(),vby:V.staff?V.staff.name:'',vo:{lines:i
 if(V.pe==id){V.pe=null;V.cart=[]}toast('تم إلغاء '+kind+' رقم '+i.no);if(after)after();else render(true)})}
 window.voidInv=voidInv;
 A.ivdelf=()=>{const F=V.F;if(!F||!F.id||F.k=='pur')return;if(typeof can=='function'&&!can('edit'))return noPerm();const id=F.id;voidInv(id,()=>{try{ivOpen(F.k,id)}catch(x){render(true)}})};
-/* ٣ و٤ و٥: مدموجين بالأصل (A.invdel/iedit/psave/add/addq/inc بـ js-04-core.js، A.ivsave بـ js-11، و put) */
+/* ٣ و٤ و٥: مدموجين بالأصل (A.invdel/iedit/psave بـ js-04-core.js، A.add/addq/inc بـ js-04-pos.js، A.ivsave بـ js-11، و put بـ js-04-save.js) */
 /* ٦) شكل الفاتورة الملغاة + إخفاء الديون */
 const css=`.vban{margin:0 0 10px;padding:10px 14px;border-radius:14px;background:rgba(255,59,48,.1);color:#d70015;font-weight:600}`;
 const st=document.createElement('style');st.textContent=css;document.head.appendChild(st);

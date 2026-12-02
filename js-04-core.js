@@ -1,43 +1,37 @@
 /* ════════════════════════════════════════════════════════════
    js-04-core.js — قلب البرنامج. الأقسام بالترتيب:
    ١. الأساسيات: أدوات صغيرة، البيانات D، الحالة V، التخزين المحلي، الرسائل
-   ٢. حماية البيع: تنبيهات المخزون، متوسط التكلفة، تقريب المبالغ، سجل التدقيق، منع البيع تحت الصفر
-   ٣. الحفظ: put و del (كل تعديل على البيانات بيمر من هون)
-   ٤. حسابات الصندوق والفواتير (الوردية، الترقيم، المجاميع)
-   ٥. شاشة البيع (pos)
-   ٦. شاشة الفواتير: القائمة، التعديل، الأرشيف
-   ٧. شاشة الصندوق
-   ٨. شاشة المواد والمخزون
-   ٩. التقارير وحركة المادة
-   ١٠. المحاسبة
-   ١١. استيراد البيانات من Excel والحركة اليومية
-   ١٢. العملاء والديون
-   ١٣. التبويبات، الوضع (pos/admin)، المظهر والأيقونات
-   ١٤. الصفحة الرئيسية: الطقس والساعة
-   ١٥. الإعدادات
-   ١٦. لوحة المؤشرات
-   ١٧. الجرد بالأمر (ذكاء اصطناعي)
-   ١٨. العملة
-   ١٩. الإعداد الأول والتحديثات
-   ٢٠. فتح الصندوق الإجباري، أيقونات التنقل، زر الرجوع
-   ٢١. الرسم: render
-   ٢٢. الطباعة والباركود
-   ٢٣. النسخ الاحتياطي على الكمبيوتر
-   ٢٤. إتمام البيع وحفظ الفاتورة
-   ٢٥. نموذج المادة: الأكواد والبطاقات
-   ٢٦. الفواتير المعلّقة والبحث بشاشة البيع
-   ٢٧. المشتريات
-   ٢٨. استيراد المواد من Excel
-   ٢٩. قارئ الباركود بالكاميرا
-   ٣٠. التركيز على خانة البحث
-   ٣١. الموظفين والصلاحيات
-   ٣٢. تسجيل الدخول ولوحة الأرقام والرموز
-   ٣٣. إغلاق الصندوق
-   ٣٤. قفل التعديل على الفواتير القديمة
-   ٣٥. تشفير الرموز وقفل الشاشات
-   ٣٦. الأوامر A (كل زر data-a=... إله أمر هون)
-   ٣٧. أحداث الصفحة (كبس، كتابة، لوحة المفاتيح) وأول رسم
-   ٣٨. السحابة Supabase: المزامنة، الطابور، النسخ والاسترجاع
+   ٢. الصندوق المسكّر ومتوسط التكلفة المرجّح
+   ٣. حسابات الصندوق والفواتير (الوردية، الترقيم، المجاميع)
+   ٤. شاشة الفواتير: القائمة، التعديل، الأرشيف
+   ٥. شاشة الصندوق
+   ٦. شاشة المواد والمخزون
+   ٧. التقارير وحركة المادة
+   ٨. المحاسبة
+   ٩. استيراد البيانات من Excel والحركة اليومية
+   ١٠. العملاء والديون
+   ١١. الوضع (pos/admin)، المظهر والأيقونات
+   ١٢. الصفحة الرئيسية: الطقس والساعة
+   ١٣. الإعدادات
+   ١٤. لوحة المؤشرات
+   ١٥. الجرد بالأمر (ذكاء اصطناعي)
+   ١٦. العملة
+   ١٧. الإعداد الأول والتحديثات
+   ١٨. فتح الصندوق الإجباري، أيقونات التنقل، زر الرجوع
+   ١٩. الرسم: render
+   ٢٠. الطباعة والباركود
+   ٢١. نموذج المادة: الأكواد والبطاقات
+   ٢٢. المشتريات
+   ٢٣. استيراد المواد من Excel
+   ٢٤. قارئ الباركود بالكاميرا
+   ٢٥. التركيز على خانة البحث
+   ٢٦. الموظفين والصلاحيات
+   ٢٧. تسجيل الدخول ولوحة الأرقام والرموز
+   ٢٨. إغلاق الصندوق
+   ٢٩. قفل التعديل على الفواتير القديمة
+   ٣٠. تشفير الرموز وقفل الشاشات
+   ٣١. الأوامر A (كل زر data-a=... إله أمر هون)
+   (انتقل منه لملفات لحالها: js-04-save.js، js-04-pos.js، js-04-start.js، js-04-sync.js)
    (ترتيب الأسماء مهم: const/let ما بينستعملوا قبل ما ينعرّفوا)
    ════════════════════════════════════════════════════════════ */
 
@@ -97,28 +91,11 @@ function toast(t) {
 }
 
 /* ════════════════════════════════════════════════════════════
-   ٢. حماية البيع: تنبيهات المخزون، متوسط التكلفة، تقريب المبالغ، سجل التدقيق، منع البيع تحت الصفر
+   ٢. الصندوق المسكّر ومتوسط التكلفة المرجّح
    ════════════════════════════════════════════════════════════ */
 /* v221: صندوق مسكّر، تنبيهات البيع، متوسط التكلفة المرجّح */
 const isClosed = i => !!(i && i.sh && D.shifts[i.sh] && D.shifts[i.sh].close);
-let lastW = '',
-  pSnap = null;
-function stockWarn(id) {
-  const it = D.items[id];
-  if (!it || V.ret) return;
-  const inC = V.cart.filter(l => l.id == id).reduce((a, l) => a + (+l.q || 0), 0),
-    left = (+it.qty || 0) - inC;
-  let m = '';
-  if (left < 0) m = '⚠ ' + it.name + ': الكمية بالمخزون ' + N(+it.qty || 0) + ' بس';
-  else if (!(+it.cost > 0)) m = '⚠ ' + it.name + ': ما إلها تكلفة — الربح رح يطلع غلط';
-  if (m && m != lastW) {
-    lastW = m;
-    toast(m);
-    setTimeout(() => {
-      if (lastW == m) lastW = '';
-    }, 4000);
-  }
-}
+let pSnap = null;
 function avgCost(o, S0) {
   const agg = {};
   for (const l of o.lines) {
@@ -144,209 +121,9 @@ function avgCost(o, S0) {
     V.quiet = q0;
   }
 }
-/* v226: تقريب المبالغ لـ3 خانات + فحص تطابق الفاتورة */
-const rnd3 = x => {
-  const n = +x;
-  return isFinite(n) ? Math.round(n * 1000) / 1000 : 0;
-};
-const fixInvMoney = o => {
-  if (!o || typeof o != 'object' || !Array.isArray(o.lines)) return o;
-  const n = { ...o };
-  n.lines = o.lines.map(l =>
-    l && typeof l == 'object'
-      ? { ...l, ...(l.p != null ? { p: rnd3(l.p) } : {}), ...(l.c != null ? { c: rnd3(l.c) } : {}) }
-      : l
-  );
-  if (n.total != null) n.total = rnd3(n.total);
-  if (n.disc != null) n.disc = rnd3(n.disc);
-  if (n.pay && typeof n.pay == 'object') {
-    const p = {};
-    for (const k in n.pay) p[k] = typeof n.pay[k] == 'number' ? rnd3(n.pay[k]) : n.pay[k];
-    n.pay = p;
-  }
-  if (!n.void && n.lines.length && n.total != null) {
-    const sum = rnd3(n.lines.reduce((a, l) => a + (+l.q || 0) * (+l.p || 0), 0)),
-      want = rnd3(sum - (+n.disc || 0));
-    if (Math.abs(want - n.total) > 0.0005) {
-      const d = rnd3(sum - n.total);
-      console.warn('inv mismatch', n.no, { sum, disc: n.disc, total: n.total });
-      n.disc = d;
-      n.adj = 1;
-      if (!V.quiet) toast('⚠ انصلح خصم الفاتورة ' + (n.no || '') + ' ليطابق الإجمالي (' + M(n.total) + ')');
-    }
-    if (n.pay) {
-      const ps = rnd3(Object.values(n.pay).reduce((a, v) => a + (typeof v == 'number' ? v : 0), 0));
-      if (Math.abs(ps - n.total) > 0.0005 && !V.quiet)
-        toast('⚠ مجموع طرق الدفع (' + M(ps) + ') مش مطابق لإجمالي الفاتورة (' + M(n.total) + ')');
-    }
-  }
-  return n;
-};
-const fixPurMoney = o => {
-  if (!o || typeof o != 'object') return o;
-  const n = { ...o };
-  if (Array.isArray(o.lines))
-    n.lines = o.lines.map(l => (l && typeof l == 'object' && l.p != null ? { ...l, p: rnd3(l.p) } : l));
-  for (const k of ['total', 'disc', 'paid']) if (typeof n[k] == 'number') n[k] = rnd3(n[k]);
-  return n;
-};
-const fixMoney = (c, o) => {
-  if (c == 'invs') return fixInvMoney(o);
-  if (c == 'purchases') return fixPurMoney(o);
-  if (c == 'expenses' && o && typeof o.amt == 'number') return { ...o, amt: rnd3(o.amt) };
-  if (c == 'items' && o && typeof o == 'object') {
-    const n = { ...o };
-    for (const k of ['price', 'cost', 'lpc']) if (typeof n[k] == 'number') n[k] = rnd3(n[k]);
-    return n;
-  }
-  return o;
-};
-/* v228: سجل التدقيق + منع البيع تحت الصفر (auditLog بـ js-19) */
-function auditPut(c, id, o) {
-  if (c == 'meta' && (id == 'dlog' || id == 'pdlog') && o && Array.isArray(o.list) && o.list[0]) {
-    const prev = ((D.meta[id] || {}).list || [])[0];
-    const e0 = o.list[0];
-    if (!prev || prev.at !== e0.at)
-      auditLog(
-        id == 'dlog'
-          ? e0.void
-            ? 'inv_void'
-            : e0.full
-              ? 'inv_delete'
-              : 'inv_delete'
-          : e0.edit
-            ? 'pur_edit'
-            : 'pur_delete',
-        { ref: e0.id, before: e0.inv || e0.before || e0.pur || null }
-      );
-  } else if (c == 'invs' && D.invs && D.invs[id] && o) {
-    const b = D.invs[id];
-    if (
-      !b.void &&
-      !o.void &&
-      (b.total !== o.total ||
-        JSON.stringify(b.lines) !== JSON.stringify(o.lines) ||
-        JSON.stringify(b.pay) !== JSON.stringify(o.pay))
-    )
-      auditLog('inv_edit', {
-        ref: id,
-        no: b.no,
-        before: { total: b.total, lines: b.lines, pay: b.pay, disc: b.disc || 0 },
-        after: { total: o.total, lines: o.lines, pay: o.pay, disc: o.disc || 0 }
-      });
-  } else if (c == 'items' && D.items && D.items[id] && o) {
-    const b = D.items[id];
-    const ch = {};
-    if (!V.quiet) for (const k of ['price', 'cost', 'name', 'code']) if (b[k] !== o[k]) ch[k] = [b[k], o[k]];
-    if (Object.keys(ch).length) auditLog('item_edit', { ref: id, name: b.name, ch });
-  } else if (
-    c == 'shifts' &&
-    D.shifts &&
-    D.shifts[id] &&
-    o &&
-    D.shifts[id].close &&
-    o.close &&
-    D.shifts[id].close !== o.close
-  )
-    auditLog('shift_reclose', { ref: id });
-}
-const negShort = id => {
-  const it = D.items[id];
-  if (!it || V.ret) return false;
-  const inC = V.cart.filter(l => l.id == id).reduce((a, l) => a + (+l.q || 0), 0);
-  return (+it.qty || 0) - inC - 1 < 0;
-};
-function negGate(id, go) {
-  if (!window.auditLog || !(D.meta.neg && D.meta.neg.on)) return go();
-  if (!id || !negShort(id)) return go();
-  const it = D.items[id];
-  if (!(D.meta.pw && D.meta.pw.h)) {
-    toast('⚠ ' + it.name + ': الكمية ما بتكفي');
-    return;
-  }
-  pinVerify('الكمية ما بتكفي (' + it.name + ': ' + N(+it.qty || 0) + ') — رمز المدير للموافقة', D.meta.pw).then(ok => {
-    if (ok) {
-      auditLog('neg_sale', { ref: id, name: it.name, qty: +it.qty || 0 });
-      go();
-    }
-  });
-}
 
 /* ════════════════════════════════════════════════════════════
-   ٣. الحفظ: put و del (كل تعديل على البيانات بيمر من هون)
-   ════════════════════════════════════════════════════════════ */
-/* put: الطبقات المدموجة بالترتيب (كانت أغلفة فوق بعض بملفات 16..19) */
-function put(c, id, o) {
-  /* v228 سجل التدقيق */ if (window.auditLog)
-    try {
-      auditPut(c, id, o);
-    } catch (x) {}
-  /* v226 تقريب */ if (window.__fixInv) o = fixMoney(c, o);
-  /* v221 فاتورة مشتريات جديدة → متوسط التكلفة */ const np =
-    c == 'purchases' && pSnap && o && o.lines && !(D.purchases && D.purchases[id]);
-  /* v207 زبون جديد برقم → رسالة ترحيب واتساب */ const wa =
-    window.waWelcome && c == 'clients' && !V.quiet && o && o.phone && !(D.clients && D.clients[id]);
-  const r = putBase(c, id, o);
-  if (wa && !V.ret) waWelcome(id, o.phone, o.name);
-  if (np) {
-    const S0 = pSnap;
-    pSnap = null;
-    avgCost(o, S0);
-  }
-  return r;
-}
-/* v232: حماية من خلط ملفات قديمة وجديدة (لو نت ضعيف جاب ملف قديم من الكاش): الأغلفة القديمة بتنكشف وبنعيد التحميل مرة وحدة */
-window.addEventListener('load', () => {
-  try {
-    const mixed = window.put !== put0__ || window.render !== render0__ || window.del !== del0__;
-    if (!mixed) {
-      sessionStorage.removeItem('mixfix');
-      return;
-    }
-    console.warn('mixed versions');
-    if (sessionStorage.getItem('mixfix')) return;
-    sessionStorage.setItem('mixfix', '1');
-    (typeof caches != 'undefined'
-      ? caches.keys().then(ks => Promise.all(ks.map(k => caches.delete(k))))
-      : Promise.resolve()
-    )
-      .catch(() => {})
-      .then(() => location.reload());
-  } catch (x) {}
-});
-function putBase(c, id, o) {
-  D[c][id] = o;
-  if (window.bkDirty) bkDirty();
-  if (db)
-    db.collection(c)
-      .doc(id)
-      .set(o)
-      .catch(() => toast('تعذر الحفظ — تحقق من صلاحيات الكتابة'));
-  else saveLS();
-  if (!V.quiet) render(true);
-}
-function del(c, id) {
-  /* v228 سجل التدقيق */ if (window.auditLog)
-    try {
-      if ((c == 'items' || c == 'invs' || c == 'purchases' || c == 'expenses') && D[c] && D[c][id])
-        auditLog('delete_' + c, { ref: id, before: D[c][id] });
-    } catch (x) {}
-  delete D[c][id];
-  if (window.bkDirty) bkDirty();
-  if (db)
-    db.collection(c)
-      .doc(id)
-      .delete()
-      .catch(() => {});
-  else saveLS();
-  if (!V.quiet) render(true);
-}
-const put0__ = put,
-  render0__ = render,
-  del0__ = del;
-
-/* ════════════════════════════════════════════════════════════
-   ٤. حسابات الصندوق والفواتير (الوردية، الترقيم، المجاميع)
+   ٣. حسابات الصندوق والفواتير (الوردية، الترقيم، المجاميع)
    ════════════════════════════════════════════════════════════ */
 const curShift = () => Object.entries(D.shifts).find(([, s]) => !s.close),
   gk = i => {
@@ -449,164 +226,7 @@ function grid() {
 }
 
 /* ════════════════════════════════════════════════════════════
-   ٥. شاشة البيع (pos)
-   ════════════════════════════════════════════════════════════ */
-const lt = i =>
-  String(i.code || (D.cats[i.cat] || {}).code || (i.name || '?').trim())
-    .trim()
-    .charAt(0)
-    .toUpperCase();
-const TC = ['#ef4444', '#22c55e', '#3b82f6', '#eab308', '#a855f7', '#14b8a6', '#ec4899', '#64748b'];
-function posTiles() {
-  const ck = Object.keys(D.cats),
-    col = id => TC[Math.max(0, ck.indexOf(id)) % TC.length] || TC[7];
-  if (!V.cat) {
-    const cnt = {},
-      pv = {};
-    for (const i of Object.values(D.items)) {
-      const k = i.cat || '';
-      cnt[k] = (cnt[k] || 0) + 1;
-      (pv[k] = pv[k] || []).push(i);
-    }
-    const FSV = cd =>
-      '<svg class=fsv viewBox="40 80 440 340" width="64" height="50" stroke-linejoin="round" stroke-linecap="round">' +
-      '<path class=fb d="M68 372V128Q68 104 92 104H206Q222 104 230 116L256 160H372Q402 160 402 190V214"/>' +
-      '<path class=ff d="M92 392Q70 392 76 372L114 240Q122 210 150 210H436Q452 210 448 228L408 368Q400 ' +
-      '392 372 392Z"/>' +
-      (cd ? '<text x="265" y="350" text-anchor="middle" class=ft>' + cd + '</text>' : '') +
-      '</svg>';
-    const fold = (k, nm) => {
-      const kk = k == '_' ? '' : k,
-        ix = ck.indexOf(k);
-      return (
-        `<button class=frow data-a=pcat data-id=${k}>${FSV(e(((D.cats[k] || {}).code || '').charAt(0).toUpperCase()))}<span class=ftx>` +
-        `<b>${e(nm)}</b><small>${cnt[kk] || 0} مادة</small></span><span class=chev>‹</span></button>`
-      );
-    };
-    let h = ck.map(k => fold(k, D.cats[k].name)).join('');
-    if (cnt['']) h += fold('_', 'بدون صنف');
-    return (
-      h +
-      (`<button class="frow ghost" data-a=pcat data-id=*><svg class=fsv viewBox="0 0 64 56" width="56" height="50" fill=none stroke=currentColor stroke-width=3.5 stroke-linejoin=round>` +
-        `<rect x=8 y=22 width=48 height=26 rx=4 /><rect x=14 y=13 width=36 height=26 rx=4 opacity=.6 />` +
-        `<rect x=20 y=5 width=24 height=26 rx=4 opacity=.35 /></svg><span class=ftx><b>كل المواد</b>` +
-        `<small>${Object.keys(D.items).length} مادة</small></span><span class=chev>‹</span></button>`)
-    );
-  }
-  const L = Object.entries(D.items)
-    .filter(([, i]) => V.cat == '*' || (V.cat == '_' ? !i.cat : i.cat == V.cat))
-    .sort((a, b) => a[1].name.localeCompare(b[1].name, 'ar'))
-    .slice(0, 80);
-  return (
-    `<button class="frow ghost" data-a=pcat data-id=""><svg class=fsv viewBox="0 0 64 56" width="40" height="36" fill=none stroke=currentColor stroke-width=5 stroke-linecap=round stroke-linejoin=round>` +
-      `<path d="M18 10l22 18-22 18"/></svg><span class=ftx><b>رجوع للأصناف</b><small>${V.cat == '*' ? 'كل المواد' : e((D.cats[V.cat] || {}).name || 'بدون صنف')}</small>` +
-      `</span></button>` +
-      L.map(
-        ([id, i]) =>
-          `<button class="frow irow" data-a=add data-id=${id}><span class=lt>${e(lt(i))}</span><span class=ftx>` +
-          `<b>${e(i.name)}</b><small>${i.tag ? '#' + e(i.tag) + ' · ' : ''}${i.code ? e(i.code) + ' · ' : ''}الكمية: <u class="${(i.qty || 0) <= (i.min || 0) ? 'bad' : ''}">${N(i.qty)}` +
-          `</u></small></span><b class=ip>${M(i.price)}</b></button>`
-      ).join('') || '<p class=mut style="text-align:center">لا توجد مواد</p>'
-  );
-}
-const IS = p =>
-    `<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${p}` +
-    `</svg>`,
-  AI = {
-    plus: IS('<path d="M12 5v14M5 12h14"/>'),
-    refresh: IS(
-      '<path d="M20 11a8 8 0 0 0-14.5-4.2L4 9"/><path d="M4 4v5h5"/><path d="M4 13a8 8 0 0 0 14.5 4.2L20 15"/>' +
-        '<path d="M20 20v-5h-5"/>'
-    ),
-    cash: IS(
-      '<rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.6"/><path d="M6.5 ' +
-        '9.5v.01M17.5 14.5v.01"/>'
-    ),
-    cart: IS(
-      '<circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2 3h3l2.6 12.4a1 ' +
-        '1 0 0 0 1 .8h8.6a1 1 0 0 0 1-.8L20 8H6"/>'
-    ),
-    trash: IS(
-      '<path d="M4 7h16M10 11v6M14 11v6"/><path d="M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12"/>' +
-        '<path d="M9 7V4h6v3"/>'
-    ),
-    prev: IS(
-      '<path d="M5 4h11a1 1 0 0 1 1 1v6"/><path d="M5 4v16l2.5-1.6L10 20l2.5-1.6"/><path d="M8 9h5M8 13h3"/>' +
-        '<path d="M21 14a5 5 0 1 0-1.7 3.8"/><path d="M21 10v4h-4"/>'
-    ),
-    ret: IS('<path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>'),
-    prt: IS(
-      '<path d="M7 9V3h10v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><rect x="7" y="14" width="10" height="7" rx="1"/>' +
-        '<circle cx="17.5" cy="12" r=".6"/>'
-    ),
-    file: IS(
-      '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/>' +
-        '<path d="M12 11v6M9.5 14.5L12 17l2.5-2.5"/>'
-    )
-  };
-function pos() {
-  const sh = curShift(),
-    n = V.cart.reduce((s, l) => s + l.q, 0);
-  return (
-    `${UI().co ? `<div class=brand>${e(UI().co)}</div>` : ''}<div class=pos><div class=pl><div class=sbr>` +
-    `<div class=sb><span class=sbi><svg viewBox="0 0 24 24" width="22" height="22" fill=none stroke=currentColor stroke-width=2 stroke-linecap=round stroke-linejoin=round>` +
-    `<circle cx=11 cy=11 r=7 /><path d="M20 20l-3.6-3.6"/></svg></span><input id=q placeholder="ابحث باسم المادة أو الباركود" value="${e(V.q)}" autocomplete=off>` +
-    `<button class=sbx data-a=closesp title="مسح البحث" tabindex=-1>×</button><span class=sbk>F4</span>` +
-    `<button class=scn data-a=scan title="مسح الباركود بالكاميرا" aria-label="مسح الباركود بالكاميرا" tabindex=-1>` +
-    `<svg viewBox="0 0 24 24" width="24" height="24" fill=none stroke=currentColor stroke-width=1.8 stroke-linecap=round stroke-linejoin=round>` +
-    `<path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/>` +
-    `<path d="M8 8v8M11 8v8M14 8v8M17 8v8"/></svg></button></div><span class="cst ${db ? 'ok' : ''}" title="${db ? 'متصل' : 'محلي'}">${NI.wifi}` +
-    `</span></div><div class=qa>${[
-      ['custom', AI.plus, 'بند حر', 'fr'],
-      ['pinv', AI.prev, 'فاتورة سابقة', ''],
-      ['ret', AI.ret, 'مرتجع', 'rg' + (V.ret ? ' on' : '')],
-      ['prt', AI.prt, 'طباعة', ''],
-      ['close', AI.cash, 'إغلاق الصندوق', 'cls'],
-      ['refresh', AI.refresh, 'تحديث الشاشة', '']
-    ]
-      .map(([a, i, l, c]) => `<button data-a=${a} class="${c}">${i}<span>${l}</span></button>`)
-      .join('')}</div>` +
-    `<div class="tiles flist" id=pt>${posList()}</div></div>
-<div class=pr><div class=ph2><h3 class="${V.ret ? 'ret' : ''}">` +
-    `<span class=cbg>${ICO.cart}${n ? `<i>${n}</i>` : ''}</span>${V.pe && D.invs[V.pe] ? 'فاتورة سابقة #' + D.invs[V.pe].no : 'فاتورة #<span id=ino>' + (V.ret ? retNo() : nextNo()) + '</span>'}${V.ret ? ' — مرتجع' : ''}` +
-    `</h3><button data-a=wait title="تعليق الفاتورة (F3)"><svg viewBox="0 0 24 24" fill=none stroke=currentColor stroke-width=2 stroke-linecap=round>` +
-    `<rect x=6 y=5 width=4 height=14 rx=1 /><rect x=14 y=5 width=4 height=14 rx=1 /></svg></button>` +
-    `<button class=dg data-a=new title="مسح الفاتورة">${AI.trash}</button></div>
-<button class=acu data-a=addcust>${V.cpre ? '👤 ' + e(V.cpre.cn || '') + ' <small dir=ltr>' + e(V.cpre.cp) + '</small>' : '+ إضافة عميل'}` +
-    `</button><div class=cinfo style="padding-top:0"><small>${fd(Date.now())}</small></div>${holdsHtml()}
-<div class=lines>` +
-    `<div class=lh><span>المادة</span><span>الكمية</span><span>إفرادي</span><span>إجمالي</span>` +
-    `<span></span></div>${
-      V.cart
-        .map(
-          (l, i) =>
-            `<div class="ln lg ${V.sel == i ? 'sel' : ''}" data-a=pr data-i=${i}><span class=nm>${tgb(l)}${e(l.n)}</span>` +
-            `<span class=qc><button data-a=dec data-i=${i}>−</button><b>${l.q}</b><button data-a=inc data-i=${i}>+</button>` +
-            `</span><span class=up><button class=pbt data-a=pr data-i=${i} title="تغيير السعر"><span>${M(l.p)}</span>` +
-            `</button></span><b class=lt2>${M(l.p * l.q)}</b><span class=ct><button class=rmb data-a=rm data-i=${i} title="حذف من السلة">${AI.trash}` +
-            `</button></span></div>`
-        )
-        .join('') || '<p class=mut style="text-align:center;margin-top:30px">الفاتورة فارغة</p>'
-    }</div>
-<div class=ft>` +
-    `<div class=sbt><span>المجموع الفرعي · ${n} ${n == 1 ? 'قطعة' : 'قطع'}</span><span>${M(gross())} ${CUR}</span>` +
-    `</div>${
-      V.cart.length
-        ? `<div class=sbt><span><button class=dsb data-a=disc>${dAmt() > 0 ? '✎ تعديل الخصم' : '＋ إضافة خصم'}</button>` +
-          `</span><span class=bad>${dAmt() > 0 ? '− ' + M(gross() - tot()) + ' ' + CUR : ''}</span></div>`
-        : ''
-    }
-<button class="pri co ${V.ret ? 'rt' : 'sl'}" data-a=save>` +
-    `<span>Checkout <small>F2</small></span><b>${M(tot())} ${CUR}</b></button></div></div></div>
-<div class=stat>` +
-    `<span>${sh ? '<span class=ok>● الصندوق مفتوح</span>' : '<button class=pri data-a=open>فتح صندوق</button>'}</span>` +
-    `<span class=mut>${V.staff ? '👤 ' + e(V.staff.name) + ' · ' : ''}${fd(Date.now())}</span><span>${db ? '<span class=ok>● متصل</span>' : '<span class=mut>● محلي</span>'}</span>` +
-    `</div>`
-  );
-}
-
-/* ════════════════════════════════════════════════════════════
-   ٦. شاشة الفواتير: القائمة، التعديل، الأرشيف
+   ٤. شاشة الفواتير: القائمة، التعديل، الأرشيف
    ════════════════════════════════════════════════════════════ */
 function invRange() {
   let f, t;
@@ -805,7 +425,7 @@ function invs() {
 }
 
 /* ════════════════════════════════════════════════════════════
-   ٧. شاشة الصندوق
+   ٥. شاشة الصندوق
    ════════════════════════════════════════════════════════════ */
 function box() {
   const cur = curShift();
@@ -858,7 +478,7 @@ function box() {
 }
 
 /* ════════════════════════════════════════════════════════════
-   ٨. شاشة المواد والمخزون
+   ٦. شاشة المواد والمخزون
    ════════════════════════════════════════════════════════════ */
 const grpOf = () => D.meta.grp || {},
   gN = v => (v == null ? '' : typeof v == 'string' ? v : v.name),
@@ -1041,7 +661,7 @@ function stock0() {
 }
 
 /* ════════════════════════════════════════════════════════════
-   ٩. التقارير وحركة المادة
+   ٧. التقارير وحركة المادة
    ════════════════════════════════════════════════════════════ */
 function repRes() {
   const f = new Date(V.rf + 'T00:00:00'),
@@ -1236,7 +856,7 @@ function rep() {
 }
 
 /* ════════════════════════════════════════════════════════════
-   ١٠. المحاسبة
+   ٨. المحاسبة
    ════════════════════════════════════════════════════════════ */
 const ACC = [
   ['sum', 'الأرباح والخسائر'],
@@ -1582,7 +1202,7 @@ function acc() {
 }
 
 /* ════════════════════════════════════════════════════════════
-   ١١. استيراد البيانات من Excel والحركة اليومية
+   ٩. استيراد البيانات من Excel والحركة اليومية
    ════════════════════════════════════════════════════════════ */
 const IMP = {
   itm: {
@@ -2066,7 +1686,7 @@ function imp() {
 }
 
 /* ════════════════════════════════════════════════════════════
-   ١٢. العملاء والديون
+   ١٠. العملاء والديون
    ════════════════════════════════════════════════════════════ */
 const clList = () => {
   const q = (V.cq || '').trim().toLowerCase(),
@@ -2166,24 +1786,8 @@ const debtList = () => {
 };
 
 /* ════════════════════════════════════════════════════════════
-   ١٣. التبويبات، الوضع (pos/admin)، المظهر والأيقونات
+   ١١. الوضع (pos/admin)، المظهر والأيقونات
    ════════════════════════════════════════════════════════════ */
-const T = [
-  ['home', 'الرئيسية', home],
-  ['pos', 'بيع', pos],
-  ['inv', 'الفواتير', invs],
-  ['box', 'الصندوق', box],
-  ['items', 'المواد', items],
-  ['stock', 'جرد المواد', stock],
-  ['buy', 'فاتورة مشتريات', buy],
-  ['rep', 'التقارير', rep],
-  ['debt', 'الديون', debt],
-  ['cl', 'العملاء', cl],
-  ['imp', 'استيراد البيانات', imp],
-  ['acc', 'المحاسبة', acc],
-  ['arv', 'الأرشيف', arv],
-  ['set', 'الإعدادات', settings]
-];
 const MODE = (() => {
     try {
       return (new URLSearchParams(location.search).get('m') || '').toLowerCase() == 'pos' ? 'pos' : 'acc';
@@ -2311,7 +1915,7 @@ const IB = p =>
   };
 
 /* ════════════════════════════════════════════════════════════
-   ١٤. الصفحة الرئيسية: الطقس والساعة
+   ١٢. الصفحة الرئيسية: الطقس والساعة
    ════════════════════════════════════════════════════════════ */
 const GLB =
   '<svg viewBox="0 0 24 24" width=20 height=20 fill=none stroke=currentColor stroke-width=1.8 stroke-linecap=round stroke-linejoin=round>' +
@@ -2627,7 +2231,7 @@ function home() {
 }
 
 /* ════════════════════════════════════════════════════════════
-   ١٥. الإعدادات
+   ١٣. الإعدادات
    ════════════════════════════════════════════════════════════ */
 function settings() {
   if (V.sv == 'page') return pageSet();
@@ -2800,7 +2404,7 @@ function pageSet() {
 }
 
 /* ════════════════════════════════════════════════════════════
-   ١٦. لوحة المؤشرات
+   ١٤. لوحة المؤشرات
    ════════════════════════════════════════════════════════════ */
 function kpiRange() {
   const n = new Date(),
@@ -2983,7 +2587,7 @@ function kpiSet() {
 }
 
 /* ════════════════════════════════════════════════════════════
-   ١٧. الجرد بالأمر (ذكاء اصطناعي)
+   ١٥. الجرد بالأمر (ذكاء اصطناعي)
    ════════════════════════════════════════════════════════════ */
 const jNz = x =>
   String(x == null ? '' : x)
@@ -3123,7 +2727,7 @@ function jrPaint() {
 }
 
 /* ════════════════════════════════════════════════════════════
-   ١٨. العملة
+   ١٦. العملة
    ════════════════════════════════════════════════════════════ */
 const CURFB = (
   'JOD SAR AED KWD QAR BHD OMR EGP IQD LBP SYP ILS USD EUR GBP TRY MAD DZD TND LYD SDG YER JPY ' +
@@ -3192,7 +2796,7 @@ function curPick(v) {
 }
 
 /* ════════════════════════════════════════════════════════════
-   ١٩. الإعداد الأول والتحديثات
+   ١٧. الإعداد الأول والتحديثات
    ════════════════════════════════════════════════════════════ */
 function needSetup() {
   return !!V.mr && !UI().setup && !D.meta.lp && !Object.keys(D.items).length && !Object.keys(D.invs).length;
@@ -3340,7 +2944,7 @@ async function updModal() {
 }
 
 /* ════════════════════════════════════════════════════════════
-   ٢٠. فتح الصندوق الإجباري، أيقونات التنقل، زر الرجوع
+   ١٨. فتح الصندوق الإجباري، أيقونات التنقل، زر الرجوع
    ════════════════════════════════════════════════════════════ */
 function needShift() {
   const m = $('#m');
@@ -3525,7 +3129,7 @@ const canBack = () => {
 NI.back = IC('<path d="M5 12h14"/><path d="M13 6l6 6-6 6"/>');
 
 /* ════════════════════════════════════════════════════════════
-   ٢١. الرسم: render
+   ١٩. الرسم: render
    ════════════════════════════════════════════════════════════ */
 let _ac = 0;
 let _as = '';
@@ -3683,7 +3287,7 @@ function renderBase(f) {
 }
 
 /* ════════════════════════════════════════════════════════════
-   ٢٢. الطباعة والباركود
+   ٢٠. الطباعة والباركود
    ════════════════════════════════════════════════════════════ */
 const C128 = (
   '212222 222122 222221 121223 121322 131222 122213 122312 132212 221213 221312 231212 112232 ' +
@@ -3789,478 +3393,7 @@ function printInv(o) {
 }
 
 /* ════════════════════════════════════════════════════════════
-   ٢٣. النسخ الاحتياطي على الكمبيوتر
-   ════════════════════════════════════════════════════════════ */
-/* v222-223: نسخة احتياطية على الكمبيوتر مع كل إغلاق صندوق وبعد كل عملية (حتى لما البرنامج يشتغل كموقع) */
-window.BK = (function () {
-  const sup = !!window.showDirectoryPicker,
-    o = { sup, name: '', pending: null };
-  let H = null;
-  const idb = () =>
-    new Promise((ok, no) => {
-      const r = indexedDB.open('posbk', 1);
-      r.onupgradeneeded = () => r.result.createObjectStore('h');
-      r.onsuccess = () => ok(r.result);
-      r.onerror = () => no(r.error);
-    });
-  const get = async () => {
-    try {
-      const d = await idb();
-      return await new Promise(ok => {
-        const q = d.transaction('h').objectStore('h').get('dir');
-        q.onsuccess = () => ok(q.result || null);
-        q.onerror = () => ok(null);
-      });
-    } catch (x) {
-      return null;
-    }
-  };
-  const put = async h => {
-    try {
-      const d = await idb();
-      await new Promise(ok => {
-        const t = d.transaction('h', 'readwrite');
-        t.objectStore('h').put(h, 'dir');
-        t.oncomplete = ok;
-        t.onerror = ok;
-      });
-    } catch (x) {}
-  };
-  o.load = async () => {
-    H = await get();
-    o.name = H ? H.name : '';
-    return H;
-  };
-  o.pick = async () => {
-    if (!sup) {
-      toast('المتصفح ما بيدعم اختيار مجلد — افتح البرنامج من Edge أو Chrome');
-      return false;
-    }
-    try {
-      const h = await showDirectoryPicker({ id: 'posbk', mode: 'readwrite', startIn: 'documents' });
-      H = h;
-      o.name = h.name;
-      await put(h);
-      toast('تم اختيار مجلد النسخ الاحتياطي: ' + h.name);
-      setTimeout(() => o.auto(), 300);
-      return true;
-    } catch (x) {
-      return false;
-    }
-  };
-  o.perm = async ask => {
-    if (!H) await o.load();
-    if (!H) return false;
-    const m = { mode: 'readwrite' };
-    try {
-      if ((await H.queryPermission(m)) == 'granted') return true;
-      if (ask && (await H.requestPermission(m)) == 'granted') return true;
-    } catch (x) {}
-    return false;
-  };
-  o.write = async (files, ask) => {
-    if (!sup || !files || !(await o.perm(ask))) return false;
-    try {
-      for (const [n, b] of files) {
-        const f = await H.getFileHandle(n, { create: true }),
-          w = await f.createWritable();
-        await w.write(b);
-        await w.close();
-      }
-      return true;
-    } catch (x) {
-      console.warn('bk', x);
-      return false;
-    }
-  };
-  o.dl = files =>
-    (files || []).forEach(([n, b]) => {
-      const u = URL.createObjectURL(b),
-        a = document.createElement('a');
-      a.href = u;
-      a.download = n;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      setTimeout(() => URL.revokeObjectURL(u), 6e4);
-    });
-  o.bar = () => {
-    let b = document.getElementById('bkbar');
-    if (b) b.remove();
-    b = document.createElement('div');
-    b.id = 'bkbar';
-    b.style.cssText =
-      'position:fixed;left:50%;transform:translateX(-50%);bottom:16px;z-index:9999;background:#fff;color:#111;border:1px ' +
-      'solid #0002;border-radius:16px;padding:12px 16px;box-shadow:0 6px 24px #0003;display:flex;gap:10px;align-items:center;flex-wrap:wrap;max-width:94vw;font-size:14px';
-    b.innerHTML =
-      '<span>💾 ' +
-      (H
-        ? 'النسخة الاحتياطية جاهزة — اكبس لحفظها بمجلد <b></b>'
-        : 'اختار مرة وحدة مجلد النسخ الاحتياطي على الكمبيوتر (مثلاً ShopApp\\Data\\Backup\\Closings)') +
-      ('</span><button style="background:#16a34a;color:#fff;border:0;border-radius:999px;padding:8px ' +
-        '16px;font-weight:bold;cursor:pointer">') +
-      (H ? 'احفظ النسخة' : 'اختيار المجلد وحفظ النسخة') +
-      ('</button><button style="background:#e5e7eb;border:0;border-radius:999px;padding:8px 14px;cursor:pointer">تنزيل ' +
-        'بدلها</button>');
-    if (H) b.querySelector('b').textContent = H.name;
-    const [sv, dl] = b.querySelectorAll('button');
-    sv.onclick = async () => {
-      if (!H && !(await o.pick())) return;
-      if (await o.write(o.pending, true)) {
-        b.remove();
-        o.pending = null;
-        toast('تم حفظ النسخة الاحتياطية بمجلد ' + o.name + ' ✓');
-      } else toast('ما انحفظت النسخة — جرّب مرة ثانية أو اختار المجلد من جديد');
-    };
-    dl.onclick = () => {
-      o.dl(o.pending);
-      o.pending = null;
-      b.remove();
-      toast('تم تنزيل النسخة بمجلد التنزيلات');
-    };
-    document.body.appendChild(b);
-  };
-  o.save = async files => {
-    if (await o.write(files, true)) {
-      toast('تم حفظ النسخة الاحتياطية على الكمبيوتر بمجلد ' + o.name + ' ✓');
-      return true;
-    }
-    if (!sup) {
-      o.dl(files);
-      toast('تم تنزيل النسخة الاحتياطية بمجلد التنزيلات');
-      return true;
-    }
-    o.pending = files;
-    o.bar();
-    return false;
-  };
-  o.load();
-  /* v223: نسخة تلقائية على الكمبيوتر بعد أي عملية (بيع، مرتجع، مشتريات، تعديل…) */
-  let T = null,
-    busy = false,
-    again = false,
-    asked = false;
-  o.last = +(localStorage.getItem('bkautolast') || 0);
-  o.need = false;
-  const z = n => String(n).padStart(2, '0'),
-    snap = ds => {
-      const d = new Date(),
-        b = new Blob(['{"app":"POS BY IYAD","at":' + Date.now() + ',"data":' + ds + '}'], { type: 'application/json' });
-      return [
-        ['ShopData-latest.json', b],
-        ['ShopData-' + d.getFullYear() + '-' + z(d.getMonth() + 1) + '-' + z(d.getDate()) + '.json', b]
-      ];
-    };
-  o.auto = async ask => {
-    if (window.LOCAL || !sup) return false;
-    if (busy) {
-      again = true;
-      return false;
-    }
-    busy = true;
-    try {
-      if (!(await o.perm(ask))) {
-        o.need = true;
-        o.autoBar();
-        return false;
-      }
-      const ds = JSON.stringify(D);
-      if (ds === o.ls) return true;
-      const sub = await H.getDirectoryHandle('Auto', { create: true });
-      for (const [n, b] of snap(ds)) {
-        const f = await sub.getFileHandle(n, { create: true }),
-          w = await f.createWritable();
-        await w.write(b);
-        await w.close();
-      }
-      o.ls = ds;
-      o.need = false;
-      o.last = Date.now();
-      try {
-        localStorage.setItem('bkautolast', o.last);
-      } catch (x) {}
-      const bb = document.getElementById('bkbar');
-      if (bb && bb.dataset.auto) bb.remove();
-      return true;
-    } catch (x) {
-      console.warn('bkauto', x);
-      return false;
-    } finally {
-      busy = false;
-      if (again) {
-        again = false;
-        setTimeout(() => o.auto(), 1500);
-      }
-    }
-  };
-  window.bkDirty = () => {
-    if (window.LOCAL || !sup) return;
-    clearTimeout(T);
-    T = setTimeout(() => o.auto(), 4000);
-  };
-  document.addEventListener('visibilitychange', () => {
-    if (document.hidden && T) {
-      clearTimeout(T);
-      T = null;
-      o.auto();
-    }
-  });
-  o.autoBar = () => {
-    if (asked || document.getElementById('bkbar')) return;
-    asked = true;
-    const b = document.createElement('div');
-    b.id = 'bkbar';
-    b.dataset.auto = 1;
-    b.style.cssText =
-      'position:fixed;left:50%;transform:translateX(-50%);bottom:16px;z-index:9999;background:#fff;color:#111;border:1px ' +
-      'solid #0002;border-radius:16px;padding:12px 16px;box-shadow:0 6px 24px #0003;display:flex;gap:10px;align-items:center;flex-wrap:wrap;max-width:94vw;font-size:14px';
-    b.innerHTML =
-      '<span>💾 ' +
-      (H
-        ? 'اكبس لتفعيل النسخ الاحتياطي التلقائي على الكمبيوتر (اختار «السماح بكل زيارة» إذا طلعلك)'
-        : 'اختار مجلد النسخ الاحتياطي على الكمبيوتر عشان تنحفظ نسخة تلقائياً بعد كل عملية') +
-      ('</span><button style="background:#16a34a;color:#fff;border:0;border-radius:999px;padding:8px ' +
-        '16px;font-weight:bold;cursor:pointer">') +
-      (H ? 'تفعيل' : 'اختيار المجلد') +
-      '</button><button style="background:#e5e7eb;border:0;border-radius:999px;padding:8px 14px;cursor:pointer">لاحقاً</button>';
-    const [ok, no] = b.querySelectorAll('button');
-    ok.onclick = async () => {
-      if (!H && !(await o.pick())) return;
-      if (await o.perm(true)) {
-        b.remove();
-        await o.auto();
-        toast('تم تفعيل النسخ التلقائي بمجلد ' + o.name + '\\Auto ✓');
-        if (window.render)
-          try {
-            render(true);
-          } catch (x) {}
-      } else toast('ما انعطى الإذن — جرّب مرة ثانية');
-    };
-    no.onclick = () => b.remove();
-    document.body.appendChild(b);
-  };
-  /* v224: كمان أي تعديل بيجي من التلفون أو جهاز ثاني (بيوصل عن طريق السحابة) بينحفظ كل دقيقة */
-  setInterval(() => {
-    if (!window.LOCAL && sup && H && !o.need) o.auto();
-  }, 60e3);
-  setTimeout(async () => {
-    if (window.LOCAL || !sup) return;
-    await o.load();
-    if (!H || !(await o.perm(false))) o.autoBar();
-    else o.auto();
-  }, 6000);
-  return o;
-})();
-async function backupClose(id, s) {
-  try {
-    const pad = x => String(x).padStart(2, '0'),
-      n = new Date(),
-      nm =
-        (s ? 'Closing-' : 'Manual-') +
-        n.getFullYear() +
-        '-' +
-        pad(n.getMonth() + 1) +
-        '-' +
-        pad(n.getDate()) +
-        '_' +
-        pad(n.getHours()) +
-        pad(n.getMinutes());
-    let body = new Blob([]);
-    if (s && typeof XLSX != 'undefined') {
-      const u = s.sum || {},
-        inv = Object.entries(D.invs)
-          .filter(([, i]) => i.sh == id)
-          .map(x => x[1])
-          .sort((a, b) => a.ts - b.ts),
-        A2 = XLSX.utils.aoa_to_sheet,
-        wb = XLSX.utils.book_new(),
-        ty = i => (i.ret ? 'مرتجع' : 'بيع'),
-        sg = i => (i.ret ? -1 : 1),
-        sm = A2([
-          ['ملخص إغلاق الصندوق'],
-          ['وقت الفتح', fd(s.open)],
-          ['وقت الإغلاق', fd(s.close)],
-          ['المبلغ الافتتاحي', s.oa || 0],
-          ['مبيعات الكاش', u.cash || 0],
-          ['مبيعات الفيزا', u.visa || 0],
-          ['مبيعات CliQ', u.click || 0],
-          ['مبيعات الدين', u.debt || 0],
-          ['إجمالي المبيعات', u.total || 0],
-          ['المتوقع كاش بالصندوق', s.exp == null ? (s.oa || 0) + (u.cash || 0) : s.exp],
-          ['الكاش المعدود', s.cnt == null ? '' : s.cnt],
-          ['عدد الفواتير', inv.length]
-        ]),
-        iv = A2([
-          [
-            'رقم الفاتورة',
-            'التاريخ والوقت',
-            'النوع',
-            'كاش',
-            'فيزا',
-            'CliQ',
-            'دين',
-            'الإجمالي',
-            'الزبون',
-            'اسم العميل',
-            'هاتف العميل'
-          ],
-          ...inv.map(i => {
-            const p = pm(i);
-            return [
-              i.no,
-              fd(i.ts),
-              ty(i),
-              p.cash || 0,
-              p.visa || 0,
-              p.click || 0,
-              p.debt || 0,
-              sg(i) * i.total,
-              i.cust || '',
-              i.cn || '',
-              i.cp || ''
-            ];
-          })
-        ]),
-        ln = A2([
-          ['رقم الفاتورة', 'النوع', 'رمز البطاقة', 'المادة', 'الكمية', 'السعر', 'المجموع'],
-          ...inv.flatMap(i =>
-            (i.lines || []).map(l => [i.no, ty(i), tgOf(l), l.n, sg(i) * l.q, l.p, sg(i) * l.p * l.q])
-          )
-        ]),
-        st = A2([
-          ['رمز البطاقة', 'الباركود', 'المادة', 'الصنف', 'سعر البيع', 'التكلفة', 'الكمية'],
-          ...Object.values(D.items).map(i => [
-            i.tag || '',
-            i.code || '',
-            i.name,
-            (D.cats[i.cat] || {}).name || '',
-            i.price || 0,
-            i.cost || 0,
-            i.qty || 0
-          ])
-        ]),
-        db2 = A2([['الزبون', 'الرصيد'], ...Object.values(D.custs).map(c => [c.name, c.bal || 0])]);
-      [sm, iv, ln, st, db2].forEach(
-        w =>
-          (w['!cols'] = [
-            { wch: 24 },
-            { wch: 24 },
-            { wch: 30 },
-            { wch: 14 },
-            { wch: 14 },
-            { wch: 14 },
-            { wch: 14 },
-            { wch: 14 },
-            { wch: 22 }
-          ])
-      );
-      XLSX.utils.book_append_sheet(wb, sm, 'ملخص الصندوق');
-      XLSX.utils.book_append_sheet(wb, iv, 'الفواتير');
-      XLSX.utils.book_append_sheet(wb, ln, 'تفاصيل المواد');
-      XLSX.utils.book_append_sheet(wb, st, 'المخزون');
-      body = new Blob([XLSX.write(I18N.wb(wb), { bookType: 'xlsx', type: 'array' })]);
-    }
-    if (!window.LOCAL) {
-      const fs = [
-        [
-          nm + '-ShopData.json',
-          new Blob([JSON.stringify({ app: 'POS BY IYAD', at: Date.now(), data: D })], { type: 'application/json' })
-        ]
-      ];
-      if (body.size) fs.push([nm + '-Report.xlsx', body]);
-      await BK.save(fs);
-      return;
-    }
-    await new Promise(r => setTimeout(r, 2500));
-    const r = await fetch('/api/backup?name=' + encodeURIComponent(nm), { method: 'POST', body });
-    if (!r.ok) throw 0;
-    toast('تم النسخ الاحتياطي: ' + (await r.text()));
-  } catch (x) {
-    toast('تعذر النسخ الاحتياطي — تحقق من مجلد البرنامج');
-  }
-}
-
-/* ════════════════════════════════════════════════════════════
-   ٢٤. إتمام البيع وحفظ الفاتورة
-   ════════════════════════════════════════════════════════════ */
-let AC = null;
-function coinSound() {
-  try {
-    AC = AC || new (window.AudioContext || window.webkitAudioContext)();
-    const c = AC,
-      t = c.currentTime;
-    if (c.state == 'suspended') c.resume();
-    const tone = (f, st, du, vol) => {
-      [
-        [1, 'square', vol],
-        [2.76, 'sine', vol * 0.5],
-        [5.4, 'sine', vol * 0.25]
-      ].forEach(([m, ty, v]) => {
-        const o = c.createOscillator(),
-          g = c.createGain();
-        o.type = ty;
-        o.frequency.value = f * m;
-        g.gain.setValueAtTime(0.0001, t + st);
-        g.gain.exponentialRampToValueAtTime(v, t + st + 0.008);
-        g.gain.exponentialRampToValueAtTime(0.0001, t + st + du);
-        o.connect(g);
-        g.connect(c.destination);
-        o.start(t + st);
-        o.stop(t + st + du + 0.02);
-      });
-    };
-    tone(987.8, 0, 0.09, 0.07);
-    tone(1318.5, 0.085, 0.55, 0.08);
-    tone(2637, 0.09, 0.18, 0.02);
-  } catch (x) {}
-}
-function saleDone(no, total, ret) {
-  coinSound();
-  let n = $('#sdn');
-  if (!n) {
-    n = document.createElement('div');
-    n.id = 'sdn';
-    n.onclick = () => n.classList.remove('on');
-    document.body.appendChild(n);
-  }
-  n.className = ret ? 'ret' : '';
-  n.innerHTML =
-    '<span class=sdi><svg viewBox="0 0 24 24" width=26 height=26 fill=none stroke=currentColor stroke-width=3 stroke-linecap=round stroke-linejoin=round>' +
-    '<path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span><b>تم حفظ الفاتورة #' +
-    no +
-    (ret ? ' (مرتجع)' : '') +
-    '</b><small>' +
-    M(total) +
-    ' JD</small></span>';
-  void n.offsetWidth;
-  n.classList.add('on');
-  clearTimeout(saleDone.h);
-  saleDone.h = setTimeout(() => n.classList.remove('on'), 2600);
-}
-async function saveInv(o) {
-  try {
-    const d = await claude.use('downloads');
-    if (!d) return toast('الحفظ غير متاح هنا');
-    await d.save({
-      filename: 'invoice-' + o.no + '.html',
-      data: new Blob(
-        [
-          '<!DOCTYPE html><html dir=rtl lang=ar><meta charset=utf-8><title>فاتورة ' +
-            o.no +
-            '</title><body style="font-family:Tahoma,Arial;max-width:80mm;margin:auto" onload="print()">' +
-            I18N.html(rcHtml(o)) +
-            '</body></html>'
-        ],
-        { type: 'text/html' }
-      )
-    });
-  } catch (x) {
-    toast('لم يتم الحفظ');
-  }
-}
-
-/* ════════════════════════════════════════════════════════════
-   ٢٥. نموذج المادة: الأكواد والبطاقات
+   ٢١. نموذج المادة: الأكواد والبطاقات
    ════════════════════════════════════════════════════════════ */
 const pm = i => (typeof i.pay == 'string' ? { [i.pay]: i.total } : i.pay || {}),
   pl = i =>
@@ -4375,77 +3508,7 @@ function itemForm(id, pc) {
 }
 
 /* ════════════════════════════════════════════════════════════
-   ٢٦. الفواتير المعلّقة والبحث بشاشة البيع
-   ════════════════════════════════════════════════════════════ */
-const holdsHtml = () => {
-  const h = Object.entries(D.holds).sort((a, b) => a[1].ts - b[1].ts);
-  return h.length
-    ? `<div class=chips>${h
-        .map(
-          ([id, x], i) =>
-            `<span><button data-a=resume data-id=${id}>⏸ ${i + 1} · ${new Date(x.ts).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })} · ${M(x.cart.reduce((s, l) => s + l.p * l.q, 0))}` +
-            `</button><button data-a=delhold data-id=${id}>×</button></span>`
-        )
-        .join('')}</div>`
-    : '';
-};
-const spRes = q => {
-  q = q.toLowerCase();
-  return Object.entries(D.items)
-    .map(([id, i]) => [
-      id,
-      i,
-      String(i.tag || '') == q ||
-      String(i.code || '')
-        .toLowerCase()
-        .includes(q) ||
-      String(i.tag || '').includes(q)
-        ? 0
-        : String(i.name || '')
-              .toLowerCase()
-              .includes(q)
-          ? 1
-          : 2
-    ])
-    .filter(x => x[2] < 2)
-    .sort(
-      q
-        ? (a, b) => a[2] - b[2] || String(a[1].code || '').localeCompare(String(b[1].code || ''))
-        : (a, b) => String(a[1].name).localeCompare(String(b[1].name), 'ar')
-    )
-    .slice(0, 200);
-};
-function posList() {
-  const q = V.q.trim();
-  if (!q && !V.sa)
-    return '<div class=hint0>ابحث باسم المادة أو اكتب جزءاً من الكود لتظهر المواد — أو اضغط F4 لعرض الكل</div>';
-  const r = spRes(q);
-  V.si = Math.max(0, Math.min(V.si || 0, r.length - 1));
-  return (
-    `<div class=shd><b>نتائج البحث (${r.length})</b><button data-a=closesp>إغلاق ×</button></div>` +
-    (r
-      .map(
-        ([id, i], n) =>
-          `<button class="frow irow${n == V.si ? ' act' : ''}" data-n=${n} data-a=addq data-id=${id}><span class=lt>${e(lt(i))}` +
-          `</span><span class=ftx><b>${e(i.name)}</b><small>${i.tag ? '#' + e(i.tag) + ' · ' : ''}${i.code ? e(i.code) + ' · ' : ''}الكمية: <u class="${(i.qty || 0) <= (i.min || 0) ? 'bad' : ''}">${N(i.qty)}` +
-          `</u></small></span><b class=ip>${M(i.price)}</b></button>`
-      )
-      .join('') || '<p class=mut style="text-align:center">لا توجد نتائج</p>')
-  );
-}
-function sp() {
-  $('#sp').style.display = 'none';
-  const pt = $('#pt');
-  if (!pt || V.tab != 'pos') return;
-  pt.innerHTML = posList();
-  const qa = $('.qa');
-  if (qa) qa.style.display = V.q.trim() || V.sa ? 'none' : '';
-  const ac = pt.querySelector('.act');
-  if (ac) ac.scrollIntoView({ block: 'nearest' });
-}
-
-/* ════════════════════════════════════════════════════════════
-   ٢٧. المشتريات
+   ٢٢. المشتريات
    ════════════════════════════════════════════════════════════ */
 const tdy = () => {
     const d = new Date();
@@ -5065,7 +4128,7 @@ function buy() {
 }
 
 /* ════════════════════════════════════════════════════════════
-   ٢٨. استيراد المواد من Excel
+   ٢٣. استيراد المواد من Excel
    ════════════════════════════════════════════════════════════ */
 const XH = {
   name: ['الاسم', 'اسم المادة', 'المادة', 'name'],
@@ -5230,7 +4293,7 @@ document.addEventListener('change', ev => {
 });
 
 /* ════════════════════════════════════════════════════════════
-   ٢٩. قارئ الباركود بالكاميرا
+   ٢٤. قارئ الباركود بالكاميرا
    ════════════════════════════════════════════════════════════ */
 const scLoadZX = () =>
   window.ZXing
@@ -5291,7 +4354,7 @@ async function scDecode(cv) {
 }
 
 /* ════════════════════════════════════════════════════════════
-   ٣٠. التركيز على خانة البحث
+   ٢٥. التركيز على خانة البحث
    ════════════════════════════════════════════════════════════ */
 const FINE = () => matchMedia('(pointer:fine)').matches;
 const keepQ = () => {
@@ -5327,7 +4390,7 @@ function navSync() {
 }
 
 /* ════════════════════════════════════════════════════════════
-   ٣١. الموظفين والصلاحيات
+   ٢٦. الموظفين والصلاحيات
    ════════════════════════════════════════════════════════════ */
 const ROLES = {
     cashier: { n: 'كاشير', d: 'بيع، إغلاق الصندوق، العملاء والديون فقط', p: [] },
@@ -5426,7 +4489,7 @@ const stfSave = (S, list) => {
 };
 
 /* ════════════════════════════════════════════════════════════
-   ٣٢. تسجيل الدخول ولوحة الأرقام والرموز
+   ٢٧. تسجيل الدخول ولوحة الأرقام والرموز
    ════════════════════════════════════════════════════════════ */
 function lgUpdate() {
   const el = $('#lg');
@@ -5726,7 +4789,7 @@ const lgErr = t => {
 };
 
 /* ════════════════════════════════════════════════════════════
-   ٣٣. إغلاق الصندوق
+   ٢٨. إغلاق الصندوق
    ════════════════════════════════════════════════════════════ */
 const peName = i => {
   const p = pm(i),
@@ -5820,7 +4883,7 @@ function cdel(t, cb) {
 }
 
 /* ════════════════════════════════════════════════════════════
-   ٣٤. قفل التعديل على الفواتير القديمة
+   ٢٩. قفل التعديل على الفواتير القديمة
    ════════════════════════════════════════════════════════════ */
 const EDMAX = 30 * 864e5,
   canEd = i => !!i && Date.now() - i.ts <= EDMAX,
@@ -5845,7 +4908,7 @@ function unlockThen(cb) {
 }
 
 /* ════════════════════════════════════════════════════════════
-   ٣٥. تشفير الرموز وقفل الشاشات
+   ٣٠. تشفير الرموز وقفل الشاشات
    ════════════════════════════════════════════════════════════ */
 const LK = ['box', 'items', 'stock', 'buy', 'rep', 'debt', 'acc', 'arv', 'set'];
 /* v226: تشفير الرموز بـPBKDF2 بملح عشوائي (الرموز القديمة بتنقبل وبتتحوّل لحالها) */
@@ -5954,7 +5017,7 @@ function gate(tab) {
 }
 
 /* ════════════════════════════════════════════════════════════
-   ٣٦. الأوامر A (كل زر data-a=... إله أمر هون)
+   ٣١. الأوامر A (كل زر data-a=... إله أمر هون)
    ════════════════════════════════════════════════════════════ */
 const A = {
   tab: d => {
@@ -5981,46 +5044,6 @@ const A = {
     V.cl = null;
     render(true);
     focusMain();
-  },
-  wait: () => {
-    if (V.pe) return toast('أنت تعدّل فاتورة سابقة — ادفع للحفظ أو الغِ التعديل');
-    if (!V.cart.length) return toast('الفاتورة فارغة');
-    put('holds', uid(), { ts: Date.now(), cart: V.cart, ret: V.ret });
-    V.cart = [];
-    V.ret = false;
-    V.sel = -1;
-    toast('تم تعليق الفاتورة — ابدأ فاتورة جديدة');
-    render(true);
-  },
-  resume: d => {
-    const h = D.holds[d.id];
-    if (!h) return;
-    if (V.cart.length) put('holds', uid(), { ts: Date.now(), cart: V.cart, ret: V.ret });
-    V.cart = h.cart.map(l => ({ ...l }));
-    V.ret = !!h.ret;
-    V.sel = -1;
-    del('holds', d.id);
-  },
-  delhold: d => ask('حذف الفاتورة المعلّقة؟', [], () => del('holds', d.id)),
-  addq: d => {
-    /* v228 */ return negGate(d.id, () => {
-      const r = (() => {
-        V.q = '';
-        V.sa = false;
-        A.add(d);
-      })();
-      /* v221 */ try {
-        if (d.id) stockWarn(d.id);
-      } catch (x) {}
-      return r;
-    });
-  },
-  closesp: () => {
-    V.q = '';
-    V.sa = false;
-    render(true);
-    const f = $('#q');
-    if (f) f.focus();
   },
   cntcat: d => {
     const k = d.id,
@@ -6963,147 +5986,6 @@ const A = {
     V.cat = d.id;
     render(true);
   },
-  pcat: d => {
-    V.cat = d.id || '';
-    render(true);
-  },
-  add: d => {
-    /* v228 منع البيع تحت الصفر */ return negGate(d.id, () => {
-      const r = (() => {
-        const it = D.items[d.id];
-        if (!it) return;
-        let i = V.cart.findIndex(l => l.id == d.id);
-        if (i < 0) {
-          V.cart.push({ id: d.id, tg: it.tag, n: it.name, p: it.price, c: it.cost || 0, q: 1 });
-          i = V.cart.length - 1;
-        } else V.cart[i].q++;
-        V.sel = i;
-        render(true);
-      })();
-      /* v221 تنبيه البيع */ try {
-        if (d.id) stockWarn(d.id);
-      } catch (x) {}
-      return r;
-    });
-  },
-  inc: d => {
-    /* v228 */ return negGate((V.cart[d.i] || {}).id, () => {
-      const r = (() => {
-        V.cart[d.i].q++;
-        render(true);
-      })();
-      /* v221 */ try {
-        const id = (V.cart[d.i] || {}).id;
-        if (id) stockWarn(id);
-      } catch (x) {}
-      return r;
-    });
-  },
-  dec: d => {
-    if (V.cart[d.i].q > 1) V.cart[d.i].q--;
-    render(true);
-  },
-  rm: d => {
-    V.cart.splice(d.i, 1);
-    V.sel = -1;
-    if (!V.cart.length) V.pe = null;
-    render(true);
-  },
-  pr: d => {
-    V.sel = +d.i;
-    A.chg();
-  },
-  chg: () => {
-    const l = V.cart[V.sel];
-    if (!l) return toast('اختر مادة من الفاتورة أولاً');
-    ask('تغيير السعر — ' + l.n, [['p', 'السعر الجديد (' + CUR + ')', 'number', l.p]], o => {
-      l.p = o.p;
-      render(true);
-      const f = $('#q');
-      if (f) f.focus();
-    });
-  },
-  ret: () => {
-    if (!can('ret')) return noPerm();
-    V.ret = !V.ret;
-    render(true);
-  },
-  new: () => {
-    V.pe = null;
-    V.cart = [];
-    V.ret = false;
-    V.sel = -1;
-    V.cust = '';
-    V.cpre = null;
-    render(true);
-  },
-  custom: () =>
-    ask(
-      'بند حر (غير مسجّل بالمواد)',
-      [
-        ['n', 'الوصف', 'text', ''],
-        ['p', 'السعر (' + CUR + ')', 'number', ''],
-        ['q', 'الكمية', 'number', 1],
-        ['c', 'التكلفة (اختياري)', 'number', '']
-      ],
-      o => {
-        const n = (o.n || '').trim(),
-          pr = +o.p,
-          q = +o.q;
-        if (!n || !(pr >= 0) || o.p === '' || !(q > 0)) return toast('اكتب الوصف والسعر والكمية');
-        V.cart.push({
-          id: null,
-          n,
-          p: pr,
-          q,
-          c: o.c !== '' && +o.c > 0 ? +o.c : 0,
-          ...(o.c !== '' && +o.c > 0 ? {} : { nc: 1 }),
-          cu: 1
-        });
-        V.sel = V.cart.length - 1;
-        render(true);
-      }
-    ),
-  disc: () => {
-    if (!can('disc')) return noPerm();
-    if (!V.cart.length) return;
-    ask(
-      'خصم على الفاتورة',
-      [
-        [
-          't',
-          'نوع الخصم',
-          'sel',
-          V.disc ? V.disc.t : 'p',
-          [
-            ['p', 'نسبة مئوية %'],
-            ['a', 'مبلغ ثابت (' + CUR + ')']
-          ],
-          null
-        ],
-        ['v', 'القيمة (اتركها فارغة لإلغاء الخصم)', 'number', V.disc ? V.disc.v : '']
-      ],
-      o => {
-        const v = +o.v;
-        if (!(v > 0)) {
-          V.disc = null;
-          return render(true);
-        }
-        if (o.t == 'p' && v > 100) return toast('النسبة لا تزيد عن 100');
-        if (o.t == 'a' && v > gross()) return toast('الخصم أكبر من مجموع الفاتورة');
-        V.disc = { t: o.t, v };
-        render(true);
-      }
-    );
-  },
-  prt: () => {
-    if (V.pe && D.invs[V.pe]) return printInv(D.invs[V.pe]);
-    if (V.cart.length) return toast('احفظ الفاتورة أولاً (إتمام البيع) ثم اضغط طباعة');
-    const L =
-      V.last && D.invs[V.last] ? D.invs[V.last] : Object.values(D.invs).sort((x, y) => (y.ts || 0) - (x.ts || 0))[0];
-    if (L) return printInv(L);
-    toast('لا توجد فاتورة محفوظة للطباعة');
-  },
   prt2: d => printInv(D.invs[d.id]),
   tagall: () => {
     const L = Object.entries(D.items)
@@ -7175,345 +6057,7 @@ const A = {
   arvp: () => {
     if (V.ad && V.ad[V.ai]) printInv(V.ad[V.ai]);
   },
-  file: () => {
-    const o = cur();
-    o ? saveInv(o) : toast('لا توجد فاتورة');
-  },
   file2: d => saveInv(D.invs[d.id]),
-  save: () => {
-    if (!curShift()) return toast('افتح الصندوق أولاً');
-    if (!V.cart.length) return toast('الفاتورة فارغة');
-    A.ptype(o => (V.cpre ? A.commit({ ...o, ...V.cpre }) : A.cinfo(o, A.commit)), tot());
-  },
-  ptype: (cb, tt) => {
-    const m = $('#m');
-    V.pcb = cb;
-    V.ptot = tt;
-    V.pt = true;
-    const PI = {
-      cash:
-        '<svg viewBox="0 0 48 48" width="52" height="52" fill="none" stroke-linecap="round" stroke-linejoin="round">' +
-        '<rect x="4" y="12" width="40" height="24" rx="4" fill="#16a34a22" stroke="#16a34a" stroke-width="2.4"/>' +
-        '<circle cx="24" cy="24" r="6" stroke="#16a34a" stroke-width="2.4"/><path d="M10 18v.01M38 30v.01" stroke="#16a34a" stroke-width="3.4"/>' +
-        '</svg>',
-      visa:
-        '<svg viewBox="0 0 48 48" width="52" height="52" fill="none"><rect x="3" y="9" width="42" height="30" rx="5" fill="#1a1f71"/>' +
-        '<rect x="3" y="15" width="42" height="5" fill="#f7b600" opacity=".9"/><text x="24" y="34" text-anchor="middle" ' +
-        'font-family="Arial,sans-serif" font-style="italic" font-weight="900" font-size="12" fill="#fff">VISA</text>' +
-        '</svg>',
-      click:
-        '<svg viewBox="0 0 48 48" width="52" height="52"><defs><linearGradient id="cq" x1="0" y1="0" x2="1" y2="1">' +
-        '<stop offset="0" stop-color="#7c3aed"/><stop offset="1" stop-color="#ec4899"/></linearGradient>' +
-        '</defs><rect x="2" y="8" width="44" height="32" rx="9" fill="url(#cq)"/><text x="24" y="30" ' +
-        'text-anchor="middle" font-family="Arial,sans-serif" font-weight="800" font-size="14" fill="#fff">Cli<tspan fill="#fde047" font-size="17">Q</tspan>' +
-        '</text><path d="M33 33l4 4" stroke="#fde047" stroke-width="2.4" stroke-linecap="round"/></svg>',
-      split:
-        '<svg viewBox="0 0 48 48" width="52" height="52" fill="none" stroke-linecap="round" stroke-linejoin="round">' +
-        '<rect x="4" y="12" width="40" height="24" rx="4" stroke="#0f766e" stroke-width="2.4" fill="#0f766e18"/>' +
-        '<path d="M24 12v24" stroke="#0f766e" stroke-width="2.4" stroke-dasharray="3 3"/><circle cx="14" cy="24" r="3.5" stroke="#16a34a" stroke-width="2.2"/>' +
-        '<path d="M30 20h9M30 28h6" stroke="#1a1f71" stroke-width="2.4"/></svg>',
-      debt:
-        '<svg viewBox="0 0 48 48" width="52" height="52" fill="none" stroke-linecap="round" stroke-linejoin="round">' +
-        '<rect x="9" y="5" width="30" height="38" rx="4" fill="#ea580c18" stroke="#ea580c" stroke-width="2.4"/>' +
-        '<path d="M15 15h18M15 22h18M15 29h10" stroke="#ea580c" stroke-width="2.4"/><circle cx="33" cy="33" r="6" fill="#fff" stroke="#ea580c" stroke-width="2.2"/>' +
-        '<path d="M33 30v3.5l2 1.5" stroke="#ea580c" stroke-width="2"/></svg>'
-    };
-    const isRet = V.tab == 'inv' && V.ec ? V.ec.ret : V.ret,
-      OP = isRet ? ['cash', 'visa'] : ['cash', 'visa', 'click', 'split'],
-      LB = { cash: 'Cash', visa: 'Visa', click: 'CliQ', split: 'Split', debt: 'Debt' };
-    m.innerHTML =
-      `<div class="box ptb"><h3>${isRet ? 'Return — Refund Type' : 'Payment Type'} — Total ${M(tt)} ${CUR}</h3>` +
-      `<div class="ptg${isRet ? ' two' : ''}">${OP.map((k, n) => [k, LB[k], String(n + 1)])
-        .map(([k, l, n]) => `<button data-pt=${k} class=ptc><span class=ptn>${n}</span>${PI[k]}<b>${l}</b></button>`)
-        .join('')}</div>` +
-      `<div class=row><button class=pri id=pok>Confirm</button><button id=no>Cancel</button></div>` +
-      `</div>`;
-    m.style.display = 'flex';
-    const sel = k => {
-      V.psel = k;
-      m.querySelectorAll('[data-pt]').forEach(x => x.classList.toggle('sel', x.dataset.pt == k));
-    };
-    V.psel = null;
-    sel('cash');
-    m.querySelectorAll('[data-pt]').forEach(
-      b =>
-        (b.onclick = () => {
-          sel(b.dataset.pt);
-          b.focus();
-        })
-    );
-    $('#pok').onclick = () => A.ptsel(V.psel || 'cash');
-    $('#no').onclick = () => {
-      V.pt = false;
-      m.style.display = 'none';
-      const f = $('#q');
-      if (f) f.focus();
-    };
-    const f1 = m.querySelector('[data-pt=cash]');
-    if (f1) f1.focus();
-  },
-  ptsel: k => {
-    const m = $('#m'),
-      t = V.ptot,
-      cb = V.pcb;
-    V.pt = false;
-    m.style.display = 'none';
-    if (k == 'split') return A.psplit();
-    if (k == 'debt')
-      return ask('اسم الزبون (للدين)', [['cust', 'اسم الزبون', 'text', '']], o => {
-        if (!o.cust) return toast('اكتب اسم الزبون');
-        cb({ debt: t, cust: o.cust });
-      });
-    cb({ [k]: t });
-  },
-  psplit: () => {
-    const t = V.ptot,
-      m = $('#m');
-    m.innerHTML =
-      `<div class=box><h3>فاتورة مقسمة — الإجمالي ${M(t)} ${CUR}</h3><label>كاش<input id=sc type=number step=any inputmode=decimal>` +
-      `</label><label>فيزا<input id=sv type=number step=any inputmode=decimal></label><label>CliQ<input id=sk type=number step=any inputmode=decimal>` +
-      `</label><p id=sr class=mut>المتبقي: ${M(t)}</p><div class=row><button class=pri id=ok>حفظ</button>` +
-      `<button id=no>إلغاء</button></div></div>`;
-    m.style.display = 'flex';
-    const ins = ['sc', 'sv', 'sk'].map(i => $('#' + i)),
-      upd = () => {
-        const r = Math.round((t - ins.reduce((a, x) => a + (parseFloat(x.value) || 0), 0)) * CP) / CP;
-        $('#sr').textContent = 'المتبقي: ' + M(r);
-        $('#sr').className = Math.abs(r) < 0.0005 ? 'ok' : 'mut';
-      };
-    ins.forEach(x => {
-      x.oninput = upd;
-      x.onkeydown = ev => {
-        if (ev.key == 'Enter') {
-          ev.preventDefault();
-          $('#ok').click();
-        }
-        if (ev.key == 'Escape') $('#no').click();
-      };
-    });
-    ins[0].focus();
-    $('#no').onclick = () => {
-      m.style.display = 'none';
-      const f = $('#q');
-      if (f) f.focus();
-    };
-    $('#ok').onclick = () => {
-      const o = {
-        cash: parseFloat(ins[0].value) || 0,
-        visa: parseFloat(ins[1].value) || 0,
-        click: parseFloat(ins[2].value) || 0
-      };
-      if (Object.values(o).some(x => x < 0)) return toast('المبالغ لا تكون سالبة');
-      const sm = o.cash + o.visa + o.click;
-      if (Math.abs(sm - t) > 0.0005) return toast('المجموع ' + M(sm) + ' — المتبقي ' + M(t - sm));
-      m.style.display = 'none';
-      V.pcb(o);
-    };
-  },
-  addcust: () =>
-    A.cinfo(
-      V.cpre || {},
-      x => {
-        V.cpre = x.cp ? { cp: x.cp, cn: x.cn || '' } : null;
-        render(true);
-      },
-      'تأكيد'
-    ),
-  cinfo: (o, next, lab) => {
-    const m = $('#m'),
-      cs = Object.values(D.clients).sort((a, b) => (b.ts || 0) - (a.ts || 0));
-    m.innerHTML =
-      `<div class=box><h3>بيانات العميل (اختياري)</h3><label>رقم الهاتف<input id=cph type=tel inputmode=tel list=cphl autocomplete=off placeholder="07xxxxxxxx">` +
-      `</label><datalist id=cphl>${cs.map(c => `<option value="${e(c.phone)}">${e(c.name)}</option>`).join('')}</datalist>` +
-      `<label>اسم العميل<input id=cnm value="${e(o.cust || '')}" autocomplete=off></label><p id=chn class=mut>` +
-      `</p><div class=row><button class=pri id=ok>${lab || 'حفظ الفاتورة'}</button><button id=sk>${lab ? 'بدون عميل' : 'تخطي'}</button>` +
-      `</div></div>`;
-    m.style.display = 'flex';
-    const ph = $('#cph'),
-      nm = $('#cnm'),
-      nt = $('#chn'),
-      nrm = v => v.replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/\D/g, '');
-    ph.oninput = () => {
-      const k = nrm(ph.value),
-        c = D.clients[k];
-      if (c) {
-        nm.value = c.name || nm.value;
-        const n = Object.values(D.invs).filter(i => i.cp == k).length;
-        nt.textContent = 'عميل سابق — ' + n + ' فاتورة';
-      } else nt.textContent = '';
-    };
-    const go = x => {
-      m.style.display = 'none';
-      next(x);
-    };
-    $('#ok').onclick = () => {
-      const k = nrm(ph.value);
-      if (ph.value.trim() && k.length < 5) return toast('رقم الهاتف غير صحيح');
-      go(k ? { ...o, cp: k, cn: nm.value.trim(), cust: o.cust || '' } : o);
-    };
-    $('#sk').onclick = () => go(o);
-    m.onkeydown = ev => {
-      if (ev.key == 'Enter') {
-        ev.preventDefault();
-        $('#ok').click();
-      }
-    };
-    ph.focus();
-  },
-  scan: async () => {
-    const m = $('#m');
-    V.sc = { on: true, last: '', lt: 0 };
-    m.innerHTML =
-      `<div class="box wide"><h3>مسح الباركود بالكاميرا</h3><div class=scv><video id=scv playsinline muted autoplay>` +
-      `</video><div class=scl></div></div><p class=mut id=scm style="text-align:center;min-height:22px">وجّه الكاميرا نحو الباركود (Code 128)</p>` +
-      `<div class=row><button id=scr style="display:none" onclick="V.sc.on=false;A.scan()">إعادة المحاولة</button>` +
-      `<button id=scf>📷 التقاط صورة</button><button class=pri id=no>إغلاق</button></div><input id=scfi type=file accept="image/*" capture=environment hidden>` +
-      `</div>`;
-    m.style.display = 'flex';
-    const vid = $('#scv'),
-      msg = t => {
-        const e = $('#scm');
-        if (e) e.textContent = t;
-      };
-    let st = null,
-      tm = null;
-    const stop = () => {
-      V.sc.on = false;
-      clearTimeout(tm);
-      if (st) st.getTracks().forEach(t => t.stop());
-      m.style.display = 'none';
-      const f = $('#q');
-      if (f && FINE()) f.focus();
-    };
-    $('#no').onclick = stop;
-    const hit = c => {
-      c = String(c).trim();
-      const n = Date.now();
-      if (!c || (c == V.sc.last && n - V.sc.lt < 2200)) return;
-      V.sc.last = c;
-      V.sc.lt = n;
-      const f =
-        Object.entries(D.items).find(
-          ([, i]) =>
-            String(i.code || '')
-              .trim()
-              .toLowerCase() == c.toLowerCase()
-        ) || Object.entries(D.items).find(([, i]) => String(i.tag || '').trim() == c);
-      try {
-        window.scBeep && scBeep(!!f);
-      } catch (x) {}
-      try {
-        navigator.vibrate && navigator.vibrate(f ? 60 : [80, 60, 80]);
-      } catch (x) {}
-      if (f) {
-        A.add({ id: f[0] });
-        msg('✓ ' + f[1].name + ' — أُضيفت للفاتورة');
-      } else msg('الكود غير موجود بالمواد: ' + c);
-    };
-    $('#scf').onclick = () => $('#scfi').click();
-    $('#scfi').onchange = async ev => {
-      const fl = ev.target.files[0];
-      if (!fl) return;
-      msg('جاري قراءة الصورة…');
-      if (!window.BarcodeDetector && !window.ZXing) {
-        try {
-          await scLoadZX();
-        } catch (x) {
-          return msg('تعذّر تحميل قارئ الباركود (يحتاج إنترنت)');
-        }
-      }
-      try {
-        const bm = await createImageBitmap(fl),
-          k = Math.min(1, 1800 / Math.max(bm.width, bm.height)),
-          cv = document.createElement('canvas');
-        cv.width = Math.round(bm.width * k);
-        cv.height = Math.round(bm.height * k);
-        cv.getContext('2d').drawImage(bm, 0, 0, cv.width, cv.height);
-        const c = await scDecode(cv);
-        if (c) {
-          V.sc.last = '';
-          hit(c);
-        } else msg('لم أستطع قراءة الكود — قرّب الكاميرا وتأكد من الإضاءة وأعد المحاولة');
-      } catch (x) {
-        msg('تعذّر قراءة الصورة');
-      }
-      ev.target.value = '';
-    };
-    if (!window.BarcodeDetector) {
-      try {
-        await scLoadZX();
-      } catch (x) {
-        msg('تعذّر تحميل قارئ الباركود (يحتاج إنترنت) — جرّب زر التقاط صورة');
-      }
-    }
-    const cv = document.createElement('canvas'),
-      cx = cv.getContext('2d', { willReadFrequently: true });
-    const tick = async () => {
-      if (!V.sc.on) return;
-      if (vid.videoWidth) {
-        cv.width = vid.videoWidth;
-        cv.height = vid.videoHeight;
-        cx.drawImage(vid, 0, 0);
-        const c = await scDecode(cv);
-        if (c) hit(c);
-      }
-      tm = setTimeout(tick, 160);
-    };
-    let er = '';
-    const why = () => {
-      let pl = '';
-      try {
-        if (document.featurePolicy && !document.featurePolicy.allowsFeature('camera'))
-          pl = ' — الإطار الذي يعرض البرنامج لا يسمح بالكاميرا';
-      } catch (x) {}
-      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia)
-        return 'المتصفح لا يوفّر الكاميرا لهذه الصفحة (يتطلب اتصالاً آمناً HTTPS)' + pl;
-      if (er == 'NotAllowedError' || er == 'SecurityError')
-        return (
-          'الكاميرا مرفوضة (' + er + ')' + pl + '. اسمح للكاميرا من إعدادات المتصفح للموقع ثم اضغط «إعادة المحاولة»'
-        );
-      if (er == 'NotFoundError' || er == 'OverconstrainedError') return 'لم أجد كاميرا على الجهاز (' + er + ')';
-      if (er == 'NotReadableError') return 'الكاميرا مستخدمة من تطبيق آخر — أغلقه وأعد المحاولة';
-      return 'تعذّر فتح الكاميرا' + (er ? ' (' + er + ')' : '') + pl;
-    };
-    if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
-      for (const c of [
-        { video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } } },
-        { video: { facingMode: 'environment' } },
-        { video: true }
-      ]) {
-        try {
-          st = await navigator.mediaDevices.getUserMedia({ ...c, audio: false });
-          break;
-        } catch (x) {
-          er = (x && x.name) || String(x);
-          if (er == 'NotAllowedError' || er == 'SecurityError' || er == 'NotFoundError') break;
-        }
-      }
-    }
-    if (st) {
-      if (!V.sc.on) {
-        st.getTracks().forEach(t => t.stop());
-        return;
-      }
-      try {
-        vid.srcObject = st;
-        await vid.play();
-        tick();
-      } catch (x) {
-        er = (x && x.name) || 'PlayError';
-        st.getTracks().forEach(t => t.stop());
-        st = null;
-      }
-    }
-    if (!st) {
-      const v = $('.scv');
-      if (v) v.style.display = 'none';
-      msg(why());
-      const r = $('#scr');
-      if (r) r.style.display = '';
-    }
-  },
   clq: () => {},
   acct: d => {
     V.ac = d.id;
@@ -7751,86 +6295,6 @@ const A = {
   clback: () => {
     V.cl = null;
     render(true);
-  },
-  commit: o => {
-    if (V.pe && V.cart.length) {
-      const id = V.pe,
-        old = D.invs[id];
-      if (!old) {
-        V.pe = null;
-        return toast('الفاتورة غير موجودة');
-      }
-      const dd = new Date(old.ts),
-        p = x => String(x).padStart(2, '0');
-      V.ei = id;
-      V.ec = {
-        lines: dl().map(l => ({ ...l })),
-        pay: { cash: o.cash || 0, visa: o.visa || 0, click: o.click || 0, debt: o.debt || 0 },
-        cust: (o.debt > 0 ? o.cust : '') || '',
-        ret: !!V.ret,
-        d: dd.getFullYear() + '-' + p(dd.getMonth() + 1) + '-' + p(dd.getDate()),
-        t: p(dd.getHours()) + ':' + p(dd.getMinutes())
-      };
-      A.esave();
-      if (V.ei) {
-        V.ei = null;
-        V.ec = null;
-        return;
-      }
-      V.pe = null;
-      V.cart = [];
-      V.disc = null;
-      V.ret = false;
-      V.sel = -1;
-      render(true);
-      return;
-    }
-    const sh = curShift();
-    if (!sh || !V.cart.length) return;
-    const t = tot(),
-      g = V.ret ? -1 : 1,
-      id = uid(),
-      p = { cash: o.cash || 0, visa: o.visa || 0, click: o.click || 0, debt: o.debt || 0 };
-    const no = V.ret ? retNo() : nextNo(),
-      rt = V.ret;
-    put('invs', id, {
-      no,
-      ...(V.ret ? { rs: 1 } : {}),
-      g: nextG(),
-      ts: Date.now(),
-      lines: dl(),
-      disc: Math.round((gross() - t) * CP) / CP,
-      total: t,
-      pay: p,
-      cust: p.debt > 0 ? o.cust : '',
-      ...(o.cp ? { cp: o.cp, cn: o.cn || '' } : {}),
-      ret: V.ret,
-      sh: sh[0],
-      ...(V.staff ? { st: V.staff.id, sn: V.staff.name } : {})
-    });
-    if (o.cp) {
-      const oc = D.clients[o.cp] || {};
-      put('clients', o.cp, { name: o.cn || oc.name || '', phone: o.cp, ts: Date.now() });
-    }
-    V.cart.forEach(l => {
-      const it = D.items[l.id];
-      if (it) put('items', l.id, { ...it, qty: (it.qty || 0) - g * l.q });
-    });
-    if (p.debt > 0) {
-      let cid = Object.keys(D.custs).find(k => D.custs[k].name == o.cust) || uid();
-      const c = D.custs[cid] || { name: o.cust, bal: 0 };
-      put('custs', cid, { ...c, name: o.cust, bal: (c.bal || 0) + g * p.debt });
-    }
-    V.last = id;
-    V.cpre = null;
-    V.cart = [];
-    V.disc = null;
-    V.ret = false;
-    V.sel = -1;
-    render(true);
-    saleDone(no, t, rt);
-    const f = $('#q');
-    if (f) f.focus();
   },
   vi: d => {
     V.inv = d.id;
@@ -8857,1118 +7321,3 @@ const A = {
     });
   }
 };
-
-/* ════════════════════════════════════════════════════════════
-   ٣٧. أحداث الصفحة (كبس، كتابة، لوحة المفاتيح) وأول رسم
-   ════════════════════════════════════════════════════════════ */
-document.addEventListener('click', ev => {
-  const b = ev.target.closest('[data-a]');
-  if (b && A[b.dataset.a]) A[b.dataset.a](b.dataset);
-});
-document.addEventListener('input', ev => {
-  const t = ev.target;
-  if (t.id == 'q') {
-    V.q = t.value;
-    const qq = t.value.trim().toLowerCase();
-    V.si = (R => {
-      let k = R.findIndex(x => String(x[1].code || '').toLowerCase() == qq);
-      if (k < 0) k = R.findIndex(x => String(x[1].tag || '') == qq);
-      return Math.max(0, k);
-    })(spRes(qq));
-    sp();
-  } else if (t.id == 'cu') V.cust = t.value.trim();
-  else if (t.id == 'rq') {
-    V.rq = t.value;
-    $('#rl').innerHTML = invList();
-  } else if (t.id == 'sq') {
-    V.sqq = t.value;
-    $('#sl').innerHTML = sRows();
-  } else if (t.id == 'pd') V.pd = t.value;
-  else if (t.id == 'ps') V.ps = t.value;
-  else if (t.id == 'pq') {
-    V.pq = t.value;
-    $('#pg').innerHTML = pGrid();
-  } else if (t.id == 'plq') {
-    V.plq = t.value;
-    $('#pll').innerHTML = pList();
-  } else if (t.id == 'mq') {
-    V.mq = t.value;
-    $('#ml').innerHTML = mvList();
-  } else if (t.id == 'iq') {
-    V.iq = t.value;
-    $('#il').innerHTML = itemsList();
-  } else if (t.id == 'af' || t.id == 'at') {
-    V[t.id] = t.value;
-    $('#acr').innerHTML = accBody();
-  } else if (t.id == 'cq') {
-    V.cq = t.value;
-    $('#cll').innerHTML = clList();
-  } else if (t.id == 'dq') {
-    V.dq = t.value;
-    $('#dl').innerHTML = debtList();
-  } else if (t.id == 'idt' || t.id == 'idt2') {
-    V[t.id] = t.value;
-    $('#rl').innerHTML = invList();
-  } else if (t.id == 'ed') V.ec.d = t.value;
-  else if (t.id == 'et') V.ec.t = t.value;
-  else if (t.id == 'eq') {
-    V.eq = t.value;
-    $('#er').innerHTML = eRes();
-  } else if (t.id == 'rf' || t.id == 'rt') {
-    V[t.id] = t.value;
-    [
-      ['#rr', repRes],
-      ['#mr', mvRes],
-      ['#dr', dayRes]
-    ].forEach(([q, fn]) => {
-      const x = $(q);
-      if (x) x.innerHTML = fn();
-    });
-  }
-});
-document.addEventListener('keydown', ev => {
-  if ((ev.target.id == 'lp' || ev.target.id == 'lp2') && ev.key == 'Enter') {
-    ev.preventDefault();
-    A.login();
-    return;
-  }
-  if (window.__kp) {
-    window.__kp(ev);
-    return;
-  }
-  if (!V.li) return;
-  if (V.pt) {
-    const b = [...document.querySelectorAll('#m [data-pt]')];
-    if (ev.key >= '1' && ev.key <= '5') {
-      ev.preventDefault();
-      const x = b[+ev.key - 1];
-      if (x) x.click();
-      return;
-    }
-    if (ev.key == 'Enter') {
-      ev.preventDefault();
-      const p = $('#pok');
-      if (p) p.click();
-      return;
-    }
-    if (ev.key == 'Escape') {
-      ev.preventDefault();
-      $('#no').click();
-      return;
-    }
-    if (ev.key == 'ArrowDown' || ev.key == 'ArrowUp') {
-      ev.preventDefault();
-      const i = b.indexOf(document.activeElement),
-        n = ev.key == 'ArrowDown' ? (i + 1) % b.length : (i - 1 + b.length) % b.length;
-      b[n].click();
-    }
-    return;
-  }
-  const mo0 = $('#m').style.display == 'flex';
-  if (ev.key == 'Escape' && mo0) {
-    const n = $('#no');
-    if (n) n.click();
-    else $('#m').style.display = 'none';
-    return;
-  }
-  if (mo0) return;
-  if (ev.key == 'F1') {
-    ev.preventDefault();
-    A.keys();
-    return;
-  }
-  if (ev.altKey && ev.key == 'ArrowLeft' && !document.querySelector('#pp.show,#pp[style*=flex]')) {
-    ev.preventDefault();
-    goBack();
-    return;
-  }
-  if (ev.altKey && /^Digit[1-4]$/.test(ev.code)) {
-    ev.preventDefault();
-    A.tab({ id: NAV[+ev.code.slice(5) - 1] });
-    return;
-  }
-  if (V.tab == 'pos' && (ev.key == 'F2' || ev.key == 'F3')) {
-    ev.preventDefault();
-    if (ev.key == 'F2') A.save();
-    else A.wait();
-    return;
-  }
-  if (ev.key == 'F4') {
-    ev.preventDefault();
-    V.tab = 'pos';
-    V.pv = null;
-    V.inv = null;
-    V.stm = null;
-    V.sa = true;
-    V.si = 0;
-    render(true);
-    const f = $('#q');
-    if (f) {
-      f.focus();
-      f.select();
-    }
-    return;
-  }
-  const nv = ev.target.dataset && ev.target.dataset.nav;
-  if (nv) {
-    const rows = [...document.querySelectorAll('[data-nr="' + nv + '"]')],
-      kk = ev.key;
-    let i = rows.findIndex(r => r.classList.contains('act'));
-    if (kk == 'ArrowDown' || kk == 'ArrowUp') {
-      if (!rows.length) return;
-      ev.preventDefault();
-      i = kk == 'ArrowDown' ? Math.min(i + 1, rows.length - 1) : Math.max(i - 1, 0);
-      rows.forEach((r, j) => r.classList.toggle('act', j == i));
-      rows[i].scrollIntoView({ block: 'nearest' });
-      return;
-    }
-    if (kk == 'Enter') {
-      ev.preventDefault();
-      if (rows[i]) rows[i].click();
-      return;
-    }
-    if (kk == 'Escape') {
-      ev.target.value = '';
-      ev.target.dispatchEvent(new Event('input', { bubbles: true }));
-      return;
-    }
-    return;
-  }
-  const k = ev.key,
-    inq = ev.target.id == 'q',
-    on = () => V.q.trim() || V.sa,
-    mo = $('#m').style.display == 'flex',
-    fld = /^(INPUT|TEXTAREA|SELECT)$/.test(ev.target.tagName);
-  if (mo || V.tab != 'pos' || (fld && !inq)) return;
-  if (inq && k == 'Escape') {
-    V.q = '';
-    V.sa = false;
-    ev.target.value = '';
-    sp();
-    return;
-  }
-  if (inq && on()) {
-    if (k == 'ArrowDown' || k == 'ArrowUp') {
-      const n = spRes(V.q.trim()).length;
-      if (!n) return;
-      ev.preventDefault();
-      V.si = k == 'ArrowDown' ? Math.min((V.si || 0) + 1, n - 1) : Math.max((V.si || 0) - 1, 0);
-      sp();
-      return;
-    }
-    if (k == 'Enter') {
-      ev.preventDefault();
-      const r = spRes(V.q.trim());
-      if (!r.length) return toast('لا توجد مادة مطابقة');
-      const x = r[Math.min(V.si || 0, r.length - 1)];
-      V.q = '';
-      V.sa = false;
-      V.si = 0;
-      A.add({ id: x[0] });
-      const f = $('#q');
-      if (f) f.focus();
-    }
-    return;
-  }
-  if (k == 'ArrowDown' || k == 'ArrowUp') {
-    if (!V.cart.length) return;
-    ev.preventDefault();
-    V.sel = k == 'ArrowDown' ? Math.min(V.sel + 1, V.cart.length - 1) : Math.max(V.sel - 1, 0);
-    document.querySelectorAll('#main tr[data-a=pr]').forEach((r, i) => r.classList.toggle('sel', i == V.sel));
-    const r = document.querySelector('#main tr.sel');
-    if (r) r.scrollIntoView({ block: 'nearest' });
-    return;
-  }
-  if (k == 'Tab' && !ev.shiftKey && V.cart[V.sel]) {
-    ev.preventDefault();
-    A.chg();
-  }
-});
-document.addEventListener('mousemove', ev => {
-  if (ev.clientX === V.mx && ev.clientY === V.my) return;
-  V.mx = ev.clientX;
-  V.my = ev.clientY;
-  const nr = ev.target.closest && ev.target.closest('[data-nr]');
-  if (nr && !nr.classList.contains('act')) {
-    document.querySelectorAll('[data-nr="' + nr.dataset.nr + '"].act').forEach(x => x.classList.remove('act'));
-    nr.classList.add('act');
-  }
-  const r = ev.target.closest && ev.target.closest('#pt .irow[data-n]');
-  if (!r) return;
-  const n = +r.dataset.n;
-  if (V.si === n) return;
-  V.si = n;
-  document.querySelectorAll('#pt .irow[data-n]').forEach(x => x.classList.toggle('act', x === r));
-});
-document.addEventListener('input', ev => {
-  if (ev.target.id == 'isz') document.documentElement.style.setProperty('--is', ev.target.value);
-});
-document.addEventListener('change', ev => {
-  const t = ev.target;
-  if (t.id == 'isz') saveUI({ is: +t.value });
-  if (t.id == 'co') saveUI({ co: t.value.trim() });
-  else if (t.id == 'cc') saveUI({ pri: t.value });
-});
-document.addEventListener(
-  'toggle',
-  ev => {
-    const d = ev.target;
-    if (d.dataset && d.dataset.k && !(V.iq || '').trim()) {
-      (V.op = V.op || {})[d.dataset.k] = d.open;
-    }
-  },
-  true
-);
-document.addEventListener('focusout', () => setTimeout(() => render(), 80));
-new MutationObserver(navSync).observe(document.body, { childList: true, subtree: true });
-render(true);
-
-/* ════════════════════════════════════════════════════════════
-   ٣٨. السحابة Supabase: المزامنة، الطابور، النسخ والاسترجاع
-   ════════════════════════════════════════════════════════════ */
-const SBL = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js';
-const sbCfg = () => {
-  try {
-    const c = JSON.parse(localStorage.getItem('sbcfg') || 'null');
-    return c && c.url && c.key ? c : null;
-  } catch (x) {
-    return null;
-  }
-};
-const sbLib = () =>
-  window.supabase && window.supabase.createClient
-    ? Promise.resolve()
-    : new Promise((ok, no) => {
-        const x = document.createElement('script');
-        x.src = SBL;
-        x.integrity = 'sha384-GFr3yTh5lJznCbZfpTtXnwboFsxqtTQoeTZCRHhE0579KrRmlCzen5AA8ohaB5ug';
-        x.crossOrigin = 'anonymous';
-        x.onload = () => (window.supabase ? ok() : no(new Error('lib')));
-        x.onerror = () => no(new Error('تعذر تحميل مكتبة Supabase (تحقق من الإنترنت)'));
-        document.head.appendChild(x);
-      });
-async function sbClient(c) {
-  await sbLib();
-  const cl = window.supabase.createClient(c.url.replace(/\/+$/, ''), c.key, {
-    auth: { persistSession: true, autoRefreshToken: true, storage: window.localStorage }
-  });
-  const g = await cl.auth.getSession();
-  if (!(g.data && g.data.session)) {
-    const pw = c.pw || window.__sbpw || (await (window.sbAskPw ? sbAskPw(c.email) : Promise.resolve('')));
-    if (!pw) throw new Error('لازم كلمة مرور حساب Supabase');
-    const r = await cl.auth.signInWithPassword({ email: c.email, password: pw });
-    if (!r.error) window.__sbpw = pw;
-    if (r.error) throw new Error(r.error.message || 'فشل تسجيل الدخول');
-  }
-  return cl;
-}
-const SBQK = 'sbq',
-  SBCK = 'sbcache',
-  SBKEEP = 14,
-  sbQ = { q: [], run: false, t: null, had: false };
-try {
-  sbQ.q = JSON.parse(localStorage.getItem(SBQK) || '[]');
-} catch (x) {}
-function sbStatus() {
-  const R = window.SBR;
-  if (!R) return;
-  let el = document.getElementById('sbs');
-  const n = sbQ.q.length,
-    off = !!window.SBOFF;
-  if (!n && !off) {
-    if (el) el.style.display = 'none';
-    return;
-  }
-  if (!el) {
-    el = document.createElement('div');
-    el.id = 'sbs';
-    el.style.cssText =
-      'position:fixed;left:12px;bottom:12px;z-index:60;color:#fff;padding:6px 12px;border-radius:999px;font-size:12px;box-shadow:0 ' +
-      '2px 8px #0005;pointer-events:none';
-    document.body.appendChild(el);
-  }
-  el.style.background = off ? '#b45309' : '#0369a1';
-  el.style.bottom = innerWidth <= 820 ? '70px' : '12px';
-  el.textContent = off
-    ? '⚠ غير متصل — البيانات من آخر مزامنة: ' +
-      (window.__lastSync
-        ? new Date(window.__lastSync).toLocaleString('en-GB', { dateStyle: 'short', timeStyle: 'short' })
-        : 'غير معروفة') +
-      (n ? ' — ' + n + ' عملية بالانتظار' : '')
-    : '↻ جاري المزامنة — ' + n;
-  el.style.display = 'block';
-}
-const sbQsave = () => {
-  try {
-    localStorage.setItem(SBQK, JSON.stringify(sbQ.q));
-  } catch (x) {}
-  sbStatus();
-};
-const sbFlat = q => {
-  const o = [];
-  for (const x of q || []) {
-    if (x && x.t == 'batch') o.push(...x.ops);
-    else o.push(x);
-  }
-  return o;
-};
-window.sbFlat = sbFlat;
-const sbPend = (c, id) =>
-  sbFlat(sbQ.q)
-    .concat(window.__sbBB || [])
-    .some(x => x.c == c && x.id == id);
-const sbNet = er => !!er && !er.code && !/jwt|invalid login|credentials|not authorized/i.test(er.message || '');
-async function doBackup(why, late) {
-  const cl = window.SBR && window.SBR.cl;
-  if (!cl) throw new Error('غير متصل');
-  const n = {};
-  Object.keys(D).forEach(k => (n[k] = Object.keys(D[k] || {}).length));
-  const id = 'bk-' + Date.now();
-  const r = await cl.from('kv').upsert({
-    coll: '_backup',
-    id,
-    data: { ts: Date.now(), why: (why || '') + (late ? ' (رُفعت متأخرة)' : ''), n, d: JSON.parse(JSON.stringify(D)) },
-    updated_at: new Date().toISOString()
-  });
-  if (r.error) throw r.error;
-  try {
-    const l = await cl.from('kv').select('id').eq('coll', '_backup');
-    if (!l.error && l.data) {
-      const all = l.data
-          .map(x => x.id)
-          .sort()
-          .reverse(),
-        keep = new Set(all.slice(0, SBKEEP)),
-        days = new Set(),
-        lim = Date.now() - 30 * 864e5;
-      for (const i of all) {
-        const t = +String(i).slice(3) || 0,
-          d = new Date(t).toDateString();
-        if (t >= lim && !days.has(d)) {
-          days.add(d);
-          keep.add(i);
-        }
-      }
-      const ids = all.filter(i => !keep.has(i));
-      if (ids.length) await cl.from('kv').delete().eq('coll', '_backup').in('id', ids);
-    }
-  } catch (x) {}
-  return true;
-}
-async function sbRunOp(op) {
-  const R = window.SBR,
-    cl = R.cl;
-  if (!cl) return { message: 'offline' };
-  if (op.t == 'set' && op.c == 'items' && op.dq != null && op.k && !window.__noRpc) {
-    const r = await cl.rpc('kv_item_apply', { p_id: op.id, p_o: op.o, p_dq: op.dq, p_op: op.k });
-    if (r.error && !sbNet(r.error)) {
-      window.__noRpc = true;
-      console.warn('rpc off', r.error);
-    } else {
-      if (r.error) return r.error;
-      try {
-        R.applyServer && R.applyServer('items', op.id, r.data);
-      } catch (x) {}
-      return null;
-    }
-  }
-  if (op.t == 'set' && op.c == 'invs' && !window.__noRpc) {
-    if (op.ts) {
-      const g = await cl.from('kv').select('updated_at').eq('coll', op.c).eq('id', op.id).maybeSingle();
-      if (g.error) return g.error;
-      if (g.data && Date.parse(g.data.updated_at) > op.ts) return null;
-    }
-    const r = await cl.rpc('kv_inv_put', { p_id: op.id, p_o: op.o });
-    if (r.error && !sbNet(r.error)) {
-      window.__noRpc = true;
-      console.warn('rpc off', r.error);
-    } else {
-      if (r.error) return r.error;
-      const d = r.data;
-      if (d && op.o && String(d.no) !== String(op.o.no)) {
-        try {
-          R.applyServer && R.applyServer('invs', op.id, d);
-        } catch (x) {}
-        try {
-          toast('⚠ رقم الفاتورة ' + op.o.no + ' كان مستخدم من جهاز ثاني — صار رقمها ' + d.no);
-        } catch (x) {}
-      }
-      return null;
-    }
-  }
-  if (op.t == 'set') {
-    if (op.ts) {
-      const g = await cl.from('kv').select('updated_at').eq('coll', op.c).eq('id', op.id).maybeSingle();
-      if (g.error) return g.error;
-      if (g.data && Date.parse(g.data.updated_at) > op.ts) return null;
-    }
-    const r = await cl
-      .from('kv')
-      .upsert({ coll: op.c, id: op.id, data: op.o, updated_at: new Date(op.ts || Date.now()).toISOString() });
-    return r.error || null;
-  }
-  if (op.t == 'del') {
-    if (op.ts) {
-      const g = await cl.from('kv').select('updated_at').eq('coll', op.c).eq('id', op.id).maybeSingle();
-      if (g.error) return g.error;
-      if (g.data && Date.parse(g.data.updated_at) > op.ts) return null;
-    }
-    const r = await cl.from('kv').delete().eq('coll', op.c).eq('id', op.id);
-    if (r.error) return r.error;
-    if (op.ts && op.c[0] != '_') {
-      const k = await cl.from('kv').upsert({
-        coll: '_del',
-        id: op.c + '|' + op.id,
-        data: { c: op.c, id: op.id, ts: op.ts },
-        updated_at: new Date(op.ts).toISOString()
-      });
-      if (k.error) return k.error;
-    }
-    return null;
-  }
-  if (op.t == 'bk') {
-    try {
-      await doBackup(op.why, op.late);
-      return null;
-    } catch (x) {
-      return x;
-    }
-  }
-  if (op.t == 'batch') {
-    if (!window.__noBatch && !op.done) {
-      const r = await cl.rpc('kv_batch', {
-        p_ops: op.ops.map(x => ({
-          t: x.t,
-          c: x.c,
-          id: x.id,
-          o: x.o === undefined ? null : x.o,
-          dq: x.dq == null ? null : x.dq,
-          k: x.k || null,
-          ts: x.ts || Date.now()
-        })),
-        p_op: op.k
-      });
-      if (r.error && !sbNet(r.error)) {
-        window.__noBatch = true;
-        console.warn('batch off', r.error);
-      } else {
-        if (r.error) return r.error;
-        const d = r.data;
-        if (Array.isArray(d))
-          for (const y of d) {
-            try {
-              R.applyServer && R.applyServer(y.c, y.id, y.data);
-            } catch (x) {}
-            const src = op.ops.find(z => z.c == y.c && z.id == y.id);
-            if (y.c == 'invs' && src && src.o && y.data && String(y.data.no) !== String(src.o.no)) {
-              try {
-                toast('⚠ رقم الفاتورة ' + src.o.no + ' كان مستخدم من جهاز ثاني — صار رقمها ' + y.data.no);
-              } catch (x) {}
-            }
-          }
-        return null;
-      }
-    }
-    for (let i = op.done || 0; i < op.ops.length; i++) {
-      const er = await sbRunOp(op.ops[i]);
-      if (er) return er;
-      op.done = i + 1;
-      sbQsave();
-    }
-    return null;
-  }
-  return null;
-}
-async function sbFlush() {
-  const R = window.SBR;
-  if (!R || sbQ.run) return;
-  sbQ.run = true;
-  try {
-    if (!R.cl) {
-      try {
-        R.cl = await sbClient(R.cfg);
-        R.attach && R.attach();
-      } catch (x) {
-        window.SBOFF = true;
-        return;
-      }
-    }
-    while (sbQ.q.length) {
-      const op = sbQ.q[0];
-      let er = null;
-      try {
-        er = await sbRunOp(op);
-      } catch (x) {
-        er = x;
-      }
-      if (!er) {
-        sbQ.q.shift();
-        sbQsave();
-        continue;
-      }
-      if (sbNet(er) || er.message == 'offline') {
-        window.SBOFF = true;
-        sbQ.had = true;
-        break;
-      }
-      op.a = (op.a || 0) + 1;
-      op.err = String(er.message || er.code || er).slice(0, 200);
-      if (/jwt|token|auth|session/i.test(op.err)) {
-        try {
-          await R.cl.auth.refreshSession();
-        } catch (y) {}
-      }
-      if (op.a == 5 || op.a % 40 == 0) toast('تعذر حفظ عملية على Supabase — البرنامج رح يضل يحاول لحاله: ' + op.err);
-      window.SBOFF = true;
-      sbQ.had = true;
-      sbQsave();
-      break;
-    }
-    if (!sbQ.q.length && window.SBOFF !== false) {
-      if (window.SBOFF || sbQ.had) {
-        toast('عاد الاتصال — تم رفع كل العمليات المعلّقة');
-        sbQ.had = false;
-      }
-      window.SBOFF = false;
-    }
-    if (R.stale && R.cl) {
-      R.stale = false;
-      R.reload && R.reload();
-    }
-  } finally {
-    sbQ.run = false;
-    sbStatus();
-  }
-}
-function sbDb(R) {
-  const cache = {},
-    cbs = {};
-  let saveT = null;
-  const saveCache = () => {
-    clearTimeout(saveT);
-    saveT = setTimeout(() => {
-      const o = {};
-      for (const c in cache) if (c[0] != '_') o[c] = Object.fromEntries(cache[c]);
-      o.__ts = Date.now();
-      if (window.__idbOK && window.__idbPut) {
-        window.__idbPut(o);
-        try {
-          localStorage.removeItem(SBCK);
-        } catch (x) {}
-      } else {
-        try {
-          localStorage.setItem(SBCK, JSON.stringify(o));
-        } catch (x) {
-          try {
-            localStorage.removeItem(SBCK);
-          } catch (y) {}
-        }
-      }
-    }, 400);
-  };
-  let lc = null;
-  try {
-    lc = JSON.parse(localStorage.getItem(SBCK) || 'null');
-  } catch (x) {}
-  {
-    const ic = window.__idbC;
-    if (ic && (!lc || (ic.__ts || 0) >= (lc.__ts || 0))) lc = ic;
-  }
-  if (lc && lc.__ts) window.__lastSync = lc.__ts;
-  const fromCache = c => new Map(Object.entries((lc && lc[c]) || {})),
-    overlay = c => {
-      const m = cache[c] || (cache[c] = new Map());
-      for (const x of sbFlat(sbQ.q)) {
-        if (x.c != c) continue;
-        if (x.t == 'set') m.set(x.id, x.o);
-        else if (x.t == 'del') m.delete(x.id);
-      }
-    },
-    emit = c => {
-      const f = cbs[c];
-      if (!f) return;
-      const m = cache[c] || new Map();
-      f[0]({ docs: [...m].map(([id, d]) => ({ id, data: () => d })) });
-    },
-    load = async c => {
-      try {
-        if (!R.cl) throw { message: 'offline' };
-        const m = new Map();
-        for (let a = 0; ; a += 1000) {
-          const r = await R.cl
-            .from('kv')
-            .select('id,data')
-            .eq('coll', c)
-            .range(a, a + 999);
-          if (r.error) throw r.error;
-          r.data.forEach(x => m.set(x.id, x.data));
-          if (r.data.length < 1000) break;
-        }
-        cache[c] = m;
-        overlay(c);
-        saveCache();
-        window.__lastSync = Date.now();
-        emit(c);
-        return true;
-      } catch (x) {
-        if (window.fbLoad)
-          window
-            .fbLoad(c)
-            .then(fm => {
-              if (fm && R.stale) {
-                cache[c] = fm;
-                overlay(c);
-                saveCache();
-                emit(c);
-                if (c != 'meta') render();
-              }
-            })
-            .catch(() => {});
-        try {
-          const ic = await window.__idbP;
-          if (ic && (!lc || (ic.__ts || 0) >= (lc.__ts || 0))) {
-            lc = ic;
-            if (ic.__ts) window.__lastSync = ic.__ts;
-          }
-        } catch (y) {}
-        R.stale = true;
-        window.SBOFF = true;
-        sbStatus();
-        if (!lc) {
-          window.SBNOCACHE = true;
-          if (!window.__nct) {
-            window.__nct = 1;
-            toast('لا يوجد اتصال بالإنترنت ولا نسخة محلية بعد — سيعمل البرنامج عند عودة الاتصال');
-          }
-          return false;
-        }
-        cache[c] = fromCache(c);
-        overlay(c);
-        emit(c);
-        return false;
-      }
-    };
-  R.reload = () => Object.keys(cbs).forEach(c => load(c));
-  let dl = Date.now();
-  R.delta = async () => {
-    if (!R.cl) return 0;
-    const t0 = Date.now(),
-      since = new Date(dl - 180e3).toISOString();
-    const r = await R.cl
-      .from('kv')
-      .select('coll,id,data,updated_at')
-      .gt('updated_at', since)
-      .neq('coll', '_backup')
-      .order('updated_at')
-      .limit(2000);
-    if (r.error) throw r.error;
-    const ch = new Set();
-    for (const x of r.data || []) {
-      let c = x.coll,
-        id = String(x.id),
-        del = false;
-      if (c == '_del') {
-        const d = x.data || {};
-        c = d.c;
-        id = String(d.id);
-        del = true;
-      }
-      if (!c || !cbs[c] || !cache[c] || sbPend(c, id)) continue;
-      if (del) {
-        if (!cache[c].has(id)) continue;
-        cache[c].delete(id);
-      } else {
-        const o = cache[c].get(id);
-        if (o && JSON.stringify(o) === JSON.stringify(x.data)) continue;
-        cache[c].set(id, x.data);
-      }
-      ch.add(c);
-    }
-    dl = t0;
-    if (ch.size) {
-      saveCache();
-      window.__lastSync = Date.now();
-      ch.forEach(c => emit(c));
-      if ([...ch].some(c => c != 'meta')) render();
-    }
-    return ch.size;
-  };
-  let rt = false;
-  R.attach = () => {
-    if (rt || !R.cl) return;
-    rt = true;
-    R.cl
-      .channel('kv-sync')
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'kv' }, p => {
-        const n = p.new && p.new.coll ? p.new : null,
-          o = p.old && p.old.coll ? p.old : null,
-          c = (n || o || {}).coll;
-        if (!c || !cache[c]) return;
-        const id = (n || o).id;
-        if (sbPend(c, id)) return;
-        if (p.eventType == 'DELETE') {
-          if (!o) return;
-          cache[c].delete(o.id);
-        } else cache[c].set(n.id, n.data);
-        saveCache();
-        emit(c);
-        if (c != 'meta') render();
-      })
-      .subscribe();
-  };
-  R.attach();
-  let BB = null;
-  const enq = op => {
-    if (op.t != 'bk' && !op.ts) op.ts = Date.now();
-    try {
-      window.fbMirror && window.fbMirror(op);
-    } catch (y) {}
-    if (op.t == 'bk') return enq1(op);
-    if (!BB) {
-      BB = [];
-      window.__sbBB = BB;
-      queueMicrotask(() => {
-        const ops = BB;
-        BB = null;
-        window.__sbBB = null;
-        if (!ops.length) return;
-        enq1(
-          ops.length == 1
-            ? ops[0]
-            : { t: 'batch', ops, k: Date.now().toString(36) + Math.random().toString(36).slice(2, 9), ts: Date.now() }
-        );
-      });
-    }
-    const j = BB.findIndex(x => x.c == op.c && x.id == op.id);
-    if (j >= 0) {
-      const old = BB[j];
-      if (op.dq != null) {
-        if (old.dq != null) op.dq = Math.round((op.dq + old.dq) * 1000) / 1000;
-        else if (old.t == 'set') {
-          delete op.dq;
-          delete op.k;
-        }
-      }
-      BB.splice(j, 1);
-    }
-    BB.push(op);
-  };
-  const enq1 = op => {
-    if (op.t == 'batch') {
-      sbQ.q.push(op);
-      sbQsave();
-      sbFlush();
-      return;
-    }
-    const i = sbQ.q.findIndex((x, j) => x.t != 'bk' && x.c == op.c && x.id == op.id && !(sbQ.run && j == 0));
-    if (i >= 0) {
-      const old = sbQ.q[i];
-      if (op.dq != null) {
-        if (old.dq != null) op.dq = Math.round((op.dq + old.dq) * 1000) / 1000;
-        else if (old.t == 'set') {
-          delete op.dq;
-          delete op.k;
-        }
-      }
-      sbQ.q.splice(i, 1);
-    }
-    sbQ.q.push(op);
-    sbQsave();
-    sbFlush();
-  };
-  const col = c => ({
-    doc: id => ({
-      set: async o => {
-        id = String(id);
-        const pv = (cache[c] || new Map()).get(id);
-        (cache[c] = cache[c] || new Map()).set(id, JSON.parse(JSON.stringify(o)));
-        saveCache();
-        const op = { t: 'set', c, id, o: JSON.parse(JSON.stringify(o)) };
-        if (c == 'items' && pv && o && typeof o == 'object') {
-          op.dq = Math.round(((+o.qty || 0) - (+pv.qty || 0)) * 1000) / 1000;
-          op.k = Date.now().toString(36) + Math.random().toString(36).slice(2, 9);
-        }
-        enq(op);
-      },
-      delete: async () => {
-        id = String(id);
-        (cache[c] = cache[c] || new Map()).delete(id);
-        saveCache();
-        enq({ t: 'del', c, id });
-      }
-    }),
-    onSnapshot: (ok, er) => {
-      cbs[c] = [ok, er];
-      if (lc && lc[c] && !cache[c]) {
-        cache[c] = fromCache(c);
-        overlay(c);
-        emit(c);
-      }
-      load(c);
-    }
-  });
-  R.applyServer = (c, id, d) => {
-    if (!d || typeof d != 'object' || !cache[c]) return;
-    id = String(id);
-    if (
-      sbFlat(sbQ.q.slice(1))
-        .concat(BB || [])
-        .some(x => x.c == c && x.id == id)
-    )
-      return;
-    const cn = v =>
-      v && typeof v == 'object'
-        ? Array.isArray(v)
-          ? '[' + v.map(cn).join(',') + ']'
-          : '{' +
-            Object.keys(v)
-              .sort()
-              .map(k => JSON.stringify(k) + ':' + cn(v[k]))
-              .join(',') +
-            '}'
-        : JSON.stringify(v);
-    const o = cache[c].get(id);
-    if (o && cn(o) === cn(d)) return;
-    cache[c].set(id, d);
-    saveCache();
-    emit(c);
-    try {
-      render();
-    } catch (x) {}
-  };
-  setInterval(() => {
-    sbFlush();
-  }, 15000);
-  window.addEventListener('online', () => sbFlush());
-  window.addEventListener('offline', () => {
-    window.SBOFF = true;
-    sbStatus();
-  });
-  return { collection: col };
-}
-async function sbUpload(cl, data) {
-  const rows = [];
-  for (const c of Object.keys(data))
-    for (const [id, o] of Object.entries(data[c] || {}))
-      rows.push({ coll: c, id: String(id), data: o, updated_at: new Date().toISOString() });
-  for (let i = 0; i < rows.length; i += 500) {
-    const r = await cl.from('kv').upsert(rows.slice(i, i + 500));
-    if (r.error) throw r.error;
-  }
-  return rows.length;
-}
-
-async function cloudBackup(why, quiet) {
-  const R = window.SBR;
-  if (!R) return false;
-  if (!sbQ.q.some(x => x.t == 'bk' && x.why == why)) sbQ.q.push({ t: 'bk', why: why || '', late: false });
-  sbQsave();
-  await sbFlush();
-  for (let i = 0; i < 60 && sbQ.q.some(x => x.t == 'bk' && x.why == why) && navigator.onLine && !window.SBOFF; i++) {
-    await new Promise(r => setTimeout(r, 500));
-    if (!sbQ.run) await sbFlush();
-  }
-  const left = sbQ.q.some(x => x.t == 'bk' && x.why == why);
-  if (left) {
-    sbQ.q.forEach(x => {
-      if (x.t == 'bk') x.late = true;
-    });
-    sbQsave();
-    if (!quiet) toast('لا يوجد إنترنت — ستُحفظ النسخة السحابية تلقائياً عند عودته');
-    return false;
-  }
-  if (!quiet) toast('تم حفظ نسخة احتياطية على السحابة');
-  return true;
-}
-async function sbList() {
-  const box = document.getElementById('sbl'),
-    cl = window.SBR && window.SBR.cl;
-  if (!box) return;
-  if (!cl) {
-    box.innerHTML = '<p class=bad>غير متصل بالإنترنت حالياً</p>';
-    return;
-  }
-  box.innerHTML = '<p class=mut>جاري تحميل النسخ…</p>';
-  try {
-    const r = await cl.from('kv').select('id,ts:data->>ts,why:data->>why,n:data->n').eq('coll', '_backup');
-    if (r.error) throw r.error;
-    const L = (r.data || [])
-      .map(x => ({
-        id: x.id,
-        ts: +(x.ts || (x.data && x.data.ts)) || 0,
-        why: x.why || (x.data && x.data.why) || '',
-        n: x.n || (x.data && x.data.n) || {}
-      }))
-      .sort((a, b) => (b.id < a.id ? -1 : 1));
-    box.innerHTML = L.length
-      ? `<div style="overflow:auto"><table><tr><th>التاريخ</th><th>السبب</th><th>المواد</th><th>الفواتير</th>` +
-        `<th></th></tr>${L.map(
-          x =>
-            `<tr><td>${e(new Date(x.ts).toLocaleString('en-GB'))}</td><td>${e(x.why)}</td><td>${x.n.items || 0}</td>` +
-            `<td>${x.n.invs || 0}</td><td><button data-a=sbrest data-id="${e(x.id)}">استرجاع</button></td>` +
-            `</tr>`
-        ).join('')}</table>` +
-        `</div><p class=mut>بينحفظ آخر ${SBKEEP} نسخة، ونسخة لكل يوم لآخر 30 يوم.</p>`
-      : '<p class=mut>لا توجد نسخ سحابية بعد. تُنشأ تلقائياً عند كل إغلاق صندوق.</p>';
-  } catch (x) {
-    box.innerHTML = '<p class=bad>تعذر تحميل النسخ: ' + e(x.message || x) + '</p>';
-  }
-}
-async function sbRestore(id) {
-  const cl = window.SBR && window.SBR.cl;
-  try {
-    if (!cl) throw new Error('لازم يكون في اتصال بالإنترنت');
-    if (sbQ.q.length) throw new Error('في عمليات بالانتظار، انتظر رفعها أولاً');
-    toast('جاري الاسترجاع…');
-    const g = await cl.from('kv').select('data').eq('coll', '_backup').eq('id', id).limit(1);
-    if (g.error || !g.data || !g.data.length) throw new Error(g.error ? g.error.message : 'النسخة غير موجودة');
-    const snap = (g.data[0].data || {}).d;
-    if (!snap) throw new Error('النسخة تالفة');
-    try {
-      await doBackup('قبل الاسترجاع');
-    } catch (x) {
-      throw new Error('تعذر أخذ نسخة أمان قبل الاسترجاع، تم الإلغاء');
-    }
-    for (const c of Object.keys(D)) {
-      const want = snap[c] || {},
-        have = [];
-      for (let a = 0; ; a += 1000) {
-        const r = await cl
-          .from('kv')
-          .select('id')
-          .eq('coll', c)
-          .range(a, a + 999);
-        if (r.error) throw r.error;
-        r.data.forEach(x => have.push(x.id));
-        if (r.data.length < 1000) break;
-      }
-      const del = have.filter(i => !(i in want));
-      for (let i = 0; i < del.length; i += 100) {
-        const part = del.slice(i, i + 100);
-        const d = await cl.from('kv').delete().eq('coll', c).in('id', part);
-        if (d.error) throw d.error;
-        if (c[0] != '_') {
-          const ts = Date.now(),
-            iso = new Date(ts).toISOString();
-          const k = await cl
-            .from('kv')
-            .upsert(part.map(x => ({ coll: '_del', id: c + '|' + x, data: { c, id: x, ts }, updated_at: iso })));
-          if (k.error) throw k.error;
-        }
-      }
-      const rows = Object.entries(want).map(([i, o]) => ({
-        coll: c,
-        id: String(i),
-        data: o,
-        updated_at: new Date().toISOString()
-      }));
-      for (let i = 0; i < rows.length; i += 500) {
-        const u = await cl.from('kv').upsert(rows.slice(i, i + 500));
-        if (u.error) throw u.error;
-      }
-    }
-    try {
-      localStorage.removeItem(SBCK);
-    } catch (x) {}
-    toast('تم الاسترجاع — جاري إعادة التشغيل');
-    setTimeout(() => location.reload(), 900);
-  } catch (x) {
-    toast('فشل الاسترجاع: ' + (x.message || x));
-  }
-}
-const SBON_CLOUD = n => (n || 0) > 0;
-function sbModal() {
-  const c = sbCfg() || {},
-    m = $('#m');
-  m.innerHTML =
-    `<div class="box wide" style="width:min(560px,96vw);max-height:92vh;overflow:auto;text-align:start">` +
-    `<h3>الربط مع Supabase (قاعدة بيانات سحابية)</h3><p class=mut>الحالة: <b class="${window.SBON ? 'ok' : ''}">${window.SBON ? 'متصل — البيانات محفوظة بالسحابة' : 'غير مفعّل — البيانات محلية'}` +
-    `</b></p><p class=mut>أنشئ مشروع Supabase، شغّل ملف supabase-setup.sql، وأضف مستخدماً (Authentication ← Users)، ثم عبّئ البيانات التالية (على كل جهاز مرة واحدة).</p>
-<label class=mut>Project URL</label>` +
-    `<input id=sbu value="${e(c.url || '')}" placeholder="https://xxxx.supabase.co" autocomplete=off dir=ltr>
-<label class=mut style="display:block;margin-top:8px">anon public key</label>` +
-    `<input id=sbk value="${e(c.key || '')}" placeholder="eyJ..." autocomplete=off dir=ltr>
-<label class=mut style="display:block;margin-top:8px">البريد الإلكتروني للمستخدم</label>` +
-    `<input id=sbe value="${e(c.email || '')}" autocomplete=off dir=ltr>
-<label class=mut style="display:block;margin-top:8px">كلمة المرور</label>` +
-    `<input id=sbp type=password value="${e(c.pw || '')}" autocomplete=off dir=ltr>
-<p id=sbm class=bad>` +
-    `</p>${
-      window.SBON
-        ? '<h4>النسخ الاحتياطية السحابية</h4><div class=btns><button data-a=sbnow>نسخة احتياطية الآن</button>' +
-          '</div><div id=sbl></div>'
-        : ''
-    }<div class=btns>` +
-    `<button class=pri data-a=sbsave>حفظ وربط ونقل البيانات الحالية</button>${c.url ? '<button data-a=sboff>فصل الربط</button>' : ''}<button data-a=mclose>إغلاق</button>` +
-    `</div></div>`;
-  m.style.display = 'flex';
-  if (window.SBON) sbList();
-}
-(async () => {
-  let sbE = '';
-  try {
-    if (sbCfg()) {
-      const lc0 = JSON.parse(localStorage.getItem(SBCK) || 'null');
-      if (lc0 && lc0.invs) {
-        for (const k in D) if (lc0[k]) D[k] = lc0[k];
-        if (lc0.meta) V.mr = true;
-        render();
-      }
-    }
-  } catch (x) {}
-  try {
-    const c = sbCfg();
-    if (c) {
-      let cl = null,
-        er = null;
-      try {
-        cl = await sbClient(c);
-      } catch (x) {
-        er = x;
-      }
-      if (er && /invalid login|credentials/i.test(String(er.message || er))) throw er;
-      window.SBR = { cl, cfg: c };
-      db = sbDb(window.SBR);
-      window.SBON = true;
-      if (!cl) {
-        window.SBOFF = true;
-        sbStatus();
-        setTimeout(
-          () => toast('لا يوجد اتصال بالإنترنت — يعمل البرنامج من النسخة المحلية وسيرفع العمليات عند عودته'),
-          800
-        );
-      }
-    }
-  } catch (x) {
-    sbE = String((x && x.message) || x);
-    db = null;
-    window.SBR = null;
-  }
-  if (!db)
-    try {
-      db = window.claude && (await claude.use('db'));
-    } catch (x) {
-      db = null;
-    }
-  if (sbE) setTimeout(() => toast('تعذر الاتصال بـ Supabase — يعمل البرنامج محلياً: ' + sbE), 800);
-  updAuto();
-  if (db) {
-    Object.keys(D).forEach(c =>
-      db.collection(c).onSnapshot(
-        s => {
-          D[c] = {};
-          s.docs.forEach(d => (D[c][d.id] = d.data()));
-          if (c == 'meta') V.mr = true;
-          render();
-        },
-        () => {
-          if (c == 'meta') V.mr = true;
-        }
-      )
-    );
-  } else {
-    loadLS();
-    V.mr = true;
-    render(true);
-  }
-})();

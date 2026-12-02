@@ -1,0 +1,851 @@
+/* ════════════════════════════════════════════════════════════
+   js-04-sync.js — المزامنة مع السحابة (Supabase)
+   الاتصال، طابور العمليات، النسخ الاحتياطي على السحابة والاسترجاع.
+   ════════════════════════════════════════════════════════════ */
+
+/* ── السحابة Supabase: المزامنة، الطابور، النسخ والاسترجاع ── */
+const SBL = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js';
+const sbCfg = () => {
+  try {
+    const c = JSON.parse(localStorage.getItem('sbcfg') || 'null');
+    return c && c.url && c.key ? c : null;
+  } catch (x) {
+    return null;
+  }
+};
+const sbLib = () =>
+  window.supabase && window.supabase.createClient
+    ? Promise.resolve()
+    : new Promise((ok, no) => {
+        const x = document.createElement('script');
+        x.src = SBL;
+        x.integrity = 'sha384-GFr3yTh5lJznCbZfpTtXnwboFsxqtTQoeTZCRHhE0579KrRmlCzen5AA8ohaB5ug';
+        x.crossOrigin = 'anonymous';
+        x.onload = () => (window.supabase ? ok() : no(new Error('lib')));
+        x.onerror = () => no(new Error('تعذر تحميل مكتبة Supabase (تحقق من الإنترنت)'));
+        document.head.appendChild(x);
+      });
+async function sbClient(c) {
+  await sbLib();
+  const cl = window.supabase.createClient(c.url.replace(/\/+$/, ''), c.key, {
+    auth: { persistSession: true, autoRefreshToken: true, storage: window.localStorage }
+  });
+  const g = await cl.auth.getSession();
+  if (!(g.data && g.data.session)) {
+    const pw = c.pw || window.__sbpw || (await (window.sbAskPw ? sbAskPw(c.email) : Promise.resolve('')));
+    if (!pw) throw new Error('لازم كلمة مرور حساب Supabase');
+    const r = await cl.auth.signInWithPassword({ email: c.email, password: pw });
+    if (!r.error) window.__sbpw = pw;
+    if (r.error) throw new Error(r.error.message || 'فشل تسجيل الدخول');
+  }
+  return cl;
+}
+const SBQK = 'sbq',
+  SBCK = 'sbcache',
+  SBKEEP = 14,
+  sbQ = { q: [], run: false, t: null, had: false };
+try {
+  sbQ.q = JSON.parse(localStorage.getItem(SBQK) || '[]');
+} catch (x) {}
+function sbStatus() {
+  const R = window.SBR;
+  if (!R) return;
+  let el = document.getElementById('sbs');
+  const n = sbQ.q.length,
+    off = !!window.SBOFF;
+  if (!n && !off) {
+    if (el) el.style.display = 'none';
+    return;
+  }
+  if (!el) {
+    el = document.createElement('div');
+    el.id = 'sbs';
+    el.style.cssText =
+      'position:fixed;left:12px;bottom:12px;z-index:60;color:#fff;padding:6px 12px;border-radius:999px;font-size:12px;box-shadow:0 ' +
+      '2px 8px #0005;pointer-events:none';
+    document.body.appendChild(el);
+  }
+  el.style.background = off ? '#b45309' : '#0369a1';
+  el.style.bottom = innerWidth <= 820 ? '70px' : '12px';
+  el.textContent = off
+    ? '⚠ غير متصل — البيانات من آخر مزامنة: ' +
+      (window.__lastSync
+        ? new Date(window.__lastSync).toLocaleString('en-GB', { dateStyle: 'short', timeStyle: 'short' })
+        : 'غير معروفة') +
+      (n ? ' — ' + n + ' عملية بالانتظار' : '')
+    : '↻ جاري المزامنة — ' + n;
+  el.style.display = 'block';
+}
+const sbQsave = () => {
+  try {
+    localStorage.setItem(SBQK, JSON.stringify(sbQ.q));
+  } catch (x) {}
+  sbStatus();
+};
+const sbFlat = q => {
+  const o = [];
+  for (const x of q || []) {
+    if (x && x.t == 'batch') o.push(...x.ops);
+    else o.push(x);
+  }
+  return o;
+};
+window.sbFlat = sbFlat;
+const sbPend = (c, id) =>
+  sbFlat(sbQ.q)
+    .concat(window.__sbBB || [])
+    .some(x => x.c == c && x.id == id);
+const sbNet = er => !!er && !er.code && !/jwt|invalid login|credentials|not authorized/i.test(er.message || '');
+async function doBackup(why, late) {
+  const cl = window.SBR && window.SBR.cl;
+  if (!cl) throw new Error('غير متصل');
+  const n = {};
+  Object.keys(D).forEach(k => (n[k] = Object.keys(D[k] || {}).length));
+  const id = 'bk-' + Date.now();
+  const r = await cl.from('kv').upsert({
+    coll: '_backup',
+    id,
+    data: { ts: Date.now(), why: (why || '') + (late ? ' (رُفعت متأخرة)' : ''), n, d: JSON.parse(JSON.stringify(D)) },
+    updated_at: new Date().toISOString()
+  });
+  if (r.error) throw r.error;
+  try {
+    const l = await cl.from('kv').select('id').eq('coll', '_backup');
+    if (!l.error && l.data) {
+      const all = l.data
+          .map(x => x.id)
+          .sort()
+          .reverse(),
+        keep = new Set(all.slice(0, SBKEEP)),
+        days = new Set(),
+        lim = Date.now() - 30 * 864e5;
+      for (const i of all) {
+        const t = +String(i).slice(3) || 0,
+          d = new Date(t).toDateString();
+        if (t >= lim && !days.has(d)) {
+          days.add(d);
+          keep.add(i);
+        }
+      }
+      const ids = all.filter(i => !keep.has(i));
+      if (ids.length) await cl.from('kv').delete().eq('coll', '_backup').in('id', ids);
+    }
+  } catch (x) {}
+  return true;
+}
+async function sbRunOp(op) {
+  const R = window.SBR,
+    cl = R.cl;
+  if (!cl) return { message: 'offline' };
+  if (op.t == 'set' && op.c == 'items' && op.dq != null && op.k && !window.__noRpc) {
+    const r = await cl.rpc('kv_item_apply', { p_id: op.id, p_o: op.o, p_dq: op.dq, p_op: op.k });
+    if (r.error && !sbNet(r.error)) {
+      window.__noRpc = true;
+      console.warn('rpc off', r.error);
+    } else {
+      if (r.error) return r.error;
+      try {
+        R.applyServer && R.applyServer('items', op.id, r.data);
+      } catch (x) {}
+      return null;
+    }
+  }
+  if (op.t == 'set' && op.c == 'invs' && !window.__noRpc) {
+    if (op.ts) {
+      const g = await cl.from('kv').select('updated_at').eq('coll', op.c).eq('id', op.id).maybeSingle();
+      if (g.error) return g.error;
+      if (g.data && Date.parse(g.data.updated_at) > op.ts) return null;
+    }
+    const r = await cl.rpc('kv_inv_put', { p_id: op.id, p_o: op.o });
+    if (r.error && !sbNet(r.error)) {
+      window.__noRpc = true;
+      console.warn('rpc off', r.error);
+    } else {
+      if (r.error) return r.error;
+      const d = r.data;
+      if (d && op.o && String(d.no) !== String(op.o.no)) {
+        try {
+          R.applyServer && R.applyServer('invs', op.id, d);
+        } catch (x) {}
+        try {
+          toast('⚠ رقم الفاتورة ' + op.o.no + ' كان مستخدم من جهاز ثاني — صار رقمها ' + d.no);
+        } catch (x) {}
+      }
+      return null;
+    }
+  }
+  if (op.t == 'set') {
+    if (op.ts) {
+      const g = await cl.from('kv').select('updated_at').eq('coll', op.c).eq('id', op.id).maybeSingle();
+      if (g.error) return g.error;
+      if (g.data && Date.parse(g.data.updated_at) > op.ts) return null;
+    }
+    const r = await cl
+      .from('kv')
+      .upsert({ coll: op.c, id: op.id, data: op.o, updated_at: new Date(op.ts || Date.now()).toISOString() });
+    return r.error || null;
+  }
+  if (op.t == 'del') {
+    if (op.ts) {
+      const g = await cl.from('kv').select('updated_at').eq('coll', op.c).eq('id', op.id).maybeSingle();
+      if (g.error) return g.error;
+      if (g.data && Date.parse(g.data.updated_at) > op.ts) return null;
+    }
+    const r = await cl.from('kv').delete().eq('coll', op.c).eq('id', op.id);
+    if (r.error) return r.error;
+    if (op.ts && op.c[0] != '_') {
+      const k = await cl.from('kv').upsert({
+        coll: '_del',
+        id: op.c + '|' + op.id,
+        data: { c: op.c, id: op.id, ts: op.ts },
+        updated_at: new Date(op.ts).toISOString()
+      });
+      if (k.error) return k.error;
+    }
+    return null;
+  }
+  if (op.t == 'bk') {
+    try {
+      await doBackup(op.why, op.late);
+      return null;
+    } catch (x) {
+      return x;
+    }
+  }
+  if (op.t == 'batch') {
+    if (!window.__noBatch && !op.done) {
+      const r = await cl.rpc('kv_batch', {
+        p_ops: op.ops.map(x => ({
+          t: x.t,
+          c: x.c,
+          id: x.id,
+          o: x.o === undefined ? null : x.o,
+          dq: x.dq == null ? null : x.dq,
+          k: x.k || null,
+          ts: x.ts || Date.now()
+        })),
+        p_op: op.k
+      });
+      if (r.error && !sbNet(r.error)) {
+        window.__noBatch = true;
+        console.warn('batch off', r.error);
+      } else {
+        if (r.error) return r.error;
+        const d = r.data;
+        if (Array.isArray(d))
+          for (const y of d) {
+            try {
+              R.applyServer && R.applyServer(y.c, y.id, y.data);
+            } catch (x) {}
+            const src = op.ops.find(z => z.c == y.c && z.id == y.id);
+            if (y.c == 'invs' && src && src.o && y.data && String(y.data.no) !== String(src.o.no)) {
+              try {
+                toast('⚠ رقم الفاتورة ' + src.o.no + ' كان مستخدم من جهاز ثاني — صار رقمها ' + y.data.no);
+              } catch (x) {}
+            }
+          }
+        return null;
+      }
+    }
+    for (let i = op.done || 0; i < op.ops.length; i++) {
+      const er = await sbRunOp(op.ops[i]);
+      if (er) return er;
+      op.done = i + 1;
+      sbQsave();
+    }
+    return null;
+  }
+  return null;
+}
+async function sbFlush() {
+  const R = window.SBR;
+  if (!R || sbQ.run) return;
+  sbQ.run = true;
+  try {
+    if (!R.cl) {
+      try {
+        R.cl = await sbClient(R.cfg);
+        R.attach && R.attach();
+      } catch (x) {
+        window.SBOFF = true;
+        return;
+      }
+    }
+    while (sbQ.q.length) {
+      const op = sbQ.q[0];
+      let er = null;
+      try {
+        er = await sbRunOp(op);
+      } catch (x) {
+        er = x;
+      }
+      if (!er) {
+        sbQ.q.shift();
+        sbQsave();
+        continue;
+      }
+      if (sbNet(er) || er.message == 'offline') {
+        window.SBOFF = true;
+        sbQ.had = true;
+        break;
+      }
+      op.a = (op.a || 0) + 1;
+      op.err = String(er.message || er.code || er).slice(0, 200);
+      if (/jwt|token|auth|session/i.test(op.err)) {
+        try {
+          await R.cl.auth.refreshSession();
+        } catch (y) {}
+      }
+      if (op.a == 5 || op.a % 40 == 0) toast('تعذر حفظ عملية على Supabase — البرنامج رح يضل يحاول لحاله: ' + op.err);
+      window.SBOFF = true;
+      sbQ.had = true;
+      sbQsave();
+      break;
+    }
+    if (!sbQ.q.length && window.SBOFF !== false) {
+      if (window.SBOFF || sbQ.had) {
+        toast('عاد الاتصال — تم رفع كل العمليات المعلّقة');
+        sbQ.had = false;
+      }
+      window.SBOFF = false;
+    }
+    if (R.stale && R.cl) {
+      R.stale = false;
+      R.reload && R.reload();
+    }
+  } finally {
+    sbQ.run = false;
+    sbStatus();
+  }
+}
+function sbDb(R) {
+  const cache = {},
+    cbs = {};
+  let saveT = null;
+  const saveCache = () => {
+    clearTimeout(saveT);
+    saveT = setTimeout(() => {
+      const o = {};
+      for (const c in cache) if (c[0] != '_') o[c] = Object.fromEntries(cache[c]);
+      o.__ts = Date.now();
+      if (window.__idbOK && window.__idbPut) {
+        window.__idbPut(o);
+        try {
+          localStorage.removeItem(SBCK);
+        } catch (x) {}
+      } else {
+        try {
+          localStorage.setItem(SBCK, JSON.stringify(o));
+        } catch (x) {
+          try {
+            localStorage.removeItem(SBCK);
+          } catch (y) {}
+        }
+      }
+    }, 400);
+  };
+  let lc = null;
+  try {
+    lc = JSON.parse(localStorage.getItem(SBCK) || 'null');
+  } catch (x) {}
+  {
+    const ic = window.__idbC;
+    if (ic && (!lc || (ic.__ts || 0) >= (lc.__ts || 0))) lc = ic;
+  }
+  if (lc && lc.__ts) window.__lastSync = lc.__ts;
+  const fromCache = c => new Map(Object.entries((lc && lc[c]) || {})),
+    overlay = c => {
+      const m = cache[c] || (cache[c] = new Map());
+      for (const x of sbFlat(sbQ.q)) {
+        if (x.c != c) continue;
+        if (x.t == 'set') m.set(x.id, x.o);
+        else if (x.t == 'del') m.delete(x.id);
+      }
+    },
+    emit = c => {
+      const f = cbs[c];
+      if (!f) return;
+      const m = cache[c] || new Map();
+      f[0]({ docs: [...m].map(([id, d]) => ({ id, data: () => d })) });
+    },
+    load = async c => {
+      try {
+        if (!R.cl) throw { message: 'offline' };
+        const m = new Map();
+        for (let a = 0; ; a += 1000) {
+          const r = await R.cl
+            .from('kv')
+            .select('id,data')
+            .eq('coll', c)
+            .range(a, a + 999);
+          if (r.error) throw r.error;
+          r.data.forEach(x => m.set(x.id, x.data));
+          if (r.data.length < 1000) break;
+        }
+        cache[c] = m;
+        overlay(c);
+        saveCache();
+        window.__lastSync = Date.now();
+        emit(c);
+        return true;
+      } catch (x) {
+        if (window.fbLoad)
+          window
+            .fbLoad(c)
+            .then(fm => {
+              if (fm && R.stale) {
+                cache[c] = fm;
+                overlay(c);
+                saveCache();
+                emit(c);
+                if (c != 'meta') render();
+              }
+            })
+            .catch(() => {});
+        try {
+          const ic = await window.__idbP;
+          if (ic && (!lc || (ic.__ts || 0) >= (lc.__ts || 0))) {
+            lc = ic;
+            if (ic.__ts) window.__lastSync = ic.__ts;
+          }
+        } catch (y) {}
+        R.stale = true;
+        window.SBOFF = true;
+        sbStatus();
+        if (!lc) {
+          window.SBNOCACHE = true;
+          if (!window.__nct) {
+            window.__nct = 1;
+            toast('لا يوجد اتصال بالإنترنت ولا نسخة محلية بعد — سيعمل البرنامج عند عودة الاتصال');
+          }
+          return false;
+        }
+        cache[c] = fromCache(c);
+        overlay(c);
+        emit(c);
+        return false;
+      }
+    };
+  R.reload = () => Object.keys(cbs).forEach(c => load(c));
+  let dl = Date.now();
+  R.delta = async () => {
+    if (!R.cl) return 0;
+    const t0 = Date.now(),
+      since = new Date(dl - 180e3).toISOString();
+    const r = await R.cl
+      .from('kv')
+      .select('coll,id,data,updated_at')
+      .gt('updated_at', since)
+      .neq('coll', '_backup')
+      .order('updated_at')
+      .limit(2000);
+    if (r.error) throw r.error;
+    const ch = new Set();
+    for (const x of r.data || []) {
+      let c = x.coll,
+        id = String(x.id),
+        del = false;
+      if (c == '_del') {
+        const d = x.data || {};
+        c = d.c;
+        id = String(d.id);
+        del = true;
+      }
+      if (!c || !cbs[c] || !cache[c] || sbPend(c, id)) continue;
+      if (del) {
+        if (!cache[c].has(id)) continue;
+        cache[c].delete(id);
+      } else {
+        const o = cache[c].get(id);
+        if (o && JSON.stringify(o) === JSON.stringify(x.data)) continue;
+        cache[c].set(id, x.data);
+      }
+      ch.add(c);
+    }
+    dl = t0;
+    if (ch.size) {
+      saveCache();
+      window.__lastSync = Date.now();
+      ch.forEach(c => emit(c));
+      if ([...ch].some(c => c != 'meta')) render();
+    }
+    return ch.size;
+  };
+  let rt = false;
+  R.attach = () => {
+    if (rt || !R.cl) return;
+    rt = true;
+    R.cl
+      .channel('kv-sync')
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'kv' }, p => {
+        const n = p.new && p.new.coll ? p.new : null,
+          o = p.old && p.old.coll ? p.old : null,
+          c = (n || o || {}).coll;
+        if (!c || !cache[c]) return;
+        const id = (n || o).id;
+        if (sbPend(c, id)) return;
+        if (p.eventType == 'DELETE') {
+          if (!o) return;
+          cache[c].delete(o.id);
+        } else cache[c].set(n.id, n.data);
+        saveCache();
+        emit(c);
+        if (c != 'meta') render();
+      })
+      .subscribe();
+  };
+  R.attach();
+  let BB = null;
+  const enq = op => {
+    if (op.t != 'bk' && !op.ts) op.ts = Date.now();
+    try {
+      window.fbMirror && window.fbMirror(op);
+    } catch (y) {}
+    if (op.t == 'bk') return enq1(op);
+    if (!BB) {
+      BB = [];
+      window.__sbBB = BB;
+      queueMicrotask(() => {
+        const ops = BB;
+        BB = null;
+        window.__sbBB = null;
+        if (!ops.length) return;
+        enq1(
+          ops.length == 1
+            ? ops[0]
+            : { t: 'batch', ops, k: Date.now().toString(36) + Math.random().toString(36).slice(2, 9), ts: Date.now() }
+        );
+      });
+    }
+    const j = BB.findIndex(x => x.c == op.c && x.id == op.id);
+    if (j >= 0) {
+      const old = BB[j];
+      if (op.dq != null) {
+        if (old.dq != null) op.dq = Math.round((op.dq + old.dq) * 1000) / 1000;
+        else if (old.t == 'set') {
+          delete op.dq;
+          delete op.k;
+        }
+      }
+      BB.splice(j, 1);
+    }
+    BB.push(op);
+  };
+  const enq1 = op => {
+    if (op.t == 'batch') {
+      sbQ.q.push(op);
+      sbQsave();
+      sbFlush();
+      return;
+    }
+    const i = sbQ.q.findIndex((x, j) => x.t != 'bk' && x.c == op.c && x.id == op.id && !(sbQ.run && j == 0));
+    if (i >= 0) {
+      const old = sbQ.q[i];
+      if (op.dq != null) {
+        if (old.dq != null) op.dq = Math.round((op.dq + old.dq) * 1000) / 1000;
+        else if (old.t == 'set') {
+          delete op.dq;
+          delete op.k;
+        }
+      }
+      sbQ.q.splice(i, 1);
+    }
+    sbQ.q.push(op);
+    sbQsave();
+    sbFlush();
+  };
+  const col = c => ({
+    doc: id => ({
+      set: async o => {
+        id = String(id);
+        const pv = (cache[c] || new Map()).get(id);
+        (cache[c] = cache[c] || new Map()).set(id, JSON.parse(JSON.stringify(o)));
+        saveCache();
+        const op = { t: 'set', c, id, o: JSON.parse(JSON.stringify(o)) };
+        if (c == 'items' && pv && o && typeof o == 'object') {
+          op.dq = Math.round(((+o.qty || 0) - (+pv.qty || 0)) * 1000) / 1000;
+          op.k = Date.now().toString(36) + Math.random().toString(36).slice(2, 9);
+        }
+        enq(op);
+      },
+      delete: async () => {
+        id = String(id);
+        (cache[c] = cache[c] || new Map()).delete(id);
+        saveCache();
+        enq({ t: 'del', c, id });
+      }
+    }),
+    onSnapshot: (ok, er) => {
+      cbs[c] = [ok, er];
+      if (lc && lc[c] && !cache[c]) {
+        cache[c] = fromCache(c);
+        overlay(c);
+        emit(c);
+      }
+      load(c);
+    }
+  });
+  R.applyServer = (c, id, d) => {
+    if (!d || typeof d != 'object' || !cache[c]) return;
+    id = String(id);
+    if (
+      sbFlat(sbQ.q.slice(1))
+        .concat(BB || [])
+        .some(x => x.c == c && x.id == id)
+    )
+      return;
+    const cn = v =>
+      v && typeof v == 'object'
+        ? Array.isArray(v)
+          ? '[' + v.map(cn).join(',') + ']'
+          : '{' +
+            Object.keys(v)
+              .sort()
+              .map(k => JSON.stringify(k) + ':' + cn(v[k]))
+              .join(',') +
+            '}'
+        : JSON.stringify(v);
+    const o = cache[c].get(id);
+    if (o && cn(o) === cn(d)) return;
+    cache[c].set(id, d);
+    saveCache();
+    emit(c);
+    try {
+      render();
+    } catch (x) {}
+  };
+  setInterval(() => {
+    sbFlush();
+  }, 15000);
+  window.addEventListener('online', () => sbFlush());
+  window.addEventListener('offline', () => {
+    window.SBOFF = true;
+    sbStatus();
+  });
+  return { collection: col };
+}
+async function sbUpload(cl, data) {
+  const rows = [];
+  for (const c of Object.keys(data))
+    for (const [id, o] of Object.entries(data[c] || {}))
+      rows.push({ coll: c, id: String(id), data: o, updated_at: new Date().toISOString() });
+  for (let i = 0; i < rows.length; i += 500) {
+    const r = await cl.from('kv').upsert(rows.slice(i, i + 500));
+    if (r.error) throw r.error;
+  }
+  return rows.length;
+}
+async function cloudBackup(why, quiet) {
+  const R = window.SBR;
+  if (!R) return false;
+  if (!sbQ.q.some(x => x.t == 'bk' && x.why == why)) sbQ.q.push({ t: 'bk', why: why || '', late: false });
+  sbQsave();
+  await sbFlush();
+  for (let i = 0; i < 60 && sbQ.q.some(x => x.t == 'bk' && x.why == why) && navigator.onLine && !window.SBOFF; i++) {
+    await new Promise(r => setTimeout(r, 500));
+    if (!sbQ.run) await sbFlush();
+  }
+  const left = sbQ.q.some(x => x.t == 'bk' && x.why == why);
+  if (left) {
+    sbQ.q.forEach(x => {
+      if (x.t == 'bk') x.late = true;
+    });
+    sbQsave();
+    if (!quiet) toast('لا يوجد إنترنت — ستُحفظ النسخة السحابية تلقائياً عند عودته');
+    return false;
+  }
+  if (!quiet) toast('تم حفظ نسخة احتياطية على السحابة');
+  return true;
+}
+async function sbList() {
+  const box = document.getElementById('sbl'),
+    cl = window.SBR && window.SBR.cl;
+  if (!box) return;
+  if (!cl) {
+    box.innerHTML = '<p class=bad>غير متصل بالإنترنت حالياً</p>';
+    return;
+  }
+  box.innerHTML = '<p class=mut>جاري تحميل النسخ…</p>';
+  try {
+    const r = await cl.from('kv').select('id,ts:data->>ts,why:data->>why,n:data->n').eq('coll', '_backup');
+    if (r.error) throw r.error;
+    const L = (r.data || [])
+      .map(x => ({
+        id: x.id,
+        ts: +(x.ts || (x.data && x.data.ts)) || 0,
+        why: x.why || (x.data && x.data.why) || '',
+        n: x.n || (x.data && x.data.n) || {}
+      }))
+      .sort((a, b) => (b.id < a.id ? -1 : 1));
+    box.innerHTML = L.length
+      ? `<div style="overflow:auto"><table><tr><th>التاريخ</th><th>السبب</th><th>المواد</th><th>الفواتير</th>` +
+        `<th></th></tr>${L.map(
+          x =>
+            `<tr><td>${e(new Date(x.ts).toLocaleString('en-GB'))}</td><td>${e(x.why)}</td><td>${x.n.items || 0}</td>` +
+            `<td>${x.n.invs || 0}</td><td><button data-a=sbrest data-id="${e(x.id)}">استرجاع</button></td>` +
+            `</tr>`
+        ).join('')}</table>` +
+        `</div><p class=mut>بينحفظ آخر ${SBKEEP} نسخة، ونسخة لكل يوم لآخر 30 يوم.</p>`
+      : '<p class=mut>لا توجد نسخ سحابية بعد. تُنشأ تلقائياً عند كل إغلاق صندوق.</p>';
+  } catch (x) {
+    box.innerHTML = '<p class=bad>تعذر تحميل النسخ: ' + e(x.message || x) + '</p>';
+  }
+}
+async function sbRestore(id) {
+  const cl = window.SBR && window.SBR.cl;
+  try {
+    if (!cl) throw new Error('لازم يكون في اتصال بالإنترنت');
+    if (sbQ.q.length) throw new Error('في عمليات بالانتظار، انتظر رفعها أولاً');
+    toast('جاري الاسترجاع…');
+    const g = await cl.from('kv').select('data').eq('coll', '_backup').eq('id', id).limit(1);
+    if (g.error || !g.data || !g.data.length) throw new Error(g.error ? g.error.message : 'النسخة غير موجودة');
+    const snap = (g.data[0].data || {}).d;
+    if (!snap) throw new Error('النسخة تالفة');
+    try {
+      await doBackup('قبل الاسترجاع');
+    } catch (x) {
+      throw new Error('تعذر أخذ نسخة أمان قبل الاسترجاع، تم الإلغاء');
+    }
+    for (const c of Object.keys(D)) {
+      const want = snap[c] || {},
+        have = [];
+      for (let a = 0; ; a += 1000) {
+        const r = await cl
+          .from('kv')
+          .select('id')
+          .eq('coll', c)
+          .range(a, a + 999);
+        if (r.error) throw r.error;
+        r.data.forEach(x => have.push(x.id));
+        if (r.data.length < 1000) break;
+      }
+      const del = have.filter(i => !(i in want));
+      for (let i = 0; i < del.length; i += 100) {
+        const part = del.slice(i, i + 100);
+        const d = await cl.from('kv').delete().eq('coll', c).in('id', part);
+        if (d.error) throw d.error;
+        if (c[0] != '_') {
+          const ts = Date.now(),
+            iso = new Date(ts).toISOString();
+          const k = await cl
+            .from('kv')
+            .upsert(part.map(x => ({ coll: '_del', id: c + '|' + x, data: { c, id: x, ts }, updated_at: iso })));
+          if (k.error) throw k.error;
+        }
+      }
+      const rows = Object.entries(want).map(([i, o]) => ({
+        coll: c,
+        id: String(i),
+        data: o,
+        updated_at: new Date().toISOString()
+      }));
+      for (let i = 0; i < rows.length; i += 500) {
+        const u = await cl.from('kv').upsert(rows.slice(i, i + 500));
+        if (u.error) throw u.error;
+      }
+    }
+    try {
+      localStorage.removeItem(SBCK);
+    } catch (x) {}
+    toast('تم الاسترجاع — جاري إعادة التشغيل');
+    setTimeout(() => location.reload(), 900);
+  } catch (x) {
+    toast('فشل الاسترجاع: ' + (x.message || x));
+  }
+}
+const SBON_CLOUD = n => (n || 0) > 0;
+function sbModal() {
+  const c = sbCfg() || {},
+    m = $('#m');
+  m.innerHTML =
+    `<div class="box wide" style="width:min(560px,96vw);max-height:92vh;overflow:auto;text-align:start">` +
+    `<h3>الربط مع Supabase (قاعدة بيانات سحابية)</h3><p class=mut>الحالة: <b class="${window.SBON ? 'ok' : ''}">${window.SBON ? 'متصل — البيانات محفوظة بالسحابة' : 'غير مفعّل — البيانات محلية'}` +
+    `</b></p><p class=mut>أنشئ مشروع Supabase، شغّل ملف supabase-setup.sql، وأضف مستخدماً (Authentication ← Users)، ثم عبّئ البيانات التالية (على كل جهاز مرة واحدة).</p>
+<label class=mut>Project URL</label>` +
+    `<input id=sbu value="${e(c.url || '')}" placeholder="https://xxxx.supabase.co" autocomplete=off dir=ltr>
+<label class=mut style="display:block;margin-top:8px">anon public key</label>` +
+    `<input id=sbk value="${e(c.key || '')}" placeholder="eyJ..." autocomplete=off dir=ltr>
+<label class=mut style="display:block;margin-top:8px">البريد الإلكتروني للمستخدم</label>` +
+    `<input id=sbe value="${e(c.email || '')}" autocomplete=off dir=ltr>
+<label class=mut style="display:block;margin-top:8px">كلمة المرور</label>` +
+    `<input id=sbp type=password value="${e(c.pw || '')}" autocomplete=off dir=ltr>
+<p id=sbm class=bad>` +
+    `</p>${
+      window.SBON
+        ? '<h4>النسخ الاحتياطية السحابية</h4><div class=btns><button data-a=sbnow>نسخة احتياطية الآن</button>' +
+          '</div><div id=sbl></div>'
+        : ''
+    }<div class=btns>` +
+    `<button class=pri data-a=sbsave>حفظ وربط ونقل البيانات الحالية</button>${c.url ? '<button data-a=sboff>فصل الربط</button>' : ''}<button data-a=mclose>إغلاق</button>` +
+    `</div></div>`;
+  m.style.display = 'flex';
+  if (window.SBON) sbList();
+}
+(async () => {
+  let sbE = '';
+  try {
+    if (sbCfg()) {
+      const lc0 = JSON.parse(localStorage.getItem(SBCK) || 'null');
+      if (lc0 && lc0.invs) {
+        for (const k in D) if (lc0[k]) D[k] = lc0[k];
+        if (lc0.meta) V.mr = true;
+        render();
+      }
+    }
+  } catch (x) {}
+  try {
+    const c = sbCfg();
+    if (c) {
+      let cl = null,
+        er = null;
+      try {
+        cl = await sbClient(c);
+      } catch (x) {
+        er = x;
+      }
+      if (er && /invalid login|credentials/i.test(String(er.message || er))) throw er;
+      window.SBR = { cl, cfg: c };
+      db = sbDb(window.SBR);
+      window.SBON = true;
+      if (!cl) {
+        window.SBOFF = true;
+        sbStatus();
+        setTimeout(
+          () => toast('لا يوجد اتصال بالإنترنت — يعمل البرنامج من النسخة المحلية وسيرفع العمليات عند عودته'),
+          800
+        );
+      }
+    }
+  } catch (x) {
+    sbE = String((x && x.message) || x);
+    db = null;
+    window.SBR = null;
+  }
+  if (!db)
+    try {
+      db = window.claude && (await claude.use('db'));
+    } catch (x) {
+      db = null;
+    }
+  if (sbE) setTimeout(() => toast('تعذر الاتصال بـ Supabase — يعمل البرنامج محلياً: ' + sbE), 800);
+  updAuto();
+  if (db) {
+    Object.keys(D).forEach(c =>
+      db.collection(c).onSnapshot(
+        s => {
+          D[c] = {};
+          s.docs.forEach(d => (D[c][d.id] = d.data()));
+          if (c == 'meta') V.mr = true;
+          render();
+        },
+        () => {
+          if (c == 'meta') V.mr = true;
+        }
+      )
+    );
+  } else {
+    loadLS();
+    V.mr = true;
+    render(true);
+  }
+})();

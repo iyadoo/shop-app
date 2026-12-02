@@ -6,6 +6,6 @@ const hasSb=()=>{try{for(let i=0;i<localStorage.length;i++){const k=localStorage
 const hasFb=()=>{try{const a=JSON.parse(localStorage.getItem('fbauth2')||'null');return !!(a&&a.rt)}catch(x){return false}};
 const strip=()=>{try{const c=JSON.parse(localStorage.getItem('sbcfg')||'null');if(!c||!c.pw)return;if(!hasSb()||!hasFb())return;window.__sbpw=window.__sbpw||c.pw;delete c.pw;localStorage.setItem('sbcfg',JSON.stringify(c))}catch(x){}};
 setTimeout(strip,8000);setInterval(strip,60000);
-/* التقريب وفحص الفاتورة صاروا بـ js-04-core.js (fixMoney) وبينادوا من put */
+/* التقريب وفحص الفاتورة صاروا بـ js-04-save.js (fixMoney) وبينادوا من put */
 window.__r3=rnd3;window.__fixInv=fixInvMoney;
 })();

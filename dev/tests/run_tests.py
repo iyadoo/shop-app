@@ -180,6 +180,20 @@ def t_errlog(pg):
       window.__errLog.flush();db=old;return calls}""")
     assert r == [['_errors', 'تجربة خطأ', 12, 'number'], ['_errors', 'promise: رفض', 0, 'number']], r
 
+@test('الملفات: نفس الترتيب بـ modules.txt و sales.html، وكل ملف انحمّل وعرّف أسماءه')
+def t_modules(pg):
+    mods = [l.strip() for l in (HTML.parent / 'modules.txt').read_text(encoding='utf-8').split('\n') if l.strip().endswith('.js')]
+    r = pg.evaluate("""()=>{const src=[...document.scripts].map(s=>s.getAttribute('src')).filter(s=>s&&/^js-.*\\.js$/.test(s));
+      const fn=n=>{try{return typeof eval(n)=='function'}catch(x){return false}};
+      const need={'js-04-core.js':['render','home','items','buy'],'js-04-save.js':['put','del','fixMoney','auditPut'],'js-04-pos.js':['pos','posList','saveInv','negGate'],
+        'js-04-sync.js':['sbRestore','sbFlush','doBackup']};
+      const miss=[];for(const f in need)for(const n of need[f])if(!fn(n))miss.push(f+':'+n);
+      for(const k of ['add','addq','inc','commit','wait','resume','ptype','scan'])if(typeof A[k]!='function')miss.push('A.'+k);
+      if(!Array.isArray(T)||T.length<10||T.some(t=>typeof t[2]!='function'))miss.push('T');
+      return {src,miss}}""")
+    assert r['src'] == mods, ('الترتيب مختلف', r['src'], mods)
+    assert r['miss'] == [], r['miss']
+
 def main():
     res = []
     with sync_playwright() as p:

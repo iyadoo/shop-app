@@ -1,0 +1,94 @@
+{
+ "src": "js-04-core.js",
+ "files": [
+  {
+   "name": "js-04-save.js",
+   "title": "الحفظ",
+   "desc": [
+    "كل تعديل على البيانات بيمر من put و del. هون كمان: تقريب المبالغ، سجل التدقيق،",
+    "والنسخة الاحتياطية على الكمبيوتر."
+   ],
+   "secs": [
+    3,
+    23
+   ],
+   "names": [
+    "rnd3",
+    "fixInvMoney",
+    "fixPurMoney",
+    "fixMoney",
+    "auditPut"
+   ]
+  },
+  {
+   "name": "js-04-pos.js",
+   "title": "شاشة البيع",
+   "desc": [
+    "الشاشة، السلة، الفواتير المعلّقة، الدفع وإتمام البيع، وأوامر أزرارها."
+   ],
+   "secs": [
+    5,
+    24,
+    26
+   ],
+   "names": [
+    "lastW",
+    "stockWarn",
+    "negShort",
+    "negGate"
+   ],
+   "A": [
+    "wait",
+    "resume",
+    "delhold",
+    "addq",
+    "closesp",
+    "pcat",
+    "add",
+    "inc",
+    "dec",
+    "rm",
+    "pr",
+    "chg",
+    "ret",
+    "new",
+    "custom",
+    "disc",
+    "prt",
+    "file",
+    "save",
+    "ptype",
+    "ptsel",
+    "psplit",
+    "addcust",
+    "cinfo",
+    "scan",
+    "commit"
+   ]
+  },
+  {
+   "name": "js-04-start.js",
+   "title": "تشغيل البرنامج",
+   "desc": [
+    "جدول الشاشات T، أحداث الصفحة (كبس، كتابة، لوحة المفاتيح)، وأول رسم.",
+    "لازم ينحمّل بعد ملفات الشاشات، لأنه بيأشر عليهم وبيرسم أول شاشة."
+   ],
+   "secs": [
+    37
+   ],
+   "names": [
+    "T"
+   ]
+  },
+  {
+   "name": "js-04-sync.js",
+   "title": "المزامنة مع السحابة (Supabase)",
+   "desc": [
+    "الاتصال، طابور العمليات، النسخ الاحتياطي على السحابة والاسترجاع."
+   ],
+   "secs": [
+    38
+   ]
+  }
+ ]
+}
