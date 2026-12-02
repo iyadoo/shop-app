@@ -462,13 +462,11 @@ Object.assign(A, {
       }
     );
   },
+  /* v245: الطباعة شرطها السلة فيها مواد (قبل كانت السلة الفاضية تطبع آخر فاتورة نزلت) */
   prt: () => {
+    if (!V.cart.length) return toast('السلة فاضية — ضيف مواد للفاتورة وبعدين اطبع');
     if (V.pe && D.invs[V.pe]) return printInv(D.invs[V.pe]);
-    if (V.cart.length) return toast('احفظ الفاتورة أولاً (إتمام البيع) ثم اضغط طباعة');
-    const L =
-      V.last && D.invs[V.last] ? D.invs[V.last] : Object.values(D.invs).sort((x, y) => (y.ts || 0) - (x.ts || 0))[0];
-    if (L) return printInv(L);
-    toast('لا توجد فاتورة محفوظة للطباعة');
+    printInv(cur());
   },
   file: () => {
     const o = cur();

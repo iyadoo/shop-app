@@ -205,6 +205,16 @@ def t_modfix(pg):
       const e=await __modCheck('<html>…</html>',rl);return [a,b,c,d,e,n,logged,sessionStorage.getItem('modfix')]}""", mods)
     assert r == ['ok', 'reload', 'skip', 'ok', 'ok', 1, ['mixed files'], None], r
 
+@test('زر الطباعة بشاشة البيع: السلة الفاضية ما بتطبع آخر فاتورة، والسلة المليانة بتطبع محتواها')
+def t_prt_cart(pg):
+    r = pg.evaluate("""()=>{V.li=true;const P=[],T=[];const op=printInv,ot=toast;printInv=o=>P.push(o);toast=m=>T.push(m);
+      A.add({id:'a'});A.commit({cash:15});const last=Object.keys(D.invs).pop();V.last=last;V.cart=[];V.pe=null;
+      A.prt();const empty=[P.length,T.length];
+      A.add({id:'a'});A.add({id:'b'});A.prt();const o=P[0]||{};
+      const ok=[o.lines&&o.lines.length,o.total,!!o.no,o===D.invs[last]];
+      printInv=op;toast=ot;V.cart=[];return {empty,ok}}""")
+    assert r == {'empty': [0, 1], 'ok': [2, 17.334, True, False]}, r
+
 def main():
     res = []
     with sync_playwright() as p:
