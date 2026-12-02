@@ -378,6 +378,7 @@ function sbDb(R) {
             .from('kv')
             .select('id,data')
             .eq('coll', c)
+            .order('id') /* v249: ترتيب ثابت — بدونه الصفحات (كل 1000) ممكن تتداخل أو تنط عن فواتير */
             .range(a, a + 999);
           if (r.error) throw r.error;
           r.data.forEach(x => m.set(x.id, x.data));
@@ -715,6 +716,7 @@ async function sbRestore(id) {
           .from('kv')
           .select('id')
           .eq('coll', c)
+          .order('id')
           .range(a, a + 999);
         if (r.error) throw r.error;
         r.data.forEach(x => have.push(x.id));

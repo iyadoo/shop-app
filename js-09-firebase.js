@@ -68,7 +68,7 @@ window.xsInfo=()=>st;
 const canon=v=>{if(v===null||typeof v!='object')return JSON.stringify(v===undefined?null:v);if(Array.isArray(v))return '['+v.map(canon).join(',')+']';return '{'+Object.keys(v).filter(k=>v[k]!==undefined).sort().map(k=>JSON.stringify(k)+':'+canon(v[k])).join(',')+'}'};
 const okC=c=>c&&c[0]!='_'&&!/[\/|]/.test(c);
 async function sChanges(cl,since){const out=[],iso=new Date(since).toISOString();
-for(let a=0;;a+=1000){const r=await cl.from('kv').select('coll,id,data,updated_at').gt('updated_at',iso).neq('coll','_backup').order('updated_at').range(a,a+999);if(r.error)throw r.error;out.push(...r.data);if(r.data.length<1000)break}return out}
+for(let a=0;;a+=1000){const r=await cl.from('kv').select('coll,id,data,updated_at').gt('updated_at',iso).neq('coll','_backup').order('updated_at').order('id').range(a,a+999);if(r.error)throw r.error;out.push(...r.data);if(r.data.length<1000)break}return out}
 async function fChanges(x,since){const out=[];for(const c of [...Object.keys(D).filter(okC),'_del']){let start=null;
 for(let g=0;g<100;g++){const q={structuredQuery:{from:[{collectionId:c}],where:{fieldFilter:{field:{fieldPath:'u'},op:'GREATER_THAN',value:{integerValue:String(since)}}},orderBy:[{field:{fieldPath:'u'},direction:'ASCENDING'}],limit:300}};
 if(start)q.structuredQuery.startAt={values:[{integerValue:start}],before:false};

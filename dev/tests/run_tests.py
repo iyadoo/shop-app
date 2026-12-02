@@ -264,6 +264,20 @@ def t_libs(pg):
     assert out['tampered'] == [['function', False], ['lib', 'cdn']], out
     assert out['zxing'].startswith('function') or out['zxing'].endswith('function'), out
 
+@test('التحميل من السحابة على صفحات (range) لازم يكون بترتيب ثابت (order id) — وإلا بتضيع فواتير')
+def t_paged_order(pg):
+    import re
+    mods = [l.strip() for l in (HTML.parent / 'modules.txt').read_text(encoding='utf-8').split('\n') if l.strip().endswith('.js')]
+    bad, n = [], 0
+    for f in mods:
+        src = (HTML.parent / f).read_text(encoding='utf-8')
+        for m in re.finditer(r'\.range\(', src):
+            n += 1
+            chain = src[max(0, m.start() - 400):m.start()]
+            chain = chain[chain.rfind('.from('):]  # من أول الاستعلام لحد range
+            if ".order('id')" not in chain: bad.append(f + ':' + str(src[:m.start()].count('\n') + 1))
+    assert n >= 3 and not bad, ('range بدون order(id)', bad, n)
+
 def main():
     res = []
     with sync_playwright() as p:
