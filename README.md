@@ -32,6 +32,12 @@
 - `node dev/tools/load_order.mjs .` — كل اسم معرّف قبل ما ينستعمل وقت التحميل
 - `python dev/tests/run_tests.py sales.html` — الاختبارات (بيانات وهمية)
 
+الفحص الكامل على الجهاز (`dev/tests/check_all.sh <جديد> <قديم> <نسخة من بيانات المحل>`): الفاحص + ترتيب التحميل + الاختبارات +
+الشاشات (`screens.py`) + الاسترجاع (`restore_test.py`) + المقارنة بين نسختين (`diff_test.py`).
+مرجع الشاشات `screens_ref.json` بينعمل بـ `python dev/tests/screens.py record …` من بيانات المحل، فبضل على الجهاز بس (مش بالـ repo).
+
+دوال Supabase على السيرفر: `dev/sql/` (v227: جدول العمليات، v231: kv_batch — العملية الوحدة بتنحفظ كلها أو ولا إشي).
+
 أدوات الترتيب (`dev/tools`): `extract.mjs` (نقل قطع كود لملفات، مع الخطط بـ `plans/`)،
 `load_order.mjs <قديم> <جديد>` (مقارنة ترتيب التحميل)، `ast_same.mjs` (نفس الكود بالضبط بعد التنسيق)،
 `split_tpl.mjs` (تقسيم القوالب الطويلة)، `remove_dead.mjs` (شيل كود ما حدا بيستعمله). التنسيق: Prettier بـ `.prettierrc.json`.
