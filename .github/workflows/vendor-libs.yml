@@ -1,0 +1,32 @@
+# المكتبات الخارجية (Supabase وقارئ الباركود) محفوظة جوّا الـ repo بمجلد lib/
+# عشان البرنامج ما يعتمد على سيرفر jsdelivr. هالـ job بينزّلهم مرة وحدة، وبيتأكد من بصمتهم (sha256)،
+# وبيحفظهم. بيشتغل لحاله لما ينرفع هالملف، أو يدوياً من تبويب Actions.
+# لو بدك نسخة جديدة من مكتبة: غيّر الرابط والبصمة هون، وغيّر integrity بالكود (libLoad).
+name: حفظ المكتبات
+on:
+  workflow_dispatch:
+  push:
+    branches: [staging]
+    paths: ['.github/workflows/vendor-libs.yml']
+permissions:
+  contents: write
+jobs:
+  vendor:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - name: تنزيل وفحص البصمة
+        run: |
+          mkdir -p lib
+          curl -fsSL --retry 3 -o lib/supabase.min.js https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js
+          curl -fsSL --retry 3 -o lib/zxing.min.js https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js
+          sha256sum -c <<'EOF'
+          96277ec00e19df476d7396a8a2586b41ed1033dcf680f5aa79b0c556059792b8  lib/supabase.min.js
+          d7cc8f69dd70bdcf3ac00c9ae572bf2acb9f4132ba379c72df842e4db918652d  lib/zxing.min.js
+          EOF
+      - name: حفظ بالـ repo
+        run: |
+          git add lib
+          if git diff --cached --quiet; then echo "المكتبات موجودة ونفسها"; exit 0; fi
+          git -c user.name=github-actions -c user.email=github-actions@users.noreply.github.com commit -m "lib: supabase-js 2.45.4 و zxing 0.21.3 (من jsdelivr، البصمة متطابقة)"
+          git push
