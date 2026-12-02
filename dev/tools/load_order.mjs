@@ -16,29 +16,29 @@ const escope = tryReq('eslint-scope');
 const DEFER = new Set(['addEventListener', 'setTimeout', 'setInterval', 'requestAnimationFrame', 'requestIdleCallback', 'queueMicrotask',
   'then', 'catch', 'finally', 'MutationObserver', 'ResizeObserver', 'IntersectionObserver', 'on', 'subscribe', 'onAuthStateChange']);
 const isFn = n => n && /^(FunctionExpression|ArrowFunctionExpression|FunctionDeclaration)$/.test(n.type);
-const h = s => crypto.createHash('sha1').update(s.replace(/\s+/g, '')).digest('hex').slice(0, 12);
+// بصمة الكود من الشجرة (AST): التنسيق والأقواس الزايدة والتعليقات ما بتأثر
+const SKIPK = new Set(['start', 'end', 'range', 'loc', 'raw', 'parent']);
+const canon = n => JSON.stringify(n, (k, v) => (SKIPK.has(k) ? undefined : v instanceof RegExp ? String(v) : typeof v === 'bigint' ? String(v) : v));
+const h = n => crypto.createHash('sha1').update(canon(n)).digest('hex').slice(0, 12);
 
 function load(dir) {
   const files = fs.readFileSync(path.join(dir, 'modules.txt'), 'utf8').split('\n').map(s => s.trim()).filter(f => f.endsWith('.js'));
   const P = files.map((f, fi) => {
     const src = fs.readFileSync(path.join(dir, f), 'utf8');
-    const cm = [];
-    const ast = acorn.parse(src, { ecmaVersion: 'latest', sourceType: 'script', ranges: true, onComment: (b, t, s0, e0) => cm.push([s0, e0]) });
+    const ast = acorn.parse(src, { ecmaVersion: 'latest', sourceType: 'script', ranges: true });
     const sm = escope.analyze(ast, { ecmaVersion: 2022, sourceType: 'script' });
     const gref = new Set(); // Identifier nodes اللي بتأشر على اسم عام
     for (const sc of sm.scopes) for (const r of sc.references) if (!r.resolved || r.resolved.scope.type === 'global') gref.add(r.identifier);
     const parent = new Map();
     (function walk(n, p) { if (!n || typeof n.type !== 'string') return; parent.set(n, p); for (const k in n) { if (k === 'parent') continue; const v = n[k]; if (Array.isArray(v)) v.forEach(x => walk(x, n)); else if (v && typeof v.type === 'string') walk(v, n); } })(ast, null);
-    // نص الجملة بدون تعليقات (التعليقات ما بتأثر على السلوك)
-    const txt = (a, b) => { let o = '', pos = a; for (const [x, y] of cm) if (x >= a && y <= b) { o += src.slice(pos, x); pos = y; } return o + src.slice(pos, b); };
-    return { f, fi, src, ast, gref, parent, txt };
+    return { f, fi, src, ast, gref, parent };
   });
   // التعريفات العامة: name → [{kind, fi, si, key}]
   const decl = new Map();
   const add = (name, o) => { if (!decl.has(name)) decl.set(name, []); decl.get(name).push(o); };
   const ids = (pat, out = []) => { if (!pat) return out; if (pat.type === 'Identifier') out.push(pat.name); else if (pat.type === 'ObjectPattern') pat.properties.forEach(p => ids(p.value || p.argument, out)); else if (pat.type === 'ArrayPattern') pat.elements.forEach(e => ids(e, out)); else if (pat.type === 'RestElement') ids(pat.argument, out); else if (pat.type === 'AssignmentPattern') ids(pat.left, out); return out; };
   for (const p of P) p.ast.body.forEach((st, si) => {
-        if (st.type === 'FunctionDeclaration') add(st.id.name, { kind: 'fn', fi: p.fi, si, node: st, p, key: st.id.name + '#' + h(p.txt(st.start, st.end)) });
+        if (st.type === 'FunctionDeclaration') add(st.id.name, { kind: 'fn', fi: p.fi, si, node: st, p, key: st.id.name + '#' + h(st) });
     else if (st.type === 'ClassDeclaration') add(st.id.name, { kind: 'let', fi: p.fi, si, node: st, p });
     else if (st.type === 'VariableDeclaration') st.declarations.forEach((d, di) => { for (const n of ids(d.id)) add(n, { kind: st.kind === 'var' ? 'var' : 'let', fi: p.fi, si: si + di / 1000, node: d, p }); });
   });
@@ -108,18 +108,18 @@ function load(dir) {
   for (const p of P) p.ast.body.forEach((st, si) => {
     const where = p.f + ':' + (p.src.slice(0, st.start).split('\n').length);
     if (st.type === 'EmptyStatement') return;
-    if (st.type === 'FunctionDeclaration') return put('function ' + st.id.name + '#' + h(p.txt(st.start, st.end)), [], p.fi, si, where);
+    if (st.type === 'FunctionDeclaration') return put('function ' + st.id.name + '#' + h(st), [], p.fi, si, where);
     const obj = objOf(st);
     if (obj) {
-      for (const pr of obj.properties) { const o = new Set(); refsNow(pr, p, o, new Set()); put('A.' + (pr.key && (pr.key.name || pr.key.value)) + '#' + h(p.txt(pr.start, pr.end)), o, p.fi, si, where); }
+      for (const pr of obj.properties) { const o = new Set(); refsNow(pr, p, o, new Set()); put('A.' + (pr.key && (pr.key.name || pr.key.value)) + '#' + h(pr), o, p.fi, si, where); }
       return;
     }
     if (st.type === 'VariableDeclaration') {
-      st.declarations.forEach((d, di) => { const o = new Set(); if (d.init && !isFn(d.init)) refsNow(d.init, p, o, new Set()); put(st.kind + ' ' + ids(d.id).join(',') + '#' + h(p.txt(d.start, d.end)), o, p.fi, si + di / 1000, where); });
+      st.declarations.forEach((d, di) => { const o = new Set(); if (d.init && !isFn(d.init)) refsNow(d.init, p, o, new Set()); put(st.kind + ' ' + ids(d.id).join(',') + '#' + h(d), o, p.fi, si + di / 1000, where); });
       return;
     }
     const o = new Set(); refsNow(st, p, o, new Set());
-    put(st.type + '#' + h(p.txt(st.start, st.end)), o, p.fi, si, where);
+    put(st.type + '#' + h(st), o, p.fi, si, where);
   });
   return E;
 }

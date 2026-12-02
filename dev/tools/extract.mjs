@@ -1,7 +1,7 @@
 // بينقل قطع من ملف لملفات جديدة — نسخ ولصق حرفي للكود، بدون أي تعديل عليه.
 //   node dev/tools/extract.mjs <plan.json>
 // plan: { "src": "js-04-core.js", "files": [ { "name", "title", "desc", "secs": [أرقام أقسام كاملة],
-//         "names": [أسماء عامة], "A": [أوامر من A] } ] }
+//         "names": [أسماء عامة], "starts": [أول سطر بجملة], "A": [أوامر من A] } ] }
 // - الجملة بتنتقل مع التعليقات اللي فوقها مباشرة.
 // - أوامر A بتنتقل لـ Object.assign(A, {…}) بالملف الجديد (نفس النمط المستعمل بـ js-06 و js-07).
 // - الملفات الجديدة ما بتنضاف لـ modules.txt و sales.html من هون (الترتيب بينعمل لحاله).
@@ -49,28 +49,37 @@ const take = (fi, key) => { if (taken.has(key)) throw new Error('مأخوذ مر
 
 plan.files.forEach((F, fi) => {
   const want = new Set(F.names || []);
+  const starts = new Set(F.starts || []); // جمل بتنختار بأول سطر فيها (مثل V.idt = tdy();)
+  const except = new Set(F.except || []); // أسماء بتضل بمكانها حتى لو قسمها انتقل
   for (const s of stmts) {
-    const inSec = s.sec && (F.secs || []).includes(s.sec.num);
-    if (s === stmts[Aidx]) { if (inSec) throw new Error('A ما بينقل كامل'); continue; }
-    const hit = s.names.filter(x => want.has(x));
-    if (!inSec && !hit.length) continue;
-    hit.forEach(x => want.delete(x));
-    if (inSec || hit.length === s.names.length) {
-      take(fi, 'stmt:' + s.a);
-      for (let i = s.a; i <= s.b; i++) remove.add(i);
+    const first = L[s.n.loc.start.line - 1].trim();
+    const byStart = starts.has(first);
+    if (byStart) starts.delete(first);
+    if (s === stmts[Aidx]) { if (byStart || (s.sec && (F.secs || []).includes(s.sec.num))) throw new Error('A ما بينقل كامل'); continue; }
+    if (taken.has('stmt:' + s.a)) continue; // اختارها ملف قبله
+    const secHit = s.sec && (F.secs || []).includes(s.sec.num);
+    let mv; // الأسماء اللي بتنتقل (أو كل الجملة)
+    if (byStart || (secHit && !s.names.some(x => except.has(x)))) mv = 'all';
+    else if (secHit) mv = s.names.filter(x => !except.has(x));
+    else mv = s.names.filter(x => want.has(x));
+    if (mv === 'all') s.names.forEach(x => want.delete(x)); else mv.forEach(x => want.delete(x));
+    if (mv !== 'all' && mv.length === s.names.length && mv.length) mv = 'all';
+    if (mv !== 'all' && !mv.length) continue;
+    take(fi, 'stmt:' + s.a);
+    for (let i = s.a; i <= s.b; i++) remove.add(i);
+    if (mv === 'all') {
       outFiles[fi].parts.push({ line: s.a, sec: s.sec, text: L.slice(s.a, s.b + 1).join('\n') });
     } else {
       // جملة فيها أكثر من تعريف وبدنا بعضهم: بتنقسم لجمل منفصلة (نفس المعنى بالضبط)
       const kind = s.n.kind, keep = [], move = [];
-      for (const d of s.n.declarations) (want.has(d.id.name) || hit.includes(d.id.name) ? move : keep).push(kind + ' ' + src.slice(d.start, d.end) + ';');
-      take(fi, 'stmt:' + s.a);
+      for (const d of s.n.declarations) (mv.includes(d.id.name) ? move : keep).push(kind + ' ' + src.slice(d.start, d.end) + ';');
       const lead = L.slice(s.a, s.n.loc.start.line - 1);
-      for (let i = s.a; i <= s.b; i++) remove.add(i);
       extraLines.set(s.a, [...lead, ...keep].join('\n'));
       outFiles[fi].parts.push({ line: s.a, sec: s.sec, text: move.join('\n') });
     }
   }
   if (want.size) throw new Error('ما لقيت: ' + [...want].join(','));
+  if (starts.size) throw new Error('ما لقيت جملة: ' + [...starts].join(' | '));
   const wantA = new Set(F.A || []);
   const props = [];
   for (const p of Aobj.properties) {
@@ -88,8 +97,15 @@ plan.files.forEach((F, fi) => {
   if (props.length) outFiles[fi].A = props;
 });
 
-// الملفات الجديدة
+// الملفات الجديدة (أو "append": أوامر بتنضاف لآخر Object.assign(A,{…}) بملف موجود)
 for (const { F, parts, A: props } of outFiles) {
+  if (F.append) {
+    if (parts.length) throw new Error('append بيقبل أوامر A بس');
+    const t = fs.readFileSync(F.name, 'utf8').replace(/\n+$/, '');
+    if (!t.endsWith('\n});') || !t.includes('Object.assign(A, {')) throw new Error('ما لقيت Object.assign(A,{…}) بآخر ' + F.name);
+    fs.writeFileSync(F.name, t.slice(0, -3).replace(/,?\s*$/, ',\n') + (props || []).join('\n') + '\n});\n');
+    continue;
+  }
   parts.sort((x, y) => x.line - y.line);
   const o = ['/* ' + BAR, '   ' + F.name + ' — ' + F.title, ...(F.desc || []).map(d => '   ' + d), '   ' + BAR + ' */', ''];
   let cur = null;

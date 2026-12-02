@@ -943,5 +943,50 @@ Object.assign(A, {
     saleDone(no, t, rt);
     const f = $('#q');
     if (f) f.focus();
+  },
+  refresh: () => {
+    const go = () => {
+      V.pe = null;
+      V.disc = null;
+      V.rg = false;
+      V.cart = [];
+      V.q = '';
+      V.sa = false;
+      V.si = 0;
+      V.cat = '';
+      V.sel = -1;
+      V.ret = false;
+      V.cust = '';
+      V.cpre = null;
+      V.pt = false;
+      V.pcb = null;
+      V.pv = null;
+      V.inv = null;
+      V.ei = null;
+      V.ec = null;
+      V.tab = 'pos';
+      $('#m').style.display = 'none';
+      render(true);
+      const f = $('#q');
+      if (f) f.focus();
+      toast('تمت إعادة الضبط — جاهز لفاتورة جديدة');
+    };
+    go();
+  },
+  pinv: () => {
+    if (!can('edit')) return noPerm();
+    if (V.cart.length && !V.pe) return toast('السلة فيها بنود — أتمم البيع أو ضعها بالانتظار أولاً');
+    const L = Object.entries(D.invs).sort((a, b) => gk(b[1]) - gk(a[1]));
+    if (!L.length) return toast('لا توجد فواتير سابقة');
+    const [id, inv] = L[0];
+    if (!canEd(inv)) return edOld();
+    V.pe = id;
+    V.cart = inv.lines.map(l => ({ ...l }));
+    V.ret = !!inv.ret;
+    V.disc = null;
+    V.sel = -1;
+    V.tab = 'pos';
+    toast('فاتورة سابقة رقم ' + inv.no + ' — عدّل ثم ادفع للحفظ');
+    render(true);
   }
 });
