@@ -201,6 +201,27 @@ function saleDone(no, total, ret) {
   clearTimeout(saleDone.h);
   saleDone.h = setTimeout(() => n.classList.remove('on'), 2600);
 }
+/* v246: الطباعة اختيارية — بعد إتمام البيع بشاشة البيع بيسأل "تطبع الفاتورة؟" (Enter = اطبع، Esc = لا) */
+function askPrint(id) {
+  const i = D.invs[id],
+    m = $('#m');
+  if (!i || !m) return;
+  m.innerHTML =
+    `<div class=box><h3>تطبع الفاتورة #${e(i.no)}${i.ret ? ' (مرتجع)' : ''}؟</h3>` +
+    `<div class=btns><button class=pri id=ok>🖨 اطبع</button><button id=no>لا</button></div></div>`;
+  m.style.display = 'flex';
+  const close = () => {
+    m.style.display = 'none';
+    const f = $('#q');
+    if (f) f.focus();
+  };
+  $('#no').onclick = close;
+  $('#ok').onclick = () => {
+    close();
+    printInv(i);
+  };
+  $('#ok').focus();
+}
 async function saveInv(o) {
   try {
     const d = await claude.use('downloads');
@@ -885,6 +906,7 @@ Object.assign(A, {
     saleDone(no, t, rt);
     const f = $('#q');
     if (f) f.focus();
+    if (V.tab == 'pos') askPrint(id);
   },
   refresh: () => {
     const go = () => {
