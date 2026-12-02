@@ -2688,7 +2688,6 @@ const bar128 = t => {
   );
 };
 const M = x => (+x || 0).toLocaleString('en', { minimumFractionDigits: CD, maximumFractionDigits: CD }),
-  N2 = x => (+x || 0).toLocaleString('en', { minimumFractionDigits: 2, maximumFractionDigits: 2 }),
   rcDate = ts => {
     const d = new Date(ts),
       p = x => String(x).padStart(2, '0');
@@ -3644,7 +3643,6 @@ const A = {
     V.cat = d.id;
     render(true);
   },
-  clq: () => {},
   acct: d => {
     V.ac = d.id;
     render(true);

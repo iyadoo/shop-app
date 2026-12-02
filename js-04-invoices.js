@@ -412,7 +412,6 @@ Object.assign(A, {
   arvp: () => {
     if (V.ad && V.ad[V.ai]) printInv(V.ad[V.ai]);
   },
-  file2: d => saveInv(D.invs[d.id]),
   vi: d => {
     V.inv = d.id;
     render(true);

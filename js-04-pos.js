@@ -49,59 +49,7 @@ const lt = i =>
     .trim()
     .charAt(0)
     .toUpperCase();
-const TC = ['#ef4444', '#22c55e', '#3b82f6', '#eab308', '#a855f7', '#14b8a6', '#ec4899', '#64748b'];
-function posTiles() {
-  const ck = Object.keys(D.cats),
-    col = id => TC[Math.max(0, ck.indexOf(id)) % TC.length] || TC[7];
-  if (!V.cat) {
-    const cnt = {},
-      pv = {};
-    for (const i of Object.values(D.items)) {
-      const k = i.cat || '';
-      cnt[k] = (cnt[k] || 0) + 1;
-      (pv[k] = pv[k] || []).push(i);
-    }
-    const FSV = cd =>
-      '<svg class=fsv viewBox="40 80 440 340" width="64" height="50" stroke-linejoin="round" stroke-linecap="round">' +
-      '<path class=fb d="M68 372V128Q68 104 92 104H206Q222 104 230 116L256 160H372Q402 160 402 190V214"/>' +
-      '<path class=ff d="M92 392Q70 392 76 372L114 240Q122 210 150 210H436Q452 210 448 228L408 368Q400 ' +
-      '392 372 392Z"/>' +
-      (cd ? '<text x="265" y="350" text-anchor="middle" class=ft>' + cd + '</text>' : '') +
-      '</svg>';
-    const fold = (k, nm) => {
-      const kk = k == '_' ? '' : k,
-        ix = ck.indexOf(k);
-      return (
-        `<button class=frow data-a=pcat data-id=${k}>${FSV(e(((D.cats[k] || {}).code || '').charAt(0).toUpperCase()))}<span class=ftx>` +
-        `<b>${e(nm)}</b><small>${cnt[kk] || 0} مادة</small></span><span class=chev>‹</span></button>`
-      );
-    };
-    let h = ck.map(k => fold(k, D.cats[k].name)).join('');
-    if (cnt['']) h += fold('_', 'بدون صنف');
-    return (
-      h +
-      (`<button class="frow ghost" data-a=pcat data-id=*><svg class=fsv viewBox="0 0 64 56" width="56" height="50" fill=none stroke=currentColor stroke-width=3.5 stroke-linejoin=round>` +
-        `<rect x=8 y=22 width=48 height=26 rx=4 /><rect x=14 y=13 width=36 height=26 rx=4 opacity=.6 />` +
-        `<rect x=20 y=5 width=24 height=26 rx=4 opacity=.35 /></svg><span class=ftx><b>كل المواد</b>` +
-        `<small>${Object.keys(D.items).length} مادة</small></span><span class=chev>‹</span></button>`)
-    );
-  }
-  const L = Object.entries(D.items)
-    .filter(([, i]) => V.cat == '*' || (V.cat == '_' ? !i.cat : i.cat == V.cat))
-    .sort((a, b) => a[1].name.localeCompare(b[1].name, 'ar'))
-    .slice(0, 80);
-  return (
-    `<button class="frow ghost" data-a=pcat data-id=""><svg class=fsv viewBox="0 0 64 56" width="40" height="36" fill=none stroke=currentColor stroke-width=5 stroke-linecap=round stroke-linejoin=round>` +
-      `<path d="M18 10l22 18-22 18"/></svg><span class=ftx><b>رجوع للأصناف</b><small>${V.cat == '*' ? 'كل المواد' : e((D.cats[V.cat] || {}).name || 'بدون صنف')}</small>` +
-      `</span></button>` +
-      L.map(
-        ([id, i]) =>
-          `<button class="frow irow" data-a=add data-id=${id}><span class=lt>${e(lt(i))}</span><span class=ftx>` +
-          `<b>${e(i.name)}</b><small>${i.tag ? '#' + e(i.tag) + ' · ' : ''}${i.code ? e(i.code) + ' · ' : ''}الكمية: <u class="${(i.qty || 0) <= (i.min || 0) ? 'bad' : ''}">${N(i.qty)}` +
-          `</u></small></span><b class=ip>${M(i.price)}</b></button>`
-      ).join('') || '<p class=mut style="text-align:center">لا توجد مواد</p>'
-  );
-}
+
 const IS = p =>
     `<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${p}` +
     `</svg>`,
@@ -384,10 +332,6 @@ Object.assign(A, {
     render(true);
     const f = $('#q');
     if (f) f.focus();
-  },
-  pcat: d => {
-    V.cat = d.id || '';
-    render(true);
   },
   add: d => {
     /* v228 منع البيع تحت الصفر */ return negGate(d.id, () => {

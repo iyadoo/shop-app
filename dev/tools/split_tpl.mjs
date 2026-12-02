@@ -80,6 +80,7 @@ function splitStr(t) {
   while (raw.length > MAX + 20) {
     let k = raw.indexOf('><', MAX - 1);
     let cut = k >= 0 ? k + 1 : -1;
+    if (cut < 0 || cut > MAX * 2) { for (let j = MAX; j < Math.min(raw.length - 1, MAX * 2); j++) if ((raw[j] === '}' || raw[j] === ';') && raw[j - 1] !== '\\') { cut = j + 1; break; } }
     if (cut < 0 || cut > MAX * 2) { const sp = raw.indexOf(' ', MAX); if (sp >= 0 && (cut < 0 || sp < cut)) cut = sp + 1; }
     if (cut < 0 || cut >= raw.length) break;
     // ما نقص بعد شرطة مائلة \ (تسلسل هروب)
@@ -96,6 +97,9 @@ function findCut(raw, want) {
   let from = Math.max(1, want);
   if (want <= 0) from = 1;
   const k = raw.indexOf('><', from - 1);
+  if (k >= 0 && k < from + MAX) return k + 1;
+  // CSS: بعد } أو ; (مش بعد شرطة مائلة)
+  for (let j = from; j < raw.length - 1; j++) if ((raw[j] === '}' || raw[j] === ';') && raw[j - 1] !== '\\') return j + 1;
   return k >= 0 ? k + 1 : -1;
 }
 

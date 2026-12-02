@@ -75,7 +75,7 @@ function shiftDet(id) {
   });
   return { sn: S.n, st: S.t, rn: R.n, rt: R.t, list };
 }
-const hhmm = ts => new Date(ts).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+
 const closeSum = (id, s) =>
   s.sum ||
   (t => ({

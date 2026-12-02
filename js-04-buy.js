@@ -736,17 +736,6 @@ Object.assign(A, {
       toast('لم يتم الحفظ');
     }
   },
-  padd: d => {
-    const it = D.items[d.id];
-    if (!it) return;
-    let i = V.pc.findIndex(l => l.id == d.id);
-    if (i < 0) {
-      V.pc.push({ id: d.id, tg: it.tag, n: it.name, q: 1, p: it.cost || 0 });
-      i = V.pc.length - 1;
-    }
-    render(true);
-    A.pedit({ i });
-  },
   pedit: d => {
     const l = V.pc[d.i];
     if (!l) return;
@@ -763,16 +752,6 @@ Object.assign(A, {
         render(true);
       }
     );
-  },
-  pdel: d => {
-    V.pc.splice(d.i, 1);
-    render(true);
-  },
-  pnew: () => {
-    V.pc = [];
-    V.ps = '';
-    V.pd = tdy();
-    render(true);
   },
   pnewi: () => {
     V.pn = true;
@@ -794,7 +773,6 @@ Object.assign(A, {
     toast('المواد الجديدة في أول الجدول — اكتب الكمية والتكلفة');
   },
   ppr: d => printPur(D.purchases[d.id]),
-  pfile: d => savePur(D.purchases[d.id]),
   ppdf: d => pdfPur(D.purchases[d.id]),
   pcancel: () => {
     if (V.pedit) {

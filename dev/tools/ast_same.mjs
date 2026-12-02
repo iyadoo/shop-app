@@ -34,6 +34,9 @@ function cmp(a, b, p) {
     return;
   }
   if (Array.isArray(a)) {
+    // الجمل الفاضية (;) ما إلها أي أثر
+    const ne = x => x.filter(n => !(n && n.type === 'EmptyStatement'));
+    a = ne(a); if (Array.isArray(b)) b = ne(b);
     if (!Array.isArray(b) || a.length !== b.length) return fail(p, 'array length');
     a.forEach((x, i) => cmp(x, b[i], p + '[' + i + ']'));
     return;

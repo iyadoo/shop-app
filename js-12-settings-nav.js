@@ -136,7 +136,6 @@ function paintSave(){const p=pend(),b=document.querySelector('.ixsave'),c=docume
 function nwPage(h){const k=h.indexOf('<div class=btns><button class=pri data-a=addgrp>');return `<div class=card><h3 style="margin:0">🏷 المواد الجديدة وطباعة الباركود</h3><p class=mut style="margin:4px 0 0">من هون بتطبع ملصقات الباركود للمواد الجديدة، ومن زر التنسيق بتظبط شكل الملصق.</p></div>`+(k>0?h.slice(0,k):h)}
 A.ixsel=d=>{V.ixc=d.id;if(d.id[0]=='g'){const g=d.id.slice(2),o=V.ixo||(V.ixo={});o[g]=true}render(true)};
 A.ixtg=d=>{const o=V.ixo||(V.ixo={});o[d.id]=!o[d.id];render(true)};
-A.ixadd=()=>{ixN().unshift({name:'',price:'',cost:'',code:'',cat:newCat()});render(true);setTimeout(()=>{const x=document.querySelector('#ixgb input[data-id=n0][data-f=name]');if(x)x.focus()},30)};
 A.ixdeln=d=>{ixN().splice(+d.id,1);render(true)};
 A.ixundo=()=>{if(!pend())return;ask('تراجع',[['x','رح تنلغي كل التعديلات والمواد الجديدة يلي ما انحفظت. متأكد؟','ro','نعم']],()=>{V.ixe={};V.ixn=[];render(true)})};
 A.ixsave=()=>{const E=ixE(),Nw=ixN().filter(r=>(r.name||'').trim()),num=v=>{const x=parseFloat(String(v).replace(/,/g,''));return isFinite(x)?x:0};
