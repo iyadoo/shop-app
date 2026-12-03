@@ -149,7 +149,9 @@ function pos() {
 /* ── إتمام البيع وحفظ الفاتورة ── */
 let AC = null;
 function coinSound() {
-  newAudio(https://github.com/iyadoo/shop-app/blob/main/shopify-sales.mp3);
+
+
+  newAudio("https://github.com/iyadoo/shop-app/blob/main/shopify-sales.mp3");
   
   
  
