@@ -19,10 +19,12 @@ jobs:
       - name: تحليل الكود
         env: { GRAPHIFY_BACKEND: none }
         run: |
-          pip install graphifyy
+          pip install graphifyy==0.9.125
           pip show graphifyy | head -2
           mkdir -p /tmp/src && cp sales.html modules.txt js-*.js sw.js /tmp/src/
           cd /tmp/src && graphify extract . --code-only 2>&1 | tail -30
+          graphify cluster-only . 2>&1 | tail -15
+          graphify export html 2>&1 | tail -15 || graphify export html . 2>&1 | tail -15
           ls -la graphify-out
       - name: حفظ النتيجة
         run: |
