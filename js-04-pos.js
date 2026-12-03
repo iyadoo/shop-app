@@ -149,11 +149,34 @@ function pos() {
 /* ── إتمام البيع وحفظ الفاتورة ── */
 let AC = null;
 function coinSound() {
-
-
-  new Audio("https://raw.githubusercontent.com/iyadoo/shop-app/main/shopify-sales.mp3");
-   audio.play().catch(err => console.log("Audio error:", err));
- 
+  try {
+    AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+    const c = AC,
+      t = c.currentTime;
+    if (c.state == 'suspended') c.resume();
+    const tone = (f, st, du, vol) => {
+      [
+        [1, 'square', vol],
+        [2.76, 'sine', vol * 0.5],
+        [5.4, 'sine', vol * 0.25]
+      ].forEach(([m, ty, v]) => {
+        const o = c.createOscillator(),
+          g = c.createGain();
+        o.type = ty;
+        o.frequency.value = f * m;
+        g.gain.setValueAtTime(0.0001, t + st);
+        g.gain.exponentialRampToValueAtTime(v, t + st + 0.008);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + st + du);
+        o.connect(g);
+        g.connect(c.destination);
+        o.start(t + st);
+        o.stop(t + st + du + 0.02);
+      });
+    };
+    tone(987.8, 0, 0.09, 0.07);
+    tone(1318.5, 0.085, 0.55, 0.08);
+    tone(2637, 0.09, 0.18, 0.02);
+  } catch (x) {}
 }
 function saleDone(no, total, ret) {
   coinSound();
