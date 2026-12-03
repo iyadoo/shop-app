@@ -582,13 +582,13 @@
       "degree": 15
     },
     {
-      "id": "js_04_core_ui",
-      "label": "UI()",
+      "id": "js_04_core_m",
+      "label": "M()",
       "degree": 15
     },
     {
-      "id": "js_04_core_m",
-      "label": "M()",
+      "id": "js_04_core_ui",
+      "label": "UI()",
       "degree": 15
     },
     {
@@ -612,33 +612,44 @@
       "degree": 10
     },
     {
-      "id": "js_04_core_xtgo",
-      "label": "xtGo()",
+      "id": "js_04_core_kpibody",
+      "label": "kpiBody()",
       "degree": 9
     }
   ],
   "surprises": [
     {
       "source": "acc()",
-      "target": "e()",
+      "target": "accBody()",
       "source_files": [
         "js-04-core.js",
         "js-04-core.js"
       ],
       "confidence": "EXTRACTED",
       "relation": "calls",
-      "note": "Bridges community 1 \u2192 community 9"
+      "note": "Bridges community 1 → community 9"
     },
     {
-      "source": "curBox()",
-      "target": "e()",
+      "source": "accBody()",
+      "target": "dt()",
       "source_files": [
         "js-04-core.js",
         "js-04-core.js"
       ],
       "confidence": "EXTRACTED",
       "relation": "calls",
-      "note": "Bridges community 1 \u2192 community 16"
+      "note": "Bridges community 1 → community 16"
+    },
+    {
+      "source": "accBody()",
+      "target": "staffOn()",
+      "source_files": [
+        "js-04-core.js",
+        "js-04-core.js"
+      ],
+      "confidence": "EXTRACTED",
+      "relation": "calls",
+      "note": "Bridges community 1 → community 32"
     },
     {
       "source": "impDo()",
@@ -649,7 +660,7 @@
       ],
       "confidence": "EXTRACTED",
       "relation": "calls",
-      "note": "Bridges community 1 \u2192 community 4"
+      "note": "Bridges community 1 → community 4"
     },
     {
       "source": "paint()",
@@ -660,22 +671,44 @@
       ],
       "confidence": "EXTRACTED",
       "relation": "calls",
-      "note": "Bridges community 1 \u2192 community 5"
-    },
-    {
-      "source": "kpiSet()",
-      "target": "e()",
-      "source_files": [
-        "js-04-core.js",
-        "js-04-core.js"
-      ],
-      "confidence": "EXTRACTED",
-      "relation": "calls",
-      "note": "Bridges community 1 \u2192 community 26"
+      "note": "Bridges community 1 → community 5"
     }
   ],
-  "tokens": {
-    "input": 0,
-    "output": 0
-  }
+  "questions": [
+    {
+      "type": "bridge_node",
+      "question": "Why does `buy()` connect `js-04-buy.js` to `js-04-start.js`?",
+      "why": "High betweenness centrality (0.068) - this node is a cross-community bridge."
+    },
+    {
+      "type": "low_cohesion",
+      "question": "Should `js-04-core.js` be split into smaller, more focused modules?",
+      "why": "Cohesion score 0.05405405405405406 - nodes in this community are weakly interconnected."
+    },
+    {
+      "type": "bridge_node",
+      "question": "Why does `pos()` connect `js-04-pos.js` to `js-04-start.js`?",
+      "why": "High betweenness centrality (0.040) - this node is a cross-community bridge."
+    },
+    {
+      "type": "low_cohesion",
+      "question": "Should `js-04-items.js` be split into smaller, more focused modules?",
+      "why": "Cohesion score 0.14245014245014245 - nodes in this community are weakly interconnected."
+    },
+    {
+      "type": "bridge_node",
+      "question": "Why does `items()` connect `js-04-items.js` to `js-04-start.js`?",
+      "why": "High betweenness centrality (0.035) - this node is a cross-community bridge."
+    },
+    {
+      "type": "low_cohesion",
+      "question": "Should `toast` be split into smaller, more focused modules?",
+      "why": "Cohesion score 0.13438735177865613 - nodes in this community are weakly interconnected."
+    },
+    {
+      "type": "low_cohesion",
+      "question": "Should `renderBase` be split into smaller, more focused modules?",
+      "why": "Cohesion score 0.125 - nodes in this community are weakly interconnected."
+    }
+  ]
 }
