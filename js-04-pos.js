@@ -151,9 +151,8 @@ let AC = null;
 function coinSound() {
 
 
-  newAudio("https://github.com/iyadoo/shop-app/blob/main/shopify-sales.mp3");
-  
-  
+  new Audio("https://raw.githubusercontent.com/iyadoo/shop-app/main/shopify-sales.mp3");
+   audio.play().catch(err => console.log("Audio error:", err));
  
 }
 function saleDone(no, total, ret) {
