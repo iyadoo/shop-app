@@ -1,0 +1,182 @@
+{
+  "js-01-boot.js": {
+    "mtime": 1796296174.6725302,
+    "seen": 1796296176.1573985,
+    "ast_hash": "8583e4a27e560f04f02b9f0742040481",
+    "semantic_hash": "8583e4a27e560f04f02b9f0742040481"
+  },
+  "js-02-i18n.js": {
+    "mtime": 1796296174.6725464,
+    "seen": 1796296176.1574042,
+    "ast_hash": "2ad27f0efa778fdeaecfe93b3b09e75d",
+    "semantic_hash": "2ad27f0efa778fdeaecfe93b3b09e75d"
+  },
+  "js-03-xlsx.js": {
+    "mtime": 1796296174.672567,
+    "seen": 1796296176.1574066,
+    "ast_hash": "73bb8aa4adaad60920d59a592ee4f069",
+    "semantic_hash": "73bb8aa4adaad60920d59a592ee4f069"
+  },
+  "js-04-box.js": {
+    "mtime": 1796296174.6725798,
+    "seen": 1796296176.1574078,
+    "ast_hash": "7d6b6c04ec2b5f46d7f3b3a5b95116af",
+    "semantic_hash": "7d6b6c04ec2b5f46d7f3b3a5b95116af"
+  },
+  "js-04-buy.js": {
+    "mtime": 1796296174.6725948,
+    "seen": 1796296176.1574085,
+    "ast_hash": "6eb0c0535d5141e1f0fb4313b2447fd8",
+    "semantic_hash": "6eb0c0535d5141e1f0fb4313b2447fd8"
+  },
+  "js-04-core.js": {
+    "mtime": 1796296174.672618,
+    "seen": 1796296176.1574094,
+    "ast_hash": "b4edaf6ef622086fbb31959292b701cd",
+    "semantic_hash": "b4edaf6ef622086fbb31959292b701cd"
+  },
+  "js-04-invoices.js": {
+    "mtime": 1796296174.6726804,
+    "seen": 1796296176.1574106,
+    "ast_hash": "36670b79bb7e7f8415cdeec5c7898031",
+    "semantic_hash": "36670b79bb7e7f8415cdeec5c7898031"
+  },
+  "js-04-items.js": {
+    "mtime": 1796296174.672697,
+    "seen": 1796296176.1574116,
+    "ast_hash": "8b3a90b1bd0cc23ab7a2f862968ff521",
+    "semantic_hash": "8b3a90b1bd0cc23ab7a2f862968ff521"
+  },
+  "js-04-pos.js": {
+    "mtime": 1796296174.672718,
+    "seen": 1796296176.1574125,
+    "ast_hash": "79901daf0b1e4e9cd172586beca864e8",
+    "semantic_hash": "79901daf0b1e4e9cd172586beca864e8"
+  },
+  "js-04-reports.js": {
+    "mtime": 1796296174.6727393,
+    "seen": 1796296176.1574137,
+    "ast_hash": "0bbd8530bf25ac35d38ef2a6a1c49d5b",
+    "semantic_hash": "0bbd8530bf25ac35d38ef2a6a1c49d5b"
+  },
+  "js-04-save.js": {
+    "mtime": 1796296174.672754,
+    "seen": 1796296176.1574144,
+    "ast_hash": "96045dba45d93dfd511eddb6ce5c65a2",
+    "semantic_hash": "96045dba45d93dfd511eddb6ce5c65a2"
+  },
+  "js-04-start.js": {
+    "mtime": 1796296174.6727722,
+    "seen": 1796296176.1574154,
+    "ast_hash": "6d1e2dbf808b7fa6b6bdf7ff93db9ecc",
+    "semantic_hash": "6d1e2dbf808b7fa6b6bdf7ff93db9ecc"
+  },
+  "js-04-sync.js": {
+    "mtime": 1796296174.672786,
+    "seen": 1796296176.1574163,
+    "ast_hash": "e53b6a805943da4bd8b48592cc5c0b1c",
+    "semantic_hash": "e53b6a805943da4bd8b48592cc5c0b1c"
+  },
+  "js-05-input.js": {
+    "mtime": 1796296174.672806,
+    "seen": 1796296176.1574173,
+    "ast_hash": "d0421c7cbf25052ea46817c52443b42b",
+    "semantic_hash": "d0421c7cbf25052ea46817c52443b42b"
+  },
+  "js-06-stocktake.js": {
+    "mtime": 1796296174.6728182,
+    "seen": 1796296176.1574183,
+    "ast_hash": "b794fb35fd2b24a0eb24ad0b51bf75b2",
+    "semantic_hash": "b794fb35fd2b24a0eb24ad0b51bf75b2"
+  },
+  "js-07-labels.js": {
+    "mtime": 1796296174.6728392,
+    "seen": 1796296176.1574192,
+    "ast_hash": "d802f9e8f2fa01f3ac3d47d487e79a53",
+    "semantic_hash": "d802f9e8f2fa01f3ac3d47d487e79a53"
+  },
+  "js-08-admin-login.js": {
+    "mtime": 1796296174.6728587,
+    "seen": 1796296176.15742,
+    "ast_hash": "75834654a5e1c7f92d1827d9e9ba788b",
+    "semantic_hash": "75834654a5e1c7f92d1827d9e9ba788b"
+  },
+  "js-09-firebase.js": {
+    "mtime": 1796296174.6728718,
+    "seen": 1796296176.157421,
+    "ast_hash": "0064030f46cffdf09839c54d69f902cf",
+    "semantic_hash": "0064030f46cffdf09839c54d69f902cf"
+  },
+  "js-10-sync-extras.js": {
+    "mtime": 1796296174.6729171,
+    "seen": 1796296176.157422,
+    "ast_hash": "67d8cc5d109f9ab444671c989ce685cc",
+    "semantic_hash": "67d8cc5d109f9ab444671c989ce685cc"
+  },
+  "js-11-invoices.js": {
+    "mtime": 1796296174.6729293,
+    "seen": 1796296176.1574228,
+    "ast_hash": "b6d64d4b3ed8d7767afb60bb137d8820",
+    "semantic_hash": "b6d64d4b3ed8d7767afb60bb137d8820"
+  },
+  "js-12-settings-nav.js": {
+    "mtime": 1796296174.6729455,
+    "seen": 1796296176.1574237,
+    "ast_hash": "5b110ccf61989d47e2a6ac140bdb6354",
+    "semantic_hash": "5b110ccf61989d47e2a6ac140bdb6354"
+  },
+  "js-13-theme.js": {
+    "mtime": 1796296174.672966,
+    "seen": 1796296176.1574247,
+    "ast_hash": "76641762d2fd8fa0a2b3ccaefae2e587",
+    "semantic_hash": "76641762d2fd8fa0a2b3ccaefae2e587"
+  },
+  "js-14-ui-extras.js": {
+    "mtime": 1796296174.6729991,
+    "seen": 1796296176.1574259,
+    "ast_hash": "216d4742ba74aa95575dbf9f48f4ee9b",
+    "semantic_hash": "216d4742ba74aa95575dbf9f48f4ee9b"
+  },
+  "js-15-stocktake-voice.js": {
+    "mtime": 1796296174.6730165,
+    "seen": 1796296176.1574268,
+    "ast_hash": "1fe6072a28d110d4ce3673ec860d9d96",
+    "semantic_hash": "1fe6072a28d110d4ce3673ec860d9d96"
+  },
+  "js-16-whatsapp.js": {
+    "mtime": 1796296174.6730285,
+    "seen": 1796296176.1574278,
+    "ast_hash": "093895718f011ed7c313c981730f5af8",
+    "semantic_hash": "093895718f011ed7c313c981730f5af8"
+  },
+  "js-17-accounting.js": {
+    "mtime": 1796296174.6730425,
+    "seen": 1796296176.1574287,
+    "ast_hash": "93e7a8b83335be2cdb04b401f7da72bc",
+    "semantic_hash": "93e7a8b83335be2cdb04b401f7da72bc"
+  },
+  "js-18-money-security.js": {
+    "mtime": 1796296174.673054,
+    "seen": 1796296176.1574297,
+    "ast_hash": "b307c5c702adafdc1cb039e3a785c413",
+    "semantic_hash": "b307c5c702adafdc1cb039e3a785c413"
+  },
+  "js-19-audit.js": {
+    "mtime": 1796296174.6730654,
+    "seen": 1796296176.157431,
+    "ast_hash": "26f799edb137fae5c7bf60c7f2d90764",
+    "semantic_hash": "26f799edb137fae5c7bf60c7f2d90764"
+  },
+  "js-20-install.js": {
+    "mtime": 1796296174.673078,
+    "seen": 1796296176.1574316,
+    "ast_hash": "b99c9933671cff425b00ed2845fc9ecb",
+    "semantic_hash": "b99c9933671cff425b00ed2845fc9ecb"
+  },
+  "sw.js": {
+    "mtime": 1796296174.673089,
+    "seen": 1796296176.1574323,
+    "ast_hash": "dc13c4d810f5f779245870ee31e7b34a",
+    "semantic_hash": "dc13c4d810f5f779245870ee31e7b34a"
+  }
+}
