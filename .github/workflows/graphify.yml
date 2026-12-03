@@ -26,6 +26,22 @@ jobs:
           graphify cluster-only . 2>&1 | tail -15
           graphify export html 2>&1 | tail -15 || graphify export html . 2>&1 | tail -15
           ls -la graphify-out
+      - name: نسخة بتفتح بدون نت (مكتبة العرض جوّا الصفحة)
+        run: |
+          cd /tmp/src/graphify-out
+          curl -fsSL --retry 3 -o vis.js https://unpkg.com/vis-network@9.1.6/standalone/umd/vis-network.min.js
+          sha256sum vis.js
+          python3 - <<'PY'
+          import re
+          h = open('graph.html', encoding='utf-8').read()
+          v = open('vis.js', encoding='utf-8').read().replace('</script', '<\\/script')
+          tag = re.search(r'<script[^>]*src="https://unpkg.com/vis-network@9.1.6/standalone/umd/vis-network.min.js"[^>]*></script>', h)
+          assert tag, 'vis-network tag not found'
+          h = h[:tag.start()] + '<script>' + v + '</script>' + h[tag.end():]
+          open('graph-offline.html', 'w', encoding='utf-8').write(h)
+          print('graph-offline.html', len(h))
+          PY
+          rm vis.js
       - name: حفظ النتيجة
         run: |
           mkdir -p dev/graph && cp -r /tmp/src/graphify-out/. dev/graph/
