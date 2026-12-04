@@ -149,7 +149,7 @@ function pos() {
 /* ── إتمام البيع وحفظ الفاتورة ── */
 let AC = null;
 function coinSound() {
-  const audo = new Audio ('./shopify-sales.mp3');
+  const audio = new Audio ('./shopify-sales.mp3');
 audio.volume = 0.7;
 audio.play().catch(err => {
   console.log('Audio playback failed ',err );
