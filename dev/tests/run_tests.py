@@ -196,6 +196,12 @@ def t_modules(pg):
     assert r['src'] == mods, ('الترتيب مختلف', r['src'], mods)
     assert r['miss'] == [], r['miss']
 
+@test('ما في ملفات كود ميتة: كل ملف .js بمجلد البرنامج يا بـ modules.txt يا هو sw.js')
+def t_no_dead_files(pg):
+    mods = {l.strip() for l in (HTML.parent / 'modules.txt').read_text(encoding='utf-8').split('\n') if l.strip()}
+    dead = sorted(f.name for f in HTML.parent.glob('*.js') if f.name not in mods and f.name != 'sw.js')
+    assert dead == [], ('ملفات ما حدا بيحمّلها', dead)
+
 @test('حماية خلط النسخ: صفحة قديمة + قائمة ملفات جديدة = إعادة تحميل مرة وحدة بس')
 def t_modfix(pg):
     mods = (HTML.parent / 'modules.txt').read_text(encoding='utf-8')
