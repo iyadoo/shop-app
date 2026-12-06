@@ -224,6 +224,22 @@ def t_purchase_avg(pg):
     # شراء 10×12 فوق 10×9 = 10.5 | تعديل السعر لـ11 = 10 | حذف السطر = يرجع 9 | شراء من جديد 10.5 | حذف الفاتورة = 9
     assert r == [10.5, 20, 10, 20, 9, 10, 0, 10.5, 9, 10], r
 
+@test('إغلاق الصندوق: كاش + فيزا + مقسومة + مرتجع + ملغاة + مصروف = المتوقع صح، والصندوق بيتسكّر')
+def t_box_close(pg):
+    r = pg.evaluate("""async()=>{V.li=true;printClosing=()=>{};backupClose=()=>{};cloudBackup=()=>{};const pv=pinVerify;pinVerify=async()=>true;D.meta.pw={h:'x',n:4};
+      D.shifts.s1.oa=50;const R=x=>Math.round(x*1000)/1000;const last=()=>Object.keys(D.invs).pop();
+      A.add({id:'a'});A.commit({cash:15});                                  // كاش 15
+      A.add({id:'a'});A.add({id:'b'});A.commit({cash:10,visa:7.334});       // مقسومة 17.334
+      A.add({id:'a'});A.commit({visa:15});const vid=last();                 // فيزا 15 → رح تنلغى
+      V.ret=true;A.add({id:'a'});A.commit({cash:15});V.ret=false;           // مرتجع كاش 15
+      voidInv(vid);await new Promise(r=>setTimeout(r,100));pinVerify=pv;
+      put('expenses','e1',{ts:Date.now(),cat:'ضيافة',amt:3.5,sh:'s1',box:1});
+      const tie=[...Object.values(D.invs)].every(i=>i.sh=='s1');
+      V.cnt=55;A.doclose();const s=D.shifts.s1,u=s.sum,d=s.det;
+      return [tie,R(u.cash),R(u.visa),R(u.total),R(s.exp),s.bxe,s.cnt,d.sn,R(d.st),d.rn,R(d.rt),!!s.close,curShift()===undefined]}""")
+    #  كاش 15+10−15=10 | فيزا 7.334 (الملغاة صفر) | المتوقع 50+10−3.5=56.5 | بيع 3 (منها الملغاة) بـ32.334 | مرتجع 1 بـ15
+    assert r == [True, 10, 7.334, 17.334, 56.5, 3.5, 55, 3, 32.334, 1, 15, True, True], r
+
 @test('ما في ملفات كود ميتة: كل ملف .js بمجلد البرنامج يا بـ modules.txt يا هو sw.js')
 def t_no_dead_files(pg):
     mods = {l.strip() for l in (HTML.parent / 'modules.txt').read_text(encoding='utf-8').split('\n') if l.strip()}
