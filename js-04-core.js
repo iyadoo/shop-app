@@ -2541,7 +2541,10 @@ function render(f) {
     try {
       if (V.tab == 'ivf' && V.F && V.F.id && V.F.k != 'pur') {
         const i = D.invs[V.F.id];
-        if (i && (i.void || isClosed(i))) V.F.lock = true;
+        if (i && (i.void || isClosed(i))) {
+          V.F.lock = true;
+          if (V.F.why != 'old') V.F.why = i.void ? 'void' : 'closed';
+        }
       }
       if (V.tab == 'debt') V.tab = 'home';
     } catch (x) {}

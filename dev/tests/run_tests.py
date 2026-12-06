@@ -3,7 +3,7 @@
 بتفتح البرنامج بمتصفح Chromium مخفي، ببيانات وهمية، بدون إنترنت وبدون Supabase.
 ما بتلمس بيانات المحل أبداً.
 """
-import sys, json, pathlib
+import sys, json, pathlib, re
 from playwright.sync_api import sync_playwright
 
 HTML = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else pathlib.Path(__file__).parent.parent / 'sales.html').resolve()
@@ -351,6 +351,22 @@ def t_ui_more(pg):
       const ln=document.querySelector('.ln.lg'),nm=ln.querySelector('.nm').getBoundingClientRect(),row=ln.getBoundingClientRect();
       return [document.documentElement.scrollWidth<=innerWidth+1,nm.width>row.width*0.8,getComputedStyle(document.querySelector('.lines .lh')).display]}""")
     assert m == [True, True, 'none'], m
+
+@test('شاشة الفواتير: سبب القفل بينكتب صح (صندوق مغلق / ملغاة / أكثر من شهر)، وما في عدّاد «من» جنب الرقم')
+def t_inv_lock_reason(pg):
+    r = pg.evaluate("""()=>{V.li=true;V.unlocked=true;V.admOk=true;const now=Date.now();
+      D.shifts.s0={open:now-2*864e5,close:now-864e5,oa:0};
+      put('invs','c1',{no:801,ts:now-1.3*864e5,sh:'s0',lines:[{id:'a',q:1,p:15}],total:15,pay:{cash:15}});   // صندوق مسكّر، عمرها يوم
+      put('invs','o1',{no:802,ts:now-40*864e5,sh:'s0',lines:[{id:'a',q:1,p:15}],total:15,pay:{cash:15}});   // أكثر من شهر
+      put('invs','v1',{no:803,ts:now-60e3,sh:'s1',lines:[],total:0,pay:{},void:now});                         // ملغاة
+      A.ivbar({id:'sal'});render(true);const out=[];
+      for(const no of ['801','802','803']){const q=document.getElementById('ivno');q.value=no;q.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true}));
+        const h=document.querySelector('#ivf h3').innerText;out.push(h.replace(/\\s+/g,' ').trim())}
+      return out}""")
+    assert '#801' in r[0] and 'الصندوق مغلق — للعرض فقط' in r[0], r
+    assert '#802' in r[1] and 'مضى عليها أكثر من شهر' in r[1], r
+    assert '#803' in r[2] and 'ملغاة' in r[2], r
+    assert not any(re.search(r'\d+ من \d+', x) for x in r), r
 
 @test('ما في ملفات كود ميتة: كل ملف .js بمجلد البرنامج يا بـ modules.txt يا هو sw.js')
 def t_no_dead_files(pg):
