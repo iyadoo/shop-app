@@ -257,6 +257,22 @@ def t_reports(pg):
     #  فواتير 5 (منها ملغاة) | مبيعات 30+2.334+15−15 | كاش 30+5−15 | فيزا 2.334+10 | مرتجع 15 | ربح 12+1.334+6−6 | يومين | سطر الإجمالي = الملخص
     assert r == [5, 32.334, 20, 12.334, 15, 13.334, 2, True], r
 
+@test('التصفية الجردية: العدّ والإضافة من مكان ثاني والبيع أثناء الجرد والمواد اللي ما انعدّت → المخزون والفروقات صح')
+def t_stocktake(pg):
+    r = pg.evaluate("""()=>{V.li=true;ask=(t,f,cb)=>cb({});cloudBackup=()=>{};D.items.u={name:'جاكيت',qty:4,price:30,cost:2,code:'U400',tag:4};
+      const cnt=(id,v,mode)=>{A.stkpick({id});if(mode)document.querySelector('#stmode').value=mode;document.querySelector('#stqty').value=String(v);document.querySelector('#stok').click()};
+      A.stkgo({});const blind=D.meta.stk.blind;
+      cnt('a',8);                                  // قميص: معدود 8 (المسجّل 10)
+      cnt('b',3);                                  // بنطلون: معدود 3 (المسجّل 1)
+      A.add({id:'a'});A.commit({cash:15});         // بيعة قميص بعد ما انعدّ → المسجّل صار 9
+      cnt('a',1,'add');                            // لقينا قميص كمان بمكان ثاني → المعدود 9
+      V.stku='zero';A.stkok({});
+      const h=Object.entries(D.meta).find(([k])=>k.startsWith('stkh_'))[1];
+      return [blind,D.items.a.qty,D.items.b.qty,D.items.u.qty,D.items.z.qty,!D.meta.stk,h.tot.n,h.tot.sp,h.tot.sv,h.tot.pp,h.tot.pv,h.tot.u]}""")
+    #  جرد أعمى | قميص: 9 معدود − 1 مبيوع بعد العدّ = 8 | بنطلون 3 | جاكيت ما انعدّ → صفر | صفر بضل صفر | الجرد المفتوح انمسح
+    #  الملخص: مادتين، نقص قطعة (9 دنانير)، زيادة قطعتين (2 دينار)، مادة وحدة انصفّرت
+    assert r == [True, 8, 3, 0, 0, True, 2, 1, 9, 2, 2, 1], r
+
 @test('ما في ملفات كود ميتة: كل ملف .js بمجلد البرنامج يا بـ modules.txt يا هو sw.js')
 def t_no_dead_files(pg):
     mods = {l.strip() for l in (HTML.parent / 'modules.txt').read_text(encoding='utf-8').split('\n') if l.strip()}
