@@ -539,16 +539,3 @@ html button:is([data-a=invdel],[data-a=cldel],[data-a=delcat],[data-a=delgrp],[d
 .pos .qa button{flex:0 0 auto;min-width:92px;min-height:54px}
 .pos .hint0{display:none}.pos #pt:has(>.hint0:only-child){display:none}
 }
-
-/* v268: شاشة التحميل — حلقات نقاط ملونة بموجة لمعان، و POS بالنص، وأيقونات المحل بتطلع من الحلقة (posLoader بـ js-01) */
-.pld{display:flex;flex-direction:column;align-items:center;gap:26px}
-.pld-r{position:relative;width:min(300px,78vw);aspect-ratio:1}
-.pld-r canvas{position:absolute;inset:0;width:100%;height:100%}
-.pld-c{position:absolute;left:50%;top:50%;width:38%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;display:grid;place-items:center;background:var(--bg)}
-.pld-c b{font:800 clamp(26px,9vw,36px)/1 "SF Pro Display","Segoe UI",Arial,sans-serif;letter-spacing:-.5px;
-  background:linear-gradient(120deg,#f2847a 0%,#d66ec8 40%,#8f78ec 70%,#6e96f0 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
-.pld-t{margin:0;font-size:13.5px;color:var(--mut);letter-spacing:.2px}
-.pld-i{position:absolute;left:50%;top:50%;width:15%;aspect-ratio:1;margin:-7.5% 0 0 -7.5%;border-radius:50%;display:grid;place-items:center;box-shadow:0 6px 18px -6px #0006;opacity:0;pointer-events:none}
-.pld-i svg{width:56%;height:56%}
-#pld-ov{position:fixed;inset:0;z-index:99999;background:var(--bg);display:flex;align-items:center;justify-content:center}
-@media(prefers-reduced-motion:reduce){.pld-i{display:none}}
