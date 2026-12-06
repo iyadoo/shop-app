@@ -594,7 +594,7 @@ function acc() {
 const IMP = {
   itm: {
     t: 'المواد',
-    d: 'الاسم، الباركود، كود الصنف (من أكوادك المعرّفة)، سعر البيع، حد التنبيه. المادة الموجودة تتحدّث بدل ما تتكرر.'
+    d: 'الاسم، الباركود، كود الصنف (من أكوادك المعرّفة)، سعر البيع، حد التنبيه. تُحدَّث المادة الموجودة بدلاً من تكرارها.'
   },
   pur: {
     t: 'فواتير المشتريات',
@@ -981,7 +981,7 @@ function xtDo(rows) {
     `</b></div><div class=kv><span>مردودات</span><b>${cn(r.R)} فاتورة — ${M(tl(r.R))}</b>` +
     `</div><div class=kv><span>مشتريات</span><b>${cn(r.P)} فاتورة — ${M(tl(r.P))}</b></div>` +
     `<div class=kv><span>مواد</span><b>${nw.length} جديدة، ${r.items.length - nw.length} موجودة</b>` +
-    `</div>${need.length ? `<p class=mut>سيتم إنشاء أصناف ناقصة تلقائياً: ${need.join('، ')} (باسم «صنف X» وتقدر تعدّل الاسم لاحقاً).</p>` : ''}${
+    `</div>${need.length ? `<p class=mut>سيتم إنشاء أصناف ناقصة تلقائياً: ${need.join('، ')} (باسم «صنف X» ويمكنك تعديل الاسم لاحقاً).</p>` : ''}${
       unk.length
         ? `<p class=mut>${unk.length} مادة بدون حرف صنف بالباركود (مثل: ${e(unk[0].name)}). اختر صنفها:</p>` +
           `<select id=xtu style="width:100%;padding:8px;border-radius:10px;font:inherit">${opts.map(c => `<option>${e(c)}</option>`).join('')}</select>`
@@ -1059,8 +1059,8 @@ function xtGo(r, nw, need, uc, cid) {
 }
 function imp() {
   return (
-    `<div class=card><h3>استيراد البيانات</h3><p class=mut>نزّل النموذج، عبّيه في Excel، ثم ارفعه. استورد المواد أولاً لأن الفواتير تعتمد عليها. استيراد المواد يتطلب تعريف الأصناف وأكوادها في شاشة المواد أولاً.</p>` +
-    `</div><div class=card><h3>استيراد الحركة اليومية الشامل (من النظام القديم)</h3><p class=mut>ارفع تقرير «الحركة اليومية» كما هو من النظام القديم (فيه المبيعات والمردودات والمشتريات). بيدخل المواد والفواتير بخطوة وحدة.</p>` +
+    `<div class=card><h3>استيراد البيانات</h3><p class=mut>نزّل النموذج، واملأه في Excel، ثم ارفعه. استورد المواد أولاً لأن الفواتير تعتمد عليها. استيراد المواد يتطلب تعريف الأصناف وأكوادها في شاشة المواد أولاً.</p>` +
+    `</div><div class=card><h3>استيراد الحركة اليومية الشامل (من النظام القديم)</h3><p class=mut>ارفع تقرير «الحركة اليومية» كما هو من النظام القديم (يتضمن المبيعات والمردودات والمشتريات). يُدخل المواد والفواتير بخطوة واحدة.</p>` +
     `<div class=btns><button class=pri data-a=xtra>رفع التقرير</button></div></div>${['itm', 'pur', 'ret', 'sal']
       .map(
         (k, i) =>
@@ -1949,10 +1949,10 @@ function kpiSet() {
     `</label></div>
 <div class=btns>${[
       ['7', 'آخر 7 أيام'],
-      ['30', 'آخر 30 يوم'],
+      ['30', 'آخر 30 يوماً'],
       ['month', 'هذا الشهر'],
       ['pmonth', 'الشهر الماضي'],
-      ['90', 'آخر 3 شهور'],
+      ['90', 'آخر 3 أشهر'],
       ['year', 'هذه السنة'],
       ['pyear', 'السنة الماضية'],
       ['all', 'كل الفترة']
@@ -2079,7 +2079,7 @@ function jrCard() {
 function jrHtml() {
   const R = V.jr;
   if (!R) return '';
-  if (!R.length) return '<p class=bad>ما لقيت شي بالنص</p>';
+  if (!R.length) return '<p class=bad>لم أجد شيئاً في النص</p>';
   const all = Object.entries(D.items)
     .sort((a, b) => String(a[1].name).localeCompare(String(b[1].name), 'ar'))
     .slice(0, 300);
@@ -2105,7 +2105,7 @@ function jrHtml() {
         `</tr>`
       );
     }).join('')}</table>` +
-    `</div><div class=btns><button class=pri data-a=jsave>حفظ الجرد (${ok} مادة)</button></div>${ok < R.length ? '<p class=bad>السطور غير المحددة أو بدون كمية ما رح تنحفظ.</p>' : ''}`
+    `</div><div class=btns><button class=pri data-a=jsave>حفظ الجرد (${ok} مادة)</button></div>${ok < R.length ? '<p class=bad>لن تُحفظ السطور غير المحددة أو التي بلا كمية.</p>' : ''}`
   );
 }
 function jrPaint() {
@@ -2207,7 +2207,7 @@ function swDraw() {
   })().replace('<label class=mut style="display:block;margin-top:12px">العملة</label>', '');
   el.innerHTML =
     `<div class="box wide" id=sw style="width:min(680px,96vw);max-height:92vh;overflow:auto;text-align:start">` +
-    `<h2>مرحباً بك — شاشة التثبيت</h2><p class=mut>جهّز البرنامج حسب متجرك. تقدر تغيّر أي شي لاحقاً من الإعدادات.</p>
+    `<h2>مرحباً بك — شاشة التثبيت</h2><p class=mut>جهّز البرنامج حسب متجرك. يمكنك تغيير أي شيء لاحقاً من الإعدادات.</p>
 <label class=mut>١. اسم الشركة</label>` +
     `<input id=swco value="${e(V.swc)}" placeholder="مثال: GRAND" autocomplete=off oninput="V.swc=this.value">
 <label class=mut style="display:block;margin-top:12px">٢. العملة</label>${curBox('curw')}
@@ -2300,7 +2300,7 @@ async function updModal() {
   const m = $('#m');
   if (!window.LOCAL) {
     m.innerHTML =
-      '<div class=box><h3>التحديثات</h3><p class=mut>التحديث التلقائي متوفر في نسخة الوندز فقط. النسخة المنشورة بالرابط بتتحدّث لحالها عند فتح الصفحة (Ctrl+F5).</p>' +
+      '<div class=box><h3>التحديثات</h3><p class=mut>التحديث التلقائي متوفر في نسخة الويندوز فقط. النسخة المنشورة بالرابط تتحدّث تلقائياً عند فتح الصفحة (Ctrl+F5).</p>' +
       '<div class=btns><button data-a=mclose>إغلاق</button></div></div>';
     m.style.display = 'flex';
     return;
@@ -2565,7 +2565,7 @@ function render(f) {
             if (card)
               card.insertAdjacentHTML(
                 'afterbegin',
-                `<div class=vban>🚫 هالفاتورة ملغاة${i.vt ? ' بتاريخ ' + fd(i.vt) : ''}${i.vby ? ' — ' + e(i.vby) : ''} — المبلغ الأصلي ${M((i.vo || {}).total || 0)}` +
+                `<div class=vban>🚫 هذه الفاتورة ملغاة${i.vt ? ' بتاريخ ' + fd(i.vt) : ''}${i.vby ? ' — ' + e(i.vby) : ''} — المبلغ الأصلي ${M((i.vo || {}).total || 0)}` +
                   `</div>`
               );
             const b = m.querySelector('[data-a=ivdelf]');
@@ -2573,8 +2573,8 @@ function render(f) {
           } else if (isClosed(i) && card)
             card.insertAdjacentHTML(
               'afterbegin',
-              '<div class=vban style="background:rgba(118,118,128,.1);color:#3a3a3c">🔒 صندوق هالفاتورة مسكّر ' +
-                '— للتصحيح اعمل فاتورة مرتجع</div>'
+              '<div class=vban style="background:rgba(118,118,128,.1);color:#3a3a3c">🔒 صندوق هذه الفاتورة مغلق ' +
+                '— للتصحيح أنشئ فاتورة مرتجع</div>'
             );
         }
       }
@@ -3330,11 +3330,11 @@ const EDMAX = 30 * 864e5,
   canEd = i => !!i && Date.now() - i.ts <= EDMAX,
   posLock = () => {
     if (MODE != 'pos') return false;
-    toast('تعديل وحذف الفواتير مش متاحين بشاشة البيع (POS)');
+    toast('تعديل الفواتير وحذفها غير متاحين في شاشة البيع (POS)');
     return true;
   },
   isTdy = i => !!i && dkey(i.ts) == dkey(Date.now()),
-  edOld = () => toast('ما بتقدر تعدّل فاتورة مضى عليها أكثر من شهر — اعمل فاتورة مرتجع بدلها');
+  edOld = () => toast('لا يمكنك تعديل فاتورة مضى عليها أكثر من شهر — أنشئ فاتورة مرتجع بدلاً منها');
 function unlockThen(cb) {
   if (V.unlocked) return cb();
   const pw = D.meta.pw;
@@ -3429,7 +3429,7 @@ function pinLkGet() {
 function pinLock() {
   const w = (pinLkGet().u || 0) - Date.now();
   if (!(w > 0)) return '';
-  return 'محاولات كثيرة غلط — استنى ' + (w > 9e4 ? Math.ceil(w / 6e4) + ' دقيقة' : Math.ceil(w / 1e3) + ' ثانية');
+  return 'محاولات خاطئة كثيرة — انتظر ' + (w > 9e4 ? Math.ceil(w / 6e4) + ' دقيقة' : Math.ceil(w / 1e3) + ' ثانية');
 }
 async function pinTry(p, h) {
   const ok = await pinOk(p, h),
@@ -4350,7 +4350,7 @@ const A = {
   },
   jsave: () => {
     const R = (V.jr || []).filter(r => r.ch && r.q != null && D.items[r.ch]);
-    if (!R.length) return toast('لا يوجد شي للحفظ');
+    if (!R.length) return toast('لا يوجد شيء للحفظ');
     const m = {};
     R.forEach(r => (m[r.ch] = r.q));
     V.quiet = true;
@@ -4418,7 +4418,7 @@ const A = {
             Object.keys(D.invs).length +
             ' فاتورة، ' +
             Object.keys(D.shifts).length +
-            ' إغلاق). المواد والزبائن والمصاريف والمشتريات ما بتتأثر. تُحفظ نسخة احتياطية قبل الحذف. تأكيد؟',
+            ' إغلاق). لن تتأثر المواد والزبائن والمصاريف والمشتريات. تُحفظ نسخة احتياطية قبل الحذف. تأكيد؟',
           'ro',
           'نعم'
         ]
@@ -4443,7 +4443,7 @@ const A = {
   updrb: () =>
     ask(
       'الرجوع للنسخة السابقة',
-      [['x', 'سيتم استرجاع الإصدار السابق من البرنامج (بياناتك ما بتتأثر). تأكيد؟', 'ro', 'نعم']],
+      [['x', 'سيتم استرجاع الإصدار السابق من البرنامج (لن تتأثر بياناتك). تأكيد؟', 'ro', 'نعم']],
       async () => {
         try {
           const j = await updApi('rollback', 1);

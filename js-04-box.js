@@ -27,12 +27,12 @@ function box() {
   else
     h +=
       '<div class=card><h3>النسخ الاحتياطي على الكمبيوتر</h3><p class=mut>بعد أي عملية (بيع، مرتجع، ' +
-      'مشتريات، أي تعديل) تنحفظ نسخة كاملة تلقائياً بمجلد Auto، ومع كل إغلاق صندوق تنحفظ نسخة الإغلاق وتقرير Excel. هاي إضافة للنسخة السحابية.</p>' +
+      'مشتريات، أي تعديل) تُحفظ نسخة كاملة تلقائياً في مجلد Auto، ومع كل إغلاق صندوق تُحفظ نسخة الإغلاق وتقرير Excel. هذه إضافة إلى النسخة السحابية.</p>' +
       '<p>المجلد: <b>' +
       (window.BK && BK.name ? e(BK.name) : 'لم يتم اختياره بعد') +
       '</b>' +
       (window.BK && BK.last ? ' — آخر نسخة تلقائية: ' + fd(BK.last) : '') +
-      (window.BK && BK.need ? ' <b class=bad>(النسخ التلقائي بحاجة تفعيل)</b>' : '') +
+      (window.BK && BK.need ? ' <b class=bad>(النسخ التلقائي بحاجة إلى تفعيل)</b>' : '') +
       '</p><div class=btns><button data-a=bkdir>اختيار المجلد</button>' +
       (window.BK && BK.need && BK.name ? '<button class=pri data-a=bkon>تفعيل النسخ التلقائي</button>' : '') +
       '<button data-a=bkp>نسخة احتياطية الآن</button></div></div>';
@@ -237,7 +237,7 @@ Object.assign(A, {
       await BK.auto();
       toast('تم تفعيل النسخ التلقائي ✓');
       render(true);
-    } else toast('ما انعطى الإذن');
+    } else toast('لم يُمنح الإذن');
   },
   doclose: () => {
     const c = curShift();

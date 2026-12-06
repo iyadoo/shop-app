@@ -12,8 +12,8 @@
   function loginPage() {
     const a = ACC();
     if (!a)
-      return `<div class=card style="max-width:420px;margin:24px auto"><h3 style="margin:0 0 6px">🔐 إنشاء حساب الإعدادات</h3><p class=mut style="margin:0 0 10px">من هلأ، الدخول لصفحة الإعدادات بيكون باسم مستخدم وكلمة مرور. اختار اسم مستخدم وكلمة مرور (6 أحرف أو أرقام على الأقل) واحفظهم بمكان آمن.</p>
-${D.meta.pw && D.meta.pw.h ? inp('admpin', 'رمز الأقسام الحالي (للتأكيد إنك صاحب البرنامج)', 'password') : ''}${inp('admu', 'اسم المستخدم')}${inp('admp', 'كلمة المرور', 'password')}${inp('admp2', 'تأكيد كلمة المرور', 'password')}
+      return `<div class=card style="max-width:420px;margin:24px auto"><h3 style="margin:0 0 6px">🔐 إنشاء حساب الإعدادات</h3><p class=mut style="margin:0 0 10px">من الآن، يكون الدخول إلى صفحة الإعدادات باسم مستخدم وكلمة مرور. اختر اسم مستخدم وكلمة مرور (6 أحرف أو أرقام على الأقل) واحفظهما في مكان آمن.</p>
+${D.meta.pw && D.meta.pw.h ? inp('admpin', 'رمز الأقسام الحالي (للتأكد من أنك صاحب البرنامج)', 'password') : ''}${inp('admu', 'اسم المستخدم')}${inp('admp', 'كلمة المرور', 'password')}${inp('admp2', 'تأكيد كلمة المرور', 'password')}
 <p id=admerr class=bad style="min-height:1em;margin:6px 2px"></p><div class=btns><button class=pri data-a=admcreate>إنشاء الحساب والدخول</button><button data-a=tab data-id=home>رجوع</button></div></div>`;
     return `<div class=card style="max-width:420px;margin:24px auto"><h3 style="margin:0 0 6px">🔐 الدخول للإعدادات</h3><p class=mut style="margin:0 0 10px">اكتب اسم المستخدم وكلمة المرور.</p>
 ${inp('admu', 'اسم المستخدم')}${inp('admp', 'كلمة المرور', 'password')}
@@ -69,7 +69,7 @@ ${inp('admu', 'اسم المستخدم')}${inp('admp', 'كلمة المرور', 
       return;
     }
     if (nu(u) != nu(a.u)) await pinTry('', a.h);
-    err(pinLock() || 'اسم المستخدم أو كلمة المرور غلط');
+    err(pinLock() || 'اسم المستخدم أو كلمة المرور غير صحيحة');
     if (V.admv) V.admv.admp = '';
     V.admf = 'admp';
     const x = $('#admp');
@@ -85,11 +85,11 @@ ${inp('admu', 'اسم المستخدم')}${inp('admp', 'كلمة المرور', 
       p2 = val('admp2').trim();
     if (D.meta.pw && D.meta.pw.h) {
       const pin = val('admpin').trim();
-      if (!pin || !(await pinOk(pin, D.meta.pw.h))) return err('رمز الأقسام غلط');
+      if (!pin || !(await pinOk(pin, D.meta.pw.h))) return err('رمز الأقسام غير صحيح');
     }
     if (u.length < 3) return err('اسم المستخدم 3 أحرف على الأقل');
     if (p.length < 6) return err('كلمة المرور 6 أحرف أو أرقام على الأقل');
-    if (p !== p2) return err('كلمتين المرور مش متطابقات');
+    if (p !== p2) return err('كلمتا المرور غير متطابقتين');
     put('meta', 'adm', { u, h: await pinHash('adm:' + p), t: Date.now() });
     V.admOk = true;
     V.admv = {};
@@ -109,7 +109,7 @@ ${inp('admu', 'اسم المستخدم')}${inp('admp', 'كلمة المرور', 
         const u = String(o.u || '').trim();
         if (u.length < 3) return toast('اسم المستخدم 3 أحرف على الأقل');
         if (String(o.p).length < 6) return toast('كلمة المرور 6 أحرف أو أرقام على الأقل');
-        if (o.p !== o.p2) return toast('كلمتين المرور مش متطابقات');
+        if (o.p !== o.p2) return toast('كلمتا المرور غير متطابقتين');
         put('meta', 'adm', { u, h: await pinHash('adm:' + o.p), t: Date.now() });
         toast('تم حفظ اسم المستخدم وكلمة المرور');
         cb && cb();
@@ -140,13 +140,13 @@ ${inp('admu', 'اسم المستخدم')}${inp('admp', 'كلمة المرور', 
       const a = ACC();
       if (!a) return;
       ask('تأكيد كلمة المرور الحالية', [['p', 'كلمة المرور الحالية', 'password', '']], async o => {
-        if (!(await pinOk('adm:' + o.p, a.h))) return toast('كلمة المرور الحالية غلط');
+        if (!(await pinOk('adm:' + o.p, a.h))) return toast('كلمة المرور الحالية غير صحيحة');
         setNew('اسم مستخدم وكلمة مرور جديدة');
       });
     },
     admforgot: async () => {
       const rec = D.meta.pw && D.meta.pw.h ? D.meta.pw : D.meta.lp && D.meta.lp.h ? D.meta.lp : null;
-      if (!rec) return toast('ما في رمز ثاني للتحقق — تواصل مع الدعم');
+      if (!rec) return toast('لا يوجد رمز آخر للتحقق — تواصل مع الدعم');
       const ok = await pinVerify(
         D.meta.pw && D.meta.pw.h
           ? 'أدخل رمز الأقسام لإعادة تعيين الحساب'

@@ -64,7 +64,7 @@
     m.style.display = 'flex';
     const cl = window.SBR && window.SBR.cl;
     if (!cl) {
-      m.querySelector('.mut').textContent = 'لازم يكون في إنترنت';
+      m.querySelector('.mut').textContent = 'يجب توفر الإنترنت';
       return;
     }
     const r = await cl
@@ -77,7 +77,7 @@
       .map(x => x.data)
       .filter(Boolean)
       .sort((a, b) => b.at - a.at);
-    m.innerHTML = `<div class="box wide"><h3>سجل التعديلات والإلغاءات</h3><p class=mut>هالسجل محفوظ على السحابة وما بينمسح. معروض آخر ${L.length} عملية.</p><div class=ptw style="max-height:60vh;overflow:auto"><table class=ptb><thead><tr><th>الوقت</th><th>العملية</th><th>التفاصيل</th><th>الموظف</th></tr></thead><tbody>${L.map(x => `<tr><td>${fd(x.at)}</td><td>${TY[x.type] || e(x.type)}</td><td>${desc(x)}</td><td>${e(x.by || '')}</td></tr>`).join('') || '<tr><td colspan=4 class=mut>ما في عمليات مسجّلة لسا</td></tr>'}</tbody></table></div><div class=btns><button data-a=mclose>إغلاق</button></div></div>`;
+    m.innerHTML = `<div class="box wide"><h3>سجل التعديلات والإلغاءات</h3><p class=mut>هذا السجل محفوظ على السحابة ولا يُمسح. معروض آخر ${L.length} عملية.</p><div class=ptw style="max-height:60vh;overflow:auto"><table class=ptb><thead><tr><th>الوقت</th><th>العملية</th><th>التفاصيل</th><th>الموظف</th></tr></thead><tbody>${L.map(x => `<tr><td>${fd(x.at)}</td><td>${TY[x.type] || e(x.type)}</td><td>${desc(x)}</td><td>${e(x.by || '')}</td></tr>`).join('') || '<tr><td colspan=4 class=mut>لا توجد عمليات مسجّلة بعد</td></tr>'}</tbody></table></div><div class=btns><button data-a=mclose>إغلاق</button></div></div>`;
   };
   /* ٢) فحص ملف نسخة احتياطية (بدون ما يغيّر أي شي) */
   A.bkverify = () => {
@@ -104,10 +104,10 @@
         ];
         const ok = cnt(d.items) > 0 && cnt(d.invs) > 0;
         const m = $('#m');
-        m.innerHTML = `<div class=box><h3>${ok ? '✓ النسخة سليمة وبتنقرأ' : '⚠ النسخة ناقصة أو تالفة'}</h3><p class=mut>${e(fl.name)} — ${j.at ? fd(j.at) : ''}</p><table class=ptb><thead><tr><th></th><th>بالنسخة</th><th>بالبرنامج هلأ</th></tr></thead><tbody>${rows.map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('')}</tbody></table><p class=mut>الفحص ما غيّر أي شي. للاسترجاع الفعلي من نسخة سحابية استعمل زر الاسترجاع بقائمة النسخ السحابية.</p><div class=btns><button data-a=mclose>تمام</button></div></div>`;
+        m.innerHTML = `<div class=box><h3>${ok ? '✓ النسخة سليمة ويمكن قراءتها' : '⚠ النسخة ناقصة أو تالفة'}</h3><p class=mut>${e(fl.name)} — ${j.at ? fd(j.at) : ''}</p><table class=ptb><thead><tr><th></th><th>بالنسخة</th><th>في البرنامج الآن</th></tr></thead><tbody>${rows.map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('')}</tbody></table><p class=mut>لم يغيّر الفحص أي شيء. للاسترجاع الفعلي من نسخة سحابية استخدم زر الاسترجاع في قائمة النسخ السحابية.</p><div class=btns><button data-a=mclose>حسناً</button></div></div>`;
         m.style.display = 'flex';
       } catch (x) {
-        toast('الملف مش نسخة احتياطية صالحة: ' + (x.message || x));
+        toast('الملف ليس نسخة احتياطية صالحة: ' + (x.message || x));
       }
     };
     f.click();
@@ -139,7 +139,7 @@
           f.apply(this, arguments) +
           `<div class=card><h3>السجل والحماية</h3>
 <div class=btns><button data-a=audopen>📜 سجل التعديلات والإلغاءات</button><button data-a=bkverify>🔎 فحص ملف نسخة احتياطية</button></div>
-<label style="display:flex;gap:8px;align-items:center;margin-top:8px"><input type=checkbox ${negOn() ? 'checked' : ''} data-a=negtog style="width:auto;margin:0"> منع البيع إذا الكمية بالمخزون ما بتكفي، إلا برمز المدير <span class=mut>(فعّله بعد ما يخلص الجرد)</span></label></div>`
+<label style="display:flex;gap:8px;align-items:center;margin-top:8px"><input type=checkbox ${negOn() ? 'checked' : ''} data-a=negtog style="width:auto;margin:0"> منع البيع إذا كانت الكمية في المخزون لا تكفي، إلا برمز المدير <span class=mut>(فعّله بعد انتهاء الجرد)</span></label></div>`
         );
       };
       T[k].v228 = 1;

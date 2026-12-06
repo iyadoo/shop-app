@@ -171,7 +171,7 @@
       if (v > v0) {
         shown = true;
         const b = document.createElement('button');
-        b.textContent = '⬆ في نسخة جديدة من البرنامج — اكبس هون للتحديث';
+        b.textContent = '⬆ توجد نسخة جديدة من البرنامج — اضغط هنا للتحديث';
         b.style.cssText =
           'position:fixed;left:50%;transform:translateX(-50%);top:10px;z-index:9999;background:#16a34a;color:#fff;border:0;border-radius:999px;padding:10px 18px;font-size:14px;font-weight:bold;box-shadow:0 2px 10px #0006;cursor:pointer';
         b.onclick = () => {
@@ -180,7 +180,7 @@
               typeof V != 'undefined' &&
               V.cart &&
               V.cart.length &&
-              !confirm('في فاتورة مفتوحة — أكيد بدك تحدّث هلأ؟')
+              !confirm('توجد فاتورة مفتوحة — هل أنت متأكد أنك تريد التحديث الآن؟')
             )
               return;
           } catch (x) {}

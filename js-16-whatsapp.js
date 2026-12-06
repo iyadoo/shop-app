@@ -74,7 +74,7 @@
     }
     const noR = false;
     el.innerHTML = `<div class=wt><span class=wi>${WA}</span><span class=wn><b>عميل جديد: ${e(name || 'بدون اسم')}</b><small>+${e(ph(p))}</small></span><button class=wx type=button title="إغلاق">✕</button></div>
-<div class=wb><a href="${link(p, name)}" target=_blank rel=noopener>${WA} إرسال ترحيب واتساب</a><button type=button class=wl>لاحقاً</button></div>${noR ? '<div class=wwarn>⚠ ما في رابط تقييم جوجل — أضفه من الإعدادات ← الثيم وإعدادات الصفحة</div>' : ''}`;
+<div class=wb><a href="${link(p, name)}" target=_blank rel=noopener>${WA} إرسال ترحيب واتساب</a><button type=button class=wl>لاحقاً</button></div>${noR ? '<div class=wwarn>⚠ لا يوجد رابط تقييم جوجل — أضفه من الإعدادات ← الثيم وإعدادات الصفحة</div>' : ''}`;
     el.querySelector('.wx').onclick = hide;
     el.querySelector('.wl').onclick = hide;
     el.querySelector('a').onclick = ev => {
@@ -153,7 +153,7 @@
       } catch (x) {}
       setTimeout(() => {
         try {
-          toast('📲 انفتح واتساب برسالة الترحيب — اكبس إرسال');
+          toast('📲 فُتح واتساب برسالة الترحيب — اضغط إرسال');
         } catch (x) {}
       }, 300);
     } else setTimeout(() => show(p, n, id), 700);
@@ -171,10 +171,10 @@
     const u = U();
     return `<div class=wabx style="margin-top:14px"><label class=mut style="display:block">رسالة ترحيب واتساب للعملاء الجدد</label>
 <label class=mut style="display:block;margin-top:8px;font-size:12.5px">رابط التقييم على جوجل</label><input dir=ltr placeholder="https://g.page/r/.../review" value="${e(u.wrv || RV)}" onchange="saveUI({wrv:this.value.trim()})" autocomplete=off>
-<label class=mut style="display:block;margin-top:8px;font-size:12.5px">نص الرسالة — استعمل {الاسم} و {المحل} و {الرابط}</label><textarea oninput="waPrev(this)" onchange="saveUI({wam:this.value})">${e(u.wam || DEF)}</textarea><div class=wap>${e(msg('أحمد'))}</div>
-<label class=mut style="display:block;margin-top:8px;font-size:12.5px">طريقة الفتح على الكمبيوتر</label><select onchange="saveUI({wamode:this.value})"><option value=web ${(u.wamode || 'web') == 'web' ? 'selected' : ''}>نافذة صغيرة جوا الشاشة (واتساب ويب)</option><option value=app ${u.wamode == 'app' ? 'selected' : ''}>تطبيق واتساب بزنس على الكمبيوتر</option></select>
-<label style="display:flex;align-items:center;gap:8px;margin-top:8px;font-size:13.5px"><input type=checkbox ${u.waoff ? '' : 'checked'} onchange="saveUI({waoff:!this.checked})" style="width:auto;margin:0"> افتح واتساب تلقائياً برسالة الترحيب لما ينضاف عميل جديد</label>
-<div class=btns style="margin-top:6px"><button data-a=wareset>↺ رجّع النص الأصلي</button></div></div>`;
+<label class=mut style="display:block;margin-top:8px;font-size:12.5px">نص الرسالة — استخدم {الاسم} و {المحل} و {الرابط}</label><textarea oninput="waPrev(this)" onchange="saveUI({wam:this.value})">${e(u.wam || DEF)}</textarea><div class=wap>${e(msg('أحمد'))}</div>
+<label class=mut style="display:block;margin-top:8px;font-size:12.5px">طريقة الفتح على الكمبيوتر</label><select onchange="saveUI({wamode:this.value})"><option value=web ${(u.wamode || 'web') == 'web' ? 'selected' : ''}>نافذة صغيرة داخل الشاشة (واتساب ويب)</option><option value=app ${u.wamode == 'app' ? 'selected' : ''}>تطبيق واتساب بزنس على الكمبيوتر</option></select>
+<label style="display:flex;align-items:center;gap:8px;margin-top:8px;font-size:13.5px"><input type=checkbox ${u.waoff ? '' : 'checked'} onchange="saveUI({waoff:!this.checked})" style="width:auto;margin:0"> افتح واتساب تلقائياً برسالة الترحيب عند إضافة عميل جديد</label>
+<div class=btns style="margin-top:6px"><button data-a=wareset>↺ استعد النص الأصلي</button></div></div>`;
   };
   A.wareset = () => saveUI({ wam: '' });
   try {

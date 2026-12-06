@@ -33,12 +33,12 @@ const fixInvMoney = o => {
       console.warn('inv mismatch', n.no, { sum, disc: n.disc, total: n.total });
       n.disc = d;
       n.adj = 1;
-      if (!V.quiet) toast('⚠ انصلح خصم الفاتورة ' + (n.no || '') + ' ليطابق الإجمالي (' + M(n.total) + ')');
+      if (!V.quiet) toast('⚠ صُحِّح خصم الفاتورة ' + (n.no || '') + ' ليطابق الإجمالي (' + M(n.total) + ')');
     }
     if (n.pay) {
       const ps = rnd3(Object.values(n.pay).reduce((a, v) => a + (typeof v == 'number' ? v : 0), 0));
       if (Math.abs(ps - n.total) > 0.0005 && !V.quiet)
-        toast('⚠ مجموع طرق الدفع (' + M(ps) + ') مش مطابق لإجمالي الفاتورة (' + M(n.total) + ')');
+        toast('⚠ مجموع طرق الدفع (' + M(ps) + ') غير مطابق لإجمالي الفاتورة (' + M(n.total) + ')');
     }
   }
   return n;
@@ -226,7 +226,7 @@ window.BK = (function () {
   };
   o.pick = async () => {
     if (!sup) {
-      toast('المتصفح ما بيدعم اختيار مجلد — افتح البرنامج من Edge أو Chrome');
+      toast('المتصفح لا يدعم اختيار مجلد — افتح البرنامج من Edge أو Chrome');
       return false;
     }
     try {
@@ -288,8 +288,8 @@ window.BK = (function () {
     b.innerHTML =
       '<span>💾 ' +
       (H
-        ? 'النسخة الاحتياطية جاهزة — اكبس لحفظها بمجلد <b></b>'
-        : 'اختار مرة وحدة مجلد النسخ الاحتياطي على الكمبيوتر (مثلاً ShopApp\\Data\\Backup\\Closings)') +
+        ? 'النسخة الاحتياطية جاهزة — اضغط لحفظها في مجلد <b></b>'
+        : 'اختر مرة واحدة مجلد النسخ الاحتياطي على الكمبيوتر (مثلاً ShopApp\\Data\\Backup\\Closings)') +
       ('</span><button style="background:#16a34a;color:#fff;border:0;border-radius:999px;padding:8px ' +
         '16px;font-weight:bold;cursor:pointer">') +
       (H ? 'احفظ النسخة' : 'اختيار المجلد وحفظ النسخة') +
@@ -303,7 +303,7 @@ window.BK = (function () {
         b.remove();
         o.pending = null;
         toast('تم حفظ النسخة الاحتياطية بمجلد ' + o.name + ' ✓');
-      } else toast('ما انحفظت النسخة — جرّب مرة ثانية أو اختار المجلد من جديد');
+      } else toast('لم تُحفظ النسخة — حاول مرة أخرى أو اختر المجلد من جديد');
     };
     dl.onclick = () => {
       o.dl(o.pending);
@@ -410,8 +410,8 @@ window.BK = (function () {
     b.innerHTML =
       '<span>💾 ' +
       (H
-        ? 'اكبس لتفعيل النسخ الاحتياطي التلقائي على الكمبيوتر (اختار «السماح بكل زيارة» إذا طلعلك)'
-        : 'اختار مجلد النسخ الاحتياطي على الكمبيوتر عشان تنحفظ نسخة تلقائياً بعد كل عملية') +
+        ? 'اضغط لتفعيل النسخ الاحتياطي التلقائي على الكمبيوتر (اختر «السماح في كل زيارة» إذا ظهر لك)'
+        : 'اختر مجلد النسخ الاحتياطي على الكمبيوتر لتُحفظ نسخة تلقائياً بعد كل عملية') +
       ('</span><button style="background:#16a34a;color:#fff;border:0;border-radius:999px;padding:8px ' +
         '16px;font-weight:bold;cursor:pointer">') +
       (H ? 'تفعيل' : 'اختيار المجلد') +
@@ -427,7 +427,7 @@ window.BK = (function () {
           try {
             render(true);
           } catch (x) {}
-      } else toast('ما انعطى الإذن — جرّب مرة ثانية');
+      } else toast('لم يُمنح الإذن — حاول مرة أخرى');
     };
     no.onclick = () => b.remove();
     document.body.appendChild(b);

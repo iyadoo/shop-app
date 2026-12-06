@@ -153,7 +153,7 @@
   };
   function mic() {
     const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-    if (!SR) return toast('الصوت مش مدعوم هون');
+    if (!SR) return toast('الصوت غير مدعوم هنا');
     const r = new SR();
     r.lang = 'ar-JO';
     r.continuous = true;
@@ -178,19 +178,19 @@
       }
       AST.live = live;
       const p = document.getElementById('jslive');
-      if (p) p.textContent = '🔴 عم بسمع… ' + live + (live ? '  ←  ' + pre(live) : '');
+      if (p) p.textContent = '🔴 جارٍ الاستماع… ' + live + (live ? '  ←  ' + pre(live) : '');
     };
     r.onerror = ev => {
       if (ev.error == 'not-allowed' || ev.error == 'service-not-allowed') {
         AST.on = false;
-        toast('اسمح للبرنامج يستعمل الميكروفون');
+        toast('اسمح للبرنامج باستخدام الميكروفون');
         render(true);
       } else if (ev.error == 'audio-capture') {
         AST.on = false;
-        toast('ما في ميكروفون موصول');
+        toast('لا يوجد ميكروفون موصول');
         render(true);
       } else if (ev.error == 'network') {
-        toast('الصوت بحتاج إنترنت');
+        toast('الصوت يحتاج إلى إنترنت');
       }
     };
     r.onend = () => {

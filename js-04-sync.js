@@ -34,7 +34,7 @@ async function sbClient(c) {
   const g = await cl.auth.getSession();
   if (!(g.data && g.data.session)) {
     const pw = c.pw || window.__sbpw || (await (window.sbAskPw ? sbAskPw(c.email) : Promise.resolve('')));
-    if (!pw) throw new Error('لازم كلمة مرور حساب Supabase');
+    if (!pw) throw new Error('يلزم إدخال كلمة مرور حساب Supabase');
     const r = await cl.auth.signInWithPassword({ email: c.email, password: pw });
     if (!r.error) window.__sbpw = pw;
     if (r.error) throw new Error(r.error.message || 'فشل تسجيل الدخول');
@@ -169,7 +169,7 @@ async function sbRunOp(op) {
           R.applyServer && R.applyServer('invs', op.id, d);
         } catch (x) {}
         try {
-          toast('⚠ رقم الفاتورة ' + op.o.no + ' كان مستخدم من جهاز ثاني — صار رقمها ' + d.no);
+          toast('⚠ رقم الفاتورة ' + op.o.no + ' كان مستخدماً من جهاز آخر — أصبح رقمها ' + d.no);
         } catch (x) {}
       }
       return null;
@@ -241,7 +241,7 @@ async function sbRunOp(op) {
             const src = op.ops.find(z => z.c == y.c && z.id == y.id);
             if (y.c == 'invs' && src && src.o && y.data && String(y.data.no) !== String(src.o.no)) {
               try {
-                toast('⚠ رقم الفاتورة ' + src.o.no + ' كان مستخدم من جهاز ثاني — صار رقمها ' + y.data.no);
+                toast('⚠ رقم الفاتورة ' + src.o.no + ' كان مستخدماً من جهاز آخر — أصبح رقمها ' + y.data.no);
               } catch (x) {}
             }
           }
@@ -297,7 +297,7 @@ async function sbFlush() {
           await R.cl.auth.refreshSession();
         } catch (y) {}
       }
-      if (op.a == 5 || op.a % 40 == 0) toast('تعذر حفظ عملية على Supabase — البرنامج رح يضل يحاول لحاله: ' + op.err);
+      if (op.a == 5 || op.a % 40 == 0) toast('تعذر حفظ عملية على Supabase — سيستمر البرنامج في المحاولة تلقائياً: ' + op.err);
       window.SBOFF = true;
       sbQ.had = true;
       sbQsave();
@@ -687,7 +687,7 @@ async function sbList() {
             `<td>${x.n.invs || 0}</td><td><button data-a=sbrest data-id="${e(x.id)}">استرجاع</button></td>` +
             `</tr>`
         ).join('')}</table>` +
-        `</div><p class=mut>بينحفظ آخر ${SBKEEP} نسخة، ونسخة لكل يوم لآخر 30 يوم.</p>`
+        `</div><p class=mut>يُحفظ آخر ${SBKEEP} نسخة، ونسخة لكل يوم لآخر 30 يوماً.</p>`
       : '<p class=mut>لا توجد نسخ سحابية بعد. تُنشأ تلقائياً عند كل إغلاق صندوق.</p>';
   } catch (x) {
     box.innerHTML = '<p class=bad>تعذر تحميل النسخ: ' + e(x.message || x) + '</p>';
@@ -696,8 +696,8 @@ async function sbList() {
 async function sbRestore(id) {
   const cl = window.SBR && window.SBR.cl;
   try {
-    if (!cl) throw new Error('لازم يكون في اتصال بالإنترنت');
-    if (sbQ.q.length) throw new Error('في عمليات بالانتظار، انتظر رفعها أولاً');
+    if (!cl) throw new Error('يجب توفر اتصال بالإنترنت');
+    if (sbQ.q.length) throw new Error('توجد عمليات بالانتظار، انتظر رفعها أولاً');
     toast('جاري الاسترجاع…');
     const g = await cl.from('kv').select('data').eq('coll', '_backup').eq('id', id).limit(1);
     if (g.error || !g.data || !g.data.length) throw new Error(g.error ? g.error.message : 'النسخة غير موجودة');

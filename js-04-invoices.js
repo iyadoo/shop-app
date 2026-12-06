@@ -112,7 +112,7 @@ const arvList = () => {
   return (
     `<div class=kv><span>عدد الفواتير: <b>${n}</b></span><span>الصافي: <b>${M(sum)}</b></span></div>` +
     (rows || '<p class=mut>لا توجد فواتير</p>') +
-    (n > 300 ? '<p class=mut>يُعرض أول 300 فاتورة — ضيّق التاريخ أو ابحث بالرقم</p>' : '')
+    (n > 300 ? '<p class=mut>تُعرض أول 300 فاتورة — ضيّق التاريخ أو ابحث بالرقم</p>' : '')
   );
 };
 function arvPaint() {
@@ -229,8 +229,8 @@ Object.assign(A, {
   iedit: d => {
     if (posLock()) return;
     /* v221 */ const i = D.invs[d && d.id];
-    if (i && i.void) return toast('هالفاتورة ملغاة');
-    if (isClosed(i)) return toast('صندوق هالفاتورة مسكّر — ما بتنعدّل، اعمل فاتورة مرتجع بدالها');
+    if (i && i.void) return toast('هذه الفاتورة ملغاة');
+    if (isClosed(i)) return toast('صندوق هذه الفاتورة مغلق — لا يمكن تعديلها، أنشئ فاتورة مرتجع بدلاً منها');
     return !can('edit')
       ? noPerm()
       : !canEd(D.invs[d.id])
@@ -261,7 +261,7 @@ Object.assign(A, {
     const i = D.invs[d.id];
     if (!i) return;
     if (!isTdy(i))
-      return toast('الإلغاء من هون مسموح لفواتير اليوم فقط — للفواتير القديمة استعمل شاشة فواتير المبيعات بالإعدادات');
+      return toast('الإلغاء من هنا مسموح لفواتير اليوم فقط — للفواتير القديمة استخدم شاشة فواتير المبيعات في الإعدادات');
     voidInv(d.id);
   },
   ecancel: () => {

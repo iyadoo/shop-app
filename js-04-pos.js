@@ -11,8 +11,8 @@ function stockWarn(id) {
   const inC = V.cart.filter(l => l.id == id).reduce((a, l) => a + (+l.q || 0), 0),
     left = (+it.qty || 0) - inC;
   let m = '';
-  if (left < 0) m = '⚠ ' + it.name + ': الكمية بالمخزون ' + N(+it.qty || 0) + ' بس';
-  else if (!(+it.cost > 0)) m = '⚠ ' + it.name + ': ما إلها تكلفة — الربح رح يطلع غلط';
+  if (left < 0) m = '⚠ ' + it.name + ': الكمية بالمخزون ' + N(+it.qty || 0) + ' فقط';
+  else if (!(+it.cost > 0)) m = '⚠ ' + it.name + ': ليس لها تكلفة — سيظهر الربح غير صحيح';
   if (m && m != lastW) {
     lastW = m;
     toast(m);
@@ -32,10 +32,10 @@ function negGate(id, go) {
   if (!id || !negShort(id)) return go();
   const it = D.items[id];
   if (!(D.meta.pw && D.meta.pw.h)) {
-    toast('⚠ ' + it.name + ': الكمية ما بتكفي');
+    toast('⚠ ' + it.name + ': الكمية لا تكفي');
     return;
   }
-  pinVerify('الكمية ما بتكفي (' + it.name + ': ' + N(+it.qty || 0) + ') — رمز المدير للموافقة', D.meta.pw).then(ok => {
+  pinVerify('الكمية لا تكفي (' + it.name + ': ' + N(+it.qty || 0) + ') — رمز المدير للموافقة', D.meta.pw).then(ok => {
     if (ok) {
       auditLog('neg_sale', { ref: id, name: it.name, qty: +it.qty || 0 });
       go();
@@ -441,7 +441,7 @@ Object.assign(A, {
   },
   /* v245: الطباعة شرطها السلة فيها مواد (قبل كانت السلة الفاضية تطبع آخر فاتورة نزلت) */
   prt: () => {
-    if (!V.cart.length) return toast('السلة فاضية — ضيف مواد للفاتورة وبعدين اطبع');
+    if (!V.cart.length) return toast('السلة فارغة — أضف مواد إلى الفاتورة ثم اطبع');
     if (V.pe && D.invs[V.pe]) return printInv(D.invs[V.pe]);
     printInv(cur());
   },

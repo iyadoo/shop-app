@@ -52,7 +52,7 @@
     }
     const cf = { ...((typeof sbCfg == 'function' && sbCfg()) || {}) };
     if (!cf.pw && window.__sbpw) cf.pw = window.__sbpw;
-    if (!cf.email || !cf.pw) throw new Error('Firebase: لازم يكون البرنامج مربوط بحساب Supabase');
+    if (!cf.email || !cf.pw) throw new Error('Firebase: يجب أن يكون البرنامج مربوطاً بحساب Supabase');
     const bd = JSON.stringify({ email: cf.email, password: cf.pw, returnSecureToken: true }),
       IT = 'https://identitytoolkit.googleapis.com/v1/accounts:';
     r = await fetch(IT + 'signInWithPassword?key=' + K, {
@@ -66,7 +66,7 @@
       r.error &&
       /EMAIL_NOT_FOUND|INVALID_LOGIN_CREDENTIALS|INVALID_PASSWORD/.test(r.error.message || '')
     )
-      throw new Error('Firebase: الإيميل أو كلمة المرور مش مطابقين لحساب Firebase (لازم يكونوا نفس حساب Supabase)');
+      throw new Error('Firebase: البريد الإلكتروني أو كلمة المرور غير مطابقين لحساب Firebase (يجب أن يكونا نفس حساب Supabase)');
     if (!r || !r.idToken) throw new Error((r && r.error && r.error.message) || 'fb auth');
     a = { id: r.idToken, rt: r.refreshToken, exp: Date.now() + (+r.expiresIn || 3600) * 1000 };
     localStorage.setItem(AK, JSON.stringify(a));
@@ -276,7 +276,7 @@
     }
     if (!window.__fbw) {
       window.__fbw = 1;
-      setTimeout(() => toast('⚠ Supabase لا يستجيب — البرنامج شغال من نسخة Firebase'), 900);
+      setTimeout(() => toast('⚠ Supabase لا يستجيب — البرنامج يعمل من نسخة Firebase'), 900);
     }
     return m;
   };
@@ -297,7 +297,7 @@
   setInterval(fbFlush, 20000);
   window.addEventListener('online', () => setTimeout(fbFlush, 3000));
   A.fbseed = () => {
-    if (!(window.SBR && window.SBR.cl) || window.SBOFF) return toast('لازم يكون في اتصال بالإنترنت و Supabase شغال');
+    if (!(window.SBR && window.SBR.cl) || window.SBOFF) return toast('يجب توفر اتصال بالإنترنت وأن يكون Supabase يعمل');
     if (
       !confirm(
         'رفع نسخة كاملة من كل البيانات على Firebase؟ (تقريباً ' +
@@ -310,7 +310,7 @@
   };
   A.fbsync = () => {
     fbFlush().then(() => {
-      toast(Q.length ? 'لسا في ' + Q.length + ' عملية — ' + (st.err || 'تحقق من الإنترنت') : 'Firebase محدّث ✓');
+      toast(Q.length ? 'لا يزال هناك ' + Q.length + ' عملية — ' + (st.err || 'تحقق من الإنترنت') : 'Firebase محدّث ✓');
       rr();
     });
   };
@@ -320,13 +320,13 @@
     const stat = st.seeding
       ? `⏳ جاري الرفع الكامل: ${st.seedN} / ${st.seedT}`
       : !sd
-        ? '⏳ لسا ما انرفعت النسخة الكاملة (بتنرفع تلقائياً)'
+        ? '⏳ لم تُرفع النسخة الكاملة بعد (تُرفع تلقائياً)'
         : Q.length
           ? `↻ ${Q.length} عملية بالانتظار`
           : '✓ محدّث';
-    return `<div class=card><h3 style="margin:0 0 6px">🔥 نسخة Firebase الاحتياطية</h3><p class=mut style="margin:0 0 8px">كل بيعة أو تعديل بينحفظ على Supabase وبنفس الوقت بتنبعت نسخة منه لـ Firebase. إذا وقف Supabase، البرنامج بيقرأ من Firebase لحاله.</p>
+    return `<div class=card><h3 style="margin:0 0 6px">🔥 نسخة Firebase الاحتياطية</h3><p class=mut style="margin:0 0 8px">كل عملية بيع أو تعديل تُحفظ على Supabase وفي الوقت نفسه تُرسل نسخة منه إلى Firebase. إذا توقف Supabase، يقرأ البرنامج من Firebase تلقائياً.</p>
 <div class=kv><span>الحالة</span><b>${e(stat)}</b></div><div class=kv><span>آخر مزامنة</span><b dir=ltr>${e(f(st.last))}</b></div><div class=kv><span>النسخة الكاملة</span><b dir=ltr>${e(f(sd))}</b></div>${st.err ? `<p class=bad style="margin:6px 2px">${e(st.err)}</p>` : ''}
-<div class=btns><button data-a=fbsync>مزامنة هلأ</button><button data-a=fbseed>رفع نسخة كاملة من جديد</button></div></div>`;
+<div class=btns><button data-a=fbsync>مزامنة الآن</button><button data-a=fbseed>رفع نسخة كاملة من جديد</button></div></div>`;
   }
   try {
     const k = T.findIndex(t => t[0] == 'set');
@@ -424,7 +424,7 @@
     const x = window.__fbx,
       R = window.SBR;
     if (st.run || !x || !R || !R.cl || window.SBOFF || !navigator.onLine || !localStorage.getItem('fbseed'))
-      return manual && toast('المطابقة بتحتاج الخادمين شغالين والإنترنت موجود');
+      return manual && toast('تحتاج المطابقة إلى أن يعمل الخادمان وأن يتوفر الإنترنت');
     st.run = true;
     st.err = '';
     const t0 = Date.now();
@@ -531,7 +531,7 @@
         localStorage.setItem(FK, String(st.fixed));
       }
       if (manual || toS.length)
-        toast(fixed ? 'تمت المطابقة بين الخادمين — انرحّل ' + fixed + ' سجل' : 'الخادمين متطابقين ✓');
+        toast(fixed ? 'تمت المطابقة بين الخادمين — رُحِّل ' + fixed + ' سجل' : 'الخادمان متطابقان ✓');
     } catch (e) {
       st.err = e.message || String(e);
       if (manual) toast('تعذرت المطابقة: ' + st.err);
@@ -549,9 +549,9 @@
   A.xsync = () => xsync(true);
   function card() {
     const f = t => (t ? new Date(t).toLocaleString('en-GB', { dateStyle: 'short', timeStyle: 'short' }) : '—');
-    return `<div class=card><h3 style="margin:0 0 6px">🔄 المطابقة بين الخادمين</h3><p class=mut style="margin:0 0 8px">كل 10 دقايق، أي جهاز مفتوح عليه البرنامج بيقارن Supabase و Firebase، وأي سجل ناقص أو أقدم بخادم بينسخه من الثاني. هيك اللي انعمل على جهاز وقت وقوف خادم، بيوصل للخادم الثاني حتى لو هداك الجهاز مسكّر.</p>
-<div class=kv><span>آخر مطابقة</span><b dir=ltr>${e(f(st.last))}</b></div><div class=kv><span>سجلات انرحّلت (آخر مرة / المجموع)</span><b>${st.lastN} / ${st.fixed}</b></div>${st.err ? `<p class=bad style="margin:6px 2px">${e(st.err)}</p>` : ''}
-<div class=btns><button data-a=xsync>${st.run ? '⏳ جاري المطابقة…' : 'طابق هلأ'}</button></div></div>`;
+    return `<div class=card><h3 style="margin:0 0 6px">🔄 المطابقة بين الخادمين</h3><p class=mut style="margin:0 0 8px">كل 10 دقائق، يقارن أي جهاز يعمل عليه البرنامج Supabase و Firebase، وأي سجل ناقص أو أقدم في أحد الخادمين يُنسخ من الآخر. وبذلك ما أُنجز على جهاز أثناء توقف أحد الخادمين يصل إلى الخادم الآخر حتى لو كان ذلك الجهاز مغلقاً.</p>
+<div class=kv><span>آخر مطابقة</span><b dir=ltr>${e(f(st.last))}</b></div><div class=kv><span>سجلات رُحِّلت (آخر مرة / المجموع)</span><b>${st.lastN} / ${st.fixed}</b></div>${st.err ? `<p class=bad style="margin:6px 2px">${e(st.err)}</p>` : ''}
+<div class=btns><button data-a=xsync>${st.run ? '⏳ جاري المطابقة…' : 'طابق الآن'}</button></div></div>`;
   }
   try {
     const k = T.findIndex(t => t[0] == 'set');

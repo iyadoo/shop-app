@@ -17,13 +17,13 @@
   });
   window.addEventListener('appinstalled', () => {
     dp = null;
-    toast('✓ تم تثبيت البرنامج — بتلاقي أيقونته على سطح المكتب');
+    toast('✓ تم تثبيت البرنامج — ستجد أيقونته على سطح المكتب');
     try {
       render(true);
     } catch (x) {}
   });
   A.pwainst = async () => {
-    if (!dp) return toast('من قائمة Edge (…) اختار: التطبيقات ← تثبيت هذا الموقع كتطبيق');
+    if (!dp) return toast('من قائمة Edge (…) اختر: التطبيقات ← تثبيت هذا الموقع كتطبيق');
     dp.prompt();
     try {
       await dp.userChoice;
@@ -42,7 +42,7 @@
         if (inst() || location.protocol !== 'https:') return h;
         return (
           h +
-          `<div class=card><h3>📥 البرنامج على الكمبيوتر</h3><p class=mut>ثبّت البرنامج عشان يصير إله أيقونة على سطح المكتب وينفتح حتى لو النت مقطوع. نفس البيانات ونفس التحديثات.</p><div class=btns><button class=pri data-a=pwainst>تثبيت البرنامج</button></div></div>`
+          `<div class=card><h3>📥 البرنامج على الكمبيوتر</h3><p class=mut>ثبّت البرنامج لتصبح له أيقونة على سطح المكتب ويفتح حتى لو انقطع الإنترنت. البيانات نفسها والتحديثات نفسها.</p><div class=btns><button class=pri data-a=pwainst>تثبيت البرنامج</button></div></div>`
         );
       };
       T[k].v229 = 1;

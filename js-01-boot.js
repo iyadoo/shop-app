@@ -22,7 +22,7 @@
   try {
     Object.defineProperty(window, 'localStorage', { value: mk(), configurable: true });
   } catch (x) {
-    document.write('<h2 style="color:red">نسخة التجربة ما اشتغلت بهالمتصفح</h2>');
+    document.write('<h2 style="color:red">لم تعمل نسخة التجربة في هذا المتصفح</h2>');
     throw x;
   }
   const real = window.indexedDB;
@@ -60,7 +60,7 @@
   const bar = () => {
     if (!document.body) return setTimeout(bar, 50);
     const b = document.createElement('div');
-    b.textContent = '🧪 نسخة تجربة — بيانات وهمية، وما بينحفظ إشي على بيانات المحل';
+    b.textContent = '🧪 نسخة تجربة — بيانات وهمية، ولا يُحفظ أي شيء على بيانات المحل';
     b.style.cssText =
       'position:fixed;bottom:0;left:0;right:0;z-index:99999;background:#dc2626;color:#fff;text-align:center;font:bold 14px sans-serif;padding:6px;pointer-events:none';
     document.body.appendChild(b);

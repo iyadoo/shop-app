@@ -99,7 +99,7 @@
     };
     const done = () => {
       const n = parseFloat(s);
-      if (!isFinite(n) || n < 0) return toast('اكتب سعر صحيح');
+      if (!isFinite(n) || n < 0) return toast('اكتب سعراً صحيحاً');
       close();
       cb(Math.round(n * 1000) / 1000);
     };
@@ -195,7 +195,7 @@ ${P} .rbi:active{transform:scale(.9)}
 ${P} .rbi span{line-height:1.25!important;color:#1d1d1f!important;display:-webkit-box!important;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;text-align:center}
 ${tint}
 }
-/* الجوال: زي الشاشة الرئيسية للآيفون */
+/* الجوال: مثل الشاشة الرئيسية للآيفون */
 @media screen and (max-width:700px){
 ${P} .rbn{display:flex!important;flex-direction:column!important;gap:12px!important;padding:12px 10px 14px!important}
 ${P} .rbg{display:flex!important;flex-direction:column!important;width:100%!important;padding:12px 8px 14px!important;border-radius:22px!important;background:rgba(255,255,255,.6)!important;box-shadow:0 0 0 .5px rgba(0,0,0,.05),0 6px 18px -12px rgba(0,0,0,.2)!important}
@@ -206,7 +206,7 @@ ${P} .rbi svg{width:48px!important;height:48px!important;padding:7px;border-radi
 ${P} .rbi span{max-width:72px;font-size:11.5px!important}
 }
 @media screen and (max-width:360px){${P} .rbr{grid-template-columns:repeat(3,1fr)!important}}
-/* الكمبيوتر: مجموعات جنب بعض بشكل مرتب */
+/* الكمبيوتر: مجموعات متجاورة بشكل مرتب */
 @media screen and (min-width:701px){
 ${P} .rbn{display:flex!important;flex-direction:row!important;flex-wrap:wrap!important;gap:8px!important;padding:10px!important;align-items:stretch}
 ${P} .rbg{display:flex!important;flex-direction:column!important;width:auto!important;padding:6px 8px 8px!important;border-radius:14px!important;background:rgba(255,255,255,.65)!important;box-shadow:0 0 0 .5px rgba(0,0,0,.06),0 6px 18px -12px rgba(0,0,0,.18)!important}
@@ -221,9 +221,9 @@ ${P} .rbi span{max-width:64px;font-size:11px!important}
 /* v251: الزر المفتوح معلّم */
 ${P} .rbi.on svg{box-shadow:0 0 0 2px var(--a1,#007aff),0 6px 14px -8px rgba(0,0,0,.3)!important}
 ${P} .rbi.on span{font-weight:700!important}
-/* v251-252: شريط الإعدادات: صف واحد بيتمرر، بنفس الحجم بكل الشاشات (عناوين المجموعات صغيرة، ومخفية على الجوال) */
+/* v251-252: شريط الإعدادات: صف واحد قابل للتمرير، بالحجم نفسه في جميع الشاشات (عناوين المجموعات صغيرة، ومخفية على الجوال) */
 ${P} .rbw.rbmini{margin-bottom:10px!important}
-/* v252: عنوان الصفحة وزر الرجوع بسطر واحد، عشان ارتفاع العنوان ما يتغير بين الشاشات */
+/* v252: عنوان الصفحة وزر الرجوع في سطر واحد، كي لا يتغير ارتفاع العنوان بين الشاشات */
 ${P} .x35h .gbk{white-space:nowrap!important}
 ${P} .x35h .x35t b,${P} .x35h .x35t small{white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
 ${P} .rbmini .rbn{flex-direction:row!important;flex-wrap:nowrap!important;overflow-x:auto!important;gap:6px!important;padding:6px 8px!important}
@@ -291,7 +291,7 @@ html:not(#z):not(#y):not(#x) .acg .acb,html:not(#z):not(#y):not(#x) .acg .acb:is
 <div class=acg>${COL.map(([c, l]) => `<button type=button class="acb ${cur == c ? 'on' : ''}" data-a=acc data-id="${c}" style="--c:${c}"><i style="background:${c}"></i><span style="color:var(--fg)">${l}</span></button>`).join('')}
 <label class="acb ${known ? '' : 'on'}" style="--c:${known ? '#888' : cur}"><i class=rb style="${known ? '' : `background:${cur}`}"><input type=color value="${cur}" onchange="A.acc({id:this.value})"></i><span style="color:var(--fg)">لون مخصص</span></label></div>
 <div class=acp><span class=b1>زر رئيسي</span><span class=b2>زر ثانوي</span><span class=tg></span><span class=ln></span></div>
-<p class=mut style="margin:6px 2px 0;font-size:12.5px">التصميم ثابت بشكل Apple، واللون يتغيّر على الأزرار والأيقونات والتحديد بكل الشاشات.</p>`;
+<p class=mut style="margin:6px 2px 0;font-size:12.5px">التصميم ثابت بشكل Apple، ويتغيّر اللون في الأزرار والأيقونات والتحديد في جميع الشاشات.</p>`;
   };
   A.acc = d => {
     const c = String(d.id || '').toLowerCase();

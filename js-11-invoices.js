@@ -64,7 +64,7 @@
     V.F = F;
   }
   const sum = F => r3(F.lines.reduce((s, l) => s + (+l.q || 0) * (+l.p || 0), 0));
-  const okLeave = () => !(V.F && V.F.dirty) || confirm('في تعديلات مش محفوظة على الفاتورة — بدك تتركها؟');
+  const okLeave = () => !(V.F && V.F.dirty) || confirm('توجد تعديلات غير محفوظة على الفاتورة — هل تريد تركها؟');
   function openF(k, id) {
     if (V.tab == 'ivf' && !okLeave()) return;
     if (id === undefined) {
@@ -106,12 +106,12 @@
             `<tr><td>${i + 1}</td><td>${e(l.n || '')}${l.tg ? ` <small class=mut>#${e(l.tg)}</small>` : ''}</td><td><input type=number step=any inputmode=decimal data-ff=q data-fi=${i} value="${+l.q || 0}" ${dis}></td><td><input type=number step=any inputmode=decimal data-ff=p data-fi=${i} value="${r3(l.p)}" ${dis}></td><td id=ivt_${i}>${M((+l.q || 0) * (+l.p || 0))}</td><td>${F.lock ? '' : `<button data-a=ivrm data-i=${i} title="حذف السطر">✕</button>`}</td></tr>`
         )
         .join('') ||
-      `<tr><td colspan=6 class=mut style="text-align:center;padding:14px">ما في مواد — ابحث عن مادة من الخانة فوق وضيفها</td></tr>`
+      `<tr><td colspan=6 class=mut style="text-align:center;padding:14px">لا توجد مواد — ابحث عن مادة من الخانة في الأعلى وأضفها</td></tr>`
     );
   }
   function view() {
     const F = V.F;
-    if (!F) return `<div class=card id=ivf><h3>الفواتير</h3><p class=mut>اختار نوع الفاتورة من الشريط فوق.</p></div>`;
+    if (!F) return `<div class=card id=ivf><h3>الفواتير</h3><p class=mut>اختر نوع الفاتورة من الشريط في الأعلى.</p></div>`;
     const L = list(F.k),
       ix = F.id ? L.findIndex(x => x[0] == F.id) : -1,
       n = L.length,
@@ -136,11 +136,11 @@
     const s = sum(F);
     return `<div class=card id=ivf>
 <div class=ivh><div class=ivk>${['sal', 'ret', 'pur'].map(k => `<button data-a=ivk data-id=${k} class="${F.k == k ? 'on' : ''}">${KN[k]}</button>`).join('')}</div>
-<div class=ivn><button data-a=ivnav data-id=first title="أول فاتورة" ${n ? '' : 'disabled'}>⏮</button><button data-a=ivnav data-id=prev title="السابقة" ${n ? '' : 'disabled'}>◀</button><input id=ivno value="${e(F.no)}" title="اكتب رقم الفاتورة واكبس Enter"><button data-a=ivnav data-id=next title="التالية" ${n ? '' : 'disabled'}>▶</button><button data-a=ivnav data-id=last title="آخر فاتورة" ${n ? '' : 'disabled'}>⏭</button></div></div>
-<h3 style="margin:0 0 8px">${KN[F.k]} ${isNew ? '<span class=ivflag>جديدة</span>' : `#${e(F.no)}`}${F.dirty ? '<span class=ivflag>تعديلات مش محفوظة</span>' : ''}${F.lock ? '<span class=ivflag style="background:#fee2e2;color:#991b1b">مضى عليها أكثر من شهر — للعرض بس</span>' : ''}<small class=mut style="font-weight:normal;margin-inline-start:8px">${isNew ? '' : ix + 1 + ' من ' + n}</small></h3>
+<div class=ivn><button data-a=ivnav data-id=first title="أول فاتورة" ${n ? '' : 'disabled'}>⏮</button><button data-a=ivnav data-id=prev title="السابقة" ${n ? '' : 'disabled'}>◀</button><input id=ivno value="${e(F.no)}" title="اكتب رقم الفاتورة واضغط Enter"><button data-a=ivnav data-id=next title="التالية" ${n ? '' : 'disabled'}>▶</button><button data-a=ivnav data-id=last title="آخر فاتورة" ${n ? '' : 'disabled'}>⏭</button></div></div>
+<h3 style="margin:0 0 8px">${KN[F.k]} ${isNew ? '<span class=ivflag>جديدة</span>' : `#${e(F.no)}`}${F.dirty ? '<span class=ivflag>تعديلات غير محفوظة</span>' : ''}${F.lock ? '<span class=ivflag style="background:#fee2e2;color:#991b1b">مضى عليها أكثر من شهر — للعرض فقط</span>' : ''}<small class=mut style="font-weight:normal;margin-inline-start:8px">${isNew ? '' : ix + 1 + ' من ' + n}</small></h3>
 <div class=ivg>
 <label>رقم الفاتورة<input value="${e(F.no)}" disabled></label>
-<label>التاريخ<input type=date data-fh=d value="${F.d}" ${dis} ${isNew && !pur ? 'disabled title="الفاتورة الجديدة بتنحفظ بتاريخ اليوم"' : ''}></label>
+<label>التاريخ<input type=date data-fh=d value="${F.d}" ${dis} ${isNew && !pur ? 'disabled title="تُحفظ الفاتورة الجديدة بتاريخ اليوم"' : ''}></label>
 ${pur ? '' : `<label>الوقت<input type=time data-fh=t value="${F.t}" ${dis} ${isNew ? 'disabled' : ''}></label>`}
 ${pur ? '' : `<label>طريقة الدفع<select data-fh=pay ${dis}>${['cash', 'visa', 'click', ...(F.pay == 'debt' ? ['debt'] : []), 'split'].map(k => `<option value=${k} ${F.pay == k ? 'selected' : ''}>${PAYN[k]}</option>`).join('')}</select></label>`}
 <label>${pur ? 'المورد' : 'العميل'}<input data-fh=cust list=ivcl value="${e(F.cust)}" ${dis} placeholder="${pur ? 'اسم المورد' : 'اسم العميل (إجباري للدين)'}"></label>
@@ -148,7 +148,7 @@ ${pur ? '' : `<label>طريقة الدفع<select data-fh=pay ${dis}>${['cash', 
 </div>${!pur && F.pay == 'split' ? splitHtml(F, dis) : ''}<datalist id=ivcl>${names.map(x => `<option value="${e(x)}">`).join('')}</datalist>
 ${F.lock ? '' : `<div class=ivs style="margin-bottom:8px"><input id=ivq placeholder="🔍 ابحث عن مادة بالاسم أو الكود أو رمز البطاقة، أو اقرأ الباركود" value="${e(F.q || '')}" autocomplete=off><div id=ivr></div></div>`}
 <div style="overflow:auto"><table><thead><tr><th>#</th><th>المادة</th><th>الكمية</th><th>الإفرادي</th><th>الإجمالي</th><th></th></tr></thead><tbody>${rowsHtml(F)}</tbody></table></div>
-${F.extra ? `<p class=mut>فيه ${F.extra} سطر لمواد محذوفة من النظام، بيضلوا محفوظين بالفاتورة زي ما هم.</p>` : ''}
+${F.extra ? `<p class=mut>فيه ${F.extra} سطر لمواد محذوفة من النظام، وتبقى محفوظة في الفاتورة كما هي.</p>` : ''}
 <div class=ivt>${pur ? '' : `<span>الدفع: <b id=ivpay>${e(payTxt(F))}</b></span>`}${F.disc ? `<span>الخصم: <b>${M(F.disc)}</b></span>` : ''}<span>عدد القطع: <b id=ivcnt>${N(F.lines.reduce((a, l) => a + (+l.q || 0), 0))}</b></span><span>المجموع الصافي: <b id=ivsum>${M(s)}</b></span></div>
 <div class=btns style="margin-top:12px"><button class=pri data-a=ivsave ${F.lock ? 'disabled' : ''}>💾 ${isNew ? 'حفظ الفاتورة' : 'حفظ التعديلات'}</button><button data-a=ivnew>＋ ${KN[F.k]} جديدة</button>${!pur && !isNew ? '<button data-a=ivprint>🖨 طباعة</button>' : ''}${!pur && !isNew ? '<button class=bad data-a=ivdelf>🚫 إلغاء الفاتورة</button>' : ''}${F.dirty && !isNew ? '<button data-a=ivundo>↩ تراجع عن التعديلات</button>' : ''}</div>
 </div>`;
@@ -211,7 +211,7 @@ ${F.extra ? `<p class=mut>فيه ${F.extra} سطر لمواد محذوفة من 
       R.map(
         ([id, i]) =>
           `<button data-a=ivadd data-id=${id}><span>${e(i.name)}</span><small class=mut dir=ltr>${i.tag ? '#' + e(i.tag) + ' · ' : ''}${e(i.code || '')} · ${M(V.F && V.F.k == 'pur' ? i.cost || 0 : i.price || 0)}</small></button>`
-      ).join('') || '<p class=mut style="padding:8px;margin:0">ما في نتائج</p>';
+      ).join('') || '<p class=mut style="padding:8px;margin:0">لا توجد نتائج</p>';
   }
   function addItem(id) {
     const F = V.F,
@@ -304,7 +304,7 @@ ${F.extra ? `<p class=mut>فيه ${F.extra} سطر لمواد محذوفة من 
         if (id) addItem(id);
         else {
           res(t.value);
-          toast('اختار المادة من القائمة');
+          toast('اختر المادة من القائمة');
         }
       } else if (t.id == 'ivno') {
         ev.preventDefault();
@@ -312,7 +312,7 @@ ${F.extra ? `<p class=mut>فيه ${F.extra} سطر لمواد محذوفة من 
         const v = t.value.trim(),
           F = V.F;
         const hit = list(F.k).find(([, r]) => String(r.no) == v);
-        if (!hit) return toast('ما في ' + KN[F.k] + ' بهالرقم');
+        if (!hit) return toast('لا يوجد ' + KN[F.k] + ' بهذا الرقم');
         if (!okLeave()) return;
         load(F.k, hit[0]);
         render(true);
@@ -350,7 +350,7 @@ ${F.extra ? `<p class=mut>فيه ${F.extra} سطر لمواد محذوفة من 
           : d.id == 'prev'
             ? Math.max(0, i - 1)
             : Math.min(L.length - 1, i + 1);
-    if (L[i][0] == F.id) return toast(d.id == 'prev' || d.id == 'first' ? 'هاي أول فاتورة' : 'هاي آخر فاتورة');
+    if (L[i][0] == F.id) return toast(d.id == 'prev' || d.id == 'first' ? 'هذه أول فاتورة' : 'هذه آخر فاتورة');
     if (!okLeave()) return;
     load(F.k, L[i][0]);
     render(true);
@@ -380,7 +380,7 @@ ${F.extra ? `<p class=mut>فيه ${F.extra} سطر لمواد محذوفة من 
   A.ivprint = () => {
     const F = V.F;
     if (!F || !F.id) return;
-    if (F.dirty) return toast('احفظ التعديلات أول');
+    if (F.dirty) return toast('احفظ التعديلات أولاً');
     const r = D.invs[F.id];
     if (r) printInv(r);
   };
@@ -388,8 +388,8 @@ ${F.extra ? `<p class=mut>فيه ${F.extra} سطر لمواد محذوفة من 
     /* v221 قفل الفاتورة الملغاة وفواتير الصندوق المسكّر */ const F0 = V.F;
     if (F0 && F0.id && F0.k != 'pur') {
       const i = D.invs[F0.id];
-      if (i && i.void) return toast('هالفاتورة ملغاة');
-      if (isClosed(i)) return toast('صندوق هالفاتورة مسكّر — ما بتنعدّل، اعمل فاتورة مرتجع بدالها');
+      if (i && i.void) return toast('هذه الفاتورة ملغاة');
+      if (isClosed(i)) return toast('صندوق هذه الفاتورة مغلق — لا يمكن تعديلها، أنشئ فاتورة مرتجع بدلاً منها');
     }
     return (() => {
       const F = V.F;
@@ -406,7 +406,7 @@ ${F.extra ? `<p class=mut>فيه ${F.extra} سطر لمواد محذوفة من 
           V.pc &&
           V.pc.length &&
           !V.pedit &&
-          !confirm('في فاتورة مشتريات مش محفوظة بشاشة المشتريات، رح تنمسح. بدك تكمل؟')
+          !confirm('توجد فاتورة مشتريات غير محفوظة في شاشة المشتريات، وستُمسح. هل تريد المتابعة؟')
         )
           return;
         const before = new Set(Object.keys(D.purchases));
@@ -457,13 +457,13 @@ ${F.extra ? `<p class=mut>فيه ${F.extra} سطر لمواد محذوفة من 
         return toast('اكتب اسم العميل لأن الدفع دين');
       if (F.id) {
         const inv = D.invs[F.id];
-        if (!inv) return toast('الفاتورة مش موجودة');
+        if (!inv) return toast('الفاتورة غير موجودة');
         let pay;
         const op = pm(inv);
         if (F.pay == 'split') {
           pay = spPay(F);
           const d = remTxt(F);
-          if (Math.abs(d) > 0.0005) return toast('مجموع الدفعات لازم يساوي ' + M(tot) + ' — الفرق ' + M(d));
+          if (Math.abs(d) > 0.0005) return toast('يجب أن يساوي مجموع الدفعات ' + M(tot) + ' — الفرق ' + M(d));
         } else pay = { cash: 0, visa: 0, click: 0, debt: 0, [F.pay]: tot };
         V.ei = F.id;
         V.ec = {
@@ -488,9 +488,9 @@ ${F.extra ? `<p class=mut>فيه ${F.extra} سطر لمواد محذوفة من 
       }
       if (F.pay == 'split') {
         const d = remTxt(F);
-        if (Math.abs(d) > 0.0005) return toast('مجموع الدفعات لازم يساوي ' + M(tot) + ' — الفرق ' + M(d));
+        if (Math.abs(d) > 0.0005) return toast('يجب أن يساوي مجموع الدفعات ' + M(tot) + ' — الفرق ' + M(d));
       }
-      if (!curShift()) return toast('لازم تفتح الصندوق أول عشان تحفظ فاتورة جديدة');
+      if (!curShift()) return toast('يجب فتح الصندوق أولاً لحفظ فاتورة جديدة');
       const sv = { cart: V.cart, ret: V.ret, disc: V.disc, pe: V.pe, sel: V.sel, cpre: V.cpre },
         lastB = V.last;
       V.pe = null;

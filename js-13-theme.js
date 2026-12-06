@@ -827,14 +827,14 @@ html.ui35 .d35w .wgs{margin:0}
       `</span></span></div></div>
 <div class=d35k>
 <div class=d35c><div class=d35ic>💰</div><small>صافي مبيعات اليوم</small>` +
-      `<b>${fmt(s.net)}<span>${e(CUR)}</span></b><em class="${ch == null ? '' : ch >= 0 ? 'up' : 'dn'}">${ch == null ? 'مبارح: ' + fmt(s.y) + ' ' + e(CUR) : (ch >= 0 ? '▲ ' : '▼ ') + Math.abs(ch) + '% عن مبارح'}</em>` +
+      `<b>${fmt(s.net)}<span>${e(CUR)}</span></b><em class="${ch == null ? '' : ch >= 0 ? 'up' : 'dn'}">${ch == null ? 'أمس: ' + fmt(s.y) + ' ' + e(CUR) : (ch >= 0 ? '▲ ' : '▼ ') + Math.abs(ch) + '% عن الأمس'}</em>` +
       `</div>
 <div class=d35c><div class=d35ic>🧾</div><small>فواتير اليوم</small><b>${s.n}</b><em>${s.nr ? 'مرتجعات: ' + s.nr + ' (' + M(s.ret) + ')' : 'بدون مرتجعات'}` +
       `</em></div>
 <div class=d35c><div class=d35ic>📈</div><small>ربح اليوم</small><b>${fmt(s.gp)}<span>${e(CUR)}` +
       `</span></b><em>هامش ${s.net > 0 ? Math.round((s.gp / s.net) * 100) : 0}%</em></div>
 <div class=d35c><div class=d35ic>🛍</div>` +
-      `<small>متوسط الفاتورة</small><b>${fmt(s.avg)}<span>${e(CUR)}</span></b><em>الصندوق ${sh ? '<span style="color:#34c759">مفتوح</span>' : 'مسكّر'}</em>` +
+      `<small>متوسط الفاتورة</small><b>${fmt(s.avg)}<span>${e(CUR)}</span></b><em>الصندوق ${sh ? '<span style="color:#34c759">مفتوح</span>' : 'مغلق'}</em>` +
       `</div>
 </div>
 <div class=d35row>
@@ -855,7 +855,7 @@ html.ui35 .d35w .wgs{margin:0}
                   `</span><b>${M(x.s)}</b></div>`
               )
               .join('')
-          : '<p class=mut style="margin:20px 0;text-align:center">لسا ما في مبيعات اليوم</p>'
+          : '<p class=mut style="margin:20px 0;text-align:center">لا توجد مبيعات اليوم بعد</p>'
       }</div>
 </div>
 <div class=d35act>${tiles}` +

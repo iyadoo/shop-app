@@ -298,7 +298,7 @@ def t_fb_nosignup(pg):
       window.fetch=async(u)=>{urls.push(String(u));return {ok:false,status:400,json:async()=>({error:{message:'INVALID_LOGIN_CREDENTIALS'}})}};
       let msg='';try{await __fbx.req('x',{method:'GET'})}catch(x){msg=x.message}
       window.fetch=of;if(oc==null)localStorage.removeItem('sbcfg');else localStorage.setItem('sbcfg',oc);
-      return [urls.some(u=>/signInWithPassword/.test(u)),urls.some(u=>/signUp/.test(u)),/مش مطابقين/.test(msg)]}""")
+      return [urls.some(u=>/signInWithPassword/.test(u)),urls.some(u=>/signUp/.test(u)),/غير مطابقين/.test(msg)]}""")
     assert r == [True, False, True], r
 
 @test('العملة: كل مبلغ بينعرض مع JD بكل الشاشات بدون تكرار، والفاتورة المطبوعة ضلت زي ما هي')
@@ -309,6 +309,16 @@ def t_currency(pg):
       return [M(1250.5),Mn(1250.5),/17\\.334 JD/.test(cart),bad,(rc.match(/JD/g)||[]).length,/2\\.334 JD/.test(rc)]}""")
     #  مع JD | رقم بس | سلة البيع فيها JD | ولا شاشة فيها JD مكررة | الفاتورة المطبوعة: JD مرة وحدة (عالإجمالي) وأسطر المواد بدون
     assert r == ['1,250.500 JD', '1,250.500', True, [], 1, False], r
+
+@test('اللغة: نصوص الشاشات بالفصحى — ما في كلمات عامية واضحة بأي شاشة')
+def t_fusha(pg):
+    r = pg.evaluate("""async()=>{V.li=true;V.unlocked=true;V.admOk=true;
+      const W=/(^|[^\\u0600-\\u06FF])(هلأ|لسا|مش|شو|هون|عشان|إشي|مبارح|اكبس|هالفاتورة|هالمادة|بدك|بيطلع|بينحفظ|مسكّر|ما في|رح ي[\\u0600-\\u06FF]+|رح ت[\\u0600-\\u06FF]+)(?=$|[^\\u0600-\\u06FF])/;
+      const bad=[];const scan=k=>{const c=document.body.cloneNode(true);c.querySelectorAll('.wabx textarea,.wabx .wap').forEach(x=>x.remove());/* رسالة واتساب للزبائن بتضل عامية (طلب إياد) */document.body.appendChild(c);c.style.cssText='position:fixed;left:-99999px';const tx=c.innerText;c.remove();const m=tx.match(W);if(m)bad.push(k+': '+m[2])};
+      for(const t of T){V.tab=t[0];try{render(true)}catch(x){}await new Promise(r=>setTimeout(r,20));scan(t[0])}
+      V.tab='set';for(const s of ['acc','sys','ui','staff','print','page','kpi']){V.sv=s;try{render(true)}catch(x){}scan('set:'+s)}
+      return bad}""")
+    assert r == [], r
 
 @test('ما في ملفات كود ميتة: كل ملف .js بمجلد البرنامج يا بـ modules.txt يا هو sw.js')
 def t_no_dead_files(pg):

@@ -218,7 +218,7 @@
       : '—';
     return `<div class=rbp><div class=rbph><span>📌 رسائل التذكير</span></div><div class=rbpb>
 <a href="#" data-a=rbbk>إجراء نسخة احتياطية</a><a href="#" data-a=updpg>التحديثات الجديدة</a><a href="#" data-a=diag>فحص النظام</a>
-<div class=rbst><span>الصندوق: <b>${sh ? 'مفتوح' : 'مسكّر'}</b></span><span>فواتير اليوم: <b>${today.filter(i => !i.ret).length}</b></span><span>مرتجعات اليوم: <b>${today.filter(i => i.ret).length}</b></span><span>صافي اليوم: <b>${M(s)}</b></span><span>آخر مزامنة: <b dir=ltr>${sync}</b></span></div></div></div>`;
+<div class=rbst><span>الصندوق: <b>${sh ? 'مفتوح' : 'مغلق'}</b></span><span>فواتير اليوم: <b>${today.filter(i => !i.ret).length}</b></span><span>مرتجعات اليوم: <b>${today.filter(i => i.ret).length}</b></span><span>صافي اليوم: <b>${M(s)}</b></span><span>آخر مزامنة: <b dir=ltr>${sync}</b></span></div></div></div>`;
   }
   function sysBody(orig) {
     const d = document.createElement('div');
@@ -273,7 +273,7 @@
   };
   A.rbarch = () => {
     if (window.LOCAL && A.arch) return A.arch();
-    toast('أرشفة السنة بتشتغل من برنامج الكمبيوتر (ويندوز) فقط');
+    toast('أرشفة السنة تعمل من برنامج الكمبيوتر (ويندوز) فقط');
   };
   A.rbgo = d => {
     V.rbt = 'sys';
@@ -430,7 +430,7 @@
     const nw = ixN()
       .map((r, n) => {
         const ph = r.cat ? lastCode(r.cat).next || '' : '';
-        return `<tr class=ixnew><td class=ixno>＋</td><td class=mut>تلقائي</td><td>${inp('n' + n, 'name', r.name, '', '✚ اكتب هون لإضافة مادة جديدة…')}</td><td>${inp('n' + n, 'price', r.price, '', '0.00')}</td><td>${inp('n' + n, 'code', r.code, '', ph ? 'تلقائي: ' + ph : '')}</td><td><select class=ixs data-id="n${n}" data-f=cat>${catOpts(r.cat)}</select></td><td class=ixac><button data-a=ixdeln data-id=${n} title="إلغاء السطر">✕</button></td></tr>`;
+        return `<tr class=ixnew><td class=ixno>＋</td><td class=mut>تلقائي</td><td>${inp('n' + n, 'name', r.name, '', '✚ اكتب هنا لإضافة مادة جديدة…')}</td><td>${inp('n' + n, 'price', r.price, '', '0.00')}</td><td>${inp('n' + n, 'code', r.code, '', ph ? 'تلقائي: ' + ph : '')}</td><td><select class=ixs data-id="n${n}" data-f=cat>${catOpts(r.cat)}</select></td><td class=ixac><button data-a=ixdeln data-id=${n} title="إلغاء السطر">✕</button></td></tr>`;
       })
       .join('');
     const ex = L.map(([id, i], n) => {
@@ -441,7 +441,7 @@
     }).join('');
     return (
       (ex ||
-        `<tr><td colspan=7 class=mut style="text-align:center;padding:18px">${V.ixc == null && !(V.ixq || '').trim() ? '👉 اختر صنف من القائمة على اليمين لعرض مواده' : 'لا توجد مواد' + ((V.ixq || '').trim() ? ' مطابقة للبحث' : ' بهاد القسم')}</td></tr>`) +
+        `<tr><td colspan=7 class=mut style="text-align:center;padding:18px">${V.ixc == null && !(V.ixq || '').trim() ? '👉 اختر صنفاً من القائمة على اليمين لعرض مواده' : 'لا توجد مواد' + ((V.ixq || '').trim() ? ' مطابقة للبحث' : ' في هذا القسم')}</td></tr>`) +
       nw
     );
   }
@@ -473,7 +473,7 @@
         ? (() => {
             const r = lastCode(newCat());
             return r.last
-              ? `<span class=mut>آخر كود: <b dir=ltr>${e(r.last)}</b> ← الجاي: <b dir=ltr>${e(r.next)}</b></span>`
+              ? `<span class=mut>آخر كود: <b dir=ltr>${e(r.last)}</b> ← القادم: <b dir=ltr>${e(r.next)}</b></span>`
               : '';
           })()
         : ''
@@ -497,7 +497,7 @@
   function nwPage(h) {
     const k = h.indexOf('<div class=btns><button class=pri data-a=addgrp>');
     return (
-      `<div class=card><h3 style="margin:0">🏷 المواد الجديدة وطباعة الباركود</h3><p class=mut style="margin:4px 0 0">من هون بتطبع ملصقات الباركود للمواد الجديدة، ومن زر التنسيق بتظبط شكل الملصق.</p></div>` +
+      `<div class=card><h3 style="margin:0">🏷 المواد الجديدة وطباعة الباركود</h3><p class=mut style="margin:4px 0 0">من هنا تطبع ملصقات الباركود للمواد الجديدة، ومن زر التنسيق تضبط شكل الملصق.</p></div>` +
       (k > 0 ? h.slice(0, k) : h)
     );
   }
@@ -521,7 +521,7 @@
   };
   A.ixundo = () => {
     if (!pend()) return;
-    ask('تراجع', [['x', 'رح تنلغي كل التعديلات والمواد الجديدة يلي ما انحفظت. متأكد؟', 'ro', 'نعم']], () => {
+    ask('تراجع', [['x', 'ستُلغى جميع التعديلات والمواد الجديدة التي لم تُحفظ. هل أنت متأكد؟', 'ro', 'نعم']], () => {
       V.ixe = {};
       V.ixn = [];
       render(true);
@@ -544,17 +544,17 @@
     for (const [id, x] of Object.entries(E))
       if ('code' in x) {
         const c = String(x.code).trim().toUpperCase();
-        if (c && codes.get(c) !== id) return toast('الكود "' + c + '" مستخدم لمادة ثانية');
+        if (c && codes.get(c) !== id) return toast('الكود "' + c + '" مستخدم لمادة أخرى');
       }
     for (const [id, x] of Object.entries(E))
-      if ('name' in x && !String(x.name).trim()) return toast('في مادة اسمها فاضي — اكتب الاسم');
+      if ('name' in x && !String(x.name).trim()) return toast('توجد مادة اسمها فارغ — اكتب الاسم');
     for (const r of Nw) {
       if (!r.cat) return toast('اختر الصنف للمادة الجديدة "' + r.name.trim() + '"');
       const c = String(r.code || '')
         .trim()
         .toUpperCase();
       if (c) {
-        if (codes.has(c)) return toast('الكود "' + c + '" مستخدم لمادة ثانية');
+        if (codes.has(c)) return toast('الكود "' + c + '" مستخدم لمادة أخرى');
         codes.set(c, 'new');
       }
     }

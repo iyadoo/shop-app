@@ -77,13 +77,13 @@
   function body() {
     const L = rows(),
       c = cfg();
-    if (!L.length) return '<p class=mut style="margin:8px 2px">ما في مواد جديدة أو مستلمة بهالفترة.</p>';
+    if (!L.length) return '<p class=mut style="margin:8px 2px">لا توجد مواد جديدة أو مستلمة في هذه الفترة.</p>';
     return `<div class=ptw><table class=ptb><thead><tr><th></th><th>رمز البطاقة</th><th>المادة</th><th>الكود</th><th>سعر البيع</th><th>المستلم</th><th>عدد الملصقات</th><th>التاريخ</th><th>المصدر</th></tr></thead><tbody>${L.map(
       r => {
         const i = r.i,
           bc = bcOf(i),
           okc = bc && bc == String(i.code || '').trim();
-        return `<tr style="${on(r) ? '' : 'opacity:.45'}"><td><input type=checkbox data-a=nwck data-id="${r.id}" ${on(r) ? 'checked' : ''} style="width:auto;margin:0"></td><td>${i.tag ? '#' + e(String(i.tag)) : ''}</td><td class=nm>${e(i.name)}</td><td dir=ltr class="${okc ? '' : 'bad'}">${okc ? e(bc) : (i.code ? 'كود غير صالح للباركود' : 'بدون كود') + (bc ? ' ← ينطبع #' + e(bc) : '')}</td><td>${M(i.price || 0)}</td><td>${N(r.q)}</td><td><input class=nwn data-id="${r.id}" type=number min=0 step=1 value="${cnt(r)}" style="width:70px"></td><td>${dt(r.ts)}</td><td><small>${e(r.src)}</small></td></tr>`;
+        return `<tr style="${on(r) ? '' : 'opacity:.45'}"><td><input type=checkbox data-a=nwck data-id="${r.id}" ${on(r) ? 'checked' : ''} style="width:auto;margin:0"></td><td>${i.tag ? '#' + e(String(i.tag)) : ''}</td><td class=nm>${e(i.name)}</td><td dir=ltr class="${okc ? '' : 'bad'}">${okc ? e(bc) : (i.code ? 'كود غير صالح للباركود' : 'بدون كود') + (bc ? ' ← يُطبع #' + e(bc) : '')}</td><td>${M(i.price || 0)}</td><td>${N(r.q)}</td><td><input class=nwn data-id="${r.id}" type=number min=0 step=1 value="${cnt(r)}" style="width:70px"></td><td>${dt(r.ts)}</td><td><small>${e(r.src)}</small></td></tr>`;
       }
     ).join('')}</tbody></table></div>
 <div class=kv><span>المواد المحددة</span><b>${L.filter(on).length} من ${L.length}</b></div><div class=kv><span>مجموع الملصقات</span><b id=nwtot>${total(L)}</b></div>
@@ -94,10 +94,10 @@
     if (!V.nwf || !V.nwt) setRange(7);
     return `<div class=card><div class=top><h3 style="margin:0">🏷 المواد الجديدة — طباعة باركود</h3><button data-a=nwxl>⬇ Excel</button></div>
 <div class=drg><label>من تاريخ<input id=nwf type=date value="${e(V.nwf)}"></label><label>إلى تاريخ<input id=nwt type=date value="${e(V.nwt)}"></label></div>
-<div class=btns><button data-a=nwp data-id=0>اليوم</button><button data-a=nwp data-id=7>آخر 7 أيام</button><button data-a=nwp data-id=30>آخر 30 يوم</button></div>
-<div class=btns style="align-items:center"><b style="margin-inline-end:4px">أو آخر المواد اللي نزلت على البرنامج:</b>${[1, 5, 10, 20].map(n => `<button class="${+V.nwl == n ? 'on' : ''}" data-a=nwl data-id=${n}>${n == 1 ? 'آخر مادة' : 'آخر ' + n}</button>`).join('')}<label style="display:flex;gap:6px;align-items:center;margin:0">عدد<input id=nwln type=number min=1 max=500 step=1 value="${+V.nwl > 0 && ![1, 5, 10, 20].includes(+V.nwl) ? +V.nwl : ''}" placeholder="مثلاً 3" style="width:80px"></label></div>
-${+V.nwl > 0 ? `<p style="margin:4px 2px"><b>📌 معروض هلأ: آخر ${+V.nwl == 1 ? 'مادة' : +V.nwl + ' مواد'} انضافت على البرنامج (الأحدث أولاً)</b> — لترجع للفترة اختار تاريخ أو اكبس اليوم / آخر 7 أيام.</p>` : ''}
-<p class=mut style="margin:4px 2px">بيطلع هون كل مادة انضافت جديد على البرنامج، أو انستلمت بفاتورة شراء، بالفترة اللي بتختارها. عدد الملصقات بيكون نفس الكمية المستلمة، وبتقدر تغيّره.</p><div id=nwb>${body()}</div></div>`;
+<div class=btns><button data-a=nwp data-id=0>اليوم</button><button data-a=nwp data-id=7>آخر 7 أيام</button><button data-a=nwp data-id=30>آخر 30 يوماً</button></div>
+<div class=btns style="align-items:center"><b style="margin-inline-end:4px">أو آخر المواد التي أُضيفت إلى البرنامج:</b>${[1, 5, 10, 20].map(n => `<button class="${+V.nwl == n ? 'on' : ''}" data-a=nwl data-id=${n}>${n == 1 ? 'آخر مادة' : 'آخر ' + n}</button>`).join('')}<label style="display:flex;gap:6px;align-items:center;margin:0">عدد<input id=nwln type=number min=1 max=500 step=1 value="${+V.nwl > 0 && ![1, 5, 10, 20].includes(+V.nwl) ? +V.nwl : ''}" placeholder="مثلاً 3" style="width:80px"></label></div>
+${+V.nwl > 0 ? `<p style="margin:4px 2px"><b>📌 المعروض الآن: آخر ${+V.nwl == 1 ? 'مادة' : +V.nwl + ' مواد'} أُضيفت إلى البرنامج (الأحدث أولاً)</b> — للعودة إلى الفترة اختر تاريخاً أو اضغط اليوم / آخر 7 أيام.</p>` : ''}
+<p class=mut style="margin:4px 2px">تظهر هنا كل مادة أُضيفت حديثاً إلى البرنامج، أو استُلمت بفاتورة شراء، خلال الفترة التي تختارها. يكون عدد الملصقات مساوياً للكمية المستلمة، ويمكنك تغييره.</p><div id=nwb>${body()}</div></div>`;
   }
   const rb = () => {
     const b = $('#nwb');
@@ -126,8 +126,8 @@ ${+V.nwl > 0 ? `<p style="margin:4px 2px"><b>📌 معروض هلأ: آخر ${+V
         n++;
       }
     }
-    if (!n) return toast('ما في ملصقات للطباعة — حدد مواد وعدد ملصقات');
-    if (n > 2000) return toast('العدد كبير (' + n + ') — اطبعهم على دفعات');
+    if (!n) return toast('لا توجد ملصقات للطباعة — حدد مواد وعدد ملصقات');
+    if (n > 2000) return toast('العدد كبير (' + n + ') — اطبعها على دفعات');
     if (window.lblPrint) return lblPrint(h, c);
     const rc = $('#rc');
     if (!rc) return toast('تعذر تجهيز الطباعة');
@@ -447,13 +447,13 @@ ${+V.nwl > 0 ? `<p style="margin:4px 2px"><b>📌 معروض هلأ: آخر ${+V
       m = [];
     if (k < 0.999)
       m.push(
-        '⚠ المحتوى أكبر من الملصق، فانصغّر تلقائياً لـ' +
+        '⚠ المحتوى أكبر من الملصق، فصُغِّر تلقائياً إلى' +
           Math.round(k * 100) +
-          '% (بالطباعة كمان). لنتيجة أوضح صغّر الخطوط أو ارتفاع الباركود.'
+          '% (في الطباعة أيضاً). لنتيجة أوضح صغّر الخطوط أو ارتفاع الباركود.'
       );
     if ((+c.pad || 0) < 1)
       m.push(
-        '⚠ الهامش الداخلي أقل من 1 ملم: معظم طابعات الباركود ما بتطبع آخر ملم من الأطراف، فممكن ينقص اسم المحل أو السعر. خليه 1 – 1.5 ملم.'
+        '⚠ الهامش الداخلي أقل من 1 ملم: معظم طابعات الباركود لا تطبع آخر ملم من الأطراف، فقد ينقص اسم المحل أو السعر. اجعله 1 – 1.5 ملم.'
       );
     if (w) w.innerHTML = m.map(x => `<div style="margin:4px 0">${x}</div>`).join('');
   }
@@ -478,22 +478,22 @@ ${+V.nwl > 0 ? `<p style="margin:4px 2px"><b>📌 معروض هلأ: آخر ${+V
         : `حجم ${num('f.' + k + '.fs', f.fs, 0.5, 4, 30)} pt`
     }</td>
 <td>${k == 'bc' ? '' : `<label style="display:flex;gap:4px;align-items:center;margin:0">${chk('f.' + k + '.b', f.b)} عريض</label>`}</td>
-<td style="white-space:nowrap"><button data-a=lbup data-id=${k} ${n == 0 ? 'disabled style="opacity:.35"' : ''} title="لفوق">▲</button> <button data-a=lbdn data-id=${k} ${last ? 'disabled style="opacity:.35"' : ''} title="لتحت">▼</button></td></tr>`;
+<td style="white-space:nowrap"><button data-a=lbup data-id=${k} ${n == 0 ? 'disabled style="opacity:.35"' : ''} title="للأعلى">▲</button> <button data-a=lbdn data-id=${k} ${last ? 'disabled style="opacity:.35"' : ''} title="للأسفل">▼</button></td></tr>`;
   }
   window.lblPage = function () {
     const c = C(),
       s = sample();
     return `<div class=card><div class=top><h3 style="margin:0">🎨 تنسيق ملصق الباركود</h3></div>
-<p class=mut style="margin:4px 2px 10px">غيّر المقاس والمحتوى وشوف النتيجة بالمعاينة مباشرة. لما تخلص اضغط <b>حفظ التنسيق</b>، وكل الملصقات اللي بتطبعها بعدها بتطلع بنفس الشكل.</p>
+<p class=mut style="margin:4px 2px 10px">غيّر المقاس والمحتوى وشاهد النتيجة في المعاينة مباشرة. عند الانتهاء اضغط <b>حفظ التنسيق</b>، وستُطبع جميع الملصقات بعدها بالشكل نفسه.</p>
 <div style="display:flex;gap:18px;flex-wrap:wrap;align-items:flex-start">
 <div style="flex:1 1 340px;min-width:300px">
 <h4 style="margin:4px 0">مقاس الملصق</h4>
 <div class=drg><label>العرض (ملم)${num('w', c.w, 1, 15, 120)}</label><label>الارتفاع (ملم)${num('h', c.h, 1, 10, 120)}</label><label>الهامش الداخلي (ملم)${num('pad', c.pad, 0.5, 0, 10)}</label></div>
-<h4 style="margin:10px 0 4px">ضبط الطباعة (إذا الملصق بيطلع مزحوط)</h4><div class=drg><label>إزاحة يمين/يسار (ملم)${num('dx', c.dx || 0, 0.5, -10, 10)}</label><label>إزاحة فوق/تحت (ملم)${num('dy', c.dy || 0, 0.5, -10, 10)}</label></div><p class=mut style="margin:0 2px 6px">موجب = لليمين / لتحت، سالب = لليسار / لفوق.</p>
+<h4 style="margin:10px 0 4px">ضبط الطباعة (إذا ظهر الملصق منزاحاً)</h4><div class=drg><label>إزاحة يمين/يسار (ملم)${num('dx', c.dx || 0, 0.5, -10, 10)}</label><label>إزاحة للأعلى/للأسفل (ملم)${num('dy', c.dy || 0, 0.5, -10, 10)}</label></div><p class=mut style="margin:0 2px 6px">موجب = لليمين / للأسفل، سالب = لليسار / للأعلى.</p>
 <label style="display:flex;gap:8px;align-items:center">${chk('brd', c.brd)} إطار حول الملصق</label>
 <label>اسم المحل على الملصق<input data-lk="co" value="${e(c.co || '')}" placeholder="${e(UI().co || 'GRAND')}"></label>
-<h4 style="margin:10px 0 4px">المحتوى والترتيب</h4><p class=mut style="margin:0 2px 6px">علّم اللي بدك يطلع، وغيّر ترتيبه بالأسهم.</p>
-<div class=ptw><table class=ptb><thead><tr><th>يطلع</th><th>العنصر</th><th>الحجم</th><th></th><th>الترتيب</th></tr></thead><tbody>${c.ord.map((k, n) => rowF(k, n, n == c.ord.length - 1)).join('')}</tbody></table></div>
+<h4 style="margin:10px 0 4px">المحتوى والترتيب</h4><p class=mut style="margin:0 2px 6px">حدّد ما تريد إظهاره، وغيّر ترتيبه بالأسهم.</p>
+<div class=ptw><table class=ptb><thead><tr><th>يظهر</th><th>العنصر</th><th>الحجم</th><th></th><th>الترتيب</th></tr></thead><tbody>${c.ord.map((k, n) => rowF(k, n, n == c.ord.length - 1)).join('')}</tbody></table></div>
 </div>
 <div style="flex:1 1 300px;min-width:280px;position:sticky;top:8px">
 <h4 style="margin:4px 0">المعاينة</h4>
@@ -501,8 +501,8 @@ ${+V.nwl > 0 ? `<p style="margin:4px 2px"><b>📌 معروض هلأ: آخر ${+V
 <div id=lbwarn class=bad style="font-size:13px"></div>
 <label style="margin-top:8px">مادة للمعاينة (اسم، رمز بطاقة أو كود)<input id=lbsq autocomplete=off placeholder="${e(s.name || '')}"></label>
 <div class=btns style="margin-top:10px"><button class=pri data-a=lbsave>💾 حفظ التنسيق</button><button data-a=lbtest>🖨 طباعة ملصق تجربة</button><button data-a=lbreset>إرجاع الافتراضي</button></div>
-<p class=mut style="margin:6px 2px">التنسيق بينحفظ لحاله أول بأول. اطبع ملصق تجربة واحد قبل ما تطبع كمية.</p>
-<div class=card style="margin-top:8px;padding:10px 12px"><b>🖨 عشان الطباعة تطلع زي المعاينة بالضبط</b><ol style="margin:6px 0 0;padding-inline-start:20px;font-size:13px;line-height:1.7"><li>بنافذة الطباعة اختار طابعة الباركود.</li><li>افتح «مزيد من الإعدادات»: <b>المقياس = افتراضي (100%)</b> مش «ملاءمة»، و<b>الهوامش = بلا</b>، وشيل علامة «الرؤوس والتذييلات».</li><li>بإعدادات الطابعة نفسها (Printing Preferences بالويندوز) خلي حجم الورق <b>${c.w} × ${c.h} ملم</b> نفس مقاس الملصق هون.</li><li>إذا ضل مزحوط، عدّل «الإزاحة» فوق نص ملم نص ملم.</li></ol></div></div></div></div>`;
+<p class=mut style="margin:6px 2px">يُحفظ التنسيق تلقائياً أولاً بأول. اطبع ملصق تجربة واحداً قبل طباعة كمية.</p>
+<div class=card style="margin-top:8px;padding:10px 12px"><b>🖨 لتظهر الطباعة مطابقة للمعاينة تماماً</b><ol style="margin:6px 0 0;padding-inline-start:20px;font-size:13px;line-height:1.7"><li>في نافذة الطباعة اختر طابعة الباركود.</li><li>افتح «مزيد من الإعدادات»: <b>المقياس = افتراضي (100%)</b> وليس «ملاءمة»، و<b>الهوامش = بلا</b>، وأزل علامة «الرؤوس والتذييلات».</li><li>بإعدادات الطابعة نفسها (Printing Preferences في الويندوز) اجعل حجم الورق <b>${c.w} × ${c.h} ملم</b> بمقاس الملصق نفسه هنا.</li><li>إذا بقي منزاحاً، عدّل «الإزاحة» في الأعلى بمقدار نصف ملم في كل مرة.</li></ol></div></div></div></div>`;
   };
   const rp = () => {
     const b = $('#lbpv');

@@ -107,7 +107,7 @@ const pRest = () => {
     `<div class="card pwn" style="border-color:#d97706;background:color-mix(in srgb,#d97706 7%,var(--card))">` +
     `<b>📦 ${L.length} مادة قاربت على النفاد — اقتراح إعادة الطلب</b><p class=mut style="margin:4px 0">الكمية المقترحة تكفي 30 يوماً حسب معدل بيعك آخر 30 يوماً.</p>` +
     `<div class=ptw><table class=ptb><thead><tr><th>رمز البطاقة</th><th>المادة</th><th>المخزون</th>` +
-    `<th>مباع (30 يوم)</th><th>يكفي لـ</th><th>المقترح</th></tr></thead><tbody>${L.slice(0, 40)
+    `<th>مباع (30 يوماً)</th><th>يكفي لـ</th><th>المقترح</th></tr></thead><tbody>${L.slice(0, 40)
       .map(
         x =>
           `<tr><td>${x.i.tag ? '#' + e(x.i.tag) : ''}</td><td class=nm>${e(x.i.name)}</td><td class="${x.q <= 0 ? 'bad' : ''}">${N(x.q)}` +
@@ -251,9 +251,9 @@ const pMulti = () => {
 };
 const pMultiHtml = () => {
   const R = pMulti();
-  if (!R.length) return '<p class=mut>ما في ولا مادة انشرت بأكثر من فاتورة.</p>';
+  if (!R.length) return '<p class=mut>لا توجد أي مادة اشتُريت في أكثر من فاتورة.</p>';
   return (
-    `<p class=mut style="margin:6px 0">كل مادة موجودة بأكثر من فاتورة مشتريات، ومعها الفواتير. اكبس رقم الفاتورة لتفتحها. السطر الأحمر يعني نفس الكمية ونفس السعر بأكثر من فاتورة — راجعه.</p>` +
+    `<p class=mut style="margin:6px 0">كل مادة موجودة في أكثر من فاتورة مشتريات، ومعها الفواتير. اضغط رقم الفاتورة لفتحها. السطر الأحمر يعني الكمية نفسها والسعر نفسه في أكثر من فاتورة — راجعه.</p>` +
     `<div class=ptw><table class=ptb><thead><tr><th>رمز البطاقة</th><th>المادة</th><th>عدد الفواتير</th>` +
     `<th>مجموع الكمية</th><th>المخزون الحالي</th><th>الفواتير (التاريخ · الكمية × السعر)</th></tr>` +
     `</thead><tbody>${R.map(x => {
@@ -282,7 +282,7 @@ function pEditSave() {
   }
   const z = V.pc.find(l => !(l.q > 0));
   if (z) return toast('حدّد كمية للمادة: ' + z.n);
-  if (!V.pc.length) return toast('الفاتورة فارغة — إذا بدك تلغيها استعمل حذف الفاتورة');
+  if (!V.pc.length) return toast('الفاتورة فارغة — إذا أردت إلغاءها استخدم حذف الفاتورة');
   const ts = new Date(V.pd + 'T12:00:00').getTime();
   if (!V.pd || isNaN(ts)) return toast('اختر تاريخ الفاتورة');
   const extra = (old.lines || []).filter(l => !l.id || !D.items[l.id]),
@@ -385,7 +385,7 @@ const pList = () => {
       .slice(0, 300)
       .map(
         ([id, p]) =>
-          `<tr class="${DU[pSig(p)] > 1 ? 'pw' : ''}"><td>#${p.no}${DU[pSig(p)] > 1 ? ' <small class=bad title="في فاتورة ثانية بنفس المواد والكميات والمبلغ">⚠ مكررة؟</small>' : ''}</td>` +
+          `<tr class="${DU[pSig(p)] > 1 ? 'pw' : ''}"><td>#${p.no}${DU[pSig(p)] > 1 ? ' <small class=bad title="توجد فاتورة أخرى بالمواد والكميات والمبلغ نفسه">⚠ مكررة؟</small>' : ''}</td>` +
           `<td>${dt(p.ts)}</td><td class=nm>${e(p.sup || '—')}</td><td>${(p.lines || []).length}</td><td>` +
           `<b>${M(p.total)}</b></td><td style="white-space:nowrap"><button data-a=pvi data-id=${id}>عرض</button> <button class=pri data-a=ppr data-id=${id}>طباعة</button>` +
           `</td></tr>`
@@ -577,7 +577,7 @@ function buy() {
     return (
       `<div class=card><div class=btns style="margin:0 0 8px"><button data-a=pback>← رجوع</button>` +
       `<button class=pri data-a=ppr data-id=${V.pv}>طباعة الفاتورة</button><button data-a=ppdf data-id=${V.pv}>تصدير PDF</button>` +
-      `</div><h3>فاتورة مشتريات #${p.no}</h3><p>${dt(p.ts)}${p.sup ? ' · ' + e(p.sup) : ''}</p>${pDups()[pSig(p)] > 1 ? '<p class=bad><b>⚠ في فاتورة مشتريات ثانية بنفس المواد والكميات والمبلغ — غالباً مكررة.</b></p>' : ''}<div class=ptw>` +
+      `</div><h3>فاتورة مشتريات #${p.no}</h3><p>${dt(p.ts)}${p.sup ? ' · ' + e(p.sup) : ''}</p>${pDups()[pSig(p)] > 1 ? '<p class=bad><b>⚠ توجد فاتورة مشتريات أخرى بالمواد والكميات والمبلغ نفسه — غالباً مكررة.</b></p>' : ''}<div class=ptw>` +
       `<table class=ptb><thead><tr><th>رمز البطاقة</th><th>المادة</th><th>الكمية</th><th>التكلفة</th>` +
       `<th>الإجمالي</th><th></th></tr></thead><tbody>${(p.lines || [])
         .map(
@@ -602,7 +602,7 @@ function buy() {
           n = Object.values(D.purchases).filter(p => DU[pSig(p)] > 1).length,
           m = pMulti().length;
         return (
-          `<div class=btns>${n ? `<button class="${V.pdup ? 'on' : 'bad'}" data-a=pdupt>${V.pdup ? '✓ عرض الكل' : '⚠ في ' + n + ' فواتير مشكوك إنها مكررة — اعرضها'}</button>` : ''}<button class="${V.pmul ? 'on' : ''}" data-a=pmult>${V.pmul ? '✓ إخفاء قائمة المواد المكررة' : '📋 مواد انشرت أكثر من مرة (' + m + ')'}` +
+          `<div class=btns>${n ? `<button class="${V.pdup ? 'on' : 'bad'}" data-a=pdupt>${V.pdup ? '✓ عرض الكل' : '⚠ في ' + n + ' فواتير يُشتبه في تكرارها — اعرضها'}</button>` : ''}<button class="${V.pmul ? 'on' : ''}" data-a=pmult>${V.pmul ? '✓ إخفاء قائمة المواد المكررة' : '📋 مواد اشتُريت أكثر من مرة (' + m + ')'}` +
           `</button>${V.pmul && m ? '<button data-a=pmulx>⬇ Excel</button>' : ''}</div>`
         );
       })()}${V.pmul ? pMultiHtml() : ''}` +
@@ -613,7 +613,7 @@ function buy() {
       `</table></div></div>`
     );
   return (
-    `${V.pedit && D.purchases[V.pedit] ? '<div class="card pwn" style="border-color:var(--pri)"><b>✏️ تعديل فاتورة مشتريات #' + D.purchases[V.pedit].no + '</b> — عدّل الكميات والأسعار أو ضيف مواد، وبعدين احفظ. الكميات بالمخزون بتتعدل بالفرق بس.</div>' : ''}<div class="card top">` +
+    `${V.pedit && D.purchases[V.pedit] ? '<div class="card pwn" style="border-color:var(--pri)"><b>✏️ تعديل فاتورة مشتريات #' + D.purchases[V.pedit].no + '</b> — عدّل الكميات والأسعار أو أضف مواد، ثم احفظ. تُعدَّل الكميات في المخزون بمقدار الفرق فقط.</div>' : ''}<div class="card top">` +
     `<div><small>رقم الفاتورة</small><b>#${V.pedit && D.purchases[V.pedit] ? D.purchases[V.pedit].no : pNo()}</b>` +
     `</div><div><small>تاريخ الفاتورة (يمكن اختيار أي تاريخ)</small><input id=pd type=date value="${e(V.pd)}">` +
     `</div></div>
@@ -665,10 +665,10 @@ Object.assign(A, {
     ];
     XLSX.utils.book_append_sheet(wb, w, t.sh);
     const w2 = XLSX.utils.aoa_to_sheet([
-      ['كيف تعبّي نموذج المشتريات'],
+      ['كيف تملأ نموذج المشتريات'],
       ['1. كل المواد الموجودة بالنظام مكتوبة مسبقاً (المواد الجديدة أولاً) برمز البطاقة واسم المادة.'],
-      ['2. اكتب الكمية وسعر التكلفة فقط للمواد التي اشتريتها. السطور التي كميتها فاضية يتم تجاهلها.'],
-      ['3. رقم الفاتورة: كل السطور بنفس الرقم = فاتورة واحدة. لفاتورة ثانية غيّر الرقم (2، 3 …) وكرّر المادة إن لزم.'],
+      ['2. اكتب الكمية وسعر التكلفة فقط للمواد التي اشتريتها. يتم تجاهل السطور التي كميتها فارغة.'],
+      ['3. رقم الفاتورة: كل السطور بنفس الرقم = فاتورة واحدة. لفاتورة أخرى غيّر الرقم (2، 3 …) وكرّر المادة إن لزم.'],
       ['4. التاريخ بصيغة YYYY-MM-DD ويمكن أن يكون سابقاً. المورد اختياري.'],
       ['5. لا تغيّر أسماء العناوين ولا ترتيب الأعمدة. عمود الملاحظة لا يُستورد.'],
       ['6. بعد الحفظ ارجع لشاشة المشتريات واضغط "استيراد من Excel".']
@@ -864,10 +864,10 @@ Object.assign(A, {
         l.n +
         '» من فاتورة المشتريات #' +
         p.no +
-        '؟ الكمية رح تنقص ' +
+        '؟ ستنقص الكمية ' +
         N(l.q) +
-        (it ? ' (المخزون الحالي ' + N(it.qty || 0) + ' بيصير ' + N((it.qty || 0) - l.q) + ')' : '') +
-        (neg ? ' — ⚠ رح يصير مخزون سالب' : '') +
+        (it ? ' (المخزون الحالي ' + N(it.qty || 0) + ' يصبح ' + N((it.qty || 0) - l.q) + ')' : '') +
+        (neg ? ' — ⚠ سيصبح المخزون سالباً' : '') +
         '.',
       () => {
         V.quiet = true;
@@ -960,9 +960,9 @@ Object.assign(A, {
         p.no +
         ' (' +
         M(p.total) +
-        ') نهائياً؟ رح تنقص الكميات: ' +
+        ') نهائياً؟ ستنقص الكميات: ' +
         L.map(l => l.n + ' −' + N(l.q)).join('، ') +
-        (neg.length ? ' — ⚠ رح يصير مخزون سالب لـ: ' + neg.map(l => l.n).join('، ') : ''),
+        (neg.length ? ' — ⚠ سيصبح المخزون سالباً لـ: ' + neg.map(l => l.n).join('، ') : ''),
       () => {
         V.quiet = true;
         try {
