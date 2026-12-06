@@ -204,7 +204,7 @@
   /* v252: الشريط بنفس الشكل والحجم بكل مكان (صفحة الإعدادات والشاشات اللي بتنفتح تحته) */
   function ribbon() {
     const t = V.rbt || 'acc';
-    return `<div class="rbw rbmini"><div class=rbt><button data-a=rbt data-id=acc class="${t == 'acc' ? 'on' : ''}">المحاسبة والفواتير</button><button data-a=rbt data-id=sys class="${t == 'sys' ? 'on' : ''}">إعدادات النظام</button><button data-a=rbt data-id=lst class="${t == 'lst' ? 'on' : ''}">قوائم ثابتة</button><span style="flex:1"></span><button data-a=admout style="font-weight:normal;font-size:12.5px">🔒 خروج من الإعدادات</button></div>
+    return `<div class="rbw rbmini"><div class=rbt><button data-a=rbt data-id=acc class="${t == 'acc' ? 'on' : ''}">المحاسبة والفواتير</button><button data-a=rbt data-id=sys class="${t == 'sys' ? 'on' : ''}">إعدادات النظام</button><button data-a=rbt data-id=lst class="${t == 'lst' ? 'on' : ''}">قوائم ثابتة</button><span style="flex:1"></span><button data-a=admout style="font-weight:normal;font-size:12.5px">خروج من الإعدادات</button></div>
 <div class=rbn>${groups(t)
       .map(([g, L]) => `<div class=rbg><div class=rbr>${L.map(btn).join('')}</div><div class=rbc>${e(g)}</div></div>`)
       .join('')}</div></div>`;
@@ -402,9 +402,9 @@
       if (gid == '_' && !L.length) return '';
       const o = op[gid] === true,
         n = L.reduce((a, k) => a + (cnt[k] || 0), 0);
-      return `<div class=ixgg><div class=ixgr><button class=ixtg data-a=ixtg data-id="${gid}">${o ? '⊟' : '⊞'}</button><button class="ixn ixgn${s == 'g:' + gid ? ' on' : ''}" data-a=ixsel data-id="g:${gid}">📂 ${e(lbl)} <small>(${n})</small></button></div>${o ? L.map(k => `<button class="ixn ixc${s == k ? ' on' : ''}" data-a=ixsel data-id="${k}">🏷 ${e(catLbl(D.cats[k]))} <small>(${cnt[k] || 0})</small></button>`).join('') : ''}</div>`;
+      return `<div class=ixgg><div class=ixgr><button class=ixtg data-a=ixtg data-id="${gid}">${o ? '⊟' : '⊞'}</button><button class="ixn ixgn${s == 'g:' + gid ? ' on' : ''}" data-a=ixsel data-id="g:${gid}">${e(lbl)} <small>(${n})</small></button></div>${o ? L.map(k => `<button class="ixn ixc${s == k ? ' on' : ''}" data-a=ixsel data-id="${k}">🏷 ${e(catLbl(D.cats[k]))} <small>(${cnt[k] || 0})</small></button>`).join('') : ''}</div>`;
     };
-    return `<div class=ixt><div class=ixth>المجموعة</div><div class=ixtb2><button class="ixn${s == '*' ? ' on' : ''}" data-a=ixsel data-id="*">📦 كل المواد <small>(${Object.keys(D.items).length})</small></button>${gids.map(g => node(g, grpLbl(g, Gs[g]))).join('')}${node('_', 'بدون مجموعة')}${un ? `<button class="ixn${s == '_' ? ' on' : ''}" data-a=ixsel data-id="_">📄 مواد بدون صنف <small>(${un})</small></button>` : ''}</div></div>`;
+    return `<div class=ixt><div class=ixth>المجموعة</div><div class=ixtb2><button class="ixn${s == '*' ? ' on' : ''}" data-a=ixsel data-id="*">كل المواد <small>(${Object.keys(D.items).length})</small></button>${gids.map(g => node(g, grpLbl(g, Gs[g]))).join('')}${node('_', 'بدون مجموعة')}${un ? `<button class="ixn${s == '_' ? ' on' : ''}" data-a=ixsel data-id="_">مواد بدون صنف <small>(${un})</small></button>` : ''}</div></div>`;
   }
   const inp = (id, f, v, cls, ph) =>
     `<input class="ixi${cls || ''}" data-id="${id}" data-f=${f} value="${e(v == null ? '' : v)}"${ph ? ` placeholder="${e(ph)}"` : ''}${f == 'price' || f == 'cost' ? ' inputmode=decimal dir=ltr' : f == 'code' ? ' dir=ltr' : ''} autocomplete=off>`;
@@ -450,9 +450,9 @@
       s = V.ixc,
       isCat = newCat(),
       isG = s && s[0] == 'g' && s != 'g:_';
-    return `<div class=ixbar><button class="pri ixsave" data-a=ixsave ${p ? '' : 'disabled'}>💾 حفظ <span id=ixpc>${p ? '(' + p + ')' : ''}</span></button>${p ? '<button data-a=ixundo>↩ تراجع</button>' : ''}<span class=ixsep></span>
+    return `<div class=ixbar><button class="pri ixsave" data-a=ixsave ${p ? '' : 'disabled'}>حفظ <span id=ixpc>${p ? '(' + p + ')' : ''}</span></button>${p ? '<button data-a=ixundo>↩ تراجع</button>' : ''}<span class=ixsep></span>
 <button data-a=addcat data-id="${isG ? s.slice(2) : ''}">＋ صنف</button><button data-a=addgrp>＋ مجموعة</button>${isCat ? `<button data-a=editcat data-id=${isCat}>✏️ تعديل الصنف</button><button data-a=delcat data-id=${isCat}>🗑 حذف الصنف</button>` : ''}${isG ? `<button data-a=editgrp data-id=${s.slice(2)}>✏️ تعديل المجموعة</button>` : ''}<span class=ixsep></span>
-<button data-a=xdl>⬇ نموذج Excel</button><button data-a=xup>⬆ رفع من Excel</button><button data-a=xpaste>📋 لصق من Excel</button><button data-a=tagall>🔢 ترقيم المواد</button>
+<button data-a=xdl>نموذج Excel</button><button data-a=xup>رفع من Excel</button><button data-a=xpaste>لصق من Excel</button><button data-a=tagall>ترقيم المواد</button>
 <div class="sb ixsb"><input id=ixq placeholder="🔍 بحث بالاسم أو الكود أو رمز البطاقة" value="${e(V.ixq || '')}" autocomplete=off></div></div>`;
   }
   function title() {

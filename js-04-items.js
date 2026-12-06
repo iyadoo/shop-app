@@ -58,7 +58,7 @@ const itemsList = () => {
     const L = by[k] || [];
     if (q && !L.length) return '';
     return (
-      `<details class=sub data-k=c${k}${op('c' + k)}><summary>📂 ${e(D.cats[k].name)}${D.cats[k].code ? ' <span class=cd>' + e(D.cats[k].code) + '</span>' : ''} (${L.length})</summary>` +
+      `<details class=sub data-k=c${k}${op('c' + k)}><summary>${e(D.cats[k].name)}${D.cats[k].code ? ' <span class=cd>' + e(D.cats[k].code) + '</span>' : ''} (${L.length})</summary>` +
       `<div class=btns><button class=pri data-a=additem data-id=${k}>+ مادة جديدة في هذا الصنف</button>` +
       `<button data-a=editcat data-id=${k}>تعديل الصنف</button>${(() => {
         const r = lastCode(k);
@@ -127,7 +127,7 @@ const sRows = () => {
 };
 function stock() {
   return (
-    `<div class=btns><button class="${V.rcon ? 'on' : 'pri'}" data-a=rcon>${V.rcon ? '✓ إخفاء مطابقة المخزون' : '⚖️ مطابقة المخزون مع الفواتير'}</button>` +
+    `<div class=btns><button class="${V.rcon ? 'on' : 'pri'}" data-a=rcon>${V.rcon ? '✓ إخفاء مطابقة المخزون' : 'مطابقة المخزون مع الفواتير'}</button>` +
     `</div>` +
     (V.rcon && window.reconHtml ? reconHtml() : '') +
     (window.astCard ? astCard() : jrCard()) +

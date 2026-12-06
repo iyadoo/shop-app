@@ -569,7 +569,7 @@ function acc() {
     V.at = tdy();
   }
   return (
-    `<div class=card><div class=btns style="margin:0 0 8px"><button data-a=accx>📥 تصدير Excel</button>` +
+    `<div class=card><div class=btns style="margin:0 0 8px"><button data-a=accx>تصدير Excel</button>` +
     `</div><h3>المحاسبة</h3><div class=drg><label>من تاريخ<input id=af type=date value="${e(V.af)}">` +
     `</label><label>إلى تاريخ<input id=at type=date value="${e(V.at)}"></label></div><div class=btns>${[
       ['today', 'اليوم'],

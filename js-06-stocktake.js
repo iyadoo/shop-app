@@ -284,7 +284,7 @@
           })
           .join('');
         tc += sq;
-        return `<h4 style="margin:14px 0 4px">📂 ${gnm(c) ? e(gnm(c)) + ' ← ' : ''}${e(cn(c))} <small class=mut>(${ids.filter(id => agg[id]).length} مادة معدودة)</small></h4><div class=ptw><table class=ptb><thead><tr><th>رمز البطاقة</th><th>المادة</th><th>المسجّل</th><th>المعدود</th><th>الفرق</th></tr></thead><tbody>${rows}<tr><th></th><th>مجموع الصنف</th><th>${N(sr)}</th><th>${N(sq)}</th><th>${N(sq - sr)}</th></tr></tbody></table></div>`;
+        return `<h4 style="margin:14px 0 4px">${gnm(c) ? e(gnm(c)) + ' ← ' : ''}${e(cn(c))} <small class=mut>(${ids.filter(id => agg[id]).length} مادة معدودة)</small></h4><div class=ptw><table class=ptb><thead><tr><th>رمز البطاقة</th><th>المادة</th><th>المسجّل</th><th>المعدود</th><th>الفرق</th></tr></thead><tbody>${rows}<tr><th></th><th>مجموع الصنف</th><th>${N(sr)}</th><th>${N(sq)}</th><th>${N(sq - sr)}</th></tr></tbody></table></div>`;
       })
       .join('');
     const dl = `<datalist id=jsdl>${Object.entries(D.items)
@@ -315,12 +315,12 @@
         return `<div class=kv><span>${it ? '✅' : '⚠️'} <b>${N(l.q)}</b> × ${it ? (it.tag ? '#' + e(it.tag) + ' ' : '') + e(it.name) : '<span class=bad>' + e(l.rest || l.t) + '</span>'}${l.how ? ` <small class=mut>(${e(l.how)})</small>` : ''}</span><span><button data-a=jsdel data-id=${l.k} title="حذف">✕</button></span></div>`;
       })
       .join('');
-    return `<div class=card><div class=top><h3 style="margin:0">🎙️ مساعد الجرد الذكي</h3><small class=mut>${Object.keys(jal()).length} اسم متعلَّم</small></div>
+    return `<div class=card><div class=top><h3 style="margin:0">مساعد الجرد الذكي</h3><small class=mut>${Object.keys(jal()).length} اسم متعلَّم</small></div>
 <p class=mut style="margin:4px 0 8px">انطق أو اكتب اسم المادة أو جزءاً منه أو رمز البطاقة أو الباركود، ثم العدد. مثال: <b>قميص جروان خمسة</b> · <b>1005 ثلاثة</b> · <b>بدلة جراند 2 بنطلون جينز 4</b>. إذا لم تذكر عدداً يُحتسب 1 (مفيد مع قارئ الباركود). قل <b>تراجع</b> لحذف آخر سطر.</p>
-<div class=btns style="align-items:stretch"><button class="${AST.on ? 'bad' : 'pri'}" data-a=jsmic ${SR ? '' : 'disabled title="المتصفح لا يدعم الصوت"'} style="flex:0 0 auto;min-width:130px">${AST.on ? '⏹ إيقاف الاستماع' : '🎤 ابدأ بالصوت'}</button><input id=jsi placeholder="اكتب هنا واضغط Enter — أو امسح الباركود" autocomplete=off onkeydown="if(event.key=='Enter'){AST.add(this.value);this.value=''}" style="flex:1;margin:0"></div>
+<div class=btns style="align-items:stretch"><button class="${AST.on ? 'bad' : 'pri'}" data-a=jsmic ${SR ? '' : 'disabled title="المتصفح لا يدعم الصوت"'} style="flex:0 0 auto;min-width:130px">${AST.on ? '⏹ إيقاف الاستماع' : 'ابدأ بالصوت'}</button><input id=jsi placeholder="اكتب هنا واضغط Enter — أو امسح الباركود" autocomplete=off onkeydown="if(event.key=='Enter'){AST.add(this.value);this.value=''}" style="flex:1;margin:0"></div>
 <p id=jslive class=mut style="min-height:18px;margin:4px 0">${AST.on ? '🔴 جارٍ الاستماع… ' + e(AST.live || '') : SR ? '' : 'الصوت غير مدعوم في هذا المتصفح — استخدم Edge أو Chrome، وتأكد من وجود ميكروفون.'}</p>
-<details ${V.jsP ? 'open' : ''} style="margin:6px 0" ontoggle="V.jsP=this.open"><summary style="cursor:pointer;font-weight:700">📋 لصق نص جرد كامل أو رفع ملف نصي</summary><p class=mut style="margin:6px 0">كل مادة بسطر أو افصل بفاصلة. مثال: <b>x212 عدد خمسة</b> · <b>قميص جروان 3 حبات</b> · <b>1005 تنين</b>. إذا تكررت المادة نفسها يُجمع العدد.</p><textarea id=jsta rows=6 style="width:100%;box-sizing:border-box" placeholder="x212 عدد خمسة&#10;قميص جروان 3&#10;x212 عدد 2" oninput="V.jsT=this.value">${e(V.jsT || '')}</textarea><div class=btns><button class=pri onclick="AST.bulk(document.getElementById('jsta').value)">تحليل وإضافة</button><label class=pri style="display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:8px 12px;border-radius:10px;border:1px solid var(--bd)">📄 رفع ملف نصي (.txt)<input type=file accept=".txt,.csv,text/plain" style="display:none" onchange="AST.file(this)"></label></div></details>
-<div class=btns><button data-a=jsai>🤖 مطابقة ذكية لما لم يتطابق</button><button data-a=jsu class="${V.jsU ? 'on' : ''}">${V.jsU ? '✓ ' : ''}إظهار غير المعدودة في الأصناف نفسها</button><button data-a=jsx>⬇ Excel</button><button data-a=jsnew>🗑 جلسة جديدة</button></div>
+<details ${V.jsP ? 'open' : ''} style="margin:6px 0" ontoggle="V.jsP=this.open"><summary style="cursor:pointer;font-weight:700">لصق نص جرد كامل أو رفع ملف نصي</summary><p class=mut style="margin:6px 0">كل مادة بسطر أو افصل بفاصلة. مثال: <b>x212 عدد خمسة</b> · <b>قميص جروان 3 حبات</b> · <b>1005 تنين</b>. إذا تكررت المادة نفسها يُجمع العدد.</p><textarea id=jsta rows=6 style="width:100%;box-sizing:border-box" placeholder="x212 عدد خمسة&#10;قميص جروان 3&#10;x212 عدد 2" oninput="V.jsT=this.value">${e(V.jsT || '')}</textarea><div class=btns><button class=pri onclick="AST.bulk(document.getElementById('jsta').value)">تحليل وإضافة</button><label class=pri style="display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:8px 12px;border-radius:10px;border:1px solid var(--bd)">رفع ملف نصي (.txt)<input type=file accept=".txt,.csv,text/plain" style="display:none" onchange="AST.file(this)"></label></div></details>
+<div class=btns><button data-a=jsai>مطابقة ذكية لما لم يتطابق</button><button data-a=jsu class="${V.jsU ? 'on' : ''}">${V.jsU ? '✓ ' : ''}إظهار غير المعدودة في الأصناف نفسها</button><button data-a=jsx>Excel</button><button data-a=jsnew>جلسة جديدة</button></div>
 <div class=kv><span>سطور الجلسة</span><b>${L.length}</b></div><div class=kv><span>مواد معدودة</span><b>${ti}</b></div><div class=kv><span>مجموع القطع المعدودة</span><b>${N(tc)}</b></div>
 ${last ? `<h4 style="margin:12px 0 4px">آخر ما أُضيف</h4>${last}` : ''}${unT}${catT}${dl}</div>`;
   };
@@ -576,7 +576,7 @@ ${last ? `<h4 style="margin:12px 0 4px">آخر ما أُضيف</h4>${last}` : ''
         ? (b.rec < 0) - (a.rec < 0)
         : Math.abs(b.df) - Math.abs(a.df) || (+a.it.tag || 0) - (+b.it.tag || 0)
     );
-    return `<div class=card><div class=top><h3 style="margin:0">⚖️ مطابقة المخزون مع الفواتير</h3><button data-a=rcx>⬇ Excel</button></div>
+    return `<div class=card><div class=top><h3 style="margin:0">مطابقة المخزون مع الفواتير</h3><button data-a=rcx>Excel</button></div>
 <p class=mut style="margin:6px 0">المحسوب = كل المشتريات − كل المبيعات + كل المرتجعات (من أول فاتورة في البرنامج). إذا اختلف المسجّل عن المحسوب، فهذا يعني أن للمادة رصيداً افتتاحياً، أو أنها جُردت وعُدّلت يدوياً، أو أن هناك فاتورة ناقصة أو زائدة.</p>
 <div class=btns><button class="${!V.rcf ? 'on' : ''}" data-a=rcf data-id="">الكل (${L.length})</button><button class="${V.rcf == 'dif' ? 'on' : ''}" data-a=rcf data-id=dif>⚠ يوجد فرق (${dif})</button><button class="${V.rcf == 'neg' ? 'on' : ''} bad" data-a=rcf data-id=neg>رصيد سالب (${neg})</button></div>
 <div class=kv><span>مواد مطابقة تماماً</span><b class=ok>${ok}</b></div>
@@ -712,12 +712,12 @@ ${last ? `<h4 style="margin:12px 0 4px">آخر ما أُضيف</h4>${last}` : ''
     ).join('');
   }
   function startCard() {
-    return `<div class=card><h3 style="margin:0 0 6px">📋 تصفية جردية</h3><p class=mut style="margin:4px 0 10px">عُدّ كل البضاعة الموجودة فعلياً في المحل، وسيطابق البرنامج المخزون عليها.</p><ol style="margin:0 0 12px;padding-inline-start:20px;line-height:1.9"><li>اضغط "بدء تصفية جردية جديدة".</li><li>ابحث عن المادة أو امسح الباركود واضغط <b>Enter</b>.</li><li>تُفتح نافذة <b>الكمية الحالية</b>: اكتب العدد الموجود فعلياً واضغط Enter.</li><li>أكمل لجميع المواد. يُحفظ الجرد أولاً بأول، ويمكنك إكماله على أكثر من يوم.</li><li>عند الانتهاء اضغط <b>إنهاء الجرد</b> وراجع الفروقات، ثم <b>اعتمد التصفية</b>.</li></ol><button class=pri data-a=stkgo>▶ بدء تصفية جردية جديدة</button></div>`;
+    return `<div class=card><h3 style="margin:0 0 6px">تصفية جردية</h3><p class=mut style="margin:4px 0 10px">عُدّ كل البضاعة الموجودة فعلياً في المحل، وسيطابق البرنامج المخزون عليها.</p><ol style="margin:0 0 12px;padding-inline-start:20px;line-height:1.9"><li>اضغط "بدء تصفية جردية جديدة".</li><li>ابحث عن المادة أو امسح الباركود واضغط <b>Enter</b>.</li><li>تُفتح نافذة <b>الكمية الحالية</b>: اكتب العدد الموجود فعلياً واضغط Enter.</li><li>أكمل لجميع المواد. يُحفظ الجرد أولاً بأول، ويمكنك إكماله على أكثر من يوم.</li><li>عند الانتهاء اضغط <b>إنهاء الجرد</b> وراجع الفروقات، ثم <b>اعتمد التصفية</b>.</li></ol><button class=pri data-a=stkgo>بدء تصفية جردية جديدة</button></div>`;
   }
   function histCard() {
     const H = hist();
     if (!H.length) return '';
-    return `<div class=card><h3>سجل التصفيات الجردية</h3>${H.map(([k, h]) => `<div class=kv><span>${dt(h.end)}<br><small class=mut>${h.tot ? `معدود ${h.tot.n} مادة · نقص ${N(h.tot.sp)} قطعة (${M(h.tot.sv)}) · زيادة ${N(h.tot.pp)} قطعة (${M(h.tot.pv)})` : ''}</small></span><span><button data-a=stkhx data-id="${k}">⬇ Excel</button></span></div>`).join('')}</div>`;
+    return `<div class=card><h3>سجل التصفيات الجردية</h3>${H.map(([k, h]) => `<div class=kv><span>${dt(h.end)}<br><small class=mut>${h.tot ? `معدود ${h.tot.n} مادة · نقص ${N(h.tot.sp)} قطعة (${M(h.tot.sv)}) · زيادة ${N(h.tot.pp)} قطعة (${M(h.tot.pv)})` : ''}</small></span><span><button data-a=stkhx data-id="${k}">Excel</button></span></div>`).join('')}</div>`;
   }
   function countView() {
     const s = S();
@@ -725,7 +725,7 @@ ${last ? `<h4 style="margin:12px 0 4px">آخر ما أُضيف</h4>${last}` : ''
       .filter(([id]) => D.items[id])
       .sort((a, b) => (b[1].t || 0) - (a[1].t || 0));
     const pcs = L.reduce((t, [, l]) => t + (+l.c || 0), 0);
-    return `<div class=card><div class=top><h3 style="margin:0">📋 تصفية جردية — قيد العد</h3><span class=mut>بدأت ${dt(s.start)}</span></div>
+    return `<div class=card><div class=top><h3 style="margin:0">تصفية جردية — قيد العد</h3><span class=mut>بدأت ${dt(s.start)}</span></div>
 <div class=kv><span>مواد معدودة</span><b>${L.length} من ${Object.keys(D.items).length}</b></div><div class=kv><span>مجموع القطع المعدودة</span><b>${N(pcs)}</b></div>
 <div class=sb><span class=sbi>🔎</span><input id=stq placeholder="ابحث باسم المادة أو رمز البطاقة أو امسح الباركود ثم Enter" autocomplete=off value="${e(V.stq || '')}"></div><div id=stres>${res()}</div>
 <div class=btns style="margin-top:10px"><button class=pri data-a=stkrev>✔ إنهاء الجرد ومراجعة الفروقات</button><button data-a=stkblind>${s.blind ? '👁 إظهار الكمية المسجّلة' : '🙈 إخفاء الكمية المسجّلة'}</button><button class=bad data-a=stkcancel>إلغاء الجرد</button></div>
@@ -753,7 +753,7 @@ ${last ? `<h4 style="margin:12px 0 4px">آخر ما أُضيف</h4>${last}` : ''
       up = U.reduce((t, x) => t + x.now, 0),
       uv = U.reduce((t, x) => t + x.now * x.cost, 0);
     const A2 = [...L].sort((a, b) => Math.abs(b.df) - Math.abs(a.df));
-    return `<div class=card><div class=top><h3 style="margin:0">📊 مراجعة الفروقات قبل الاعتماد</h3><button data-a=stkx>⬇ Excel</button></div>
+    return `<div class=card><div class=top><h3 style="margin:0">📊 مراجعة الفروقات قبل الاعتماد</h3><button data-a=stkx>Excel</button></div>
 <div class=kv><span>مواد معدودة</span><b>${L.length}</b></div><div class=kv><span>مطابقة تماماً</span><b class=ok>${ok}</b></div>
 <div class=kv><span>نقص (${sh.length} مادة)</span><b class=bad>${N(sp)} قطعة · ${M(sv2)}</b></div><div class=kv><span>زيادة (${pl.length} مادة)</span><b>${N(pp)} قطعة · ${M(pv)}</b></div>
 ${bg.length ? `<p class=bad style="margin:8px 2px">⚠ ${bg.length} مادة فرقها كبير (5 قطع أو أكثر، أو نصف الكمية). يُفضَّل إعادة عدّها قبل الاعتماد.</p>` : ''}
@@ -1091,7 +1091,7 @@ ${
       if (k >= 0) {
         const f = T[k][2];
         T[k][2] = () =>
-          `<div class=btns><button class=pri data-a=tab data-id=stk>📋 تصفية جردية — جرد فعلي لكل المحل${S() ? ' (يوجد جرد مفتوح)' : ''}</button></div>` +
+          `<div class=btns><button class=pri data-a=tab data-id=stk>تصفية جردية — جرد فعلي لكل المحل${S() ? ' (يوجد جرد مفتوح)' : ''}</button></div>` +
           f();
       }
     }

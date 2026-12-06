@@ -324,7 +324,7 @@
         : Q.length
           ? `↻ ${Q.length} عملية بالانتظار`
           : '✓ محدّث';
-    return `<div class=card><h3 style="margin:0 0 6px">🔥 نسخة Firebase الاحتياطية</h3><p class=mut style="margin:0 0 8px">كل عملية بيع أو تعديل تُحفظ على Supabase وفي الوقت نفسه تُرسل نسخة منه إلى Firebase. إذا توقف Supabase، يقرأ البرنامج من Firebase تلقائياً.</p>
+    return `<div class=card><h3 style="margin:0 0 6px">نسخة Firebase الاحتياطية</h3><p class=mut style="margin:0 0 8px">كل عملية بيع أو تعديل تُحفظ على Supabase وفي الوقت نفسه تُرسل نسخة منه إلى Firebase. إذا توقف Supabase، يقرأ البرنامج من Firebase تلقائياً.</p>
 <div class=kv><span>الحالة</span><b>${e(stat)}</b></div><div class=kv><span>آخر مزامنة</span><b dir=ltr>${e(f(st.last))}</b></div><div class=kv><span>النسخة الكاملة</span><b dir=ltr>${e(f(sd))}</b></div>${st.err ? `<p class=bad style="margin:6px 2px">${e(st.err)}</p>` : ''}
 <div class=btns><button data-a=fbsync>مزامنة الآن</button><button data-a=fbseed>رفع نسخة كاملة من جديد</button></div></div>`;
   }
@@ -549,7 +549,7 @@
   A.xsync = () => xsync(true);
   function card() {
     const f = t => (t ? new Date(t).toLocaleString('en-GB', { dateStyle: 'short', timeStyle: 'short' }) : '—');
-    return `<div class=card><h3 style="margin:0 0 6px">🔄 المطابقة بين الخادمين</h3><p class=mut style="margin:0 0 8px">كل 10 دقائق، يقارن أي جهاز يعمل عليه البرنامج Supabase و Firebase، وأي سجل ناقص أو أقدم في أحد الخادمين يُنسخ من الآخر. وبذلك ما أُنجز على جهاز أثناء توقف أحد الخادمين يصل إلى الخادم الآخر حتى لو كان ذلك الجهاز مغلقاً.</p>
+    return `<div class=card><h3 style="margin:0 0 6px">المطابقة بين الخادمين</h3><p class=mut style="margin:0 0 8px">كل 10 دقائق، يقارن أي جهاز يعمل عليه البرنامج Supabase و Firebase، وأي سجل ناقص أو أقدم في أحد الخادمين يُنسخ من الآخر. وبذلك ما أُنجز على جهاز أثناء توقف أحد الخادمين يصل إلى الخادم الآخر حتى لو كان ذلك الجهاز مغلقاً.</p>
 <div class=kv><span>آخر مطابقة</span><b dir=ltr>${e(f(st.last))}</b></div><div class=kv><span>سجلات رُحِّلت (آخر مرة / المجموع)</span><b>${st.lastN} / ${st.fixed}</b></div>${st.err ? `<p class=bad style="margin:6px 2px">${e(st.err)}</p>` : ''}
 <div class=btns><button data-a=xsync>${st.run ? '⏳ جاري المطابقة…' : 'طابق الآن'}</button></div></div>`;
   }

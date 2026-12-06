@@ -334,6 +334,24 @@ def t_ui_basics(pg):
         /طريقة الدفع/.test(m)&&/كاش/.test(m)&&/تأكيد/.test(m)&&!/Payment|Confirm|Cash/.test(m),col,small]}""")
     assert r == [True, True, True, True, 'rgb(220, 38, 38)', False], r
 
+@test('الواجهة 2: الجوال بدون تمرير عرضي والاسم بسطر كامل، مقارنة اليوم مع نفس الساعة أمس، الزر الوحيد مش بعرض الشاشة، وما في أزرار بتبدأ بإيموجي')
+def t_ui_more(pg):
+    r = pg.evaluate("""async()=>{V.li=true;V.unlocked=true;V.admOk=true;const now=Date.now();
+      put('invs','y1',{no:1,ts:now-864e5-3600e3,lines:[{id:'a',q:1,p:10}],total:10,pay:{cash:10}});   // أمس قبل نفس الساعة
+      put('invs','y2',{no:2,ts:now-864e5+3600e3,lines:[{id:'a',q:1,p:90}],total:90,pay:{cash:90}});   // أمس بعد نفس الساعة (ما بتنحسب)
+      put('invs','t1',{no:3,ts:now-60e3,lines:[{id:'a',q:1,p:15}],total:15,pay:{cash:15}});
+      V.tab='home';render(true);await new Promise(r=>setTimeout(r,50));const home=document.body.innerText;
+      const EM=/^\\s*(\\p{Extended_Pictographic})/u,emo=[];
+      for(const t of T){V.tab=t[0];try{render(true)}catch(x){}document.querySelectorAll('#main button,#main h3,#main h4').forEach(e=>{const tx=e.textContent.trim();if(EM.test(tx)&&tx.length>3)emo.push(t[0]+':'+tx.slice(0,20))})}
+      V.tab='stock';render(true);const lone=document.querySelector('#main .btns>button:only-child'),wide=lone?lone.getBoundingClientRect().width>innerWidth*0.6:null;
+      return [/▲\\s*50% عن نفس الوقت أمس/.test(home),emo,wide]}""")
+    assert r == [True, [], False], r
+    pg.set_viewport_size({'width': 390, 'height': 844})
+    m = pg.evaluate("""async()=>{V.tab='pos';V.cart=[];A.add({id:'a'});A.add({id:'b'});render(true);await new Promise(r=>setTimeout(r,80));
+      const ln=document.querySelector('.ln.lg'),nm=ln.querySelector('.nm').getBoundingClientRect(),row=ln.getBoundingClientRect();
+      return [document.documentElement.scrollWidth<=innerWidth+1,nm.width>row.width*0.8,getComputedStyle(document.querySelector('.lines .lh')).display]}""")
+    assert m == [True, True, 'none'], m
+
 @test('ما في ملفات كود ميتة: كل ملف .js بمجلد البرنامج يا بـ modules.txt يا هو sw.js')
 def t_no_dead_files(pg):
     mods = {l.strip() for l in (HTML.parent / 'modules.txt').read_text(encoding='utf-8').split('\n') if l.strip()}

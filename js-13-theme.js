@@ -676,6 +676,7 @@ html.ui35 .d35c{padding:18px 20px;display:flex;flex-direction:column;gap:6px;min
 html.ui35 .d35c small{font-size:13px}
 html.ui35 .d35c b{font-size:30px;font-weight:600;letter-spacing:-.8px;` +
     `font-variant-numeric:tabular-nums;line-height:1.15}
+html.ui35 .d35li b{font-size:17px!important}
 html.ui35 .d35c b span{font-size:14px;font-weight:500;` +
     `color:var(--mut);margin-inline-start:4px}
 html.ui35 .d35c em{font-style:normal;font-size:12.5px;` +
@@ -765,8 +766,10 @@ html.ui35 .d35w .wgs{margin:0}
       nr = 0,
       net = 0,
       ret = 0,
-      cost = 0;
-    const items = {};
+      cost = 0,
+      yh = 0; /* v267: صافي أمس لحد نفس الساعة — المقارنة العادلة مع اليوم */
+    const items = {},
+      yCut = now.getTime() - 864e5;
     for (const i of Object.values(D.invs)) {
       const ts = +i.ts;
       if (!ts) continue;
@@ -774,6 +777,7 @@ html.ui35 .d35w .wgs{margin:0}
         tt = +i.total || 0,
         g = i.ret ? -1 : 1;
       if (k in idx) days[idx[k]].net += g * tt;
+      if (k == days[5].k && ts <= yCut) yh += g * tt;
       if (k != key) continue;
       if (i.ret) {
         nr++;
@@ -799,7 +803,7 @@ html.ui35 .d35w .wgs{margin:0}
         .filter(x => x.q > 0)
         .sort((a, b) => b.s - a.s)
         .slice(0, 5);
-    return { days, n, nr, net: nn, ret, gp: nn - cost, avg: n ? net / n : 0, y, top };
+    return { days, n, nr, net: nn, ret, gp: nn - cost, avg: n ? net / n : 0, y, yh, top };
   }
   function fmt(v) {
     return Mn(v);
@@ -813,7 +817,7 @@ html.ui35 .d35w .wgs{margin:0}
       wx = d.querySelector('.wgs'),
       lg = d.querySelector('.lgb'),
       wb = d.querySelector('.wgb');
-    const ch = s.y > 0 ? Math.round(((s.net - s.y) / s.y) * 100) : null,
+    const ch = s.yh > 0 ? Math.round(((s.net - s.yh) / s.yh) * 100) : null,
       mx = Math.max(1, ...s.days.map(x => Math.abs(x.net)));
     const wd = dt => dt.toLocaleDateString('ar-JO', { weekday: 'short' });
     const hb = d.querySelector('.hmb'),
@@ -827,7 +831,7 @@ html.ui35 .d35w .wgs{margin:0}
       `</span></span></div></div>
 <div class=d35k>
 <div class=d35c><div class=d35ic>💰</div><small>صافي مبيعات اليوم</small>` +
-      `<b>${fmt(s.net)}<span>${e(CUR)}</span></b><em class="${ch == null ? '' : ch >= 0 ? 'up' : 'dn'}">${ch == null ? 'أمس: ' + fmt(s.y) + ' ' + e(CUR) : (ch >= 0 ? '▲ ' : '▼ ') + Math.abs(ch) + '% عن الأمس'}</em>` +
+      `<b>${fmt(s.net)}<span>${e(CUR)}</span></b><em class="${ch == null ? '' : ch >= 0 ? 'up' : 'dn'}">${ch == null ? 'أمس: ' + fmt(s.y) + ' ' + e(CUR) : (ch >= 0 ? '▲ ' : '▼ ') + Math.abs(ch) + '% عن نفس الوقت أمس'}</em>` +
       `</div>
 <div class=d35c><div class=d35ic>🧾</div><small>فواتير اليوم</small><b>${s.n}</b><em>${s.nr ? 'مرتجعات: ' + s.nr + ' (' + M(s.ret) + ')' : 'بدون مرتجعات'}` +
       `</em></div>

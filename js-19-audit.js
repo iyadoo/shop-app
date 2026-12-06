@@ -138,7 +138,7 @@
         return (
           f.apply(this, arguments) +
           `<div class=card><h3>السجل والحماية</h3>
-<div class=btns><button data-a=audopen>📜 سجل التعديلات والإلغاءات</button><button data-a=bkverify>🔎 فحص ملف نسخة احتياطية</button></div>
+<div class=btns><button data-a=audopen>سجل التعديلات والإلغاءات</button><button data-a=bkverify>فحص ملف نسخة احتياطية</button></div>
 <label style="display:flex;gap:8px;align-items:center;margin-top:8px"><input type=checkbox ${negOn() ? 'checked' : ''} data-a=negtog style="width:auto;margin:0"> منع البيع إذا كانت الكمية في المخزون لا تكفي، إلا برمز المدير <span class=mut>(فعّله بعد انتهاء الجرد)</span></label></div>`
         );
       };

@@ -105,7 +105,7 @@ const pRest = () => {
   if (!L.length) return '';
   return (
     `<div class="card pwn" style="border-color:#d97706;background:color-mix(in srgb,#d97706 7%,var(--card))">` +
-    `<b>📦 ${L.length} مادة قاربت على النفاد — اقتراح إعادة الطلب</b><p class=mut style="margin:4px 0">الكمية المقترحة تكفي 30 يوماً حسب معدل بيعك آخر 30 يوماً.</p>` +
+    `<b>${L.length} مادة قاربت على النفاد — اقتراح إعادة الطلب</b><p class=mut style="margin:4px 0">الكمية المقترحة تكفي 30 يوماً حسب معدل بيعك آخر 30 يوماً.</p>` +
     `<div class=ptw><table class=ptb><thead><tr><th>رمز البطاقة</th><th>المادة</th><th>المخزون</th>` +
     `<th>مباع (30 يوماً)</th><th>يكفي لـ</th><th>المقترح</th></tr></thead><tbody>${L.slice(0, 40)
       .map(
@@ -595,15 +595,15 @@ function buy() {
   if (!V.pn)
     return (
       `<div class=card><div class=btns style="margin:0"><button class=pri data-a=pnewi>＋ إنشاء فاتورة مشتريات جديدة</button>` +
-      `<button data-a=ptpl>⬇ نموذج Excel</button><button data-a=pimp>⬆ استيراد من Excel</button><button data-a=pexp>⬇ تصدير المشتريات Excel</button>` +
-      `<button data-a=pfix>🔧 تحديث تكاليف المبيعات السابقة</button></div></div>${pWarn('إنشاء فاتورة بهذه المواد')}${pRest()}` +
+      `<button data-a=ptpl>نموذج Excel</button><button data-a=pimp>استيراد من Excel</button><button data-a=pexp>تصدير المشتريات Excel</button>` +
+      `<button data-a=pfix>تحديث تكاليف المبيعات السابقة</button></div></div>${pWarn('إنشاء فاتورة بهذه المواد')}${pRest()}` +
       `<div class=card><h3>فواتير المشتريات السابقة (${Object.keys(D.purchases).length})</h3>${(() => {
         const DU = pDups(),
           n = Object.values(D.purchases).filter(p => DU[pSig(p)] > 1).length,
           m = pMulti().length;
         return (
-          `<div class=btns>${n ? `<button class="${V.pdup ? 'on' : 'bad'}" data-a=pdupt>${V.pdup ? '✓ عرض الكل' : '⚠ في ' + n + ' فواتير يُشتبه في تكرارها — اعرضها'}</button>` : ''}<button class="${V.pmul ? 'on' : ''}" data-a=pmult>${V.pmul ? '✓ إخفاء قائمة المواد المكررة' : '📋 مواد اشتُريت أكثر من مرة (' + m + ')'}` +
-          `</button>${V.pmul && m ? '<button data-a=pmulx>⬇ Excel</button>' : ''}</div>`
+          `<div class=btns>${n ? `<button class="${V.pdup ? 'on' : 'bad'}" data-a=pdupt>${V.pdup ? '✓ عرض الكل' : '⚠ في ' + n + ' فواتير يُشتبه في تكرارها — اعرضها'}</button>` : ''}<button class="${V.pmul ? 'on' : ''}" data-a=pmult>${V.pmul ? '✓ إخفاء قائمة المواد المكررة' : 'مواد اشتُريت أكثر من مرة (' + m + ')'}` +
+          `</button>${V.pmul && m ? '<button data-a=pmulx>Excel</button>' : ''}</div>`
         );
       })()}${V.pmul ? pMultiHtml() : ''}` +
       `<div class=sb><span class=sbi><svg viewBox="0 0 24 24" width="22" height="22" fill=none stroke=currentColor stroke-width=2 stroke-linecap=round stroke-linejoin=round>` +

@@ -92,7 +92,7 @@
   }
   function panel() {
     if (!V.nwf || !V.nwt) setRange(7);
-    return `<div class=card><div class=top><h3 style="margin:0">🏷 المواد الجديدة — طباعة باركود</h3><button data-a=nwxl>⬇ Excel</button></div>
+    return `<div class=card><div class=top><h3 style="margin:0">🏷 المواد الجديدة — طباعة باركود</h3><button data-a=nwxl>Excel</button></div>
 <div class=drg><label>من تاريخ<input id=nwf type=date value="${e(V.nwf)}"></label><label>إلى تاريخ<input id=nwt type=date value="${e(V.nwt)}"></label></div>
 <div class=btns><button data-a=nwp data-id=0>اليوم</button><button data-a=nwp data-id=7>آخر 7 أيام</button><button data-a=nwp data-id=30>آخر 30 يوماً</button></div>
 <div class=btns style="align-items:center"><b style="margin-inline-end:4px">أو آخر المواد التي أُضيفت إلى البرنامج:</b>${[1, 5, 10, 20].map(n => `<button class="${+V.nwl == n ? 'on' : ''}" data-a=nwl data-id=${n}>${n == 1 ? 'آخر مادة' : 'آخر ' + n}</button>`).join('')}<label style="display:flex;gap:6px;align-items:center;margin:0">عدد<input id=nwln type=number min=1 max=500 step=1 value="${+V.nwl > 0 && ![1, 5, 10, 20].includes(+V.nwl) ? +V.nwl : ''}" placeholder="مثلاً 3" style="width:80px"></label></div>
@@ -251,7 +251,7 @@ ${+V.nwl > 0 ? `<p style="margin:4px 2px"><b>📌 المعروض الآن: آخ�
     if (k >= 0 && !T[k].nw) {
       const f = T[k][2];
       T[k][2] = () =>
-        `<div class=btns><button class="${V.nwon ? 'on' : 'pri'}" data-a=nwon>${V.nwon ? '✓ إخفاء المواد الجديدة' : '🏷 المواد الجديدة (طباعة باركود)'}</button><button data-a=lbopen>🎨 تنسيق ملصق الباركود</button></div>` +
+        `<div class=btns><button class="${V.nwon ? 'on' : 'pri'}" data-a=nwon>${V.nwon ? '✓ إخفاء المواد الجديدة' : '🏷 المواد الجديدة (طباعة باركود)'}</button><button data-a=lbopen>تنسيق ملصق الباركود</button></div>` +
         (V.nwon ? panel() : '') +
         f();
       T[k].nw = 1;
@@ -483,7 +483,7 @@ ${+V.nwl > 0 ? `<p style="margin:4px 2px"><b>📌 المعروض الآن: آخ�
   window.lblPage = function () {
     const c = C(),
       s = sample();
-    return `<div class=card><div class=top><h3 style="margin:0">🎨 تنسيق ملصق الباركود</h3></div>
+    return `<div class=card><div class=top><h3 style="margin:0">تنسيق ملصق الباركود</h3></div>
 <p class=mut style="margin:4px 2px 10px">غيّر المقاس والمحتوى وشاهد النتيجة في المعاينة مباشرة. عند الانتهاء اضغط <b>حفظ التنسيق</b>، وستُطبع جميع الملصقات بعدها بالشكل نفسه.</p>
 <div style="display:flex;gap:18px;flex-wrap:wrap;align-items:flex-start">
 <div style="flex:1 1 340px;min-width:300px">
@@ -500,7 +500,7 @@ ${+V.nwl > 0 ? `<p style="margin:4px 2px"><b>📌 المعروض الآن: آخ�
 <div id=lbpv style="background:#d1d5db;padding:18px;border-radius:12px;display:flex;justify-content:center;align-items:center;min-height:160px;overflow:auto">${pv()}</div>
 <div id=lbwarn class=bad style="font-size:13px"></div>
 <label style="margin-top:8px">مادة للمعاينة (اسم، رمز بطاقة أو كود)<input id=lbsq autocomplete=off placeholder="${e(s.name || '')}"></label>
-<div class=btns style="margin-top:10px"><button class=pri data-a=lbsave>💾 حفظ التنسيق</button><button data-a=lbtest>🖨 طباعة ملصق تجربة</button><button data-a=lbreset>إرجاع الافتراضي</button></div>
+<div class=btns style="margin-top:10px"><button class=pri data-a=lbsave>حفظ التنسيق</button><button data-a=lbtest>طباعة ملصق تجربة</button><button data-a=lbreset>إرجاع الافتراضي</button></div>
 <p class=mut style="margin:6px 2px">يُحفظ التنسيق تلقائياً أولاً بأول. اطبع ملصق تجربة واحداً قبل طباعة كمية.</p>
 <div class=card style="margin-top:8px;padding:10px 12px"><b>🖨 لتظهر الطباعة مطابقة للمعاينة تماماً</b><ol style="margin:6px 0 0;padding-inline-start:20px;font-size:13px;line-height:1.7"><li>في نافذة الطباعة اختر طابعة الباركود.</li><li>افتح «مزيد من الإعدادات»: <b>المقياس = افتراضي (100%)</b> وليس «ملاءمة»، و<b>الهوامش = بلا</b>، وأزل علامة «الرؤوس والتذييلات».</li><li>بإعدادات الطابعة نفسها (Printing Preferences في الويندوز) اجعل حجم الورق <b>${c.w} × ${c.h} ملم</b> بمقاس الملصق نفسه هنا.</li><li>إذا بقي منزاحاً، عدّل «الإزاحة» في الأعلى بمقدار نصف ملم في كل مرة.</li></ol></div></div></div></div>`;
   };
