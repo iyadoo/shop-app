@@ -51,6 +51,15 @@ function fixCosts(ids) {
   }
   return n;
 }
+/* v257: تعديل/حذف فاتورة مشتريات → متوسط التكلفة بينحسب من جديد: بنشيل قيمة الأسطر القديمة ومنضيف الجديدة.
+   (القيمة الحالية = الكمية × التكلفة). إذا الحساب ما بيزبط (كمية أو قيمة صفر) بنرجع null والمتصل بيستعمل آخر سعر شراء. */
+function purAvg(it, qo, vo, qn, vn) {
+  const Q = +it.qty || 0,
+    C = +it.cost || 0,
+    q = Q - qo + qn,
+    v = Q * C - vo + vn;
+  return C > 0 && q > 1e-9 && v > 1e-9 ? Math.round((v / q) * 1000) / 1000 : null;
+}
 function reconPur(L, cov) {
   const q = V.quiet;
   V.quiet = true;
@@ -279,11 +288,19 @@ function pEditSave() {
   const extra = (old.lines || []).filter(l => !l.id || !D.items[l.id]),
     L = V.pc.map(l => ({ id: l.id, tg: l.tg, n: l.n, q: +l.q, p: +l.p })),
     oq = {},
-    nq = {};
+    nq = {},
+    ov = {},
+    nv = {};
   (old.lines || []).forEach(l => {
-    if (l.id) oq[l.id] = (oq[l.id] || 0) + (+l.q || 0);
+    if (l.id) {
+      oq[l.id] = (oq[l.id] || 0) + (+l.q || 0);
+      ov[l.id] = (ov[l.id] || 0) + (+l.q || 0) * (+l.p || 0);
+    }
   });
-  L.forEach(l => (nq[l.id] = (nq[l.id] || 0) + l.q));
+  L.forEach(l => {
+    nq[l.id] = (nq[l.id] || 0) + l.q;
+    nv[l.id] = (nv[l.id] || 0) + l.q * (+l.p || 0);
+  });
   const all = [...L, ...extra],
     tot = Math.round(all.reduce((t, x) => t + (+x.q || 0) * (+x.p || 0), 0) * 1000) / 1000,
     np = { ...old, ts, sup: V.ps.trim(), lines: all, total: tot, edited: Date.now() };
@@ -298,10 +315,13 @@ function pEditSave() {
       const last = Object.entries(D.purchases)
         .filter(([, x]) => (x.lines || []).some(y => y.id == iid))
         .sort((a, b) => b[1].ts - a[1].ts || b[1].no - a[1].no)[0];
-      let cost = it.cost;
-      if (last) {
-        const y = last[1].lines.filter(y => y.id == iid).pop();
-        if (y && y.p > 0) cost = y.p;
+      let cost = purAvg(it, oq[iid] || 0, ov[iid] || 0, nq[iid] || 0, nv[iid] || 0);
+      if (cost == null) {
+        cost = it.cost;
+        if (last) {
+          const y = last[1].lines.filter(y => y.id == iid).pop();
+          if (y && y.p > 0) cost = y.p;
+        }
       }
       if (dq || cost != it.cost) {
         ch++;
@@ -857,13 +877,16 @@ Object.assign(A, {
           if (L.length) put('purchases', d.id, { ...p, lines: L, total: tot, edited: Date.now() });
           else del('purchases', d.id);
           if (it) {
-            let cost = it.cost;
-            const prev = Object.entries(D.purchases)
-              .filter(([k, x]) => (x.lines || []).some((y, j) => y.id == l.id && !(k == d.id && j == li)))
-              .sort((a, b) => b[1].ts - a[1].ts || b[1].no - a[1].no)[0];
-            if (prev) {
-              const y = prev[1].lines.filter((y, j) => y.id == l.id && !(prev[0] == d.id && j == li)).pop();
-              if (y && y.p > 0) cost = y.p;
+            let cost = purAvg(D.items[l.id], +l.q || 0, (+l.q || 0) * (+l.p || 0), 0, 0);
+            if (cost == null) {
+              cost = it.cost;
+              const prev = Object.entries(D.purchases)
+                .filter(([k, x]) => (x.lines || []).some((y, j) => y.id == l.id && !(k == d.id && j == li)))
+                .sort((a, b) => b[1].ts - a[1].ts || b[1].no - a[1].no)[0];
+              if (prev) {
+                const y = prev[1].lines.filter((y, j) => y.id == l.id && !(prev[0] == d.id && j == li)).pop();
+                if (y && y.p > 0) cost = y.p;
+              }
             }
             put('items', l.id, { ...D.items[l.id], qty: (D.items[l.id].qty || 0) - l.q, cost });
           }
@@ -947,13 +970,16 @@ Object.assign(A, {
         try {
           for (const l of L) {
             const it = D.items[l.id];
-            let cost = it.cost;
-            const prev = Object.entries(D.purchases)
-              .filter(([k, x]) => k != d.id && (x.lines || []).some(y => y.id == l.id))
-              .sort((a, b) => b[1].ts - a[1].ts || b[1].no - a[1].no)[0];
-            if (prev) {
-              const y = prev[1].lines.find(y => y.id == l.id);
-              if (y && y.p > 0) cost = y.p;
+            let cost = purAvg(it, +l.q || 0, (+l.q || 0) * (+l.p || 0), 0, 0);
+            if (cost == null) {
+              cost = it.cost;
+              const prev = Object.entries(D.purchases)
+                .filter(([k, x]) => k != d.id && (x.lines || []).some(y => y.id == l.id))
+                .sort((a, b) => b[1].ts - a[1].ts || b[1].no - a[1].no)[0];
+              if (prev) {
+                const y = prev[1].lines.find(y => y.id == l.id);
+                if (y && y.p > 0) cost = y.p;
+              }
             }
             put('items', l.id, { ...it, qty: (it.qty || 0) - l.q, cost });
           }

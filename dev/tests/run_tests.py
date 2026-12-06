@@ -211,6 +211,19 @@ def t_purchase(pg):
     #            عدد  مجموع  المورد  كمية  تكلفة متوسط  آخر سعر | فاتورة 2: مجموع كمية تكلفة | بعد حذف الأولى: عدد، كمية a، كمية z
     assert r == [1, 120, 'مورد', 20, 10.5, 12, 15, 5, 3, 1, 10, 5], r
 
+@test('المشتريات: تعديل الفاتورة أو حذف سطر أو حذف الفاتورة كلها بيرجّع حساب متوسط التكلفة من جديد')
+def t_purchase_avg(pg):
+    r = pg.evaluate("""()=>{V.li=true;ask=(t,f,cb)=>cb({});cdel=(m,cb)=>cb();const out=[];
+      const buy=(q,p)=>{V.pd=tdy();V.ps='';V.pc=[{id:'a',tg:1,n:'قميص',q,p}];A.psave({});return Object.entries(D.purchases).sort((x,y)=>y[1].no-x[1].no)[0][0]};
+      let id=buy(10,12);out.push(D.items.a.cost,D.items.a.qty);
+      A.puredit({id});V.pc[0].p=11;A.psave({});out.push(D.items.a.cost,D.items.a.qty);
+      A.purldel({id,i:0});out.push(D.items.a.cost,D.items.a.qty,Object.keys(D.purchases).length);
+      id=buy(10,12);out.push(D.items.a.cost);
+      A.purdel({id});out.push(D.items.a.cost,D.items.a.qty);
+      return out}""")
+    # شراء 10×12 فوق 10×9 = 10.5 | تعديل السعر لـ11 = 10 | حذف السطر = يرجع 9 | شراء من جديد 10.5 | حذف الفاتورة = 9
+    assert r == [10.5, 20, 10, 20, 9, 10, 0, 10.5, 9, 10], r
+
 @test('ما في ملفات كود ميتة: كل ملف .js بمجلد البرنامج يا بـ modules.txt يا هو sw.js')
 def t_no_dead_files(pg):
     mods = {l.strip() for l in (HTML.parent / 'modules.txt').read_text(encoding='utf-8').split('\n') if l.strip()}
