@@ -151,7 +151,7 @@ tr[data-nr].act td{background:color-mix(in srgb,var(--pri) 16%,transparent)}
 .abs{grid-template-columns:repeat(auto-fit,minmax(84px,1fr))}.abs button.cls{border-color:#dc262666}.abs button.cls svg{color:#dc2626}.abs button.cls:hover{background:#dc262622}
 
 #m .ptb{max-width:400px}.ptb h3{text-align:center}
-.ptg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
+.ptg{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0}
 .ptc{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:78px;padding:8px 4px;border-radius:13px;font-family:'Segoe UI',Arial,sans-serif;background:linear-gradient(160deg,color-mix(in srgb,var(--wf) 20%,transparent),color-mix(in srgb,var(--wf) 10%,transparent));border:1px solid color-mix(in srgb,var(--wb) 40%,transparent);transition:transform .12s,box-shadow .12s,border-color .12s}
 .ptc b{font-size:14px;letter-spacing:.3px}.ptc svg{width:36px;height:36px}.ptc{gap:4px}.ptc.sel{border-color:var(--pri);box-shadow:0 0 0 2px var(--pri);background:linear-gradient(160deg,color-mix(in srgb,var(--wf) 40%,transparent),color-mix(in srgb,var(--wf) 25%,transparent))}.ptc.sel::after{content:'✓';position:absolute;top:4px;inset-inline-start:7px;font-size:13px;font-weight:800;color:var(--pri)}.ptc .ptn{position:absolute;top:6px;inset-inline-end:8px;font-size:11px;color:var(--mut)}
 .ptc:hover,.ptc:focus-visible{transform:translateY(-3px);border-color:var(--pri);box-shadow:0 8px 18px #00000026}.ptc svg{transition:transform .15s}.ptc:hover svg{transform:scale(1.08)}
@@ -522,3 +522,6 @@ html[data-skin=sand] body::before{display:none}
 
 /* v162: POS mode */
 html[data-mode=pos] [data-a=tab][data-id=set],html[data-mode=pos] [data-a=tab][data-id=home]{display:none!important}
+
+/* v266: أزرار الحذف النصية بلون الخطر الهادي، عشان ما تتلخبط مع «تعديل» */
+html button:is([data-a=invdel],[data-a=cldel],[data-a=delcat],[data-a=delgrp],[data-a=delitem],[data-a=jsdel],[data-a=purldel],[data-a=purdel],[data-a=staffdel],[data-a=stkdel],[data-a=expdel]){color:#dc2626!important;background:color-mix(in srgb,#dc2626 8%,transparent)!important;border-color:color-mix(in srgb,#dc2626 22%,transparent)!important}

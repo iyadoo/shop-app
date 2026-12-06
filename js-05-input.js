@@ -1,6 +1,6 @@
 /* ===== كتلة 6 ===== */
 (function () {
-  const NUM = /^[\s\-−+]*[\d٠-٩][\d٠-٩,.\s]*(%|\s*(JD|USD|\$|د\.أ|ر\.س|د\.إ))?\s*$/,
+  const NUM = /^[\s\u2066\-−+]*[\d٠-٩][\d٠-٩,.\s]*(%|\s*(JD|USD|\$|د\.أ|ر\.س|د\.إ))?[\s\u2069]*$/,
     WR = p =>
       p &&
       (p.classList.contains('ptw') ||
@@ -34,7 +34,7 @@
           const t = x.textContent.trim();
           if (t && NUM.test(t)) {
             x.classList.add('xn');
-            if (/^\s*[-−]\s*[\d٠-٩]/.test(t) && !/^0*[.,]?0*$/.test(t.replace(/[-−\s]/g, ''))) x.classList.add('xneg');
+            if (/^[\s\u2066]*[-−]\s*[\d٠-٩]/.test(t) && !/^0*[.,]?0*$/.test(t.replace(/[-−\s]/g, ''))) x.classList.add('xneg');
           }
         }
       });

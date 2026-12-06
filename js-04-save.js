@@ -283,8 +283,8 @@ window.BK = (function () {
     b = document.createElement('div');
     b.id = 'bkbar';
     b.style.cssText =
-      'position:fixed;left:50%;transform:translateX(-50%);bottom:16px;z-index:9999;background:#fff;color:#111;border:1px ' +
-      'solid #0002;border-radius:16px;padding:12px 16px;box-shadow:0 6px 24px #0003;display:flex;gap:10px;align-items:center;flex-wrap:wrap;max-width:94vw;font-size:14px';
+      'position:fixed;right:96px;bottom:16px;z-index:9999;background:#fff;color:#111;border:1px ' +
+      'solid #0002;border-radius:14px;padding:10px 12px;box-shadow:0 6px 24px #0002;display:flex;gap:8px;align-items:center;flex-wrap:wrap;max-width:min(360px,92vw);font-size:12.5px;line-height:1.5';
     b.innerHTML =
       '<span>💾 ' +
       (H
@@ -399,14 +399,14 @@ window.BK = (function () {
     }
   });
   o.autoBar = () => {
-    if (asked || document.getElementById('bkbar')) return;
+    if (asked || document.getElementById('bkbar') || innerWidth < 760) return;
     asked = true;
     const b = document.createElement('div');
     b.id = 'bkbar';
     b.dataset.auto = 1;
     b.style.cssText =
-      'position:fixed;left:50%;transform:translateX(-50%);bottom:16px;z-index:9999;background:#fff;color:#111;border:1px ' +
-      'solid #0002;border-radius:16px;padding:12px 16px;box-shadow:0 6px 24px #0003;display:flex;gap:10px;align-items:center;flex-wrap:wrap;max-width:94vw;font-size:14px';
+      'position:fixed;right:96px;bottom:16px;z-index:9999;background:#fff;color:#111;border:1px ' +
+      'solid #0002;border-radius:14px;padding:10px 12px;box-shadow:0 6px 24px #0002;display:flex;gap:8px;align-items:center;flex-wrap:wrap;max-width:min(360px,92vw);font-size:12.5px;line-height:1.5';
     b.innerHTML =
       '<span>💾 ' +
       (H

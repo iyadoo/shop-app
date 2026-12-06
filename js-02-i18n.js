@@ -124,6 +124,8 @@ window.I18N = (function () {
     'دين': 'Debt',
     'قطع': 'pcs',
     'كاش': 'Cash',
+    'مقسّم': 'Split',
+    'طريقة إرجاع المبلغ': 'Refund method',
     'كشف': 'Statement',
     'ملف': 'File',
     'وسط': 'Medium',

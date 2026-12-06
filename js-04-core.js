@@ -2715,9 +2715,10 @@ const bar128 = t => {
     `</svg>`
   );
 };
-/* v264: كل مبلغ بينعرض مع رمز العملة (JD). Mn = الرقم بس — لخانات الإدخال والطباعة الضيقة */
+/* v264: كل مبلغ بينعرض مع رمز العملة (JD). Mn = الرقم بس — لخانات الإدخال والطباعة الضيقة
+   v266: المبلغ معزول باتجاه ثابت (⁦…⁩) ومسافة ما بتنكسر، فبيطلع دايماً «90.000 JD» بنفس الترتيب وبسطر واحد */
 const Mn = x => (+x || 0).toLocaleString('en', { minimumFractionDigits: CD, maximumFractionDigits: CD }),
-  M = x => Mn(x) + ' ' + CUR,
+  M = x => '\u2066' + Mn(x) + '\u00a0' + CUR + '\u2069',
   rcDate = ts => {
     const d = new Date(ts),
       p = x => String(x).padStart(2, '0');

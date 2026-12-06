@@ -138,7 +138,7 @@ function pos() {
         : ''
     }
 <button class="pri co ${V.ret ? 'rt' : 'sl'}" data-a=save>` +
-    `<span>Checkout <small>F2</small></span><b>${M(tot())}</b></button></div></div></div>
+    `<span>الدفع <small>F2</small></span><b>${M(tot())}</b></button></div></div></div>
 <div class=stat>` +
     `<span>${sh ? '<span class=ok>● الصندوق مفتوح</span>' : '<button class=pri data-a=open>فتح صندوق</button>'}</span>` +
     `<span class=mut>${V.staff ? '👤 ' + e(V.staff.name) + ' · ' : ''}${fd(Date.now())}</span><span>${db ? '<span class=ok>● متصل</span>' : '<span class=mut>● محلي</span>'}</span>` +
@@ -489,13 +489,13 @@ Object.assign(A, {
     };
     const isRet = V.tab == 'inv' && V.ec ? V.ec.ret : V.ret,
       OP = isRet ? ['cash', 'visa'] : ['cash', 'visa', 'click', 'split'],
-      LB = { cash: 'Cash', visa: 'Visa', click: 'CliQ', split: 'Split', debt: 'Debt' };
+      LB = { cash: 'كاش', visa: 'فيزا', click: 'CliQ', split: 'مقسّم', debt: 'دين' };
     m.innerHTML =
-      `<div class="box ptb"><h3>${isRet ? 'Return — Refund Type' : 'Payment Type'} — Total ${M(tt)}</h3>` +
+      `<div class="box ptb"><h3>${isRet ? 'طريقة إرجاع المبلغ' : 'طريقة الدفع'} — الإجمالي ${M(tt)}</h3>` +
       `<div class="ptg${isRet ? ' two' : ''}">${OP.map((k, n) => [k, LB[k], String(n + 1)])
         .map(([k, l, n]) => `<button data-pt=${k} class=ptc><span class=ptn>${n}</span>${PI[k]}<b>${l}</b></button>`)
         .join('')}</div>` +
-      `<div class=row><button class=pri id=pok>Confirm</button><button id=no>Cancel</button></div>` +
+      `<div class=row><button class=pri id=pok>تأكيد</button><button id=no>إلغاء</button></div>` +
       `</div>`;
     m.style.display = 'flex';
     const sel = k => {

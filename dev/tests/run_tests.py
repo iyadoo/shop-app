@@ -306,9 +306,9 @@ def t_currency(pg):
     r = pg.evaluate("""()=>{V.li=true;V.tab='pos';render(true);A.add({id:'a'});A.add({id:'b'});render(true);const cart=document.body.innerText;A.commit({cash:17.334});
       const inv=Object.values(D.invs).pop(),rc=rcHtml(inv),bad=[];
       for(const t of T){V.tab=t[0];try{render(true)}catch(x){}const tx=document.body.innerText;if(/JD\\s*JD/.test(tx))bad.push(t[0])}
-      return [M(1250.5),Mn(1250.5),/17\\.334 JD/.test(cart),bad,(rc.match(/JD/g)||[]).length,/2\\.334 JD/.test(rc)]}""")
+      return [M(1250.5),Mn(1250.5),/17\\.334\\s*JD/.test(cart),bad,(rc.match(/JD/g)||[]).length,/2\\.334\\s*JD/.test(rc)]}""")
     #  مع JD | رقم بس | سلة البيع فيها JD | ولا شاشة فيها JD مكررة | الفاتورة المطبوعة: JD مرة وحدة (عالإجمالي) وأسطر المواد بدون
-    assert r == ['1,250.500 JD', '1,250.500', True, [], 1, False], r
+    assert r == ['\u20661,250.500\u00a0JD\u2069', '1,250.500', True, [], 1, False], r
 
 @test('اللغة: نصوص الشاشات بالفصحى — ما في كلمات عامية واضحة بأي شاشة')
 def t_fusha(pg):
@@ -319,6 +319,20 @@ def t_fusha(pg):
       V.tab='set';for(const s of ['acc','sys','ui','staff','print','page','kpi']){V.sv=s;try{render(true)}catch(x){}scan('set:'+s)}
       return bad}""")
     assert r == [], r
+
+@test('الواجهة: المبلغ بسطر واحد وبترتيب ثابت، نافذة الدفع بالعربي، أزرار الحذف حمرا، وبطاقة مجلد النسخ ما بتطلع على الشاشات الصغيرة')
+def t_ui_basics(pg):
+    r = pg.evaluate("""async()=>{V.li=true;V.tab='pos';render(true);A.add({id:'a'});render(true);
+      const chk=[...document.querySelectorAll('#main button')].find(b=>/F2/.test(b.textContent));
+      const pay=[...document.querySelectorAll('#main button')].find(b=>/F2/.test(b.textContent));pay.click();await new Promise(r=>setTimeout(r,150));
+      const m=document.getElementById('m').innerText;document.getElementById('m').style.display='none';
+      put('invs','x9',{no:9,ts:Date.now(),lines:[{id:'a',q:1,p:15}],total:15,pay:{cash:15}});V.tab='inv';render(true);
+      const del=document.querySelector('[data-a=invdel]'),col=del?getComputedStyle(del).color:'';
+      document.getElementById('bkbar')&&document.getElementById('bkbar').remove();const w=innerWidth;Object.defineProperty(window,'innerWidth',{value:500,configurable:true});
+      BK.autoBar&&BK.autoBar();const small=!!document.getElementById('bkbar');Object.defineProperty(window,'innerWidth',{value:w,configurable:true});
+      return [/\\u00a0JD\\u2069$/.test(M(5)),M(5).startsWith('\\u2066'),/الدفع/.test(chk.textContent)&&!/Checkout/.test(chk.textContent),
+        /طريقة الدفع/.test(m)&&/كاش/.test(m)&&/تأكيد/.test(m)&&!/Payment|Confirm|Cash/.test(m),col,small]}""")
+    assert r == [True, True, True, True, 'rgb(220, 38, 38)', False], r
 
 @test('ما في ملفات كود ميتة: كل ملف .js بمجلد البرنامج يا بـ modules.txt يا هو sw.js')
 def t_no_dead_files(pg):
