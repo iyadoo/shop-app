@@ -196,6 +196,21 @@ def t_modules(pg):
     assert r['src'] == mods, ('الترتيب مختلف', r['src'], mods)
     assert r['miss'] == [], r['miss']
 
+@test('المشتريات: الكمية بتزيد، التكلفة بتصير متوسط مرجّح، الترقيم والمجموع صح، والحذف بيرجّع الكمية')
+def t_purchase(pg):
+    r = pg.evaluate("""()=>{V.li=true;ask=(t,f,cb)=>cb({});cdel=(m,cb)=>cb();const out=[];
+      V.pd=tdy();V.ps='مورد';V.pc=[{id:'a',tg:1,n:'قميص',q:10,p:12}];A.psave({});
+      const p1=Object.entries(D.purchases).find(([,p])=>p.no==1);
+      out.push(Object.keys(D.purchases).length,p1&&p1[1].total,p1&&p1[1].sup,D.items.a.qty,D.items.a.cost,D.items.a.lpc);
+      V.pd=tdy();V.ps='';V.pc=[{id:'z',tg:3,n:'صفر',q:5,p:3}];A.psave({});
+      const p2=Object.values(D.purchases).find(p=>p.no==2);
+      out.push(p2&&p2.total,D.items.z.qty,D.items.z.cost);
+      A.purdel({id:p1[0]});
+      out.push(Object.keys(D.purchases).length,D.items.a.qty,D.items.z.qty);
+      return out}""")
+    #            عدد  مجموع  المورد  كمية  تكلفة متوسط  آخر سعر | فاتورة 2: مجموع كمية تكلفة | بعد حذف الأولى: عدد، كمية a، كمية z
+    assert r == [1, 120, 'مورد', 20, 10.5, 12, 15, 5, 3, 1, 10, 5], r
+
 @test('ما في ملفات كود ميتة: كل ملف .js بمجلد البرنامج يا بـ modules.txt يا هو sw.js')
 def t_no_dead_files(pg):
     mods = {l.strip() for l in (HTML.parent / 'modules.txt').read_text(encoding='utf-8').split('\n') if l.strip()}
