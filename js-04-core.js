@@ -2653,10 +2653,10 @@ function renderBase(f) {
   $('#nav').innerHTML =
     /* زر الرجوع واحد بس: "→ رجوع" بأول الصفحة */ NAV.map(
       (k, n) =>
-        `<button data-a=tab data-id=${k} title="${T.find(t => t[0] == k)[1]} (Alt+${n + 1})" aria-label="${T.find(t => t[0] == k)[1]}" class="${V.tab == k ? 'on' : ''}">${NI[k]}` +
+        `<button data-a=tab data-id=${k} title="${T.find(t => t[0] == k)[1]} (Alt+${n + 1})" aria-label="${T.find(t => t[0] == k)[1]}" class="${(V.rbon ? 'set' : V.tab) == k ? 'on' : ''}">${NI[k]}` +
         `</button>`
     ).join('') +
-    (SUB.includes(V.tab)
+    (!V.rbon && SUB.includes(V.tab)
       ? `<button class=on data-a=tab data-id=${V.tab} title="${T.find(t => t[0] == V.tab)[1]}">${NI[V.tab] || ICO.chart}</button>`
       : '') +
     `<button class=bt data-a=logout title="خروج" aria-label="خروج">${NI.logout}</button>` +
@@ -2667,7 +2667,8 @@ function renderBase(f) {
     `<button class=bt data-a=keys title="F1">${NI.keys}</button>`;
   $('#main').classList.toggle('wide', V.tab == 'pos');
   needShift();
-  $('#main').innerHTML = T.find(t => t[0] == V.tab)[2]();
+  /* v251: شاشة انفتحت من شريط الإعدادات: الشريط بيضل فوقها */
+  $('#main').innerHTML = (V.rbon && V.tab != 'set' && window.rbHead ? rbHead() : '') + T.find(t => t[0] == V.tab)[2]();
   sp();
   lgUpdate();
   if (V.tab == 'pos' && FINE()) setTimeout(keepQ, 0);
@@ -3464,6 +3465,7 @@ const A = {
     V.rg = false;
     V.sv = null;
     V.rv = null;
+    V.rbon = false; /* v251: أي تنقل عادي بيسكّر وضع "الشاشة جوّا الإعدادات" (A.rbx بيرجّعه) */
     if (LK.includes(d.id) && !V.unlocked && !d.back) return gate(d.id);
     /* الرجوع لصفحة كنت فيها بهالجلسة ما بيطلب الرمز مرة ثانية — القفل والخروج بيمسحوا السجل */ V.sa = false;
     V.pv = null;

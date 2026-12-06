@@ -63,29 +63,6 @@ A.chg=()=>{const l=V.cart[V.sel];if(!l)return toast('اختر مادة من ال
 })();
 
 ;
-/* ===== كتلة 34 ===== */
-/* v210: أيقونات الإعدادات بشكل شبكة أيقونات زي الآيفون */
-(function(){
-const P='html:not(#z):not(#y):not(#x)';
-const css=`@media screen{
-${P} .rbn{display:flex!important;flex-direction:column!important;gap:18px!important;overflow:visible!important;padding:16px 14px 18px!important;background:transparent!important}
-${P} .rbg{display:flex!important;flex-direction:column!important;border:0!important;padding:0!important;flex:none!important;width:100%!important}
-${P} .rbc{order:-1!important;text-align:start!important;border:0!important;margin:0 4px 10px!important;padding:0!important;font-size:13px!important;font-weight:600!important;color:#8e8e93!important;letter-spacing:.2px}
-${P} .rbr{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(82px,1fr))!important;gap:16px 6px!important;flex:none!important}
-${P} .rbi{width:auto!important;min-height:0!important;padding:0!important;gap:7px!important;border:0!important;background:transparent!important;box-shadow:none!important;border-radius:0!important;font-size:12px!important;font-weight:500!important;color:#1d1d1f!important;-webkit-tap-highlight-color:transparent;transition:transform .12s}
-${P} .rbi:hover,${P} .rbi:focus{background:transparent!important;border:0!important;outline:none}
-${P} .rbi svg{width:64px!important;height:64px!important;padding:14px;box-sizing:border-box;border-radius:17px;flex:none;background:linear-gradient(180deg,#ffffff,#f1f1f5);border:1px solid rgba(255,255,255,.95);box-shadow:inset 0 1px 0 #fff,0 0 0 .5px rgba(0,0,0,.08),0 8px 18px -10px rgba(0,0,0,.35);transition:transform .15s,box-shadow .15s}
-${P} .rbi:hover svg{transform:translateY(-2px);box-shadow:inset 0 1px 0 #fff,0 0 0 .5px rgba(0,0,0,.1),0 14px 24px -12px rgba(0,0,0,.4)}
-${P} .rbi:active{transform:scale(.92)}
-${P} .rbi span{max-width:90px;line-height:1.3!important;color:#1d1d1f!important;display:-webkit-box!important;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-${P} .rbi.on svg,${P} .rbi[aria-current] svg{box-shadow:0 0 0 2px #007aff,0 8px 18px -10px rgba(0,0,0,.35)}
-@media(max-width:600px){${P} .rbr{grid-template-columns:repeat(4,1fr)!important;gap:16px 4px!important}${P} .rbi svg{width:58px!important;height:58px!important;padding:12px;border-radius:15px}${P} .rbi span{font-size:11.5px}${P} .rbn{padding:14px 8px 16px!important}}
-@media(max-width:360px){${P} .rbr{grid-template-columns:repeat(3,1fr)!important}}
-}`;
-const st=document.createElement('style');st.id='rbgrid';st.textContent=css;document.head.appendChild(st);
-})();
-
-;
 /* ===== كتلة 35 ===== */
 /* v211: أيقونات الإعدادات — شكل آيفون على الجوال، وشكل مرتب للكمبيوتر */
 (function(){
@@ -109,25 +86,36 @@ ${tint}
 ${P} .rbn{display:flex!important;flex-direction:column!important;gap:12px!important;padding:12px 10px 14px!important}
 ${P} .rbg{display:flex!important;flex-direction:column!important;width:100%!important;padding:12px 8px 14px!important;border-radius:22px!important;background:rgba(255,255,255,.6)!important;box-shadow:0 0 0 .5px rgba(0,0,0,.05),0 6px 18px -12px rgba(0,0,0,.2)!important}
 ${P} .rbc{margin:0 8px 12px!important;font-size:13px!important}
-${P} .rbr{grid-template-columns:repeat(4,1fr)!important;gap:18px 2px!important}
+${P} .rbr{grid-template-columns:repeat(4,1fr)!important;gap:12px 2px!important}
 ${P} .rbi{gap:6px!important;font-size:12px!important;font-weight:500!important}
-${P} .rbi svg{width:62px!important;height:62px!important;padding:9px;border-radius:15px}
-${P} .rbi span{max-width:84px;font-size:12px!important}
+${P} .rbi svg{width:48px!important;height:48px!important;padding:7px;border-radius:12px}
+${P} .rbi span{max-width:72px;font-size:11.5px!important}
 }
 @media screen and (max-width:360px){${P} .rbr{grid-template-columns:repeat(3,1fr)!important}}
 /* الكمبيوتر: مجموعات جنب بعض بشكل مرتب */
 @media screen and (min-width:701px){
-${P} .rbn{display:flex!important;flex-direction:row!important;flex-wrap:wrap!important;gap:12px!important;padding:14px!important;align-items:stretch}
-${P} .rbg{display:flex!important;flex-direction:column!important;width:auto!important;padding:10px 12px 12px!important;border-radius:18px!important;background:rgba(255,255,255,.65)!important;box-shadow:0 0 0 .5px rgba(0,0,0,.06),0 6px 18px -12px rgba(0,0,0,.18)!important}
-${P} .rbc{margin:0 4px 10px!important;font-size:12px!important}
-${P} .rbr{grid-auto-flow:column!important;grid-auto-columns:84px!important;gap:6px!important}
-${P} .rbi{gap:6px!important;padding:8px 2px!important;border-radius:14px!important;font-size:12px!important;font-weight:500!important}
+${P} .rbn{display:flex!important;flex-direction:row!important;flex-wrap:wrap!important;gap:8px!important;padding:10px!important;align-items:stretch}
+${P} .rbg{display:flex!important;flex-direction:column!important;width:auto!important;padding:6px 8px 8px!important;border-radius:14px!important;background:rgba(255,255,255,.65)!important;box-shadow:0 0 0 .5px rgba(0,0,0,.06),0 6px 18px -12px rgba(0,0,0,.18)!important}
+${P} .rbc{margin:0 2px 6px!important;font-size:11px!important}
+${P} .rbr{grid-auto-flow:column!important;grid-auto-columns:66px!important;gap:2px!important}
+${P} .rbi{gap:4px!important;padding:5px 1px!important;border-radius:12px!important;font-size:11px!important;font-weight:500!important}
 ${P} .rbi:hover{background:rgba(0,0,0,.04)!important}
-${P} .rbi svg{width:50px!important;height:50px!important;padding:8px;border-radius:13px}
+${P} .rbi svg{width:34px!important;height:34px!important;padding:6px;border-radius:10px}
 ${P} .rbi:hover svg{transform:translateY(-2px);box-shadow:inset 0 1px 0 rgba(255,255,255,.8),0 0 0 .5px rgba(0,0,0,.08),0 12px 20px -10px rgba(0,0,0,.35)}
-${P} .rbi span{max-width:80px;font-size:12px!important}
-}`;
-const old=document.getElementById('rbgrid');if(old)old.remove();
+${P} .rbi span{max-width:64px;font-size:11px!important}
+}
+/* v251: الزر المفتوح معلّم */
+${P} .rbi.on svg{box-shadow:0 0 0 2px var(--a1,#007aff),0 6px 14px -8px rgba(0,0,0,.3)!important}
+${P} .rbi.on span{font-weight:700!important}
+/* v251: الشريط المصغّر فوق شاشة انفتحت من الإعدادات: صف واحد بيتمرر، بدون عناوين المجموعات */
+${P} .rbw.rbmini{margin-bottom:10px!important}
+${P} .rbmini .rbn{flex-direction:row!important;flex-wrap:nowrap!important;overflow-x:auto!important;gap:6px!important;padding:6px 8px!important}
+${P} .rbmini .rbg{width:auto!important;flex:none!important;padding:3px 5px!important;border-radius:12px!important}
+${P} .rbmini .rbc{display:none!important}
+${P} .rbmini .rbr{display:flex!important;gap:2px!important}
+${P} .rbmini .rbi{width:58px!important;padding:4px 1px!important;gap:3px!important}
+${P} .rbmini .rbi svg{width:28px!important;height:28px!important;padding:4px!important;border-radius:8px!important}
+${P} .rbmini .rbi span{max-width:56px!important;font-size:10.5px!important}`;
 const st=document.createElement('style');st.id='rbgrid2';st.textContent=css;document.head.appendChild(st);
 })();
 

@@ -169,7 +169,7 @@ def t_actions(pg):
 @test('أزرار الإعدادات بتفتح فواتير المبيعات والمرتجعات والمشتريات والمواد والعملاء')
 def t_settings_open(pg):
     r = pg.evaluate("""()=>{V.li=true;V.unlocked=true;V.admOk=true;const out=[];for(const k of ['sal','ret','pur','items','cl']){A.tab({id:'set'});V.rbt=k=='items'||k=='cl'?'lst':'acc';render(true);
-      const b=document.querySelector('#main [data-a=ivbar][data-id='+k+']');if(!b){out.push(k+':no-button');continue}b.click();out.push(k+':'+V.tab+(V.tab=='ivf'&&V.F?'/'+V.F.k:''))}return out}""")
+      const b=document.querySelector('#main [data-x=ivbar][data-id='+k+']');if(!b){out.push(k+':no-button');continue}b.click();out.push(k+':'+V.tab+(V.tab=='ivf'&&V.F?'/'+V.F.k:''))}return out}""")
     assert r == ['sal:ivf/sal', 'ret:ivf/ret', 'pur:ivf/pur', 'items:items', 'cl:cl'], r
 
 @test('تسجيل الأخطاء: الخطأ بينحفظ بـ _errors مرة وحدة وبدون تكرار')
@@ -288,6 +288,18 @@ def t_sale_sound(pg):
       const n0=Object.keys(D.invs).length;A.add({id:'a'});A.commit({cash:15});await new Promise(r=>setTimeout(r,50));
       window.Audio=OA;return [played,Object.keys(D.invs).length-n0]}""")
     assert r == [[['./shopify-sales.mp3', 0.7]], 1], r
+
+@test('الإعدادات: زر من الشريط بيفتح الشاشة تحته والشريط بيضل، والتنقل من القائمة الجانبية بيشيله')
+def t_settings_ribbon(pg):
+    r = pg.evaluate("""()=>{V.li=true;V.unlocked=true;V.admOk=true;A.tab({id:'set'});const q=s=>document.querySelector(s);const out=[];
+      q('.rbi[data-k="=pur"]').click();out.push(V.tab,!!q('#main .rbw.rbmini'),[...document.querySelectorAll('.rbi.on')].map(b=>b.dataset.k).join(),q('#nav button.on').dataset.id);
+      q('.rbi[data-k="rep"]').click();out.push(V.tab,!!q('#main .rbmini'));
+      q('.rbi[data-k="@kpipg"]').click();out.push(V.tab,V.sv,!!q('#main .rbw'));
+      q('.rbt button[data-id=sys]').click();out.push(V.tab,V.sv,V.rbt);
+      q('.rbi[data-k="stock"]')?out.push('stock-in-sys'):out.push('-');V.rbt='acc';render(true);q('.rbi[data-k="stock"]').click();
+      q('#nav button[data-id=pos]').click();out.push(V.tab,V.rbon,!!q('#main .rbw'));
+      A.tab({id:'set'});V.admOk=false;render(true);out.push(!!q('#main .rbw'));V.admOk=true;return out}""")
+    assert r == ['ivf', True, '=pur', 'set', 'rep', True, 'set', 'kpi', True, 'set', None, 'sys', '-', 'pos', False, False, False], r
 
 def main():
     res = []
