@@ -240,6 +240,23 @@ def t_box_close(pg):
     #  كاش 15+10−15=10 | فيزا 7.334 (الملغاة صفر) | المتوقع 50+10−3.5=56.5 | بيع 3 (منها الملغاة) بـ32.334 | مرتجع 1 بـ15
     assert r == [True, 10, 7.334, 17.334, 56.5, 3.5, 55, 3, 32.334, 1, 15, True, True], r
 
+@test('التقارير: المبيعات والكاش والفيزا والمرتجع والربح صح، والملغاة صفر، ومجموع الأيام = ملخص الفترة')
+def t_reports(pg):
+    r = pg.evaluate("""async()=>{V.li=true;const pv=pinVerify;pinVerify=async()=>true;D.meta.pw={h:'x',n:4};
+      const R=x=>Math.round(x*1000)/1000,last=()=>Object.keys(D.invs).pop(),d0=new Date();d0.setHours(12,0,0,0);const y=d0.getTime()-864e5;
+      A.add({id:'a'});A.add({id:'a'});A.commit({cash:30});const k1=last();put('invs',k1,{...D.invs[k1],ts:y});  // أمس: 2×15 كاش، ربح 12
+      A.add({id:'b'});A.commit({visa:2.334});                                // اليوم: فيزا، ربح 1.334
+      A.add({id:'a'});A.commit({cash:5,visa:10});                            // مقسومة، ربح 6
+      V.ret=true;A.add({id:'a'});A.commit({cash:15});V.ret=false;           // مرتجع، ربح −6
+      A.add({id:'a'});A.commit({cash:15});voidInv(last());await new Promise(r=>setTimeout(r,100));pinVerify=pv;  // ملغاة
+      const f=new Date(y),t=new Date(d0.getTime()+864e5);f.setHours(0,0,0,0);t.setHours(0,0,0,0);
+      const g=agg(f.getTime(),t.getTime());
+      V.rf=dkey(y);V.rt=dkey(d0.getTime());const box=document.createElement('div');box.innerHTML=dayRes();
+      const rows=[...box.querySelectorAll('tr')].slice(1),days=rows.length-1,tot=[...rows.pop().querySelectorAll('td')].slice(1).map(x=>x.textContent.trim());
+      return [g.n,R(g.sales),R(g.cash),R(g.visa),R(g.ret),R(g.profit),days,tot.join('|')==[g.n,M(g.sales),M(g.cash),M(g.visa),M(g.click),M(g.debt),M(g.ret),M(g.profit)].join('|')]}""")
+    #  فواتير 5 (منها ملغاة) | مبيعات 30+2.334+15−15 | كاش 30+5−15 | فيزا 2.334+10 | مرتجع 15 | ربح 12+1.334+6−6 | يومين | سطر الإجمالي = الملخص
+    assert r == [5, 32.334, 20, 12.334, 15, 13.334, 2, True], r
+
 @test('ما في ملفات كود ميتة: كل ملف .js بمجلد البرنامج يا بـ modules.txt يا هو sw.js')
 def t_no_dead_files(pg):
     mods = {l.strip() for l in (HTML.parent / 'modules.txt').read_text(encoding='utf-8').split('\n') if l.strip()}
