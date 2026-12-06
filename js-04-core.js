@@ -35,7 +35,7 @@
    ════════════════════════════════════════════════════════════ */
 const $ = s => document.querySelector(s),
   e = s =>
-    String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]),
+    String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]),
   N = x => (Math.round((x || 0) * 100) / 100).toLocaleString('en'),
   fd = t => new Date(t).toLocaleString('en-GB', { dateStyle: 'short', timeStyle: 'short' }),
   uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
@@ -1091,9 +1091,9 @@ const clList = () => {
       .map(c => {
         const r = st[c.phone] || { n: 0, t: 0 };
         return (
-          `<div class=kv data-nr=cst data-a=clv data-id=${c.phone}><span>${e(c.name || 'بدون اسم')}<br>` +
-          `<b dir=ltr>${e(c.phone)}</b></span><span>${r.n} فاتورة · ${M(r.t)} ${CUR}<span class=clx><button class=clw data-a=wasend data-id=${c.phone} title="إرسال ترحيب واتساب">💬</button>` +
-          `<button class=cldb data-a=cldel data-id=${c.phone} title="حذف العميل">🗑</button></span></span>` +
+          `<div class=kv data-nr=cst data-a=clv data-id="${e(c.phone)}"><span>${e(c.name || 'بدون اسم')}<br>` +
+          `<b dir=ltr>${e(c.phone)}</b></span><span>${r.n} فاتورة · ${M(r.t)} ${CUR}<span class=clx><button class=clw data-a=wasend data-id="${e(c.phone)}" title="إرسال ترحيب واتساب">💬</button>` +
+          `<button class=cldb data-a=cldel data-id="${e(c.phone)}" title="حذف العميل">🗑</button></span></span>` +
           `</div>`
         );
       })
@@ -1109,7 +1109,7 @@ function cl() {
       T = L.reduce((s, [, i]) => s + (i.ret ? -1 : 1) * i.total, 0);
     return (
       `<div class=card><button data-a=clback>← رجوع</button><h3>${e(c.name || 'بدون اسم')} · <span dir=ltr>${e(c.phone)}` +
-      `</span></h3><div class=btns><button data-a=cledit data-id=${c.phone}>تعديل الاسم</button><button data-a=cldel data-id=${c.phone}>حذف العميل</button>` +
+      `</span></h3><div class=btns><button data-a=cledit data-id="${e(c.phone)}">تعديل الاسم</button><button data-a=cldel data-id="${e(c.phone)}">حذف العميل</button>` +
       `</div><div class=tot><span>${L.length} فاتورة — إجمالي المشتريات</span><b>${M(T)} ${CUR}</b>` +
       `</div>${
         L.map(
@@ -3071,7 +3071,7 @@ function kpBuild(el, c) {
     pin = '';
     el.className = 'kp';
     el.innerHTML =
-      `<div class=kb><div class=kl>POS BY IYAD</div>${V.kpPage ? '<div class=kpg>' + e(V.kpPage) + '</div>' : ''}<h3>${c.title}` +
+      `<div class=kb><div class=kl>POS BY IYAD</div>${V.kpPage ? '<div class=kpg>' + e(V.kpPage) + '</div>' : ''}<h3>${e(c.title)}` +
       `</h3><div class=kd>${'<i></i>'.repeat(L)}</div><div class=kmsg></div><div class=kg>${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(key).join('')}${c.len ? '<button class="k sp" tabindex=-1></button>' : `<button class="k ic" data-k=ok>${KOK}</button>`}` +
       `${key(0)}<button class="k ic" data-k=bs>${KBS}</button></div>${c.txt ? '<button class=kx data-k=txt>استخدم كلمة مرور نصية</button>' : ''}${c.cancel ? '<button class=kx data-k=cancel>إلغاء</button>' : ''}` +
       `</div>`;
@@ -3080,7 +3080,7 @@ function kpBuild(el, c) {
   function paintTxt() {
     txt = true;
     el.innerHTML =
-      `<div class=kb><div class=kl>POS BY IYAD</div>${V.kpPage ? '<div class=kpg>' + e(V.kpPage) + '</div>' : ''}<h3>${c.title}` +
+      `<div class=kb><div class=kl>POS BY IYAD</div>${V.kpPage ? '<div class=kpg>' + e(V.kpPage) + '</div>' : ''}<h3>${e(c.title)}` +
       `</h3><input id=kt class=kti type=password autocomplete=off placeholder="كلمة المرور"><div class=kmsg>` +
       `</div><button class=kok data-k=tok>دخول</button><button class=kx data-k=back>العودة للوحة الأرقام</button>${c.cancel ? '<button class=kx data-k=cancel>إلغاء</button>' : ''}` +
       `</div>`;
