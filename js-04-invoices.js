@@ -37,7 +37,7 @@ function invList() {
     sum = L.reduce((s, [, i]) => s + (i.ret ? -1 : 1) * i.total, 0);
   return (
     `<div class=kv><span>${q ? 'نتيجة البحث' : V.rg ? 'الفواتير من ' + dt(f.getTime()) + ' إلى ' + dt(t.getTime() - 864e5) : 'فواتير اليوم ' + dt(f.getTime())}: ${L.length}` +
-    `</span><b>${M(sum)} ${CUR}</b></div>` +
+    `</span><b>${M(sum)}</b></div>` +
     (L.map(
       ([id, i]) =>
         `<div style="display:flex;gap:6px;align-items:center"><button class=row data-nr=inv data-a=vi data-id=${id} style="flex:1">` +
@@ -87,7 +87,7 @@ function invEdit() {
         .join('') || '<tr><td class=mut>لا توجد مواد</td></tr>'
     }</table>
 <div class=tot>` +
-    `<span>الإجمالي</span><b>${M(tt)} ${CUR}</b></div><div class=kv><span>طريقة الدفع<br><b>${pl({ pay: o.pay, total: tt })}${o.cust ? ' · ' + e(o.cust) : ''}` +
+    `<span>الإجمالي</span><b>${M(tt)}</b></div><div class=kv><span>طريقة الدفع<br><b>${pl({ pay: o.pay, total: tt })}${o.cust ? ' · ' + e(o.cust) : ''}` +
     `</b></span><button class=pri data-a=epay>تعديل طريقة الدفع</button></div><div class=btns><button class=pri data-a=esave>حفظ التعديلات</button>` +
     `</div></div>`
   );
@@ -110,7 +110,7 @@ const arvList = () => {
     )
     .join('');
   return (
-    `<div class=kv><span>عدد الفواتير: <b>${n}</b></span><span>الصافي: <b>${M(sum)} ${CUR}</b></span></div>` +
+    `<div class=kv><span>عدد الفواتير: <b>${n}</b></span><span>الصافي: <b>${M(sum)}</b></span></div>` +
     (rows || '<p class=mut>لا توجد فواتير</p>') +
     (n > 300 ? '<p class=mut>يُعرض أول 300 فاتورة — ضيّق التاريخ أو ابحث بالرقم</p>' : '')
   );
@@ -128,7 +128,7 @@ function arv() {
       `</div><h3>فاتورة #${e(i.no)} ${i.ret ? '(مرتجع)' : ''} — أرشيف ${e(V.ay)}</h3><p>${fd(i.ts)} · ${pl(i)}` +
       `${i.sn ? ' · 👤 ' + e(i.sn) : ''}${i.cust ? ' · ' + e(i.cust) : ''}${i.cp ? ' · ' + e(i.cn || '') + ' <span dir=ltr>' + e(i.cp) + '</span>' : ''}</p>` +
       `<table>${(i.lines || []).map(l => `<tr><td>${tgb(l)}${e(l.n)}</td><td>${N(l.q)}×${M(l.p)}</td><td>${M(l.p * l.q)}</td></tr>`).join('')}</table>` +
-      `<div class=tot><span>الإجمالي</span><b>${M(i.total)} ${CUR}</b></div><div class=btns><button class=pri data-a=arvp>طباعة</button>` +
+      `<div class=tot><span>الإجمالي</span><b>${M(i.total)}</b></div><div class=btns><button class=pri data-a=arvp>طباعة</button>` +
       `</div></div>`
     );
   }
@@ -179,7 +179,7 @@ function invs() {
       `<button data-a=inext ${ix >= OL.length - 1 ? 'disabled' : ''}>◀ الفاتورة التالية</button></div><h3>فاتورة #${i.no} ${i.ret ? '(مرتجع)' : ''}` +
       `</h3><p>${fd(i.ts)} · ${pl(i)}${i.sn ? ' · 👤 ' + e(i.sn) : ''}${i.cust ? ' · ' + e(i.cust) : ''}${i.cp ? ' · ' + e(i.cn || '') + ' <span dir=ltr>' + e(i.cp) + '</span>' : ''}</p>` +
       `<table>${i.lines.map(l => `<tr><td>${tgb(l)}${e(l.n)}</td><td>${N(l.q)}×${M(l.p)}</td><td>${M(l.p * l.q)}</td></tr>`).join('')}</table>` +
-      `<div class=tot><span>الإجمالي</span><b>${M(i.total)} ${CUR}</b></div><div class=btns><button class=pri data-a=prt2 data-id=${V.inv}>طباعة</button>${MODE != 'pos' && canEd(i) ? `<button data-a=iedit data-id=${V.inv}>تعديل</button>` : ''}` +
+      `<div class=tot><span>الإجمالي</span><b>${M(i.total)}</b></div><div class=btns><button class=pri data-a=prt2 data-id=${V.inv}>طباعة</button>${MODE != 'pos' && canEd(i) ? `<button data-a=iedit data-id=${V.inv}>تعديل</button>` : ''}` +
       `${MODE != 'pos' && isTdy(i) ? `<button class=bad data-a=invdel data-id=${V.inv}>حذف الفاتورة</button>` : ''}</div>` +
       `</div>`
     );

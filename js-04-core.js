@@ -344,7 +344,7 @@ function accCalc(f, t) {
 }
 const aSg = v => (v < 0 ? 'bad' : 'ok'),
   aRow = (l, v, c, b) =>
-    `<div class=kv><span>${b ? '<b>' + l + '</b>' : l}</span><b class="${c || ''}">${M(v)} ${CUR}</b></div>`;
+    `<div class=kv><span>${b ? '<b>' + l + '</b>' : l}</span><b class="${c || ''}">${M(v)}</b></div>`;
 const aTbl = (h, rows, ft) =>
   `<div style="overflow:auto"><table><tr>${h.map(x => '<th>' + x + '</th>').join('')}</tr>${rows.map(r => '<tr>' + r.map(x => '<td>' + x + '</td>').join('') + '</tr>').join('') || '<tr><td class=mut>لا توجد بيانات</td></tr>'}${ft ? '<tr>' + ft.map(x => '<th>' + x + '</th>').join('') + '</tr>' : ''}` +
   `</table></div>`;
@@ -376,7 +376,7 @@ function accBody() {
       warn +
       (`<h4>قائمة الدخل</h4>${aRow('المبيعات الإجمالية (' + R.n + ' فاتورة)', R.gross)}${R.disc > 0 ? aRow('   منها خصومات ممنوحة (مخصومة مسبقاً)', R.disc) : ''}${aRow('(−) المرتجعات (' + R.nr + ')', R.ret, 'bad')}` +
         `${aRow('صافي المبيعات', R.net, '', 1)}${aRow('(−) تكلفة البضاعة المباعة', R.cogsN)}${aRow('مجمل الربح (' + pc(R.gp, R.net) + ')', R.gp, aSg(R.gp), 1)}${aRow('(−) المصاريف', R.expT)}` +
-        `<div class=tot><span>${R.np < 0 ? 'صافي الخسارة' : 'صافي الربح'}</span><b class="${aSg(R.np)}">${M(R.np)} ${CUR}` +
+        `<div class=tot><span>${R.np < 0 ? 'صافي الخسارة' : 'صافي الربح'}</span><b class="${aSg(R.np)}">${M(R.np)}` +
         `</b></div>
 <h4>تفصيل المقبوضات (صافي بعد المرتجعات)</h4>${aRow('كاش', R.pay.cash)}${aRow('فيزا', R.pay.visa)}${aRow('CliQ', R.pay.click)}` +
         `${aRow('دين (آجل)', R.pay.debt)}
@@ -788,7 +788,7 @@ function impDo(k, rows) {
   if (!r.groups.length) return toast('لا توجد بيانات صالحة بالملف');
   const tl = r.groups.reduce((s, g) => s + g.lines.reduce((a, l) => a + l.q * l.p, 0), 0);
   m.innerHTML =
-    `<div class=box><h3>استيراد ${e(IMP[k].t)}</h3><p>${r.groups.length} فاتورة — الإجمالي ${M(tl)} ${CUR}` +
+    `<div class=box><h3>استيراد ${e(IMP[k].t)}</h3><p>${r.groups.length} فاتورة — الإجمالي ${M(tl)}` +
     `</p><p class=mut>${k == 'pur' ? 'ستُضاف الكميات للمخزون.' : k == 'ret' ? 'ستُعاد الكميات للمخزون.' : 'ستُخصم الكميات من المخزون.'} الفواتير تأخذ أرقاماً جديدة متسلسلة حسب التاريخ.</p>` +
     `<div class=row><button class=pri id=ok>استيراد</button><button id=no>إلغاء</button></div></div>`;
   m.style.display = 'flex';
@@ -977,9 +977,9 @@ function xtDo(rows) {
     cn = a => new Set(a.map(x => x[0])).size;
   const opts = [...new Set([...Object.keys(cid), ...need])].sort();
   m.innerHTML =
-    `<div class=box><h3>استيراد الحركة اليومية الشامل</h3><div class=kv><span>مبيعات</span><b>${cn(r.S)} فاتورة — ${M(tl(r.S))} ${CUR}` +
-    `</b></div><div class=kv><span>مردودات</span><b>${cn(r.R)} فاتورة — ${M(tl(r.R))} ${CUR}</b>` +
-    `</div><div class=kv><span>مشتريات</span><b>${cn(r.P)} فاتورة — ${M(tl(r.P))} ${CUR}</b></div>` +
+    `<div class=box><h3>استيراد الحركة اليومية الشامل</h3><div class=kv><span>مبيعات</span><b>${cn(r.S)} فاتورة — ${M(tl(r.S))}` +
+    `</b></div><div class=kv><span>مردودات</span><b>${cn(r.R)} فاتورة — ${M(tl(r.R))}</b>` +
+    `</div><div class=kv><span>مشتريات</span><b>${cn(r.P)} فاتورة — ${M(tl(r.P))}</b></div>` +
     `<div class=kv><span>مواد</span><b>${nw.length} جديدة، ${r.items.length - nw.length} موجودة</b>` +
     `</div>${need.length ? `<p class=mut>سيتم إنشاء أصناف ناقصة تلقائياً: ${need.join('، ')} (باسم «صنف X» وتقدر تعدّل الاسم لاحقاً).</p>` : ''}${
       unk.length
@@ -1092,7 +1092,7 @@ const clList = () => {
         const r = st[c.phone] || { n: 0, t: 0 };
         return (
           `<div class=kv data-nr=cst data-a=clv data-id="${e(c.phone)}"><span>${e(c.name || 'بدون اسم')}<br>` +
-          `<b dir=ltr>${e(c.phone)}</b></span><span>${r.n} فاتورة · ${M(r.t)} ${CUR}<span class=clx><button class=clw data-a=wasend data-id="${e(c.phone)}" title="إرسال ترحيب واتساب">💬</button>` +
+          `<b dir=ltr>${e(c.phone)}</b></span><span>${r.n} فاتورة · ${M(r.t)}<span class=clx><button class=clw data-a=wasend data-id="${e(c.phone)}" title="إرسال ترحيب واتساب">💬</button>` +
           `<button class=cldb data-a=cldel data-id="${e(c.phone)}" title="حذف العميل">🗑</button></span></span>` +
           `</div>`
         );
@@ -1110,11 +1110,11 @@ function cl() {
     return (
       `<div class=card><button data-a=clback>← رجوع</button><h3>${e(c.name || 'بدون اسم')} · <span dir=ltr>${e(c.phone)}` +
       `</span></h3><div class=btns><button data-a=cledit data-id="${e(c.phone)}">تعديل الاسم</button><button data-a=cldel data-id="${e(c.phone)}">حذف العميل</button>` +
-      `</div><div class=tot><span>${L.length} فاتورة — إجمالي المشتريات</span><b>${M(T)} ${CUR}</b>` +
+      `</div><div class=tot><span>${L.length} فاتورة — إجمالي المشتريات</span><b>${M(T)}</b>` +
       `</div>${
         L.map(
           ([id, i]) =>
-            `<details class=sub><summary>#${i.no} · ${fd(i.ts)} · ${M(i.total)} ${CUR}${i.ret ? ' (مرتجع)' : ''}</summary>` +
+            `<details class=sub><summary>#${i.no} · ${fd(i.ts)} · ${M(i.total)}${i.ret ? ' (مرتجع)' : ''}</summary>` +
             `<table>${i.lines.map(l => `<tr><td>${tgb(l)}${e(l.n)}</td><td>${N(l.q)}×${M(l.p)}</td><td>${M(l.p * l.q)}</td></tr>`).join('')}</table>` +
             `<p class=mut>${pl(i)}</p></details>`
         ).join('') || '<p class=mut>لا توجد فواتير</p>'
@@ -1878,7 +1878,7 @@ function kpiBody() {
   g += A.map(
     (a, i) =>
       `<rect x=${X(i) - bwi / 2} y=${Math.min(Y(a.net), Y(0))} width=${bwi} height=${Math.max(1, Math.abs(Y(a.net) - Y(0)))} rx=2 fill="var(--pri)" opacity=.85>` +
-      `<title>${lbl(a.k)} — صافي المبيعات: ${M(a.net)} ${CUR} — ${a.n} فاتورة${showP ? ' — الربح: ' + M(a.pf) + ' ' + CUR : ''}</title>` +
+      `<title>${lbl(a.k)} — صافي المبيعات: ${M(a.net)} — ${a.n} فاتورة${showP ? ' — الربح: ' + M(a.pf) : ''}</title>` +
       `</rect>`
   ).join('');
   if (showP)
@@ -1887,7 +1887,7 @@ function kpiBody() {
       (A.length <= 60
         ? A.map(
             (a, i) =>
-              `<circle cx=${X(i)} cy=${Y(a.pf)} r=3 fill="#f59e0b"><title>${lbl(a.k)} — الربح: ${M(a.pf)} ${CUR}` +
+              `<circle cx=${X(i)} cy=${Y(a.pf)} r=3 fill="#f59e0b"><title>${lbl(a.k)} — الربح: ${M(a.pf)}` +
               `</title></circle>`
           ).join('')
         : '');
@@ -1923,10 +1923,10 @@ function kpiBody() {
     .sort((a, b) => b.s - a.s)
     .slice(0, 10);
   return (
-    `<div class=kgrid>${tile('صافي المبيعات', M(R.net) + ' ' + CUR, cs(cn))}${tile('عدد الفواتير', R.n, '<small>مرتجعات: ' + R.nr + '</small>')}${tile('متوسط الفاتورة', M(R.n ? R.gross / R.n : 0) + ' ' + CUR)}` +
-    `${tile('مجمل الربح', M(R.gp) + ' ' + CUR, cs(cp))}${tile('هامش الربح', (R.net ? Math.round((R.gp / R.net) * 1000) / 10 : 0) + '%')}${tile('المرتجعات', M(R.ret) + ' ' + CUR, '<small>' + R.nr + ' فاتورة</small>')}` +
-    `${tile('الخصومات', M(R.disc) + ' ' + CUR)}${tile('المصاريف', M(R.expT) + ' ' + CUR)}${tile('صافي الربح (بعد المصاريف)', M(R.np) + ' ' + CUR)}${tile('المشتريات', M(R.purT) + ' ' + CUR, '<small>' + R.pur.length + ' فاتورة</small>')}` +
-    `${tile('أفضل ' + (gr == 'd' ? 'يوم' : gr == 'w' ? 'أسبوع' : gr == 'y' ? 'سنة' : 'شهر'), M(best.net) + ' ' + CUR, '<small>' + lbl(best.k) + '</small>')}${tile('متوسط المبيعات اليومي', M(R.net / nd) + ' ' + CUR, '<small>' + nd + ' يوم</small>')}` +
+    `<div class=kgrid>${tile('صافي المبيعات', M(R.net), cs(cn))}${tile('عدد الفواتير', R.n, '<small>مرتجعات: ' + R.nr + '</small>')}${tile('متوسط الفاتورة', M(R.n ? R.gross / R.n : 0))}` +
+    `${tile('مجمل الربح', M(R.gp), cs(cp))}${tile('هامش الربح', (R.net ? Math.round((R.gp / R.net) * 1000) / 10 : 0) + '%')}${tile('المرتجعات', M(R.ret), '<small>' + R.nr + ' فاتورة</small>')}` +
+    `${tile('الخصومات', M(R.disc))}${tile('المصاريف', M(R.expT))}${tile('صافي الربح (بعد المصاريف)', M(R.np))}${tile('المشتريات', M(R.purT), '<small>' + R.pur.length + ' فاتورة</small>')}` +
+    `${tile('أفضل ' + (gr == 'd' ? 'يوم' : gr == 'w' ? 'أسبوع' : gr == 'y' ? 'سنة' : 'شهر'), M(best.net), '<small>' + lbl(best.k) + '</small>')}${tile('متوسط المبيعات اليومي', M(R.net / nd), '<small>' + nd + ' يوم</small>')}` +
     `</div>
 <div class=kleg><span><i style="background:var(--pri)"></i>صافي المبيعات</span>${showP ? '<span><i style="background:#f59e0b"></i>مجمل الربح</span>' : ''}<span class=mut>(${gr == 'd' ? 'يومي' : gr == 'w' ? 'أسبوعي' : gr == 'y' ? 'سنوي' : 'شهري'} — ${A.length} نقطة)</span>` +
     `</div>
@@ -2168,7 +2168,7 @@ function curBox(id) {
     `<datalist id=${id}l>${curCodes()
       .map(x => `<option value="${x}${curName(x) ? ' — ' + e(curName(x)) : ''}">`)
       .join('')}</datalist>` +
-    `<small class=mut>مثال: ${M(1250.5)} ${CUR}</small>`
+    `<small class=mut>مثال: ${M(1250.5)}</small>`
   );
 }
 function curPick(v) {
@@ -2565,7 +2565,7 @@ function render(f) {
             if (card)
               card.insertAdjacentHTML(
                 'afterbegin',
-                `<div class=vban>🚫 هالفاتورة ملغاة${i.vt ? ' بتاريخ ' + fd(i.vt) : ''}${i.vby ? ' — ' + e(i.vby) : ''} — المبلغ الأصلي ${M((i.vo || {}).total || 0)} ${CUR}` +
+                `<div class=vban>🚫 هالفاتورة ملغاة${i.vt ? ' بتاريخ ' + fd(i.vt) : ''}${i.vby ? ' — ' + e(i.vby) : ''} — المبلغ الأصلي ${M((i.vo || {}).total || 0)}` +
                   `</div>`
               );
             const b = m.querySelector('[data-a=ivdelf]');
@@ -2715,7 +2715,9 @@ const bar128 = t => {
     `</svg>`
   );
 };
-const M = x => (+x || 0).toLocaleString('en', { minimumFractionDigits: CD, maximumFractionDigits: CD }),
+/* v264: كل مبلغ بينعرض مع رمز العملة (JD). Mn = الرقم بس — لخانات الإدخال والطباعة الضيقة */
+const Mn = x => (+x || 0).toLocaleString('en', { minimumFractionDigits: CD, maximumFractionDigits: CD }),
+  M = x => Mn(x) + ' ' + CUR,
   rcDate = ts => {
     const d = new Date(ts),
       p = x => String(x).padStart(2, '0');
@@ -2750,19 +2752,19 @@ const rcHtml = o => {
       .map(
         l =>
           `<tr><td dir=auto style="${cell};text-align:left">${e(l.n)}</td><td style="${cell};text-align:center">${N(l.q)}` +
-          `</td><td style="${cell};${R}">${M(l.p0 || l.p)}</td><td style="${cell};${R}">${M((l.p0 || l.p) * l.q)}</td>` +
+          `</td><td style="${cell};${R}">${Mn(l.p0 || l.p)}</td><td style="${cell};${R}">${Mn((l.p0 || l.p) * l.q)}</td>` +
           `</tr>`
       )
       .join('')}</table>${ln}
 <table style="width:100%;border-collapse:collapse;font-size:12px">${
       o.disc > 0
-        ? `<tr><td style="padding:2px 0">Sub Total</td><td style="${R}">${M(o.total + o.disc)}</td></tr>` +
-          `<tr><td style="padding:2px 0">Discount</td><td style="${R}">-${M(o.disc)}</td></tr>`
+        ? `<tr><td style="padding:2px 0">Sub Total</td><td style="${R}">${Mn(o.total + o.disc)}</td></tr>` +
+          `<tr><td style="padding:2px 0">Discount</td><td style="${R}">-${Mn(o.disc)}</td></tr>`
         : ''
     }` +
     `<tr><td style="padding:3px 0;font-size:15px;font-weight:bold">${o.ret ? 'Return Total' : 'Grand Total'}</td>` +
-    `<td style="${R};font-size:15px;font-weight:bold">${M(o.total)} ${CUR}</td></tr><tr><td style="padding:3px 0">Payment</td>` +
-    `<td style="text-align:right;white-space:nowrap">${pr.length ? (pr.length == 1 ? PEN[pr[0][0]] || pr[0][0] : pr.map(([k, v]) => (PEN[k] || k) + ' ' + M(v)).join(' + ')) : '—'}</td>` +
+    `<td style="${R};font-size:15px;font-weight:bold">${M(o.total)}</td></tr><tr><td style="padding:3px 0">Payment</td>` +
+    `<td style="text-align:right;white-space:nowrap">${pr.length ? (pr.length == 1 ? PEN[pr[0][0]] || pr[0][0] : pr.map(([k, v]) => (PEN[k] || k) + ' ' + Mn(v)).join(' + ')) : '—'}</td>` +
     `</tr></table>${ln}
 <div style="text-align:center;margin-top:6px;font-family:Arial,sans-serif;font-size:14px;direction:ltr">Thank you for your visit</div>
 <div style="text-align:center;margin-top:4px;font-family:Arial,sans-serif;font-size:15px;font-weight:bold;direction:ltr;letter-spacing:1px">0775785896</div>` +

@@ -102,10 +102,10 @@ ${tb}` +
     `${row('Opened', rcDate(s.open))}${row('Closed', rcDate(s.close))}</table>${ln}
 ${tb}<tr style="font-weight:bold">` +
     `<td>Payment</td><td style="${R}">Sales</td></tr></table>${ln}
-${tb}${row('Cash', M(u.cash))}</table>${ln}` +
-    `${tb}${row('Visa', M(u.visa))}</table>${ln}${tb}${row('CliQ', M(u.click))}</table>${th}
+${tb}${row('Cash', Mn(u.cash))}</table>${ln}` +
+    `${tb}${row('Visa', Mn(u.visa))}</table>${ln}${tb}${row('CliQ', Mn(u.click))}</table>${th}
 ${tb}<tr style="font-weight:bold;font-size:16px">` +
-    `<td>Total</td><td style="${R}">${M(tot)} ${CUR}</td></tr></table>${ln}${s.bxe ? `${tb}${row('Cash expenses', '-' + M(s.bxe))}${row('Expected cash', M(s.exp))}</table>${ln}` : ''}</div>`
+    `<td>Total</td><td style="${R}">${M(tot)}</td></tr></table>${ln}${s.bxe ? `${tb}${row('Cash expenses', '-' + Mn(s.bxe))}${row('Expected cash', Mn(s.exp))}</table>${ln}` : ''}</div>`
   );
 };
 function printClosing(s, id) {
@@ -190,7 +190,7 @@ Object.assign(A, {
     m.innerHTML =
       `<div class="box wide"><h3>ملخص حركة الصندوق</h3>${kv('وقت الفتح', fd(s.open))}${kv('وقت الإغلاق', fd(Date.now()))}${kv('المبلغ الافتتاحي', M(s.oa))}` +
       `<hr style="border:0;border-top:1px solid var(--bd)">${kv('مبيعات الكاش', M(u.cash))}${kv('مبيعات الفيزا', M(u.visa))}${kv('مبيعات CliQ', M(u.click))}` +
-      `${u.debt ? kv('مبيعات الدين', M(u.debt)) : ''}<div class=tot><span>مجموع المبيعات</span><b>${M(u.total)} ${CUR}` +
+      `${u.debt ? kv('مبيعات الدين', M(u.debt)) : ''}<div class=tot><span>مجموع المبيعات</span><b>${M(u.total)}` +
       `</b></div>${bxE(id) ? kv('مصاريف من الصندوق', '-' + M(bxE(id))) : ''}${kv('الكاش المتوقع بالصندوق', M(s.oa + u.cash - bxE(id)))}<h4 style="margin:12px 0 4px">تفاصيل حركة البيع والمرتجع</h4>` +
       `<div class=kv><span>فواتير البيع (${dd.sn})</span><b>${M(dd.st)}</b></div><div class=kv><span>فواتير المرتجع (${dd.rn})</span>` +
       `<b class=bad>${dd.rn ? '-' : ''}${M(dd.rt)}</b></div><label style="display:block;margin-top:8px;font-size:13px;color:var(--mut)">الكاش الفعلي الموجود بالصندوق بعد العدّ (${CUR}) — إجباري<input id=cnt type=number step=any inputmode=decimal placeholder="0.000">` +

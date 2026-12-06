@@ -12,7 +12,7 @@ function repRes() {
   t.setDate(t.getDate() + 1);
   const r = agg(f.getTime(), t.getTime());
   const row = (l, v, c, q) =>
-    `<div class=kv><span>${l}</span><b class="${c || ''}">${q ? N(v) : M(v) + ' ' + CUR}</b></div>`;
+    `<div class=kv><span>${l}</span><b class="${c || ''}">${q ? N(v) : M(v)}</b></div>`;
   return (
     row('عدد الفواتير', r.n, '', 1) +
     row('مجموع المبيعات (بعد خصم المرتجعات)', r.sales) +

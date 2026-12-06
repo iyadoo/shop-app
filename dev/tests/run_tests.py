@@ -301,6 +301,15 @@ def t_fb_nosignup(pg):
       return [urls.some(u=>/signInWithPassword/.test(u)),urls.some(u=>/signUp/.test(u)),/مش مطابقين/.test(msg)]}""")
     assert r == [True, False, True], r
 
+@test('العملة: كل مبلغ بينعرض مع JD بكل الشاشات بدون تكرار، والفاتورة المطبوعة ضلت زي ما هي')
+def t_currency(pg):
+    r = pg.evaluate("""()=>{V.li=true;V.tab='pos';render(true);A.add({id:'a'});A.add({id:'b'});render(true);const cart=document.body.innerText;A.commit({cash:17.334});
+      const inv=Object.values(D.invs).pop(),rc=rcHtml(inv),bad=[];
+      for(const t of T){V.tab=t[0];try{render(true)}catch(x){}const tx=document.body.innerText;if(/JD\\s*JD/.test(tx))bad.push(t[0])}
+      return [M(1250.5),Mn(1250.5),/17\\.334 JD/.test(cart),bad,(rc.match(/JD/g)||[]).length,/2\\.334 JD/.test(rc)]}""")
+    #  مع JD | رقم بس | سلة البيع فيها JD | ولا شاشة فيها JD مكررة | الفاتورة المطبوعة: JD مرة وحدة (عالإجمالي) وأسطر المواد بدون
+    assert r == ['1,250.500 JD', '1,250.500', True, [], 1, False], r
+
 @test('ما في ملفات كود ميتة: كل ملف .js بمجلد البرنامج يا بـ modules.txt يا هو sw.js')
 def t_no_dead_files(pg):
     mods = {l.strip() for l in (HTML.parent / 'modules.txt').read_text(encoding='utf-8').split('\n') if l.strip()}

@@ -149,7 +149,7 @@ ${pur ? '' : `<label>طريقة الدفع<select data-fh=pay ${dis}>${['cash', 
 ${F.lock ? '' : `<div class=ivs style="margin-bottom:8px"><input id=ivq placeholder="🔍 ابحث عن مادة بالاسم أو الكود أو رمز البطاقة، أو اقرأ الباركود" value="${e(F.q || '')}" autocomplete=off><div id=ivr></div></div>`}
 <div style="overflow:auto"><table><thead><tr><th>#</th><th>المادة</th><th>الكمية</th><th>الإفرادي</th><th>الإجمالي</th><th></th></tr></thead><tbody>${rowsHtml(F)}</tbody></table></div>
 ${F.extra ? `<p class=mut>فيه ${F.extra} سطر لمواد محذوفة من النظام، بيضلوا محفوظين بالفاتورة زي ما هم.</p>` : ''}
-<div class=ivt>${pur ? '' : `<span>الدفع: <b id=ivpay>${e(payTxt(F))}</b></span>`}${F.disc ? `<span>الخصم: <b>${M(F.disc)}</b></span>` : ''}<span>عدد القطع: <b id=ivcnt>${N(F.lines.reduce((a, l) => a + (+l.q || 0), 0))}</b></span><span>المجموع الصافي: <b id=ivsum>${M(s)} ${CUR}</b></span></div>
+<div class=ivt>${pur ? '' : `<span>الدفع: <b id=ivpay>${e(payTxt(F))}</b></span>`}${F.disc ? `<span>الخصم: <b>${M(F.disc)}</b></span>` : ''}<span>عدد القطع: <b id=ivcnt>${N(F.lines.reduce((a, l) => a + (+l.q || 0), 0))}</b></span><span>المجموع الصافي: <b id=ivsum>${M(s)}</b></span></div>
 <div class=btns style="margin-top:12px"><button class=pri data-a=ivsave ${F.lock ? 'disabled' : ''}>💾 ${isNew ? 'حفظ الفاتورة' : 'حفظ التعديلات'}</button><button data-a=ivnew>＋ ${KN[F.k]} جديدة</button>${!pur && !isNew ? '<button data-a=ivprint>🖨 طباعة</button>' : ''}${!pur && !isNew ? '<button class=bad data-a=ivdelf>🚫 إلغاء الفاتورة</button>' : ''}${F.dirty && !isNew ? '<button data-a=ivundo>↩ تراجع عن التعديلات</button>' : ''}</div>
 </div>`;
   }
@@ -194,7 +194,7 @@ ${F.extra ? `<p class=mut>فيه ${F.extra} سطر لمواد محذوفة من 
       if (c) c.textContent = M((+l.q || 0) * (+l.p || 0));
     });
     const s = document.getElementById('ivsum');
-    if (s) s.textContent = M(sum(F)) + ' ' + CUR;
+    if (s) s.textContent = M(sum(F));
     const c = document.getElementById('ivcnt');
     if (c) c.textContent = N(F.lines.reduce((a, l) => a + (+l.q || 0), 0));
   }

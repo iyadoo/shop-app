@@ -145,7 +145,7 @@ const pGrid = () => {
           `<tr data-id=${id} class="${pe.has(id) ? 'pw' : ''}${l ? ' on' : ''}"><td>${i.tag ? '#' + e(i.tag) : ''}</td>` +
           `<td class=nm>${e(i.name)}</td><td>${e((D.cats[i.cat] || {}).name || '')}</td><td>${N(i.qty)}</td>` +
           `<td><input class=pqi data-f=q inputmode=decimal autocomplete=off placeholder=0 value="${l ? l.q : ''}">` +
-          `</td><td><input class=pqi data-f=p inputmode=decimal autocomplete=off placeholder="${i.cost > 0 ? M(i.cost) : '0.000'}" value="${l ? l.p : V.pp[id] != null ? e(V.pp[id]) : ''}">` +
+          `</td><td><input class=pqi data-f=p inputmode=decimal autocomplete=off placeholder="${i.cost > 0 ? Mn(i.cost) : '0.000'}" value="${l ? l.p : V.pp[id] != null ? e(V.pp[id]) : ''}">` +
           `</td><td class=tt>${l ? M(l.q * l.p) : ''}</td><td class=st>${pStat(id, !!l, pe.has(id))}</td></tr>`
         );
       })
@@ -181,7 +181,7 @@ document.addEventListener('input', ev => {
   tr.querySelector('.st').innerHTML = pStat(id, !!l, tr.classList.contains('pw'));
   const a = $('#ptt'),
     b = $('#pcn');
-  if (a) a.textContent = M(pTot()) + ' ' + CUR;
+  if (a) a.textContent = M(pTot());
   if (b) b.textContent = V.pc.length;
 });
 document.addEventListener(
@@ -410,7 +410,7 @@ const purHtml = p => {
           `</tr>`
       )
       .join('')}</table>` +
-    `<div style="text-align:right;font-size:17px;margin-top:12px"><b>Total: ${M(p.total)} ${CUR}</b>` +
+    `<div style="text-align:right;font-size:17px;margin-top:12px"><b>Total: ${M(p.total)}</b>` +
     `</div></div>`
   );
 };
@@ -587,7 +587,7 @@ function buy() {
             `</td></tr>`
         )
         .join('')}</tbody>` +
-      `</table></div><div class=tot><span>المجموع</span><b>${M(p.total)} ${CUR}</b></div><div class=btns>` +
+      `</table></div><div class=tot><span>المجموع</span><b>${M(p.total)}</b></div><div class=btns>` +
       `<button class=pri data-a=puredit data-id=${V.pv}>✏️ تعديل الفاتورة</button><button class=bad data-a=purdel data-id=${V.pv}>🗑 حذف فاتورة المشتريات</button>` +
       `</div></div>`
     );
@@ -625,7 +625,7 @@ function buy() {
     `<button class=sbx data-a=clrsb data-for=pq title="مسح البحث" tabindex=-1>×</button></div><div id=pg>${pGrid()}` +
     `</div></div>
 <div class=card style="position:sticky;bottom:0;z-index:3;box-shadow:0 -4px 14px #0002">` +
-    `<div class=tot><span>المجموع الكامل (<b id=pcn>${V.pc.length}</b> بند)</span><b id=ptt>${M(pTot())} ${CUR}` +
+    `<div class=tot><span>المجموع الكامل (<b id=pcn>${V.pc.length}</b> بند)</span><b id=ptt>${M(pTot())}` +
     `</b></div><div class=btns><button class=pri data-a=psave>${V.pedit ? 'حفظ التعديل' : 'حفظ الفاتورة'}</button>` +
     `<button data-a=pcancel>${V.pedit ? 'إلغاء التعديل' : 'إلغاء'}</button></div></div>`
   );
@@ -960,8 +960,6 @@ Object.assign(A, {
         p.no +
         ' (' +
         M(p.total) +
-        ' ' +
-        CUR +
         ') نهائياً؟ رح تنقص الكميات: ' +
         L.map(l => l.n + ' −' + N(l.q)).join('، ') +
         (neg.length ? ' — ⚠ رح يصير مخزون سالب لـ: ' + neg.map(l => l.n).join('، ') : ''),

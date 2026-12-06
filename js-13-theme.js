@@ -802,7 +802,7 @@ html.ui35 .d35w .wgs{margin:0}
     return { days, n, nr, net: nn, ret, gp: nn - cost, avg: n ? net / n : 0, y, top };
   }
   function fmt(v) {
-    return M(v);
+    return Mn(v);
   }
   function dash(orig) {
     const s = stats(),
@@ -827,9 +827,9 @@ html.ui35 .d35w .wgs{margin:0}
       `</span></span></div></div>
 <div class=d35k>
 <div class=d35c><div class=d35ic>💰</div><small>صافي مبيعات اليوم</small>` +
-      `<b>${fmt(s.net)}<span>${e(CUR)}</span></b><em class="${ch == null ? '' : ch >= 0 ? 'up' : 'dn'}">${ch == null ? 'مبارح: ' + fmt(s.y) : (ch >= 0 ? '▲ ' : '▼ ') + Math.abs(ch) + '% عن مبارح'}</em>` +
+      `<b>${fmt(s.net)}<span>${e(CUR)}</span></b><em class="${ch == null ? '' : ch >= 0 ? 'up' : 'dn'}">${ch == null ? 'مبارح: ' + fmt(s.y) + ' ' + e(CUR) : (ch >= 0 ? '▲ ' : '▼ ') + Math.abs(ch) + '% عن مبارح'}</em>` +
       `</div>
-<div class=d35c><div class=d35ic>🧾</div><small>فواتير اليوم</small><b>${s.n}</b><em>${s.nr ? 'مرتجعات: ' + s.nr + ' (' + fmt(s.ret) + ')' : 'بدون مرتجعات'}` +
+<div class=d35c><div class=d35ic>🧾</div><small>فواتير اليوم</small><b>${s.n}</b><em>${s.nr ? 'مرتجعات: ' + s.nr + ' (' + M(s.ret) + ')' : 'بدون مرتجعات'}` +
       `</em></div>
 <div class=d35c><div class=d35ic>📈</div><small>ربح اليوم</small><b>${fmt(s.gp)}<span>${e(CUR)}` +
       `</span></b><em>هامش ${s.net > 0 ? Math.round((s.gp / s.net) * 100) : 0}%</em></div>
@@ -852,7 +852,7 @@ html.ui35 .d35w .wgs{margin:0}
               .map(
                 (x, i) =>
                   `<div class=d35li><span class=d35rk>${i + 1}</span><span class=n>${e(x.n || '')}<br><span class=q>${N(x.q)} قطعة</span>` +
-                  `</span><b>${fmt(x.s)}</b></div>`
+                  `</span><b>${M(x.s)}</b></div>`
               )
               .join('')
           : '<p class=mut style="margin:20px 0;text-align:center">لسا ما في مبيعات اليوم</p>'

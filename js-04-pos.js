@@ -130,15 +130,15 @@ function pos() {
         .join('') || '<p class=mut style="text-align:center;margin-top:30px">الفاتورة فارغة</p>'
     }</div>
 <div class=ft>` +
-    `<div class=sbt><span>المجموع الفرعي · ${n} ${n == 1 ? 'قطعة' : 'قطع'}</span><span>${M(gross())} ${CUR}</span>` +
+    `<div class=sbt><span>المجموع الفرعي · ${n} ${n == 1 ? 'قطعة' : 'قطع'}</span><span>${M(gross())}</span>` +
     `</div>${
       V.cart.length
         ? `<div class=sbt><span><button class=dsb data-a=disc>${dAmt() > 0 ? '✎ تعديل الخصم' : '＋ إضافة خصم'}</button>` +
-          `</span><span class=bad>${dAmt() > 0 ? '− ' + M(gross() - tot()) + ' ' + CUR : ''}</span></div>`
+          `</span><span class=bad>${dAmt() > 0 ? '− ' + M(gross() - tot()) : ''}</span></div>`
         : ''
     }
 <button class="pri co ${V.ret ? 'rt' : 'sl'}" data-a=save>` +
-    `<span>Checkout <small>F2</small></span><b>${M(tot())} ${CUR}</b></button></div></div></div>
+    `<span>Checkout <small>F2</small></span><b>${M(tot())}</b></button></div></div></div>
 <div class=stat>` +
     `<span>${sh ? '<span class=ok>● الصندوق مفتوح</span>' : '<button class=pri data-a=open>فتح صندوق</button>'}</span>` +
     `<span class=mut>${V.staff ? '👤 ' + e(V.staff.name) + ' · ' : ''}${fd(Date.now())}</span><span>${db ? '<span class=ok>● متصل</span>' : '<span class=mut>● محلي</span>'}</span>` +
@@ -172,7 +172,7 @@ function saleDone(no, total, ret) {
     (ret ? ' (مرتجع)' : '') +
     '</b><small>' +
     M(total) +
-    ' JD</small></span>';
+    '</small></span>';
   void n.offsetWidth;
   n.classList.add('on');
   clearTimeout(saleDone.h);
@@ -491,7 +491,7 @@ Object.assign(A, {
       OP = isRet ? ['cash', 'visa'] : ['cash', 'visa', 'click', 'split'],
       LB = { cash: 'Cash', visa: 'Visa', click: 'CliQ', split: 'Split', debt: 'Debt' };
     m.innerHTML =
-      `<div class="box ptb"><h3>${isRet ? 'Return — Refund Type' : 'Payment Type'} — Total ${M(tt)} ${CUR}</h3>` +
+      `<div class="box ptb"><h3>${isRet ? 'Return — Refund Type' : 'Payment Type'} — Total ${M(tt)}</h3>` +
       `<div class="ptg${isRet ? ' two' : ''}">${OP.map((k, n) => [k, LB[k], String(n + 1)])
         .map(([k, l, n]) => `<button data-pt=${k} class=ptc><span class=ptn>${n}</span>${PI[k]}<b>${l}</b></button>`)
         .join('')}</div>` +
@@ -539,7 +539,7 @@ Object.assign(A, {
     const t = V.ptot,
       m = $('#m');
     m.innerHTML =
-      `<div class=box><h3>فاتورة مقسمة — الإجمالي ${M(t)} ${CUR}</h3><label>كاش<input id=sc type=number step=any inputmode=decimal>` +
+      `<div class=box><h3>فاتورة مقسمة — الإجمالي ${M(t)}</h3><label>كاش<input id=sc type=number step=any inputmode=decimal>` +
       `</label><label>فيزا<input id=sv type=number step=any inputmode=decimal></label><label>CliQ<input id=sk type=number step=any inputmode=decimal>` +
       `</label><p id=sr class=mut>المتبقي: ${M(t)}</p><div class=row><button class=pri id=ok>حفظ</button>` +
       `<button id=no>إلغاء</button></div></div>`;

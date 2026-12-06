@@ -112,7 +112,7 @@ ${+V.nwl > 0 ? `<p style="margin:4px 2px"><b>📌 معروض هلأ: آخر ${+V
           `style="width:100%;height:${bh}mm;display:block;margin:.4mm 0;shape-rendering:crispEdges"`
         )
       : '';
-    return `<div class=lb>${c.co && UI().co ? `<div style="font-weight:bold;font-size:8pt;letter-spacing:1px;line-height:1.1">${e(UI().co)}</div>` : ''}${c.nm ? `<div style="font-size:6.5pt;line-height:1.15;max-height:2.3em;overflow:hidden">${e(i.name)}</div>` : ''}${svg}<div style="font-size:6.5pt;direction:ltr;line-height:1.1">${e(bc)}</div>${c.pr ? `<div style="font-weight:bold;font-size:9pt;direction:ltr;line-height:1.15">${M(i.price || 0)} ${CUR}</div>` : ''}</div>`;
+    return `<div class=lb>${c.co && UI().co ? `<div style="font-weight:bold;font-size:8pt;letter-spacing:1px;line-height:1.1">${e(UI().co)}</div>` : ''}${c.nm ? `<div style="font-size:6.5pt;line-height:1.15;max-height:2.3em;overflow:hidden">${e(i.name)}</div>` : ''}${svg}<div style="font-size:6.5pt;direction:ltr;line-height:1.1">${e(bc)}</div>${c.pr ? `<div style="font-weight:bold;font-size:9pt;direction:ltr;line-height:1.15">${M(i.price || 0)}</div>` : ''}</div>`;
   }
   function printLabels() {
     const L = rows().filter(on),
@@ -351,7 +351,7 @@ ${+V.nwl > 0 ? `<p style="margin:4px 2px"><b>📌 معروض هلأ: آخر ${+V
       if (k == 'co') h += tx(k, co);
       else if (k == 'nm') h += tx(k, i.name);
       else if (k == 'cd') h += tx(k, bcOf(i, c), 1);
-      else if (k == 'pr') h += tx(k, M(i.price || 0) + ' ' + CUR, 1);
+      else if (k == 'pr') h += tx(k, M(i.price || 0), 1);
       else if (k == 'tg') h += tx(k, i.tag ? '#' + i.tag : '', 1);
       else if (k == 'ct') h += tx(k, ((D.cats || {})[i.cat] || {}).name || '');
       else if (k == 'tx') h += tx(k, f.t || '');
