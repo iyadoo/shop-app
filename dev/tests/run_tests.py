@@ -273,6 +273,24 @@ def t_stocktake(pg):
     #  الملخص: مادتين، نقص قطعة (9 دنانير)، زيادة قطعتين (2 دينار)، مادة وحدة انصفّرت
     assert r == [True, 8, 3, 0, 0, True, 2, 1, 9, 2, 2, 1], r
 
+@test('استيراد Excel: ملف حقيقي بينكتب وبينقرأ، تحديث مادة موجودة + مادة جديدة، وكود الصنف إجباري')
+def t_xlsx_import(pg):
+    r = pg.evaluate("""async()=>{V.li=true;let msg='';ask=(t,f,cb)=>{msg=t;cb({})};
+      D.cats.c1={name:'قمصان',code:'A'};D.cats.c2={name:'بناطيل',code:'B'};
+      const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([
+        ['الاسم','الباركود','كود الصنف (إجباري)','سعر البيع','حد التنبيه'],
+        ['قميص أبيض','A100','a',17,2],             // موجودة (نفس الباركود، اسم جديد) → تحديث، وحرف صغير مقبول
+        ['جاكيت جديد','C1','B','1,250.5',''],       // جديدة، سعر فيه فاصلة
+        ['بدون صنف','X1','',5,1],                   // مرفوضة
+        ['كود غلط','X2','Q',5,1]]),'items');        // مرفوضة
+      const buf=XLSX.write(wb,{bookType:'xlsx',type:'array'});
+      const rb=await XLSX.read(buf instanceof ArrayBuffer?buf:buf.buffer||buf,{type:'array'});
+      xDo(XLSX.utils.sheet_to_json(rb.Sheets[rb.SheetNames[0]],{header:1,defval:''}));
+      const a=D.items.a,n=Object.values(D.items).find(i=>i.name=='جاكيت جديد')||{};
+      return [Object.keys(D.items).length,a.name,a.price,a.cat,a.min,a.qty,a.cost,n.price,n.cat,n.min,n.qty,n.code,n.tag>3,
+        /2 سطر: 1 جديد، 1 تحديث/.test(msg),/رفض 2 سطر/.test(msg)]}""")
+    assert r == [4, 'قميص أبيض', 17, 'c1', 2, 10, 9, 1250.5, 'c2', 3, 0, 'C1', True, True, True], r
+
 @test('ما في ملفات كود ميتة: كل ملف .js بمجلد البرنامج يا بـ modules.txt يا هو sw.js')
 def t_no_dead_files(pg):
     mods = {l.strip() for l in (HTML.parent / 'modules.txt').read_text(encoding='utf-8').split('\n') if l.strip()}
