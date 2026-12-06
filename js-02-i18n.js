@@ -124,6 +124,8 @@ window.I18N = (function () {
     'دين': 'Debt',
     'قطع': 'pcs',
     'كاش': 'Cash',
+    'جاري التحميل…': 'Loading…',
+    'جاري الاسترجاع… لا تُغلق البرنامج': 'Restoring… do not close the app',
     '% عن نفس الوقت أمس': '% vs same time yesterday',
     'مقسّم': 'Split',
     'طريقة إرجاع المبلغ': 'Refund method',

@@ -352,6 +352,20 @@ def t_ui_more(pg):
       return [document.documentElement.scrollWidth<=innerWidth+1,nm.width>row.width*0.8,getComputedStyle(document.querySelector('.lines .lh')).display]}""")
     assert m == [True, True, 'none'], m
 
+@test('شاشة التحميل: POS بالنص وحلقة النقاط بشاشة الفتح، وبتغطي وقت الاسترجاع وبتختفي إذا فشل')
+def t_loader(pg):
+    html = HTML.read_text(encoding='utf-8')
+    assert 'class="pld"' in html and '<b>POS</b>' in html and '<h2>GRAND</h2>' not in html, 'شاشة الفتح'
+    r = pg.evaluate("""async()=>{const start=true;
+      posBusy('جاري الاسترجاع… لا تُغلق البرنامج');await new Promise(r=>setTimeout(r,700));
+      const o=document.getElementById('pld-ov'),cv=o&&o.querySelector('canvas'),drawn=cv&&cv.dataset.on=='1',
+        txt=o&&o.querySelector('.pld-t').textContent,ico=o?o.querySelectorAll('.pld-i').length:0;
+      posBusyEnd();const gone=!document.getElementById('pld-ov');
+      window.SBR={cl:{from:()=>({select:()=>({eq:()=>({eq:()=>({limit:async()=>({error:{message:'x'}})})})})})}};
+      await sbRestore('z');const afterFail=!document.getElementById('pld-ov');
+      return [start,drawn,txt,ico>0,gone,afterFail]}""")
+    assert r == [True, True, 'جاري الاسترجاع… لا تُغلق البرنامج', True, True, True], r
+
 @test('ما في ملفات كود ميتة: كل ملف .js بمجلد البرنامج يا بـ modules.txt يا هو sw.js')
 def t_no_dead_files(pg):
     mods = {l.strip() for l in (HTML.parent / 'modules.txt').read_text(encoding='utf-8').split('\n') if l.strip()}

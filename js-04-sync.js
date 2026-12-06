@@ -699,6 +699,7 @@ async function sbRestore(id) {
     if (!cl) throw new Error('يجب توفر اتصال بالإنترنت');
     if (sbQ.q.length) throw new Error('توجد عمليات بالانتظار، انتظر رفعها أولاً');
     toast('جاري الاسترجاع…');
+    if (window.posBusy) posBusy('جاري الاسترجاع… لا تُغلق البرنامج');
     const g = await cl.from('kv').select('data').eq('coll', '_backup').eq('id', id).limit(1);
     if (g.error || !g.data || !g.data.length) throw new Error(g.error ? g.error.message : 'النسخة غير موجودة');
     const snap = (g.data[0].data || {}).d;
@@ -753,6 +754,7 @@ async function sbRestore(id) {
     toast('تم الاسترجاع — جاري إعادة التشغيل');
     setTimeout(() => location.reload(), 900);
   } catch (x) {
+    if (window.posBusyEnd) posBusyEnd();
     toast('فشل الاسترجاع: ' + (x.message || x));
   }
 }

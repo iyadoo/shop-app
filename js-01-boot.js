@@ -322,3 +322,134 @@ if (location.hostname == '127.0.0.1' || location.port == '8766') {
       .catch(() => {})
   );
 })();
+
+/* v268: شاشة التحميل (posLoader) — حلقات نقاط ملونة بتلمع بموجة بتلف، و POS بالنص، وأيقونات المحل بتطلع من الحلقة.
+   بتشتغل لحالها على شاشة الفتح (#lg)، و posBusy(نص) / posBusyEnd() بيغطوا الشاشة وقت العمليات الطويلة (مثل الاسترجاع). */
+(function () {
+  const RINGS = [
+      [118, 34, 4.2],
+      [140, 40, 4.6],
+      [162, 46, 5.0],
+      [184, 52, 5.2],
+      [206, 58, 5.4]
+    ],
+    STOPS = [
+      [0, [244, 132, 120]],
+      [70, [214, 110, 200]],
+      [140, [150, 120, 235]],
+      [200, [110, 150, 240]],
+      [250, [150, 175, 230]],
+      [300, [226, 170, 150]],
+      [360, [244, 132, 120]]
+    ];
+  const col = a => {
+    a = ((a % 360) + 360) % 360;
+    for (let i = 1; i < STOPS.length; i++)
+      if (a <= STOPS[i][0]) {
+        const [a0, c0] = STOPS[i - 1],
+          [a1, c1] = STOPS[i],
+          t = (a - a0) / (a1 - a0);
+        return c0.map((v, k) => Math.round(v + (c1[k] - v) * t));
+      }
+    return STOPS[0][1];
+  };
+  const st = 'fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"',
+    ICONS = [
+      ['#34c759', `<svg viewBox="0 0 24 24" ${st}><path d="M5 8h14l-1 12H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>`],
+      ['#af52de', `<svg viewBox="0 0 24 24" ${st}><path d="M12 6.5a2 2 0 1 1 2-2"/><path d="M12 6.5v1.5L3 15h18l-9-7"/></svg>`],
+      ['#ff9f0a', `<svg viewBox="0 0 24 24" ${st}><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg>`],
+      ['#007aff', `<svg viewBox="0 0 24 24" ${st}><path d="M8 3 4 6l2 4 2-1v12h8V9l2 1 2-4-4-3a4 4 0 0 1-8 0z"/></svg>`],
+      ['#1d1d1f', `<svg viewBox="0 0 24 24" ${st}><path d="M4 6v12M7 6v12M10 6v12M13 6v12M17 6v12M20 6v12"/></svg>`],
+      ['#30b0c7', `<svg viewBox="0 0 24 24" ${st}><path d="M7 18h10a4 4 0 0 0 .5-8A6 6 0 0 0 6 9.5 4.3 4.3 0 0 0 7 18z"/></svg>`],
+      ['#ff375f', `<svg viewBox="0 0 24 24" ${st}><path d="M3 12V4h8l10 10-8 7z"/><circle cx="7.5" cy="8" r="1.3"/></svg>`],
+      ['#28a745', `<svg viewBox="0 0 24 24" ${st}><rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.6"/></svg>`]
+    ];
+  function posLoader(root) {
+    const ring = root && root.querySelector('.pld-r'),
+      cv = ring && ring.querySelector('canvas');
+    if (!cv || cv.dataset.on) return;
+    cv.dataset.on = 1;
+    const x = cv.getContext('2d'),
+      S = 600,
+      C = S / 2,
+      dots = [],
+      reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    RINGS.forEach(([r, n, s], ri) => {
+      for (let i = 0; i < n; i++) {
+        const a = (i / n) * 360 + ri * 3.7;
+        dots.push({ r, a, s, c: col(a), ph: Math.random() * 6.28 });
+      }
+    });
+    const draw = t => {
+      if (!cv.isConnected) return; // الشاشة راحت → الحركة بتوقف
+      x.clearRect(0, 0, S, S);
+      const head = (t / 22) % 360;
+      for (const d of dots) {
+        const gap = ((((d.a - head) % 360) + 360) % 360),
+          wave = reduce ? 0.6 : Math.max(0, 1 - gap / 200),
+          tw = 0.5 + 0.5 * Math.sin(t / 380 + d.ph),
+          k = 0.35 + 0.65 * Math.max(wave, 0.25 * tw),
+          rad = ((d.a - 90) * Math.PI) / 180,
+          R = d.r + (reduce ? 0 : 3 * wave);
+        x.globalAlpha = 0.25 + 0.75 * k;
+        x.fillStyle = `rgb(${d.c[0]},${d.c[1]},${d.c[2]})`;
+        x.beginPath();
+        x.arc(C + R * Math.cos(rad), C + R * Math.sin(rad), d.s * (0.6 + 0.55 * k), 0, 6.283);
+        x.fill();
+      }
+      x.globalAlpha = 1;
+      if (!reduce) requestAnimationFrame(draw);
+    };
+    requestAnimationFrame(draw);
+    if (reduce) return;
+    let k = 0,
+      ang = -40;
+    const pop = () => {
+      if (!ring.isConnected || getComputedStyle(root).display == 'none') return;
+      const [bg, svg] = ICONS[k++ % ICONS.length],
+        w = ring.clientWidth,
+        R1 = w * 0.33,
+        R0 = w * 0.26;
+      ang += 52 + Math.random() * 14;
+      const r = ((ang - 90) * Math.PI) / 180,
+        p = R => `translate(${R * Math.cos(r)}px,${R * Math.sin(r)}px)`,
+        el = document.createElement('div');
+      el.className = 'pld-i';
+      el.style.background = bg;
+      el.innerHTML = svg;
+      ring.appendChild(el);
+      el.animate(
+        [
+          { transform: p(R0) + ' scale(.2)', opacity: 0 },
+          { transform: p(R1) + ' scale(1.12)', opacity: 1, offset: 0.22 },
+          { transform: p(R1) + ' scale(1)', opacity: 1, offset: 0.32 },
+          { transform: p(R1 + 4) + ' scale(1)', opacity: 1, offset: 0.72 },
+          { transform: p(R0) + ' scale(.25)', opacity: 0 }
+        ],
+        { duration: 2000, easing: 'cubic-bezier(.2,.8,.2,1)' }
+      ).onfinish = () => el.remove();
+      setTimeout(pop, 1050);
+    };
+    setTimeout(pop, 450);
+  }
+  window.posLoader = posLoader;
+  window.posBusy = txt => {
+    let o = document.getElementById('pld-ov');
+    if (!o) {
+      o = document.createElement('div');
+      o.id = 'pld-ov';
+      o.innerHTML =
+        '<div class="pld"><div class="pld-r"><canvas width="600" height="600"></canvas><div class="pld-c"><b>POS</b></div></div><p class="pld-t"></p></div>';
+      document.body.appendChild(o);
+    }
+    o.querySelector('.pld-t').textContent = txt || 'جاري التحميل…';
+    posLoader(o);
+  };
+  window.posBusyEnd = () => {
+    const o = document.getElementById('pld-ov');
+    if (o) o.remove();
+  };
+  const go = () => posLoader(document.getElementById('lg'));
+  if (document.readyState == 'loading') document.addEventListener('DOMContentLoaded', go);
+  else go();
+})();
