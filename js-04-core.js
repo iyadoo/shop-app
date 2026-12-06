@@ -3194,7 +3194,8 @@ function lgKp(mode) {
       txt: true,
       onDone: async p => {
         if (p.length < 4) return 'الرمز 4 أرقام على الأقل';
-        if (!(await pinOk(p, lp.h))) return 'رمز المرور خاطئ';
+        if (pinLock()) return pinLock();
+        if (!(await pinTry(p, lp.h))) return pinLock() || 'رمز المرور خاطئ';
         if (!lp.n && /^\d+$/.test(p)) put('meta', 'lp', { ...lp, n: p.length });
         lgFin();
       }
@@ -3265,7 +3266,8 @@ async function pinVerify(title, rec) {
         cancel: () => done(false),
         onDone: async p => {
           if (p.length < 4) return 'الرمز 4 أرقام على الأقل';
-          if (!(await pinOk(p, rec.h))) return 'رمز المرور خاطئ';
+          if (pinLock()) return pinLock();
+          if (!(await pinTry(p, rec.h))) return pinLock() || 'رمز المرور خاطئ';
           if (!rec.n && /^\d+$/.test(p) && D.meta.pw && D.meta.pw.h == rec.h)
             put('meta', 'pw', { ...D.meta.pw, n: p.length });
           done(true);
@@ -3412,8 +3414,37 @@ async function pinOk(p, h) {
   }
   return ok;
 }
+/* حد المحاولات الغلط لكل الرموز وكلمات المرور: كل 5 غلطات ورا بعض = قفل 30 ثانية، وبيتضاعف لحد 15 دقيقة.
+   محفوظ بالجهاز، فبيضل حتى لو انعملت تحديث للصفحة. الدخول الصح بيصفّره. */
+const PINLK = 'pinlock';
+function pinLkGet() {
+  try {
+    return JSON.parse(localStorage.getItem(PINLK) || 'null') || {};
+  } catch (x) {
+    return {};
+  }
+}
+function pinLock() {
+  const w = (pinLkGet().u || 0) - Date.now();
+  if (!(w > 0)) return '';
+  return 'محاولات كثيرة غلط — استنى ' + (w > 9e4 ? Math.ceil(w / 6e4) + ' دقيقة' : Math.ceil(w / 1e3) + ' ثانية');
+}
+async function pinTry(p, h) {
+  const ok = await pinOk(p, h),
+    s = ok ? {} : pinLkGet();
+  if (!ok) {
+    s.f = (s.f || 0) + 1;
+    if (s.f % 5 == 0) s.u = Date.now() + Math.min(3e4 * 2 ** (s.f / 5 - 1), 9e5);
+  }
+  try {
+    localStorage.setItem(PINLK, JSON.stringify(s));
+  } catch (x) {}
+  return ok;
+}
 window.pinOk = pinOk;
 window.pinHash = pinHash;
+window.pinTry = pinTry;
+window.pinLock = pinLock;
 async function sha(s) {
   if (!(window.crypto && crypto.subtle)) return btoa(unescape(encodeURIComponent('shop:' + s)));
   const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('shop:' + s));
@@ -3600,8 +3631,8 @@ const A = {
       if (a.length < 4) return lgErr('كلمة المرور 4 أحرف على الأقل');
       if (a !== b) return lgErr('كلمتا المرور غير متطابقتين');
       put('meta', 'lp', { h: await pinHash(a) });
-    } else if (!(await pinOk(a, D.meta.lp.h))) {
-      lgErr('كلمة المرور خاطئة');
+    } else if (pinLock() || !(await pinTry(a, D.meta.lp.h))) {
+      lgErr(pinLock() || 'كلمة المرور خاطئة');
       const f = $('#lp');
       if (f) {
         f.value = '';

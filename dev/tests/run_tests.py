@@ -310,6 +310,20 @@ def t_settings_ribbon_stable(pg):
       return [seen.size,anim,document.querySelectorAll('#main > .gbk').length]}""")
     assert r == [1, 0, 0], r
 
+@test('الرموز: 5 محاولات غلط = قفل، القفل بيضل بعد تحديث الصفحة، ونفس الحد لدخول الإعدادات')
+def t_pin_lock(pg):
+    r = pg.evaluate("""async()=>{localStorage.removeItem('pinlock');const h=await pinHash('1234');const out=[];
+      for(let i=0;i<4;i++)await pinTry('0000',h);out.push(!!pinLock());await pinTry('0000',h);out.push(/30 ثانية/.test(pinLock()));
+      const s=JSON.parse(localStorage.getItem('pinlock'));s.u=Date.now()-1;localStorage.setItem('pinlock',JSON.stringify(s));out.push(pinLock());
+      for(let i=0;i<5;i++)await pinTry('0000',h);out.push(/60 ثانية/.test(pinLock()));
+      D.meta.adm={u:'iyad',h:await pinHash('adm:secret1')};V.admOk=false;V.li=true;A.tab({id:'set'});render(true);
+      document.querySelector('#admu').value='iyad';document.querySelector('#admp').value='secret1';await A.admlogin();out.push(V.admOk,document.querySelector('#admerr').textContent!='');
+      return out}""")
+    pg.reload(); pg.wait_for_timeout(2500)
+    r += pg.evaluate("""async()=>{const lk=!!pinLock();const s=JSON.parse(localStorage.getItem('pinlock'));s.u=Date.now()-1;localStorage.setItem('pinlock',JSON.stringify(s));
+      const h=await pinHash('1234');const ok=await pinTry('1234',h);return [lk,ok,localStorage.getItem('pinlock')]}""")
+    assert r == [False, True, '', True, False, True, True, True, '{}'], r
+
 def main():
     res = []
     with sync_playwright() as p:

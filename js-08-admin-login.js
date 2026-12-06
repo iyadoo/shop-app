@@ -4,7 +4,6 @@
 const ACC=()=>D.meta&&D.meta.adm&&D.meta.adm.h?D.meta.adm:null;
 const H=p=>sha('adm:'+p);
 const nu=u=>String(u||'').trim().toLowerCase();
-let fails=0,lockUntil=0;
 const inp=(id,lb,ty,ph)=>`<label>${lb}<input id=${id} type=${ty||'text'} value="${e((V.admv||{})[id]||'')}" autocomplete=off ${ph?`placeholder="${e(ph)}"`:''} style="direction:ltr;text-align:center"></label>`;
 function loginPage(){const a=ACC();
 if(!a)return `<div class=card style="max-width:420px;margin:24px auto"><h3 style="margin:0 0 6px">🔐 إنشاء حساب الإعدادات</h3><p class=mut style="margin:0 0 10px">من هلأ، الدخول لصفحة الإعدادات بيكون باسم مستخدم وكلمة مرور. اختار اسم مستخدم وكلمة مرور (6 أحرف أو أرقام على الأقل) واحفظهم بمكان آمن.</p>
@@ -19,10 +18,10 @@ const err=t=>{const x=$('#admerr');if(x)x.textContent=t||''};
 const val=id=>{const x=$('#'+id);return x?x.value:''};
 const focus1=()=>setTimeout(()=>{const a=document.activeElement;if(a&&/^adm/.test(a.id||''))return;const x=(V.admf&&$('#'+V.admf))||$('#admpin')||$('#admu');if(x){x.focus();try{const n=x.value.length;x.setSelectionRange&&x.type!='password'&&x.setSelectionRange(n,n)}catch(_){}}},30);
 document.addEventListener('input',ev=>{const t=ev.target;if(t&&/^adm(u|p|p2|pin)$/.test(t.id)){V.admv=V.admv||{};V.admv[t.id]=t.value;V.admf=t.id}});
-async function doLogin(){const a=ACC();if(!a)return;if(Date.now()<lockUntil)return err('محاولات كثيرة غلط — استنى '+Math.ceil((lockUntil-Date.now())/1000)+' ثانية');
+async function doLogin(){const a=ACC();if(!a)return;if(pinLock())return err(pinLock());
 const u=val('admu').trim(),p=val('admp').trim();if(!u||!p)return err('اكتب اسم المستخدم وكلمة المرور');
-if(nu(u)==nu(a.u)&&await pinOk('adm:'+p,a.h)){fails=0;V.admOk=true;V.admv={};V.admf=null;toast('أهلاً '+a.u);render(true);return}
-fails++;if(fails>=5){lockUntil=Date.now()+30000;fails=0}err('اسم المستخدم أو كلمة المرور غلط');if(V.admv)V.admv.admp='';V.admf='admp';const x=$('#admp');if(x){x.value='';x.focus()}}
+if(nu(u)==nu(a.u)&&await pinTry('adm:'+p,a.h)){V.admOk=true;V.admv={};V.admf=null;toast('أهلاً '+a.u);render(true);return}
+if(nu(u)!=nu(a.u))await pinTry('',a.h);err(pinLock()||'اسم المستخدم أو كلمة المرور غلط');if(V.admv)V.admv.admp='';V.admf='admp';const x=$('#admp');if(x){x.value='';x.focus()}}
 async function doCreate(){if(ACC())return render(true);const u=val('admu').trim(),p=val('admp').trim(),p2=val('admp2').trim();
 if(D.meta.pw&&D.meta.pw.h){const pin=val('admpin').trim();if(!pin||!await pinOk(pin,D.meta.pw.h))return err('رمز الأقسام غلط')}
 if(u.length<3)return err('اسم المستخدم 3 أحرف على الأقل');if(p.length<6)return err('كلمة المرور 6 أحرف أو أرقام على الأقل');if(p!==p2)return err('كلمتين المرور مش متطابقات');
