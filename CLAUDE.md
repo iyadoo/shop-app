@@ -6,7 +6,7 @@
 ## الفروع والروابط
 - `main` = البرنامج الحقيقي ← https://iyadoo.github.io/shop-app/
 - `staging` = نسخة التجربة (بيانات وهمية من `dev/demo-data.json`، معزولة عن السحابة) ← https://iyadoo.github.io/shop-app/staging/sales.html
-- خريطة الملفات والفحوصات: `README.md`. خريطة الكود (Graphify): `dev/graph/graph.html` و`GRAPH_REPORT.md`.
+- خريطة الملفات والفحوصات: `README.md`. دليل الطوارئ لإياد: `دليل-الطوارئ.md` (حدّثه إذا تغيّرت طريقة النسخ أو الاسترجاع). خريطة الكود (Graphify): `dev/graph/graph.html` و`GRAPH_REPORT.md`.
 
 ## قواعد الشغل (من إياد — لازم تنمشى)
 1. **كل تعديل بيروح على `staging` أول**، وبتحكيله "جاهزة للتجربة" مع الرابط. **ما في نقل لـ `main` إلا لما يقول "انقله".**
