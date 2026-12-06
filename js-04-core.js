@@ -170,8 +170,24 @@ const curShift = () => Object.entries(D.shifts).find(([, s]) => !s.close),
     const g = gross(),
       a = dAmt();
     if (!(a > 0) || !(g > 0)) return V.cart;
-    const f = (g - a) / g;
-    return V.cart.map(l => ({ ...l, p0: l.p, p: Math.round(l.p * f * CP) / CP }));
+    const f = (g - a) / g,
+      L = V.cart.map(l => ({ ...l, p0: l.p, p: Math.round(l.p * f * CP) / CP }));
+    /* v269: تقريب سعر القطعة بعد الخصم كان يخلّي المجموع يطلع 7.002 بدل 7 (3 قطع بـ 2.334).
+       الفرق (فلس أو فلسين) بينحط على سطر كميته 1، وإذا ما في، بتنفصل قطعة وحدة بسطر لحالها بسعر معدّل */
+    const want = Math.round((g - a) * CP),
+      diff = want - Math.round(L.reduce((s, l) => s + l.p * l.q, 0) * CP);
+    if (diff) {
+      const one = L.filter(l => l.q == 1).sort((x, y) => y.p - x.p)[0];
+      if (one) one.p = Math.round(one.p * CP + diff) / CP;
+      else {
+        const big = L.filter(l => Number.isInteger(+l.q) && l.q > 1).sort((x, y) => y.q - x.q)[0];
+        if (big) {
+          big.q -= 1;
+          L.splice(L.indexOf(big) + 1, 0, { ...big, q: 1, p: Math.round(big.p * CP + diff) / CP });
+        }
+      }
+    }
+    return L;
   },
   tot = () => Math.round(dl().reduce((s, l) => s + l.p * l.q, 0) * CP) / CP;
 function ask(t, fs, cb) {
@@ -2543,7 +2559,7 @@ function render(f) {
         const i = D.invs[V.F.id];
         if (i && (i.void || isClosed(i))) {
           V.F.lock = true;
-          if (V.F.why != 'old') V.F.why = i.void ? 'void' : 'closed';
+          if (V.F.why != 'old' && V.F.why != 'imp') V.F.why = i.void ? 'void' : 'closed';
         }
       }
       if (V.tab == 'debt') V.tab = 'home';
@@ -2741,7 +2757,10 @@ const rcHtml = o => {
     ln = '<div style="border-top:1.5px solid #000;margin:7px 0"></div>',
     co = UI().co || 'GRAND',
     pr = Object.entries(pm(o)).filter(v => v[1]),
-    cell = 'padding:4px 0;vertical-align:top';
+    cell = 'padding:4px 0;vertical-align:top',
+    /* v269: الأسطر بتنطبع بسعرها قبل الخصم (p0)، فالخصم = مجموعها − الإجمالي (كان ما يطلع لأنه الخصم داخل أسعار الأسطر) */
+    sub = Math.round(o.lines.reduce((s, l) => s + (l.p0 || l.p) * l.q, 0) * CP) / CP,
+    dsc = Math.round((sub - o.total) * CP) / CP;
   return (
     `<div style="font-family:Arial,Tahoma,sans-serif;direction:ltr;text-align:left;font-size:12px;color:#000;padding:4px 2px">
 <div style="text-align:center;font-size:${co.length > 14 ? 22 : 32}px;font-weight:bold;letter-spacing:1px;line-height:1.15">${e(co)}` +
@@ -2761,9 +2780,9 @@ const rcHtml = o => {
       )
       .join('')}</table>${ln}
 <table style="width:100%;border-collapse:collapse;font-size:12px">${
-      o.disc > 0
-        ? `<tr><td style="padding:2px 0">Sub Total</td><td style="${R}">${Mn(o.total + o.disc)}</td></tr>` +
-          `<tr><td style="padding:2px 0">Discount</td><td style="${R}">-${Mn(o.disc)}</td></tr>`
+      dsc > 0
+        ? `<tr><td style="padding:2px 0">Sub Total</td><td style="${R}">${Mn(sub)}</td></tr>` +
+          `<tr><td style="padding:2px 0">Discount</td><td style="${R}">-${Mn(dsc)}</td></tr>`
         : ''
     }` +
     `<tr><td style="padding:3px 0;font-size:15px;font-weight:bold">${o.ret ? 'Return Total' : 'Grand Total'}</td>` +
@@ -3331,14 +3350,20 @@ function cdel(t, cb) {
    ٢٤. قفل التعديل على الفواتير القديمة
    ════════════════════════════════════════════════════════════ */
 const EDMAX = 30 * 864e5,
-  canEd = i => !!i && Date.now() - i.ts <= EDMAX,
+  /* v269: فواتير البرنامج القديم المستوردة (imp) للعرض بس، حتى لو عمرها أقل من شهر */
+  canEd = i => !!i && !i.imp && Date.now() - i.ts <= EDMAX,
   posLock = () => {
     if (MODE != 'pos') return false;
     toast('تعديل الفواتير وحذفها غير متاحين في شاشة البيع (POS)');
     return true;
   },
   isTdy = i => !!i && dkey(i.ts) == dkey(Date.now()),
-  edOld = () => toast('لا يمكنك تعديل فاتورة مضى عليها أكثر من شهر — أنشئ فاتورة مرتجع بدلاً منها');
+  edOld = i =>
+    toast(
+      i && i.imp
+        ? 'لا يمكن تعديل فاتورة مستوردة من البرنامج القديم — أنشئ فاتورة مرتجع بدلاً منها'
+        : 'لا يمكنك تعديل فاتورة مضى عليها أكثر من شهر — أنشئ فاتورة مرتجع بدلاً منها'
+    );
 function unlockThen(cb) {
   if (V.unlocked) return cb();
   const pw = D.meta.pw;

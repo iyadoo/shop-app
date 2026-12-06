@@ -234,7 +234,7 @@ Object.assign(A, {
     return !can('edit')
       ? noPerm()
       : !canEd(D.invs[d.id])
-        ? edOld()
+        ? edOld(D.invs[d.id])
         : unlockThen(() => {
             const i = D.invs[d.id];
             if (!i) return;
@@ -315,7 +315,7 @@ Object.assign(A, {
     const o = V.ec,
       old = D.invs[V.ei];
     if (!old) return;
-    if (!canEd(old) || Date.now() - new Date(o.d + 'T' + o.t).getTime() > EDMAX) return edOld();
+    if (!canEd(old) || Date.now() - new Date(o.d + 'T' + o.t).getTime() > EDMAX) return edOld(old);
     if (!o.lines.length) return toast('الفاتورة فارغة');
     const ts = new Date(o.d + 'T' + o.t).getTime();
     if (isNaN(ts)) return toast('اختر التاريخ والوقت');

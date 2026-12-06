@@ -368,6 +368,28 @@ def t_inv_lock_reason(pg):
     assert '#803' in r[2] and 'ملغاة' in r[2], r
     assert not any(re.search(r'\d+ من \d+', x) for x in r), r
 
+@test('الخصم: المجموع بيطلع بالضبط (3 قطع بـ 2.5 مع خصم 0.5 = 7.000 مش 7.002) وكمية القطع ما بتتغير')
+def t_disc_exact(pg):
+    r = pg.evaluate("""()=>{V.li=true;D.items.s={name:'جرابات',qty:20,price:2.5,cost:0.95,code:'S1',tag:9};const R=x=>Math.round(x*1000)/1000;const last=()=>Object.values(D.invs).pop();
+      V.cart=[];A.add({id:'s'});A.add({id:'s'});A.add({id:'s'});V.disc={t:'v',v:0.5};A.commit({cash:7});const i1=last();
+      V.cart=[];A.add({id:'a'});A.add({id:'s'});A.add({id:'s'});V.disc={t:'p',v:10};A.commit({cash:R((15+5)*0.9)});const i2=last();
+      const sum=i=>R(i.lines.reduce((s,l)=>s+l.p*l.q,0)),qs=i=>i.lines.reduce((s,l)=>s+l.q,0);
+      const rc=rcHtml(i1).replace(/<[^>]+>/g,' ').replace(/\\s+/g,' ');
+      return [i1.total,sum(i1),qs(i1),i2.total,sum(i2),qs(i2),D.items.s.qty,/Sub Total 7\\.500/.test(rc)&&/Discount -0\\.500/.test(rc)]}""")
+    #  الأولى: 7 بالضبط، الأسطر مجموعها 7، 3 قطع | الثانية (خصم 10%): 18 بالضبط، 3 قطع | المخزون نقص 5 قطع | الفاتورة المطبوعة فيها المجموع قبل الخصم والخصم
+    assert r == [7, 7, 3, 18, 18, 3, 15, True], r
+
+@test('الفواتير المستوردة من البرنامج القديم للعرض بس، حتى لو عمرها أقل من شهر، والسبب بينكتب صح')
+def t_imp_lock(pg):
+    r = pg.evaluate("""()=>{V.li=true;V.unlocked=true;V.admOk=true;const now=Date.now();let msg='';const ot=toast;toast=m=>{msg=m};
+      put('invs','im1',{no:701,ts:now-10*864e5,imp:1,lines:[{id:'a',q:1,p:15}],total:15,pay:{cash:15}});
+      put('invs','nw1',{no:702,ts:now-60e3,sh:'s1',lines:[{id:'a',q:1,p:15}],total:15,pay:{cash:15}});
+      const a=canEd(D.invs.im1),b=canEd(D.invs.nw1);A.iedit({id:'im1'});const m1=msg;
+      A.ivbar({id:'sal'});render(true);const q=document.getElementById('ivno');q.value='701';q.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true}));
+      const h=document.querySelector('#ivf h3').innerText;toast=ot;
+      return [a,b,/مستوردة من البرنامج القديم/.test(m1),/مستوردة من البرنامج القديم — للعرض فقط/.test(h)]}""")
+    assert r == [False, True, True, True], r
+
 @test('ما في ملفات كود ميتة: كل ملف .js بمجلد البرنامج يا بـ modules.txt يا هو sw.js')
 def t_no_dead_files(pg):
     mods = {l.strip() for l in (HTML.parent / 'modules.txt').read_text(encoding='utf-8').split('\n') if l.strip()}

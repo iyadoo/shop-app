@@ -50,7 +50,7 @@
         F.sp = { cash: +pp.cash || 0, visa: +pp.visa || 0, click: +pp.click || 0, debt: +pp.debt || 0 };
         F.cust = r.cust || r.cn || '';
         F.lock = !canEd(r);
-        F.why = F.lock ? 'old' : ''; /* v269: سبب القفل بينكتب صح بالشريط */
+        F.why = F.lock ? (r.imp ? 'imp' : 'old') : ''; /* سبب القفل بينكتب صح بالشريط */
       }
     } else {
       F.id = null;
@@ -137,7 +137,7 @@
     return `<div class=card id=ivf>
 <div class=ivh><div class=ivk>${['sal', 'ret', 'pur'].map(k => `<button data-a=ivk data-id=${k} class="${F.k == k ? 'on' : ''}">${KN[k]}</button>`).join('')}</div>
 <div class=ivn><button data-a=ivnav data-id=first title="أول فاتورة" ${n ? '' : 'disabled'}>⏮</button><button data-a=ivnav data-id=prev title="السابقة" ${n ? '' : 'disabled'}>◀</button><input id=ivno value="${e(F.no)}" title="اكتب رقم الفاتورة واضغط Enter"><button data-a=ivnav data-id=next title="التالية" ${n ? '' : 'disabled'}>▶</button><button data-a=ivnav data-id=last title="آخر فاتورة" ${n ? '' : 'disabled'}>⏭</button></div></div>
-<h3 style="margin:0 0 8px">${KN[F.k]} ${isNew ? '<span class=ivflag>جديدة</span>' : `#${e(F.no)}`}${F.dirty ? '<span class=ivflag>تعديلات غير محفوظة</span>' : ''}${F.lock ? '<span class=ivflag style="background:#fee2e2;color:#991b1b">' + (F.why == 'void' ? 'ملغاة — للعرض فقط' : F.why == 'closed' ? 'الصندوق مغلق — للعرض فقط' : 'مضى عليها أكثر من شهر — للعرض فقط') + '</span>' : ''}</h3>
+<h3 style="margin:0 0 8px">${KN[F.k]} ${isNew ? '<span class=ivflag>جديدة</span>' : `#${e(F.no)}`}${F.dirty ? '<span class=ivflag>تعديلات غير محفوظة</span>' : ''}${F.lock ? '<span class=ivflag style="background:#fee2e2;color:#991b1b">' + (F.why == 'void' ? 'ملغاة — للعرض فقط' : F.why == 'closed' ? 'الصندوق مغلق — للعرض فقط' : F.why == 'imp' ? 'مستوردة من البرنامج القديم — للعرض فقط' : 'مضى عليها أكثر من شهر — للعرض فقط') + '</span>' : ''}</h3>
 <div class=ivg>
 <label>رقم الفاتورة<input value="${e(F.no)}" disabled></label>
 <label>التاريخ<input type=date data-fh=d value="${F.d}" ${dis} ${isNew && !pur ? 'disabled title="تُحفظ الفاتورة الجديدة بتاريخ اليوم"' : ''}></label>

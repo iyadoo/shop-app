@@ -898,7 +898,7 @@ Object.assign(A, {
     const L = Object.entries(D.invs).sort((a, b) => gk(b[1]) - gk(a[1]));
     if (!L.length) return toast('لا توجد فواتير سابقة');
     const [id, inv] = L[0];
-    if (!canEd(inv)) return edOld();
+    if (!canEd(inv)) return edOld(inv);
     V.pe = id;
     V.cart = inv.lines.map(l => ({ ...l }));
     V.ret = !!inv.ret;
