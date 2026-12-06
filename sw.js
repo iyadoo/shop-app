@@ -8,7 +8,7 @@ const LIBS = /^https:\/\/(cdn\.jsdelivr\.net|fonts\.googleapis\.com|fonts\.gstat
 self.addEventListener('install', e => {
   e.waitUntil(fetch('./modules.txt', { cache: 'no-store' }).then(r => r.ok ? r.text() : 'sales.html')
     .catch(() => 'sales.html')
-    .then(t => caches.open(CACHE).then(c => c.addAll(['./manifest.webmanifest', './icon-192.png', './icon-512.png', './lib/supabase.min.js', ...t.split('\n').filter(Boolean).map(f => './' + f.trim())])))
+    .then(t => caches.open(CACHE).then(c => c.addAll(['./manifest.webmanifest', './icon-192.png', './icon-512.png', './lib/supabase.min.js', './shopify-sales.mp3', ...t.split('\n').filter(Boolean).map(f => './' + f.trim())])))
     .then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', e => {

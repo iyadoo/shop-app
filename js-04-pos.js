@@ -147,13 +147,13 @@ function pos() {
 }
 
 /* ── إتمام البيع وحفظ الفاتورة ── */
-let AC = null;
+/* صوت البيع: shopify-sales.mp3 (بينحفظ مع البرنامج للعمل بدون نت). إذا ما اشتغل الصوت، البيع بيكمّل عادي */
 function coinSound() {
-  const audio = new Audio ('./shopify-sales.mp3');
-audio.volume = 0.7;
-audio.play().catch(err => {
-  console.log('Audio playback failed ',err );
-});
+  const audio = new Audio('./shopify-sales.mp3');
+  audio.volume = 0.7;
+  audio.play().catch(err => {
+    console.log('Audio playback failed ', err);
+  });
 }
 function saleDone(no, total, ret) {
   coinSound();

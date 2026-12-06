@@ -278,6 +278,17 @@ def t_paged_order(pg):
             if ".order('id')" not in chain: bad.append(f + ':' + str(src[:m.start()].count('\n') + 1))
     assert n >= 3 and not bad, ('range بدون order(id)', bad, n)
 
+@test('صوت البيع: بعد إتمام البيع بيشغّل shopify-sales.mp3، وإذا الصوت فشل البيع بيكمّل')
+def t_sale_sound(pg):
+    mp3 = (HTML.parent / 'shopify-sales.mp3').read_bytes()
+    assert mp3[:3] == b'ID3' or mp3[:2] == b'\xff\xfb', 'shopify-sales.mp3 مش ملف صوت'
+    assert "'./shopify-sales.mp3'" in (HTML.parent / 'sw.js').read_text(encoding='utf-8'), 'الصوت مش محفوظ للعمل بدون نت'
+    r = pg.evaluate("""async()=>{V.li=true;const played=[];const OA=window.Audio;
+      window.Audio=function(src){this.src=src;this.play=()=>{played.push([src,this.volume]);return Promise.reject(new Error('blocked'))}};
+      const n0=Object.keys(D.invs).length;A.add({id:'a'});A.commit({cash:15});await new Promise(r=>setTimeout(r,50));
+      window.Audio=OA;return [played,Object.keys(D.invs).length-n0]}""")
+    assert r == [[['./shopify-sales.mp3', 0.7]], 1], r
+
 def main():
     res = []
     with sync_playwright() as p:

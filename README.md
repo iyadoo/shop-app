@@ -36,6 +36,8 @@
 الشاشات (`screens.py`) + الاسترجاع (`restore_test.py`) + المقارنة بين نسختين (`diff_test.py`).
 مرجع الشاشات `screens_ref.json` بينعمل بـ `python dev/tests/screens.py record …` من بيانات المحل، فبضل على الجهاز بس (مش بالـ repo).
 
+الخريطة المعرفية للكود (Graphify): `dev/graph/graph.html` (بتفتح بالمتصفح بدون نت) و`GRAPH_REPORT.md`. لتحديثها: Actions ← "الخريطة المعرفية (Graphify)" ← Run workflow.
+
 دوال Supabase على السيرفر: `dev/sql/` (v227: جدول العمليات، v231: kv_batch — العملية الوحدة بتنحفظ كلها أو ولا إشي).
 
 أدوات الترتيب (`dev/tools`): `extract.mjs` (نقل قطع كود لملفات، مع الخطط بـ `plans/`)،
