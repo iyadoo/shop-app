@@ -291,6 +291,16 @@ def t_xlsx_import(pg):
         /2 سطر: 1 جديد، 1 تحديث/.test(msg),/رفض 2 سطر/.test(msg)]}""")
     assert r == [4, 'قميص أبيض', 17, 'c1', 2, 10, 9, 1250.5, 'c2', 3, 0, 'C1', True, True, True], r
 
+@test('Firebase: إذا الدخول فشل البرنامج ما بيحاول ينشئ حساب جديد، وبيطلع رسالة واضحة')
+def t_fb_nosignup(pg):
+    r = pg.evaluate("""async()=>{const urls=[];const of=window.fetch;localStorage.removeItem('fbauth2');
+      const oc=localStorage.getItem('sbcfg');localStorage.setItem('sbcfg',JSON.stringify({url:'https://x.supabase.co',key:'k',email:'a@b.c',pw:'p'}));
+      window.fetch=async(u)=>{urls.push(String(u));return {ok:false,status:400,json:async()=>({error:{message:'INVALID_LOGIN_CREDENTIALS'}})}};
+      let msg='';try{await __fbx.req('x',{method:'GET'})}catch(x){msg=x.message}
+      window.fetch=of;if(oc==null)localStorage.removeItem('sbcfg');else localStorage.setItem('sbcfg',oc);
+      return [urls.some(u=>/signInWithPassword/.test(u)),urls.some(u=>/signUp/.test(u)),/مش مطابقين/.test(msg)]}""")
+    assert r == [True, False, True], r
+
 @test('ما في ملفات كود ميتة: كل ملف .js بمجلد البرنامج يا بـ modules.txt يا هو sw.js')
 def t_no_dead_files(pg):
     mods = {l.strip() for l in (HTML.parent / 'modules.txt').read_text(encoding='utf-8').split('\n') if l.strip()}
