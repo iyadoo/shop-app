@@ -107,11 +107,15 @@ ${P} .rbi span{max-width:64px;font-size:11px!important}
 /* v251: الزر المفتوح معلّم */
 ${P} .rbi.on svg{box-shadow:0 0 0 2px var(--a1,#007aff),0 6px 14px -8px rgba(0,0,0,.3)!important}
 ${P} .rbi.on span{font-weight:700!important}
-/* v251: الشريط المصغّر فوق شاشة انفتحت من الإعدادات: صف واحد بيتمرر، بدون عناوين المجموعات */
+/* v251-252: شريط الإعدادات: صف واحد بيتمرر، بنفس الحجم بكل الشاشات (عناوين المجموعات صغيرة، ومخفية على الجوال) */
 ${P} .rbw.rbmini{margin-bottom:10px!important}
+/* v252: عنوان الصفحة وزر الرجوع بسطر واحد، عشان ارتفاع العنوان ما يتغير بين الشاشات */
+${P} .x35h .gbk{white-space:nowrap!important}
+${P} .x35h .x35t b,${P} .x35h .x35t small{white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
 ${P} .rbmini .rbn{flex-direction:row!important;flex-wrap:nowrap!important;overflow-x:auto!important;gap:6px!important;padding:6px 8px!important}
 ${P} .rbmini .rbg{width:auto!important;flex:none!important;padding:3px 5px!important;border-radius:12px!important}
-${P} .rbmini .rbc{display:none!important}
+${P} .rbmini .rbc{font-size:10px!important;margin:0 2px 2px!important;line-height:1.2!important}
+@media screen and (max-width:700px){${P} .rbmini .rbc{display:none!important}}
 ${P} .rbmini .rbr{display:flex!important;gap:2px!important}
 ${P} .rbmini .rbi{width:58px!important;padding:4px 1px!important;gap:3px!important}
 ${P} .rbmini .rbi svg{width:28px!important;height:28px!important;padding:4px!important;border-radius:8px!important}

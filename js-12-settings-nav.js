@@ -50,8 +50,9 @@ return[
 function btn([k,l,i]){let a,id;if(k[0]=='@'){a=k.slice(1);id=''}else if(k[0]=='='){a='ivbar';id=k.slice(1)}else if(k[0]=='#'){a='rbgo';id=k.slice(1)}else{a='tab';id=k}
 /* v251: كل زر بيمر من A.rbx: الشاشة بتنفتح تحت الشريط، والزر المفتوح بيضل معلّم */
 return `<button class="rbi${V.rbk==k&&(V.rbon||V.sv||V.tab!='set')?' on':''}" data-a=rbx data-x=${a} data-k="${e(k)}" ${id?`data-id=${id}`:''} title="${e(l)}">${ic[i]||ic.list}<span>${e(l)}</span></button>`}
-function ribbon(mini){const t=V.rbt||'acc';
-return `<div class="rbw${mini?' rbmini':''}"><div class=rbt><button data-a=rbt data-id=acc class="${t=='acc'?'on':''}">المحاسبة والفواتير</button><button data-a=rbt data-id=sys class="${t=='sys'?'on':''}">إعدادات النظام</button><button data-a=rbt data-id=lst class="${t=='lst'?'on':''}">قوائم ثابتة</button><span style="flex:1"></span><button data-a=admout style="font-weight:normal;font-size:12.5px">🔒 خروج من الإعدادات</button></div>
+/* v252: الشريط بنفس الشكل والحجم بكل مكان (صفحة الإعدادات والشاشات اللي بتنفتح تحته) */
+function ribbon(){const t=V.rbt||'acc';
+return `<div class="rbw rbmini"><div class=rbt><button data-a=rbt data-id=acc class="${t=='acc'?'on':''}">المحاسبة والفواتير</button><button data-a=rbt data-id=sys class="${t=='sys'?'on':''}">إعدادات النظام</button><button data-a=rbt data-id=lst class="${t=='lst'?'on':''}">قوائم ثابتة</button><span style="flex:1"></span><button data-a=admout style="font-weight:normal;font-size:12.5px">🔒 خروج من الإعدادات</button></div>
 <div class=rbn>${groups(t).map(([g,L])=>`<div class=rbg><div class=rbr>${L.map(btn).join('')}</div><div class=rbc>${e(g)}</div></div>`).join('')}</div></div>`}
 function accHome(){const sh=curShift(),today=Object.values(D.invs).filter(i=>dkey(i.ts)==dkey(Date.now()));const s=today.reduce((a,i)=>a+(i.ret?-1:1)*(+i.total||0),0);
 const sync=window.__lastSync?new Date(window.__lastSync).toLocaleString('en-GB',{dateStyle:'short',timeStyle:'short'}):'—';
@@ -77,13 +78,13 @@ const st=document.createElement('style');st.textContent=`.rbw{margin:-2px 0 12px
 .rbst{display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:6px;padding-top:10px;border-top:1px dashed var(--bd);color:var(--mut);font-size:13.5px}.rbst b{color:var(--fg)}`;document.head.appendChild(st);
 A.rbt=d=>{V.rbt=d.id;V.rbk=null;if(V.tab!='set'||V.sv)return A.tab({id:'set'});render(true)};
 /* v251: زر من شريط الإعدادات: الشاشة بتنفتح تحت الشريط. صفحات الإعدادات والنوافذ بتنفتح من صفحة الإعدادات */
-window.rbHead=()=>V.admOk&&MODE!='pos'?ribbon(1):'';
+window.rbHead=()=>V.admOk&&MODE!='pos'?ribbon():'';
 A.rbx=d=>{const f=A[d.x];if(!f)return;V.rbk=d.k;if(d.x!='tab'&&d.x!='ivbar'&&(V.tab!='set'||V.sv))A.tab({id:'set'});
 const r=f({...d,a:d.x,rb:1});const done=()=>{V.rbon=V.tab!='set'&&V.admOk;render(true)};if(r&&r.then)r.then(done,done);else done()};A.rbarch=()=>{if(window.LOCAL&&A.arch)return A.arch();toast('أرشفة السنة بتشتغل من برنامج الكمبيوتر (ويندوز) فقط')};
 A.rbgo=d=>{V.rbt='sys';render(true);setTimeout(()=>{const k=d.id=='fb'?'Firebase':'المطابقة';const c=[...document.querySelectorAll('#main .card h3')].find(h=>h.textContent.includes(k));if(c){c.scrollIntoView({behavior:'smooth',block:'start'});const card=c.closest('.card');if(card){card.style.outline='3px solid #f59e0b';setTimeout(()=>card.style.outline='',1800)}}},60)};
 A.rbbk=async()=>{try{toast('جاري حفظ نسخة احتياطية على السحابة…');await cloudBackup('نسخة يدوية من الإعدادات')}catch(x){toast('تعذر حفظ النسخة: '+(x.message||x))}};
 A.rbnw=()=>{A.tab({id:'items'});setTimeout(()=>{if(V.tab=='items'&&!V.nwon&&A.nwon)A.nwon()},60)};
-try{const k=T.findIndex(t=>t[0]=='set');if(k>=0&&!T[k].rb){const f=T[k][2];T[k][2]=()=>{const h=f();if(!V.admOk)return h;if(V.sv)return ribbon(1)+h;return ribbon()+(V.rbt=='sys'?sysBody(h):accHome())};T[k].rb=1}}catch(x){console.error('v195',x)}
+try{const k=T.findIndex(t=>t[0]=='set');if(k>=0&&!T[k].rb){const f=T[k][2];T[k][2]=()=>{const h=f();if(!V.admOk)return h;if(V.sv)return ribbon()+h;return ribbon()+(V.rbt=='sys'?sysBody(h):accHome())};T[k].rb=1}}catch(x){console.error('v195',x)}
 /* render مدموج بـ js-04-core.js */
 })();
 

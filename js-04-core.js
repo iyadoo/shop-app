@@ -2600,18 +2600,23 @@ function render12(f) {
     if (IV)
       try {
         const m = document.getElementById('main');
-        if (m) m.classList.toggle('wide', V.tab == 'pos' || V.tab == 'ivf');
+        if (m) m.classList.toggle('wide', V.tab == 'pos' || V.tab == 'ivf' || V.rbon);
       } catch (x) {}
   }
   {
     /* v195 الإعدادات عريضة */ try {
       const m = document.getElementById('main');
-      if (m && V.tab == 'set' && V.admOk && !V.sv) m.classList.add('wide');
+      /* v252: كل شاشات شريط الإعدادات بنفس العرض */ if (m && ((V.tab == 'set' && V.admOk) || V.rbon))
+        m.classList.add('wide');
     } catch (x) {}
     /* v196 زر رجوع بأول الصفحة (نفس سجل زر الرجوع فوق) */ try {
       const m = document.getElementById('main');
-      if (m && V.tab != 'home' && canBack() && !m.querySelector(':scope>.gbk'))
-        m.insertAdjacentHTML('afterbegin', '<button class=gbk data-a=goback>→ رجوع</button>');
+      if (m && V.tab != 'home' && canBack() && !m.querySelector(':scope>.gbk, :scope>.x35h>.gbk')) {
+        /* v252: إذا في عنوان فوق الصفحة، الزر بيدخل جوّاه (ما بيدفش الصفحة لتحت) */
+        const h = m.querySelector(':scope>.x35h');
+        if (h) h.insertAdjacentHTML('afterbegin', '<button class=gbk data-a=goback>→ رجوع</button>');
+        else m.insertAdjacentHTML('afterbegin', '<button class=gbk data-a=goback>→ رجوع</button>');
+      }
     } catch (x) {}
     /* v198 زر فاتورة مشتريات جديدة */ try {
       if (V.tab == 'ivf' && V.F && V.F.k == 'pur') {
@@ -2665,7 +2670,7 @@ function renderBase(f) {
       ? `<button class=bt data-a=lock title="قفل">${NI.unlock}</button>`
       : `<button class=bt data-a=lockinfo title="مقفل">${NI.lock}</button>`) +
     `<button class=bt data-a=keys title="F1">${NI.keys}</button>`;
-  $('#main').classList.toggle('wide', V.tab == 'pos');
+  $('#main').classList.toggle('wide', V.tab == 'pos' || V.rbon);
   needShift();
   /* v251: شاشة انفتحت من شريط الإعدادات: الشريط بيضل فوقها */
   $('#main').innerHTML = (V.rbon && V.tab != 'set' && window.rbHead ? rbHead() : '') + T.find(t => t[0] == V.tab)[2]();

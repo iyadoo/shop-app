@@ -301,6 +301,15 @@ def t_settings_ribbon(pg):
       A.tab({id:'set'});V.admOk=false;render(true);out.push(!!q('#main .rbw'));V.admOk=true;return out}""")
     assert r == ['ivf', True, '=pur', 'set', 'rep', True, 'set', 'kpi', True, 'set', None, 'sys', '-', 'pos', False, False, False], r
 
+@test('الإعدادات: الشريط ثابت (نفس المكان والحجم) بكل الشاشات اللي بتنفتح منه، وبدون حركة')
+def t_settings_ribbon_stable(pg):
+    r = pg.evaluate("""async()=>{V.li=true;V.unlocked=true;V.admOk=true;V.hist=['home','pos'];A.tab({id:'set'});const q=s=>document.querySelector(s);
+      const pos=()=>{const b=q('#main .rbw').getBoundingClientRect();return [Math.round(b.top),Math.round(b.height),Math.round(b.width)].join('/')};
+      const seen=new Set([pos()]);let anim=0;
+      for(const k of ['=pur','stock','pos','rep','box','@invr','=sal','@kpipg','acc']){q('.rbi[data-k="'+k+'"]').click();if(q('#main').classList.contains('x35in'))anim++;seen.add(pos())}
+      return [seen.size,anim,document.querySelectorAll('#main > .gbk').length]}""")
+    assert r == [1, 0, 0], r
+
 def main():
     res = []
     with sync_playwright() as p:

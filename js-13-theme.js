@@ -418,13 +418,17 @@ html.ui35 ::selection{background:color-mix(in srgb,var(--a1) 35%,transparent)}` 
         const m = document.getElementById('main');
         if (m) {
           if (lastTab !== V.tab) {
-            m.classList.remove('x35in');
-            void m.offsetWidth;
-            m.classList.add('x35in');
-            setTimeout(() => m.classList.remove('x35in'), 700);
+            /* v252: الصفحة اللي فيها شريط الإعدادات ما بتتحرك (الشريط لازم يضل ثابت) */
+            if (!m.querySelector(':scope>.rbw')) {
+              m.classList.remove('x35in');
+              void m.offsetWidth;
+              m.classList.add('x35in');
+              setTimeout(() => m.classList.remove('x35in'), 700);
+            }
             lastTab = V.tab;
           }
-          if (V.tab != 'home' && V.tab != 'pos' && !m.querySelector(':scope>.x35h')) {
+          if (m.querySelector(':scope>.rbw')) m.classList.remove('x35in');
+          if (V.tab != 'home' && (V.tab != 'pos' || V.rbon) && !m.querySelector(':scope>.x35h')) {
             const h = document.createElement('div');
             h.className = 'x35h';
             h.innerHTML =
