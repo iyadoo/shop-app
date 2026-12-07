@@ -300,9 +300,11 @@
     if (!(window.SBR && window.SBR.cl) || window.SBOFF) return toast('يجب توفر اتصال بالإنترنت وأن يكون Supabase يعمل');
     if (
       !confirm(
-        'رفع نسخة كاملة من كل البيانات على Firebase؟ (تقريباً ' +
-          Object.keys(D).reduce((a, c) => a + Object.keys(D[c] || {}).length, 0) +
-          ' سجل)'
+        I18N.tr(
+          'رفع نسخة كاملة من كل البيانات على Firebase؟ (تقريباً ' +
+            Object.keys(D).reduce((a, c) => a + Object.keys(D[c] || {}).length, 0) +
+            ' سجل)'
+        )
       )
     )
       return;

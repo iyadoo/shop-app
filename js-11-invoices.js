@@ -65,7 +65,7 @@
     V.F = F;
   }
   const sum = F => r3(F.lines.reduce((s, l) => s + (+l.q || 0) * (+l.p || 0), 0));
-  const okLeave = () => !(V.F && V.F.dirty) || confirm('توجد تعديلات غير محفوظة على الفاتورة — هل تريد تركها؟');
+  const okLeave = () => !(V.F && V.F.dirty) || confirm(I18N.tr('توجد تعديلات غير محفوظة على الفاتورة — هل تريد تركها؟'));
   function openF(k, id) {
     if (V.tab == 'ivf' && !okLeave()) return;
     if (id === undefined) {
@@ -406,7 +406,7 @@ ${F.extra ? `<p class=mut>فيه ${F.extra} سطر لمواد محذوفة من 
           V.pc &&
           V.pc.length &&
           !V.pedit &&
-          !confirm('توجد فاتورة مشتريات غير محفوظة في شاشة المشتريات، وستُمسح. هل تريد المتابعة؟')
+          !confirm(I18N.tr('توجد فاتورة مشتريات غير محفوظة في شاشة المشتريات، وستُمسح. هل تريد المتابعة؟'))
         )
           return;
         const before = new Set(Object.keys(D.purchases));

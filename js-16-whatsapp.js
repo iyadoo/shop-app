@@ -171,7 +171,7 @@
     const u = U();
     return `<div class=wabx style="margin-top:14px"><label class=mut style="display:block">رسالة ترحيب واتساب للعملاء الجدد</label>
 <label class=mut style="display:block;margin-top:8px;font-size:12.5px">رابط التقييم على جوجل</label><input dir=ltr placeholder="https://g.page/r/.../review" value="${e(u.wrv || RV)}" onchange="saveUI({wrv:this.value.trim()})" autocomplete=off>
-<label class=mut style="display:block;margin-top:8px;font-size:12.5px">نص الرسالة — استخدم {الاسم} و {المحل} و {الرابط}</label><textarea oninput="waPrev(this)" onchange="saveUI({wam:this.value})">${e(u.wam || DEF)}</textarea><div class=wap data-noi18n>${e(msg('أحمد'))}</div>
+<label class=mut style="display:block;margin-top:8px;font-size:12.5px">نص الرسالة — استخدم <b data-noi18n>{الاسم}</b> · <b data-noi18n>{المحل}</b> · <b data-noi18n>{الرابط}</b></label><textarea oninput="waPrev(this)" onchange="saveUI({wam:this.value})">${e(u.wam || DEF)}</textarea><div class=wap data-noi18n>${e(msg('أحمد'))}</div>
 <label class=mut style="display:block;margin-top:8px;font-size:12.5px">طريقة الفتح على الكمبيوتر</label><select onchange="saveUI({wamode:this.value})"><option value=web ${(u.wamode || 'web') == 'web' ? 'selected' : ''}>نافذة صغيرة داخل الشاشة (واتساب ويب)</option><option value=app ${u.wamode == 'app' ? 'selected' : ''}>تطبيق واتساب بزنس على الكمبيوتر</option></select>
 <label style="display:flex;align-items:center;gap:8px;margin-top:8px;font-size:13.5px"><input type=checkbox ${u.waoff ? '' : 'checked'} onchange="saveUI({waoff:!this.checked})" style="width:auto;margin:0"> افتح واتساب تلقائياً برسالة الترحيب عند إضافة عميل جديد</label>
 <div class=btns style="margin-top:6px"><button data-a=wareset>↺ استعد النص الأصلي</button></div></div>`;

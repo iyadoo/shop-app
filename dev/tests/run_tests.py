@@ -676,7 +676,7 @@ EN_COL = r"""(w)=>{const AR=/[؀-ۿ]/,data=[];for(const c of Object.keys(D))for(
   data.sort((a,b)=>b.length-a.length);const out=[];const t=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT|NodeFilter.SHOW_ELEMENT);let n;
   while(n=t.nextNode()){if(n.nodeType==3){const p=n.parentNode,v=n.nodeValue.trim();if(!v||!AR.test(v)||/SCRIPT|STYLE|TEXTAREA/.test(p.nodeName)||p.closest('[data-noi18n],.lt'))continue;
     let r=v;for(const d of data)r=r.split(d).join('');if(AR.test(r))out.push(w+': '+v)}
-   else for(const a of ['placeholder','title','aria-label']){const v=n.getAttribute(a);if(v&&AR.test(v)){let r=v;for(const d of data)r=r.split(d).join('');if(AR.test(r))out.push(w+' @'+a+': '+v)}}}
+   else if(!n.closest('[data-noi18n]'))for(const a of ['placeholder','title','aria-label']){const v=n.getAttribute(a);if(v&&AR.test(v)){let r=v;for(const d of data)r=r.split(d).join('');if(AR.test(r))out.push(w+' @'+a+': '+v)}}}
   document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));const m=document.getElementById('m');if(m)m.style.display='none';V.F=null;return out}"""
 
 def en_left(pg, steps):
@@ -723,6 +723,35 @@ def t_en_inv(pg):
         ['ivf ret', "V.tab='ivf';A.ivk({id:'ret'});render(true)"],
         ['ivf pur', "V.tab='ivf';A.ivk({id:'pur'});render(true)"]])
     assert left == [], left[:15]
+
+@test('الإنجليزي: المواد والمخزون والمشتريات والجرد والتصفية الجردية كلها إنجليزي')
+def t_en_stock(pg):
+    left = en_left(pg, [
+        ['items', "V.tab='items';V.cat='';render(true)"],
+        ['stock', "V.tab='stock';render(true)"],
+        ['buy', "V.tab='buy';render(true)"],
+        ['buy new', "V.tab='buy';render(true);const b=document.querySelector('[data-a=pnewi]');if(b)b.click()"],
+        ['buy repeated', "V.tab='buy';render(true);const b=document.querySelector('[data-a=pmult]');if(b)b.click()"],
+        ['stk', "V.tab='stk';render(true)"],
+        ['stk count', "V.tab='stk';render(true);const b=document.querySelector('[data-a=stkgo]');if(b)b.click()"]])
+    assert left == [], left[:15]
+
+@test('الإنجليزي: كل شاشات الإعدادات (المحاسبة والفواتير، إعدادات النظام، القوائم) والتقارير والملصقات والاستيراد كلها إنجليزي')
+def t_en_settings(pg):
+    pg.evaluate("()=>{V.unlocked=true;V.admOk=true;window.claude=undefined}")
+    steps = [[t, "V.tab='%s';V.F=null;render(true)" % t] for t in pg.evaluate("()=>T.map(t=>t[0])")]
+    for rt in ['acc', 'sys', 'lst']:
+        n = pg.evaluate("rt=>{V.tab='set';V.rbt=rt;V.rbon=false;render(true);return document.querySelectorAll('.rbi').length}", rt)
+        for k in range(n):
+            steps.append(['set %s #%d' % (rt, k), "V.tab='set';V.rbt='%s';V.rbon=false;V.sv=null;render(true);document.querySelectorAll('.rbi')[%d].click()" % (rt, k)])
+    left = en_left(pg, steps)
+    assert len(steps) > 40 and left == [], (len(steps), left[:15])
+
+@test('الإنجليزي: رسائل المتصفح (confirm) كمان بتطلع إنجليزي')
+def t_en_confirm(pg):
+    r = pg.evaluate("""()=>{saveUI({lang:'en'});I18N.sync('en');V.li=true;V.unlocked=true;V.admOk=true;const got=[],c0=window.confirm;window.confirm=m=>{got.push(m);return false};
+      try{V.tab='ivf';A.ivk({id:'sal'});V.F.dirty=true;A.ivk({id:'ret'})}finally{window.confirm=c0;V.F=null;saveUI({lang:'ar'});I18N.sync('ar')}return got}""")
+    assert len(r) == 1 and not any('؀' <= ch <= 'ۿ' for ch in r[0]), r
 
 def main():
     res = []

@@ -10,7 +10,7 @@
           o => ok((o && o.p) || '')
         );
       } catch (x) {
-        ok(prompt('كلمة مرور حساب Supabase') || '');
+        ok(prompt(I18N.tr('كلمة مرور حساب Supabase')) || '');
       }
     });
   const hasSb = () => {
