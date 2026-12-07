@@ -978,7 +978,9 @@ ${wx ? `<div class=d35w>${wx.outerHTML}${wb ? wb.outerHTML : ''}</div>` : wb ? w
     "--fill:rgba(118,118,128,.12);--fill2:rgba(118,118,128,.08);\n--f35:-apple-system,BlinkMacSystemFont,'SF " +
     "Pro Text','SF Arabic','Readex Pro','Segoe UI Variable Text','Segoe UI',system-ui,sans-serif;" +
     '\n--gl:rgba(255,255,255,.78);--gl2:rgba(255,255,255,.86);--sh:0 0 0 .5px rgba(0,0,0,.06),0 2px 6px rgba(0,0,0,.04),0 12px 32px -12px rgba(0,0,0,.10);' +
-    '--shs:0 0 0 .5px rgba(0,0,0,.05),0 1px 3px rgba(0,0,0,.06);\nbackground:#f5f5f7!important;letter-spacing:-.01em}' +
+    '--shs:0 0 0 .5px rgba(0,0,0,.05),0 1px 3px rgba(0,0,0,.06);\nbackground:#f5f5f7!important;letter-spacing:0}' +
+    '\n/* v284: الخطوط بأسلوب Apple — التباعد حسب الحجم (مش رقم واحد للكل): العناوين أضيق، النص العادي 0، الصغير أوسع شوي؛ والأسطر أضيق بالعناوين الكبيرة؛ والأرقام بعرض ثابت (tabular) عشان المبالغ تصطف وما ترقص وهي تتغيّر */' +
+    '\nhtml.ui35:not(#z) :is(body,button,input,select,textarea){font-variant-numeric:tabular-nums}html.ui35 :is(small,th,.mut,label){letter-spacing:.01em}html.ui35 :is(h1,h2,h3,.x35t b,.d35hi b,.d35c b){line-height:1.2}' +
     '\nhtml.ui35 body::after{background:radial-gradient(70vw 60vh at 90% -10%,color-mix(in srgb,var(--pri) ' +
     '7%,transparent),transparent 70%),radial-gradient(60vw 60vh at -10% 110%,rgba(0,122,255,.06),transparent 70%)!important}' +
     '\nhtml.ui35:not(#z) :is(.card,.pr,.rbw,.rbp,.ixt,.ixgw,.ixbar,.xw,.x35h,.d35c,.wgw){background:var(--gl)!important;' +

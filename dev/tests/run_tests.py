@@ -771,6 +771,18 @@ def t_modal_motion(pg):
         out.append(r)
     assert out == [['flex', True, 'none', 1, 0, True, 0]] * 3, out
 
+@test('الخطوط: التباعد حسب الحجم (عناوين أضيق، صغير أوسع)، أسطر العناوين أضيق، والأرقام بعرض ثابت — بكل التصاميم')
+def t_typo(pg):
+    out = []
+    for look in ['', 'lg', 'dk']:
+        out.append(pg.evaluate("""l=>{saveUI({look:l,lang:'en'});I18N.sync('en');V.li=true;V.tab='pos';V.cart=[];A.add({id:'a'});render(true);
+          const ls=e=>{const c=getComputedStyle(e),v=c.letterSpacing;return v=='normal'?0:parseFloat(v)/parseFloat(c.fontSize)};
+          const h=document.querySelector('#main h3'),sm=document.querySelector('#main small'),p=document.createElement('p');document.querySelector('#main').appendChild(p);
+          const co=document.querySelector('button.co'),hc=getComputedStyle(h);
+          const r=[ls(h)<0, ls(sm)>0, Math.abs(ls(p))<0.001, parseFloat(hc.lineHeight)/parseFloat(hc.fontSize)<=1.25, getComputedStyle(co).fontVariantNumeric, getComputedStyle(document.body).fontVariantNumeric];
+          p.remove();saveUI({lang:'ar'});I18N.sync('ar');return r}""", look))
+    assert out == [[True, True, True, True, 'tabular-nums', 'tabular-nums']] * 3, out
+
 def main():
     res = []
     with sync_playwright() as p:
