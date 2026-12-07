@@ -672,6 +672,29 @@ def t_press(pg):
         exp += [[look, '.qa button.rg', True, True, '0.1s', [True, 'q']], [look, '#nav button:not(.on)', True, True, '0.1s', None]]
     assert out == exp, out
 
+@test('الإنجليزي: الرئيسية وشاشة البيع ونوافذها كلها إنجليزي (غير أسماء المواد)، والتاريخ إنجليزي، ونص رسالة واتساب ما بيتغيّر')
+def t_en_pos(pg):
+    left = pg.evaluate(r"""async()=>{saveUI({lang:'en'});I18N.sync('en');V.li=true;const k=document.getElementById('bkbar');if(k)k.remove();
+      const AR=/[؀-ۿ]/,data=new Set(Object.values(D.items).map(i=>i.name)),out=[];
+      const col=w=>{const t=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT|NodeFilter.SHOW_ELEMENT);let n;
+        while(n=t.nextNode()){if(n.nodeType==3){const p=n.parentNode,v=n.nodeValue.trim();if(!v||!AR.test(v)||/SCRIPT|STYLE|TEXTAREA/.test(p.nodeName)||p.closest('[data-noi18n],.lt'))continue;
+          let r=v;for(const d of data)r=r.split(d).join('');if(AR.test(r))out.push(w+': '+v)}
+         else for(const a of ['placeholder','title','aria-label']){const v=n.getAttribute(a);if(v&&AR.test(v))out.push(w+' @'+a+': '+v)}}};
+      const go=async(w,f)=>{f();await new Promise(r=>setTimeout(r,120));col(w);document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));const m=document.getElementById('m');if(m)m.style.display='none'};
+      await go('home',()=>{V.tab='home';render(true)});
+      await go('pos',()=>{V.tab='pos';V.cart=[];A.add({id:'a'});render(true)});
+      await go('ret',()=>{V.ret=true;render(true)});V.ret=false;
+      await go('disc',()=>{render(true);document.querySelector('[data-a=disc]').click()});
+      await go('custom',()=>{render(true);document.querySelector('[data-a=custom]').click()});
+      await go('F4',()=>{render(true);document.dispatchEvent(new KeyboardEvent('keydown',{key:'F4',bubbles:true}))});
+      V.tab='home';render(true);await new Promise(r=>setTimeout(r,80));
+      const day=new Date().toLocaleDateString('en-GB',{weekday:'long'});
+      if(!document.body.textContent.includes(day))out.push('date not English');
+      const ta=document.createElement('textarea');ta.textContent='أهلاً من المحل';document.body.appendChild(ta);await new Promise(r=>setTimeout(r,80));
+      if(ta.value!='أهلاً من المحل')out.push('textarea changed: '+ta.value);ta.remove();
+      saveUI({lang:'ar'});I18N.sync('ar');return out}""")
+    assert left == [], left[:15]
+
 def main():
     res = []
     with sync_playwright() as p:

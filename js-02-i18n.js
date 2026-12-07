@@ -544,7 +544,100 @@ window.I18N = (function () {
       'and removes them from the program to keep it light. A full backup is taken before moving.',
     'لا توجد سنوات قديمة للأرشفة': 'No old years to archive',
     'تمت الأرشفة:': 'Archived:',
-    'تعذرت الأرشفة — أغلق ملف Excel وحاول مجدداً': 'Archiving failed — close the Excel file and try again'
+    'تعذرت الأرشفة — أغلق ملف Excel وحاول مجدداً': 'Archiving failed — close the Excel file and try again',
+    /* v280: الترجمة الإنجليزية — الشاشة الرئيسية وشاشة البيع والشريط العلوي وحالة الاتصال والنسخ الاحتياطي */
+    'أمس:': 'Yesterday:',
+    'أنت تعدّل فاتورة سابقة — ادفع للحفظ أو الغِ التعديل': 'You are editing a previous invoice — pay to save or cancel the edit',
+    'فاتورة سابقة رقم': 'Previous invoice no.',
+    'عدّل ثم ادفع للحفظ': 'edit, then pay to save',
+    'إجمالي': 'Total',
+    'إفرادي': 'Unit price',
+    'اختيار المجلد': 'Choose folder',
+    'الأحد': 'Sunday',
+    'الاثنين': 'Monday',
+    'الثلاثاء': 'Tuesday',
+    'الأربعاء': 'Wednesday',
+    'الخميس': 'Thursday',
+    'الجمعة': 'Friday',
+    'السبت': 'Saturday',
+    'الأكثر مبيعاً اليوم': 'Today\'s best sellers',
+    'التكلفة (اختياري)': 'Cost (optional)',
+    'السعر الحالي:': 'Current price:',
+    'السعر الجديد': 'New price',
+    'السلة فيها بنود — أتمم البيع أو ضعها بالانتظار أولاً': 'The cart has items — finish the sale or put it on hold first',
+    'القيمة (اتركها فارغة لإلغاء الخصم)': 'Value (leave empty to remove the discount)',
+    'المجموعات': 'Groups',
+    '→ المجموعات': '← Groups',
+    '→ رجوع': '← Back',
+    'الكل': 'All',
+    'الوصف': 'Description',
+    'بدون مرتجعات': 'No returns',
+    'بند حر': 'Custom item',
+    'بند حر (غير مسجّل بالمواد)': 'Custom item (not in the item list)',
+    'اكتب الوصف والسعر والكمية': 'Enter the description, price and quantity',
+    'خروج': 'Log out',
+    'قفل': 'Lock',
+    'مقفل': 'Locked',
+    'إزالة': 'Remove',
+    'خصم على الفاتورة': 'Invoice discount',
+    'نوع الخصم': 'Discount type',
+    'نسبة مئوية %': 'Percentage %',
+    'مبلغ ثابت': 'Fixed amount',
+    'النسبة لا تزيد عن 100': 'The percentage cannot exceed 100',
+    'الخصم أكبر من مجموع الفاتورة': 'The discount is larger than the invoice total',
+    '＋ إضافة خصم': '＋ Add discount',
+    '✎ تعديل الخصم': '✎ Edit discount',
+    'السلة فارغة — أضف مواد إلى الفاتورة ثم اطبع': 'The cart is empty — add items to the invoice, then print',
+    'عميل سابق —': 'Returning customer —',
+    'وجّه الكاميرا نحو الباركود': 'Point the camera at the barcode',
+    'الكمية بالمخزون': 'stock quantity is',
+    'فقط': 'only',
+    'ليس لها تكلفة — سيظهر الربح غير صحيح': 'has no cost — the profit will be shown incorrectly',
+    'الكمية لا تكفي': 'Not enough quantity',
+    'رمز المدير للموافقة': 'manager code to approve',
+    'ربح اليوم': 'Today\'s profit',
+    'صافي مبيعات اليوم': 'Today\'s net sales',
+    'نهارك سعيد': 'Good afternoon',
+    'لا توجد مبيعات اليوم بعد': 'No sales today yet',
+    'لاحقاً': 'Later',
+    'مبيعات آخر 7 أيام': 'Sales in the last 7 days',
+    'متوسط الفاتورة': 'Average invoice',
+    'هامش': 'Margin',
+    'مفتوح': 'open',
+    'مغلق': 'closed',
+    'متصل': 'Online',
+    'غير متصل': 'Offline',
+    'متصل · جاري المزامنة': 'Online · syncing',
+    'محلي': 'Local',
+    'بالانتظار': 'pending',
+    'البيانات من آخر مزامنة:': 'Data from the last sync:',
+    'غير معروفة': 'unknown',
+    'تعذر الحفظ على السحابة': 'Could not save to the cloud',
+    'شاشة البيع': 'Sales screen',
+    'دليل المواد': 'Item catalog',
+    'المواد الجديدة وطباعة الباركود': 'New items and barcode printing',
+    'مرتجعات المبيعات': 'Sales returns',
+    'عربي': 'Arabic',
+    '💾 اختر مجلد النسخ الاحتياطي على الكمبيوتر لتُحفظ نسخة تلقائياً بعد كل عملية': '💾 Choose a backup folder on the computer so a copy is saved automatically after every operation',
+    'اختر مجلد النسخ الاحتياطي على الكمبيوتر لتُحفظ نسخة تلقائياً بعد كل عملية': 'Choose a backup folder on the computer so a copy is saved automatically after every operation',
+    'اضغط لتفعيل النسخ الاحتياطي التلقائي على الكمبيوتر (اختر «السماح في كل زيارة» إذا ظهر لك)': 'Press to turn on automatic backup on the computer (choose “Allow on every visit” if asked)',
+    'تفعيل': 'Turn on',
+    'تم تفعيل النسخ التلقائي بمجلد': 'Automatic backup is on, in the folder',
+    'لم يُمنح الإذن — حاول مرة أخرى': 'Permission was not granted — try again',
+    'النسخة الاحتياطية جاهزة — اضغط لحفظها في مجلد': 'The backup is ready — press to save it in the folder',
+    'اختر مرة واحدة مجلد النسخ الاحتياطي على الكمبيوتر (مثلاً ShopApp\\Data\\Backup\\Closings)': 'Choose the backup folder on the computer once (e.g. ShopApp\\Data\\Backup\\Closings)',
+    'احفظ النسخة': 'Save the copy',
+    'اختيار المجلد وحفظ النسخة': 'Choose folder and save the copy',
+    'تنزيل بدلها': 'Download instead',
+    'تم حفظ النسخة الاحتياطية بمجلد': 'Backup saved in the folder',
+    'لم تُحفظ النسخة — حاول مرة أخرى أو اختر المجلد من جديد': 'The copy was not saved — try again or choose the folder again',
+    'تم تنزيل النسخة بمجلد التنزيلات': 'The copy was downloaded to the Downloads folder',
+    'تم حفظ النسخة الاحتياطية على الكمبيوتر بمجلد': 'Backup saved on the computer in the folder',
+    'تم تنزيل النسخة الاحتياطية بمجلد التنزيلات': 'The backup was downloaded to the Downloads folder',
+    'عميل جديد:': 'New customer:',
+    'إرسال ترحيب واتساب': 'Send WhatsApp welcome',
+    '⚠ لا يوجد رابط تقييم جوجل — أضفه من الإعدادات ← الثيم وإعدادات الصفحة': '⚠ No Google review link — add it in Settings ← Theme and page settings',
+    '📲 فُتح واتساب برسالة الترحيب — اضغط إرسال': '📲 WhatsApp opened with the welcome message — press Send'
   };
   const keys = Object.keys(EN).sort((a, b) => b.length - a.length),
     esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'),
@@ -568,7 +661,8 @@ window.I18N = (function () {
   function walk(n, rev) {
     if (n.nodeType == 3) {
       const p = n.parentNode && n.parentNode.nodeName;
-      if (p == 'SCRIPT' || p == 'STYLE') return;
+      /* v280: نص الـ textarea هو قيمة بيكتبها المستخدم (مثل رسالة ترحيب واتساب) — ما بنترجمه، وإلا بينحفظ مخربط */
+      if (p == 'SCRIPT' || p == 'STYLE' || p == 'TEXTAREA') return;
       if (rev) {
         if (ot.has(n)) {
           n.nodeValue = ot.get(n);
@@ -586,7 +680,7 @@ window.I18N = (function () {
       }
       return;
     }
-    if (n.nodeType != 1 || n.nodeName == 'SCRIPT' || n.nodeName == 'STYLE') return;
+    if (n.nodeType != 1 || n.nodeName == 'SCRIPT' || n.nodeName == 'STYLE' || n.hasAttribute('data-noi18n')) return;
     for (const a of AT) {
       const k = 'data-ar-' + a;
       if (rev) {
@@ -652,6 +746,8 @@ window.I18N = (function () {
     get lang() {
       return lang;
     },
+    /* v280: لغة التواريخ وأيام الأسبوع حسب لغة البرنامج */
+    loc: () => (lang == 'en' ? 'en-GB' : 'ar-JO-u-nu-latn'),
     tr: s => (lang == 'en' ? tr(String(s)) : s),
     html: s => (lang == 'en' ? String(s).replace(/>([^<]+)</g, (m, t) => '>' + tr(t) + '<') : s),
     wb: wb => {

@@ -407,8 +407,7 @@ html.ui35 ::selection{background:color-mix(in srgb,var(--a1) 35%,transparent)}` 
     const d = new Date();
     return d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
   };
-  const dte = () =>
-    new Date().toLocaleDateString('ar-JO-u-nu-latn', { weekday: 'long', day: 'numeric', month: 'long' });
+  const dte = () => new Date().toLocaleDateString(I18N.loc(), { weekday: 'long', day: 'numeric', month: 'long' });
   setInterval(() => {
     const c = document.getElementById('x35clk');
     if (c) c.textContent = clk();
@@ -821,12 +820,12 @@ html.ui35 .d35w .wgs{margin:0}
       wb = d.querySelector('.wgb');
     const ch = s.yh > 0 ? Math.round(((s.net - s.yh) / s.yh) * 100) : null,
       mx = Math.max(1, ...s.days.map(x => Math.abs(x.net)));
-    const wd = dt => dt.toLocaleDateString('ar-JO', { weekday: 'short' });
+    const wd = dt => dt.toLocaleDateString(I18N.loc(), { weekday: 'short' });
     const hb = d.querySelector('.hmb'),
       co = (hb && hb.textContent.trim()) || 'GRAND';
     return (
       `<div class=d35>
-<div class=d35top><div class=d35hi><small>${hello()} · ${new Date().toLocaleDateString('ar-JO-u-nu-latn', { weekday: 'long', day: 'numeric', month: 'long' })}</small>` +
+<div class=d35top><div class=d35hi><small>${hello()} · ${new Date().toLocaleDateString(I18N.loc(), { weekday: 'long', day: 'numeric', month: 'long' })}</small>` +
       `<b>${e(String(co))}<i>.</i></b></div><div class=d35tools>${lg ? lg.outerHTML : ''}<span class=x35c>` +
       `<i class=x35d style="${navigator.onLine ? '' : 'background:#ff3b30;box-shadow:0 0 0 3px rgba(255,59,48,.18)'}">` +
       `</i>${navigator.onLine ? 'متصل' : 'غير متصل'}</span><span class="x35c x35k">🕒 <span id=x35clk>${new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}` +
