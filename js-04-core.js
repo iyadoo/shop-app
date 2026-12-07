@@ -1247,7 +1247,13 @@ function applyUI() {
   else delete r.dataset.theme;
   if (u.skin && SKINS.some(k => k[0] == u.skin)) r.dataset.skin = u.skin;
   else delete r.dataset.skin;
-  if (u.look == 'lg') r.dataset.look = 'lg';
+  /* قبل ما الإعدادات تتحمّل (V.mr) بنضل على التصميم المحفوظ بالجهاز من آخر مرة (js-01-boot) */
+  const lk = V.mr ? (u.look == 'lg' ? 'lg' : '') : r.dataset.look || '';
+  if (V.mr)
+    try {
+      localStorage.setItem('look', lk);
+    } catch (x) {}
+  if (lk) r.dataset.look = lk;
   else delete r.dataset.look;
   r.style.setProperty('--is', String(Math.min(1.6, Math.max(0.6, +u.is || 1))));
 }

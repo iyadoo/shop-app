@@ -615,6 +615,28 @@ def t_browse_groups(pg):
     assert r == ['رسمي:2 مادة,كاجوال:1 مادة,بدون مجموعة:1 مادة', 'بنطلون,قميص', 3, 'قميص', 'بنطلون', 3, None, 'صفر', 'z', False, 'حزام', 3,
                  'بناطيل,قمصان,هوديات,بدون صنف'], r
 
+@test('فتح البرنامج بدون رمشة: الشاشة مخفية لحد آخر ملف، وبتظهر بالتصميم المختار وبالأيقونات النهائية من أول مرة')
+def t_no_flash(pg):
+    pg.add_init_script("""localStorage.setItem('look','lg');localStorage.setItem('shopdata',JSON.stringify({meta:{ui:{look:'lg'}}}));window.__rdy=null;
+      new MutationObserver(()=>{const r=document.documentElement;if(r.classList.contains('rdy')&&!window.__rdy)window.__rdy={look:r.dataset.look||'',
+      ic:[...document.querySelectorAll('#nav svg')].map(s=>s.outerHTML).join('')}}).observe(document,{attributes:true,subtree:true,attributeFilter:['class']})""")
+    pg.reload(); pg.wait_for_timeout(2500)
+    r = pg.evaluate("""()=>{const R=document.documentElement,out=[window.__rdy&&window.__rdy.look,
+      !!window.__rdy&&window.__rdy.ic==[...document.querySelectorAll('#nav svg')].map(s=>s.outerHTML).join('')&&window.__rdy.ic.length>0];
+      R.classList.remove('rdy');out.push(getComputedStyle(document.body).visibility);R.classList.add('rdy');out.push(getComputedStyle(document.body).visibility);
+      V.mr=false;D.meta.ui={};applyUI();out.push(R.dataset.look||'');V.mr=true;applyUI();out.push(R.dataset.look||'',localStorage.getItem('look'));return out}""")
+    assert r == ['lg', True, 'hidden', 'visible', 'lg', '', ''], r
+
+@test('حالة الاتصال بشريط شاشة البيع: أخضر متصل، أحمر لما ينقطع النت أو يفشل الحفظ، وما في شريط عائم')
+def t_conn_status(pg):
+    r = pg.evaluate("""()=>{V.li=true;A.tab({id:'pos'});const q=s=>document.querySelector(s),out=[];const st=()=>{const c=q('.stat .cnn');return c.className+'|'+c.textContent+'|'+q('.sbr .cst').classList.contains('off')};
+      out.push(st());db={collection:()=>({})};window.SBR={};render(true);out.push(st());
+      window.SBOFF=true;sbStatus();out.push(st());sbQ.q=[{t:'x'}];sbStatus();out.push(st());
+      window.SBOFF=false;sbQ.q=[{t:'x',err:'permission denied'}];sbStatus();out.push(st(),q('.stat .cnn').title);
+      sbQ.q=[];render(true);out.push(st(),!!document.getElementById('sbs'));db=null;window.SBR=null;return out}""")
+    assert r == ['cnn mut|● محلي|false', 'cnn ok|● متصل|false', 'cnn bad|● غير متصل|true', 'cnn bad|● غير متصل · 1 بالانتظار|true',
+                 'cnn bad|● تعذر الحفظ على السحابة · 1 بالانتظار|true', 'permission denied', 'cnn ok|● متصل|false', False], r
+
 def main():
     res = []
     with sync_playwright() as p:

@@ -51,3 +51,7 @@
     console.error('v229', x);
   }
 })();
+
+/* v276: آخر ملف — كل الملفات تحمّلت: رسم بالأيقونات والتصميم النهائي، وبعدين بتظهر الشاشة (شوف js-01-boot) */
+render(true);
+document.documentElement.classList.add('rdy');

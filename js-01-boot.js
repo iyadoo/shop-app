@@ -67,6 +67,17 @@
   };
   bar();
 })();
+
+/* v276: بدون رمشة عند فتح البرنامج: التصميم المختار آخر مرة (look) بيتطبق فوراً، والشاشة مخفية (app.css: html:not(.rdy))
+   لحد ما كل الملفات تتحمّل وترسم بأيقوناتها النهائية — js-20 (آخر ملف) بيحط rdy. لو صار خطأ بالتحميل، بتظهر بعد 4 ثواني. */
+(function () {
+  const r = document.documentElement;
+  r.classList.add('ui35');
+  try {
+    if (localStorage.getItem('look') == 'lg') r.dataset.look = 'lg';
+  } catch (x) {}
+  setTimeout(() => r.classList.add('rdy'), 4000);
+})();
 /* v238: تسجيل أخطاء البرنامج بـ Supabase (مجموعة _errors) — بنعرف بالغلط قبل ما يوصلنا من المحل. ما بيسجّل بيانات زباين ولا مبالغ */
 (function () {
   const seen = new Set(),

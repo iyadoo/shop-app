@@ -87,7 +87,9 @@ const IS = p =>
   };
 function pos() {
   const sh = curShift(),
-    n = V.cart.reduce((s, l) => s + l.q, 0);
+    n = V.cart.reduce((s, l) => s + l.q, 0),
+    /* أول رسم (js-04-start) بيصير قبل ما js-04-sync يتحمّل */
+    [cc, ct, cti] = typeof connInfo == 'function' ? connInfo() : ['mut', '', ''];
   return (
     `${UI().co ? `<div class=brand>${e(UI().co)}</div>` : ''}<div class=pos><div class=pl><div class=sbr>` +
     `<div class=sb><span class=sbi><svg viewBox="0 0 24 24" width="22" height="22" fill=none stroke=currentColor stroke-width=2 stroke-linecap=round stroke-linejoin=round>` +
@@ -96,7 +98,7 @@ function pos() {
     `<button class=scn data-a=scan title="مسح الباركود بالكاميرا" aria-label="مسح الباركود بالكاميرا" tabindex=-1>` +
     `<svg viewBox="0 0 24 24" width="24" height="24" fill=none stroke=currentColor stroke-width=1.8 stroke-linecap=round stroke-linejoin=round>` +
     `<path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/>` +
-    `<path d="M8 8v8M11 8v8M14 8v8M17 8v8"/></svg></button></div><span class="cst ${db ? 'ok' : ''}" title="${db ? 'متصل' : 'محلي'}">${NI.wifi}` +
+    `<path d="M8 8v8M11 8v8M14 8v8M17 8v8"/></svg></button></div><span class="cst ${db ? 'ok' : ''} ${cc == 'bad' ? 'off' : ''}" title="${e(ct)}">${NI.wifi}` +
     `</span></div><div class=qa>${[
       ['custom', AI.plus, 'بند حر', 'fr'],
       ['pinv', AI.prev, 'فاتورة سابقة', ''],
@@ -141,7 +143,7 @@ function pos() {
     `<span>الدفع <small>F2</small></span><b>${M(tot())}</b></button></div></div></div>
 <div class=stat>` +
     `<span>${sh ? '<span class=ok>● الصندوق مفتوح</span>' : '<button class=pri data-a=open>فتح صندوق</button>'}</span>` +
-    `<span class=mut>${V.staff ? '👤 ' + e(V.staff.name) + ' · ' : ''}${fd(Date.now())}</span><span>${db ? '<span class=ok>● متصل</span>' : '<span class=mut>● محلي</span>'}</span>` +
+    `<span class=mut>${V.staff ? '👤 ' + e(V.staff.name) + ' · ' : ''}${fd(Date.now())}</span><span><span class="cnn ${cc}" title="${e(cti)}">● ${e(ct)}</span></span>` +
     `</div>`
   );
 }

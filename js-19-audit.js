@@ -1,5 +1,5 @@
 /* ===== كتلة 43 ===== */
-/* v228: الدفعة 3 — سجل تدقيق دائم، فحص النسخ الاحتياطية، منع البيع تحت الصفر (اختياري)، رسالة خطأ واضحة للمزامنة */
+/* v228: الدفعة 3 — سجل تدقيق دائم، فحص النسخ الاحتياطية، منع البيع تحت الصفر (اختياري)، رسالة خطأ المزامنة صارت بشريط شاشة البيع (connInfo بـ js-04-sync، v276) */
 (function () {
   const uid2 = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
   const who = () => (V.staff ? V.staff.name : '');
@@ -146,26 +146,5 @@
     }
   } catch (x) {
     console.error('v228 box', x);
-  }
-  /* ٥) رسالة المزامنة: سبب الخطأ الحقيقي بدل "غير متصل" */
-  const S0 = window.sbStatus;
-  if (typeof S0 == 'function') {
-    const SW = function () {
-      const r = S0.apply(this, arguments);
-      try {
-        const el = document.getElementById('sbs');
-        const q = (typeof sbQ != 'undefined' && sbQ.q) || [];
-        const err = q.length && q[0].err && navigator.onLine ? q[0].err : '';
-        if (el && err && el.style.display != 'none') {
-          el.style.background = '#b91c1c';
-          el.textContent = '⚠ تعذر الحفظ على السحابة (' + q.length + ' بالانتظار): ' + err.slice(0, 80);
-        }
-      } catch (x) {}
-      return r;
-    };
-    window.sbStatus = SW;
-    try {
-      sbStatus = SW;
-    } catch (x) {}
   }
 })();

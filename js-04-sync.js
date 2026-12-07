@@ -48,34 +48,35 @@ const SBQK = 'sbq',
 try {
   sbQ.q = JSON.parse(localStorage.getItem(SBQK) || '[]');
 } catch (x) {}
+/* v276: حالة الاتصال بشريط شاشة البيع (بدل الشريط العائم): أخضر = متصل، أحمر = ما في إنترنت أو الحفظ على السحابة فشل */
+function connInfo() {
+  if (!db && !sbCfg()) return ['mut', 'محلي', ''];
+  const q = sbQ.q,
+    n = q.length,
+    wt = n ? ' · ' + n + ' بالانتظار' : '';
+  if (!navigator.onLine || (window.SBOFF && !(n && q[0].err)))
+    return [
+      'bad',
+      'غير متصل' + wt,
+      'البيانات من آخر مزامنة: ' +
+        (window.__lastSync
+          ? new Date(window.__lastSync).toLocaleString('en-GB', { dateStyle: 'short', timeStyle: 'short' })
+          : 'غير معروفة')
+    ];
+  if (n && q[0].err) return ['bad', 'تعذر الحفظ على السحابة' + wt, String(q[0].err).slice(0, 200)];
+  if (!db) return ['mut', 'محلي', ''];
+  return ['ok', n ? 'متصل · جاري المزامنة ' + n : 'متصل', ''];
+}
 function sbStatus() {
-  const R = window.SBR;
-  if (!R) return;
-  let el = document.getElementById('sbs');
-  const n = sbQ.q.length,
-    off = !!window.SBOFF;
-  if (!n && !off) {
-    if (el) el.style.display = 'none';
-    return;
+  const [c, t, ti] = connInfo(),
+    el = document.querySelector('.stat .cnn'),
+    w = document.querySelector('.sbr .cst');
+  if (el) {
+    el.className = 'cnn ' + c;
+    el.textContent = '● ' + t;
+    el.title = ti;
   }
-  if (!el) {
-    el = document.createElement('div');
-    el.id = 'sbs';
-    el.style.cssText =
-      'position:fixed;left:12px;bottom:12px;z-index:60;color:#fff;padding:6px 12px;border-radius:999px;font-size:12px;box-shadow:0 ' +
-      '2px 8px #0005;pointer-events:none';
-    document.body.appendChild(el);
-  }
-  el.style.background = off ? '#b45309' : '#0369a1';
-  el.style.bottom = innerWidth <= 820 ? '70px' : '12px';
-  el.textContent = off
-    ? '⚠ غير متصل — البيانات من آخر مزامنة: ' +
-      (window.__lastSync
-        ? new Date(window.__lastSync).toLocaleString('en-GB', { dateStyle: 'short', timeStyle: 'short' })
-        : 'غير معروفة') +
-      (n ? ' — ' + n + ' عملية بالانتظار' : '')
-    : '↻ جاري المزامنة — ' + n;
-  el.style.display = 'block';
+  if (w) w.classList.toggle('off', c == 'bad');
 }
 const sbQsave = () => {
   try {
@@ -619,7 +620,10 @@ function sbDb(R) {
   setInterval(() => {
     sbFlush();
   }, 15000);
-  window.addEventListener('online', () => sbFlush());
+  window.addEventListener('online', () => {
+    sbStatus();
+    sbFlush();
+  });
   window.addEventListener('offline', () => {
     window.SBOFF = true;
     sbStatus();
