@@ -672,27 +672,56 @@ def t_press(pg):
         exp += [[look, '.qa button.rg', True, True, '0.1s', [True, 'q']], [look, '#nav button:not(.on)', True, True, '0.1s', None]]
     assert out == exp, out
 
+EN_COL = r"""(w)=>{const AR=/[؀-ۿ]/,data=[];for(const c of Object.keys(D))for(const x of Object.values(D[c]||{}))if(x&&typeof x=='object')for(const f of ['name','n','nm','sup','cust','note','cat'])if(typeof x[f]=='string'&&x[f])data.push(x[f]);
+  data.sort((a,b)=>b.length-a.length);const out=[];const t=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT|NodeFilter.SHOW_ELEMENT);let n;
+  while(n=t.nextNode()){if(n.nodeType==3){const p=n.parentNode,v=n.nodeValue.trim();if(!v||!AR.test(v)||/SCRIPT|STYLE|TEXTAREA/.test(p.nodeName)||p.closest('[data-noi18n],.lt'))continue;
+    let r=v;for(const d of data)r=r.split(d).join('');if(AR.test(r))out.push(w+': '+v)}
+   else for(const a of ['placeholder','title','aria-label']){const v=n.getAttribute(a);if(v&&AR.test(v)){let r=v;for(const d of data)r=r.split(d).join('');if(AR.test(r))out.push(w+' @'+a+': '+v)}}}
+  document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));const m=document.getElementById('m');if(m)m.style.display='none';V.F=null;return out}"""
+
+def en_left(pg, steps):
+    pg.evaluate("()=>{saveUI({lang:'en'});I18N.sync('en');V.li=true;V.unlocked=true;V.admOk=true;const k=document.getElementById('bkbar');if(k)k.remove()}")
+    out = []
+    for w, js in steps:
+        try:
+            pg.evaluate('()=>{' + js + '}')
+        except Exception as x:
+            out.append(w + ' ERROR ' + str(x).split('\n')[0])
+        pg.wait_for_timeout(150)
+        out += [x for x in pg.evaluate(EN_COL, w) if x not in out]
+    pg.evaluate("()=>{saveUI({lang:'ar'});I18N.sync('ar')}")
+    return out
+
 @test('الإنجليزي: الرئيسية وشاشة البيع ونوافذها كلها إنجليزي (غير أسماء المواد)، والتاريخ إنجليزي، ونص رسالة واتساب ما بيتغيّر')
 def t_en_pos(pg):
-    left = pg.evaluate(r"""async()=>{saveUI({lang:'en'});I18N.sync('en');V.li=true;const k=document.getElementById('bkbar');if(k)k.remove();
-      const AR=/[؀-ۿ]/,data=new Set(Object.values(D.items).map(i=>i.name)),out=[];
-      const col=w=>{const t=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT|NodeFilter.SHOW_ELEMENT);let n;
-        while(n=t.nextNode()){if(n.nodeType==3){const p=n.parentNode,v=n.nodeValue.trim();if(!v||!AR.test(v)||/SCRIPT|STYLE|TEXTAREA/.test(p.nodeName)||p.closest('[data-noi18n],.lt'))continue;
-          let r=v;for(const d of data)r=r.split(d).join('');if(AR.test(r))out.push(w+': '+v)}
-         else for(const a of ['placeholder','title','aria-label']){const v=n.getAttribute(a);if(v&&AR.test(v))out.push(w+' @'+a+': '+v)}}};
-      const go=async(w,f)=>{f();await new Promise(r=>setTimeout(r,120));col(w);document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));const m=document.getElementById('m');if(m)m.style.display='none'};
-      await go('home',()=>{V.tab='home';render(true)});
-      await go('pos',()=>{V.tab='pos';V.cart=[];A.add({id:'a'});render(true)});
-      await go('ret',()=>{V.ret=true;render(true)});V.ret=false;
-      await go('disc',()=>{render(true);document.querySelector('[data-a=disc]').click()});
-      await go('custom',()=>{render(true);document.querySelector('[data-a=custom]').click()});
-      await go('F4',()=>{render(true);document.dispatchEvent(new KeyboardEvent('keydown',{key:'F4',bubbles:true}))});
-      V.tab='home';render(true);await new Promise(r=>setTimeout(r,80));
-      const day=new Date().toLocaleDateString('en-GB',{weekday:'long'});
-      if(!document.body.textContent.includes(day))out.push('date not English');
+    left = en_left(pg, [
+        ['home', "V.tab='home';render(true)"],
+        ['pos', "V.tab='pos';V.cart=[];A.add({id:'a'});render(true)"],
+        ['ret', "V.ret=true;render(true)"],
+        ['disc', "V.ret=false;render(true);document.querySelector('[data-a=disc]').click()"],
+        ['custom', "render(true);document.querySelector('[data-a=custom]').click()"],
+        ['F4', "render(true);document.dispatchEvent(new KeyboardEvent('keydown',{key:'F4',bubbles:true}))"]])
+    extra = pg.evaluate("""async()=>{saveUI({lang:'en'});I18N.sync('en');V.tab='home';render(true);await new Promise(r=>setTimeout(r,80));const o=[];
+      const day=new Date().toLocaleDateString('en-GB',{weekday:'long'});if(!document.body.textContent.includes(day))o.push('date not English');
       const ta=document.createElement('textarea');ta.textContent='أهلاً من المحل';document.body.appendChild(ta);await new Promise(r=>setTimeout(r,80));
-      if(ta.value!='أهلاً من المحل')out.push('textarea changed: '+ta.value);ta.remove();
-      saveUI({lang:'ar'});I18N.sync('ar');return out}""")
+      if(ta.value!='أهلاً من المحل')o.push('textarea changed: '+ta.value);ta.remove();saveUI({lang:'ar'});I18N.sync('ar');return o}""")
+    assert left + extra == [], (left + extra)[:15]
+
+@test('الإنجليزي: الفواتير والصندوق والأرشيف وسجل التعديلات وشاشات الفواتير (بيع/مرتجع/مشتريات) كلها إنجليزي')
+def t_en_inv(pg):
+    pg.evaluate("""()=>{put('invs','e1',{no:7,ts:Date.now()-60e3,sh:'s1',lines:[{id:'a',q:1,p:15}],total:15,pay:{cash:15}});
+      put('invs','e2',{no:1,ret:1,ts:Date.now()-30e3,sh:'s1',lines:[{id:'a',q:1,p:15}],total:15,pay:{cash:15}})}""")
+    left = en_left(pg, [
+        ['inv', "V.tab='inv';V.inv=null;render(true)"],
+        ['inv detail', "V.tab='inv';V.inv='e1';render(true)"],
+        ['inv return', "V.tab='inv';V.inv='e2';render(true)"],
+        ['box', "V.inv=null;V.tab='box';render(true)"],
+        ['expense', "V.tab='box';render(true);document.querySelector('[data-a=bxexp]').click()"],
+        ['arv', "V.tab='arv';render(true)"],
+        ['ivf', "V.tab='ivf';V.F=null;render(true)"],
+        ['ivf sal', "V.tab='ivf';A.ivk({id:'sal'});render(true)"],
+        ['ivf ret', "V.tab='ivf';A.ivk({id:'ret'});render(true)"],
+        ['ivf pur', "V.tab='ivf';A.ivk({id:'pur'});render(true)"]])
     assert left == [], left[:15]
 
 def main():
