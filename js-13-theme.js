@@ -1350,6 +1350,17 @@ ${P} :is(details.sub,details.sub[open]>summary){background:#161a21!important;bor
 ${P} .kv{border-color:#22262e!important}
 ${P} :is(.d35ic,.d35rk){background:#1b1f27!important}
 ${P} .lkg .lkb{background:#161a21!important}
+/* شاشة الدخول ورمز المرور (#lg) */
+${P} #lg,${P} #lg.kp::before{background:#0e1014!important;color:#e8eaee}
+${P} #lg :is(h2,h3,b){color:#e8eaee!important}
+${P} #lg :is(.kl,.mut,small){color:#9aa1ae!important}
+${P} #lg .box{background:#12151b!important;border:1px solid #22262e!important;box-shadow:none!important;color:#e8eaee}
+${P} #lg .k{background:#161a21!important;border:1px solid #2a2f39!important;color:#e8eaee!important;box-shadow:none!important}
+${P} #lg .k i{color:#9aa1ae!important}
+${P} #lg .k:hover{background:#1b1f27!important}
+${P} #lg .k:active{background:color-mix(in srgb,var(--pri) 30%,#161a21)!important}
+${P} #lg .kd i{border-color:var(--prt)!important}
+${P} #lg .kd i.on{background:var(--prt)!important}
 ${P} ::-webkit-scrollbar-thumb{background:#2a2f39;border-radius:8px}
 ${P} ::selection{background:color-mix(in srgb,var(--pri) 40%,transparent)}
 }`;

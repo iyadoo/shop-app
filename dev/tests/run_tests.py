@@ -638,6 +638,17 @@ def t_conn_status(pg):
     assert r == ['cnn mut|● محلي|false', 'cnn ok|● متصل|false', 'cnn bad|● غير متصل|true', 'cnn bad|● غير متصل · 1 بالانتظار|true',
                  'cnn bad|● تعذر الحفظ على السحابة · 1 بالانتظار|true', 'permission denied', 'cnn ok|● متصل|false', False], r
 
+@test('التصميم الليلي: شاشة رمز المرور غامقة، العنوان واضح، والنقاط بتبيّن لما تكتب الرمز')
+def t_dark_lock(pg):
+    pg.evaluate("""async()=>{saveUI({look:'dk'});D.meta.lp={h:await pinHash('1234'),n:4};V.li=false;render(true)}""")
+    pg.wait_for_timeout(300); pg.click('#lg .k[data-k="1"]'); pg.click('#lg .k[data-k="2"]'); pg.wait_for_timeout(100)
+    r = pg.evaluate("""()=>{const q=s=>document.querySelector(s);
+      const lum=c=>{let m=c.match(/[0-9.]+/g).map(Number);if(c.startsWith('color('))m=m.map(x=>x*255);return Math.round(.299*m[0]+.587*m[1]+.114*m[2])};
+      const bg=Math.max(lum(getComputedStyle(q('#lg'),'::before').backgroundColor),getComputedStyle(q('#lg')).backgroundColor=='rgba(0, 0, 0, 0)'?0:lum(getComputedStyle(q('#lg')).backgroundColor)),on=q('#lg .kd i.on'),k=q('#lg .k');
+      return [bg<40,lum(getComputedStyle(q('#lg h3')).color)>200,document.querySelectorAll('#lg .kd i.on').length,!!on&&lum(getComputedStyle(on).backgroundColor)-bg>80,
+        lum(getComputedStyle(k).backgroundColor)<60,lum(getComputedStyle(k.querySelector('b')).color)>200]}""")
+    assert r == [True, True, 2, True, True, True], r
+
 def main():
     res = []
     with sync_playwright() as p:
