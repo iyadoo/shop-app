@@ -10,6 +10,7 @@
    ٧. v207: شريط بحث Liquid Glass زي iOS
    ٨. v208: شريط بحث زجاجي فاتح + خط وحجم اسم الشركة
    ٩. v274: تصميم «زجاج سائل» (Liquid Glass) — بيشتغل بس لما يختاره من الإعدادات (html[data-look=lg])
+   ١٠. v277: تصميم «ليلي احترافي» — غامق، أرقام مرتبة، حدود رفيعة (html[data-look=dk])
    ════════════════════════════════════════════════════════════ */
 
 /* ════════════════════════════════════════════════════════════
@@ -1269,6 +1270,91 @@ ${P} :is(.x35c,.x35h .gbk){background:rgba(255,255,255,.6)!important;border:1px 
 }`;
   const st = document.createElement('style');
   st.id = 'ui35lg';
+  st.textContent = css;
+  document.head.appendChild(st);
+})();
+
+/* ════════════════════════════════════════════════════════════
+   ١٠. v277
+   ════════════════════════════════════════════════════════════ */
+/* v277: تصميم «ليلي احترافي» — ثيم اختياري غامق: خلفية فحمي، ألواح بحدود رفيعة بدون زجاج، أرقام بعرض ثابت، واللون المختار للتمييز.
+   محصور بـ P (3 ids عشان يغلب قواعد js-14)، فباقي التصاميم ما بتتأثر. أزرار الدفع وإغلاق الصندوق والمرتجع بتضل بألوانها. */
+(function () {
+  const P = 'html.ui35[data-look=dk]:not(#z):not(#y):not(#x)';
+  const B = 'button:not(.pri):not(.on):not(.cls):not(.co):not(.rg):not(:is(#nav,.rbt,.sb,.acg,.lkg,.qa) button)';
+  const PN = ':is(.card,.pr,.rbw,.rbp,.ixt,.ixgw,.ixbar,.xw,.x35h,.d35c,.wgw,.stat,.flist,.hmc,.kt,.mvside,.mvlay>div)';
+  const css = `@media screen{
+${P}{color-scheme:dark;--bg:#0e1014;--card:#161a21;--fg:#e8eaee;--mut:#9aa1ae;--bd:#262b34;--ln:#22262e;--hair:#22262e;
+--fill:#1b1f27;--fill2:#161a21;--gl:#12151b;--gl2:#12151b;--soft:color-mix(in srgb,var(--pri) 18%,#12151b);
+--sh:none;--shs:none;--ok:#34c759;--bad:#ff453a;--prt:color-mix(in srgb,var(--pri) 60%,#fff);--wf:#1b1f27;--wb:#2a2f39;--wb2:#2a2f39;--wd:#e8eaee;--wi:#e8eaee;background:#0e1014!important}
+${P} body{color:#e8eaee;font-variant-numeric:tabular-nums}
+${P} body::after{background:none!important}
+${P} ${PN}{background:#12151b!important;background-image:none!important;border:1px solid #22262e!important;outline:0!important;
+border-radius:14px!important;box-shadow:none!important;-webkit-backdrop-filter:none;backdrop-filter:none;color:#e8eaee}
+${P} .x35h{background:#0e1014!important;border-color:#22262e!important}
+${P} :is(h1,h2,h3,h4,.x35t b,.flist .shd b,.ftx b,.d35c b,.kt b,.brand,.hmb){color:#e8eaee!important;-webkit-text-fill-color:currentColor}
+${P} :is(.mut,small,.x35t small){color:#9aa1ae!important}
+${P} #nav{background:#12151b!important;border:1px solid #22262e!important;outline:0!important;box-shadow:none!important;-webkit-backdrop-filter:none;backdrop-filter:none}
+${P} #nav button{color:#8b93a3!important;background:transparent!important}
+${P} #nav button:hover{background:#1b1f27!important;color:#e8eaee!important}
+${P} #nav button.on{background:var(--pri)!important;color:var(--on,#fff)!important}
+${P} ${B}{background:#1b1f27!important;color:#e8eaee!important;border:1px solid #2a2f39!important;box-shadow:none!important;border-radius:10px!important;
+-webkit-backdrop-filter:none;backdrop-filter:none}
+${P} ${B}:not(:disabled):hover{background:#232833!important;border-color:#3a404c!important}
+${P} :is(button.pri:not(.co),button.on:not(.rg)):not(:is(#nav,.rbt,.acg,.lkg) button){background:var(--pri)!important;color:var(--on,#fff)!important;
+border:0!important;border-radius:10px!important;box-shadow:none!important}
+${P} .qa button:not(.cls):not(.rg.on){background:#161a21!important;color:#e8eaee!important;border:1px solid #2a2f39!important;border-radius:14px!important;
+box-shadow:none!important;-webkit-backdrop-filter:none;backdrop-filter:none}
+${P} .qa button:not(.cls):not(.rg.on):hover{border-color:var(--pri)!important}
+${P} .qa button svg{background:var(--soft)!important}
+${P} :is(.qa button.cls,.qa button.rg.on,.pr .co,button.co){border-radius:14px!important}
+${P} :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not(.ixi),select,textarea):not(.sb *){background:#0e1014!important;
+color:#e8eaee!important;border:1px solid #2a2f39!important;border-radius:10px!important;box-shadow:none!important}
+${P} :is(input:not(.ixi),select,textarea):not(.sb *):focus{border-color:var(--pri)!important;box-shadow:0 0 0 3px color-mix(in srgb,var(--pri) 25%,transparent)!important}
+${P} ::placeholder{color:#6b7280}
+${P} .sb{background:#0e1014!important;border:1px solid var(--pri)!important;border-radius:10px!important;box-shadow:none!important;-webkit-backdrop-filter:none;backdrop-filter:none}
+${P} .sb :is(input,.sbi,button){color:#e8eaee!important;background:transparent!important}
+${P} .sb .sbk{background:var(--pri)!important;color:var(--on,#fff)!important;border:0!important}
+${P} .sbr .cst{background:#12151b!important;border:1px solid #22262e!important;box-shadow:none!important;color:#9aa1ae!important}
+${P} .sbr .cst.ok{color:#34c759!important}${P} .sbr .cst.off{color:#ff453a!important}
+${P} table th{background:#161a21!important;color:#8b93a3!important;border-color:#22262e!important}
+${P} table td{border-color:#22262e!important;color:#e8eaee}
+${P} table tbody tr:nth-child(even) td{background:transparent!important}
+${P} table tbody tr:hover td{background:color-mix(in srgb,var(--pri) 10%,transparent)!important}
+${P} :is(tr.sel,tr.sel td){background:color-mix(in srgb,var(--pri) 18%,transparent)!important}
+${P} :is(.frow,.irow,button.row){background:#161a21!important;border:1px solid #22262e!important;box-shadow:none!important;border-radius:12px!important;color:#e8eaee!important}
+${P} :is(.frow,.irow,button.row):hover,${P} :is(.frow,.irow).act{border-color:var(--pri)!important;outline:0!important}
+${P} .irow .lt{background:#1b1f27!important;border:1px solid #2a2f39!important;color:var(--prt)!important}
+${P} :is(a,.d35rk,.d35c i){color:var(--prt)!important}
+${P} .rbg{background:#161a21!important;border:1px solid #22262e!important;box-shadow:none!important}
+${P} :is(.rbi span,.row b,.row span:not(.ok):not(.bad)){color:#e8eaee!important}
+${P} :is(#ivr button,button.row[data-nr]){color:#e8eaee!important}
+${P} :is(#ivr button,button.row[data-nr]) :is(span:not(.ok):not(.bad),b){color:#e8eaee!important}
+${P} :is(#ivr button,button.row[data-nr]) small{color:#9aa1ae!important}
+${P} :is(#ivr button,button.row[data-nr]):is(.act,:hover){background:color-mix(in srgb,var(--pri) 14%,#12151b)!important}
+${P} .irow .ip{background:#1b1f27!important;color:#e8eaee!important}
+${P} .irow.act .ip{background:var(--pri)!important;color:var(--on,#fff)!important}
+${P} #m{background:rgba(0,0,0,.6)!important}
+${P} #m .box{background:#12151b!important;border:1px solid #2a2f39!important;box-shadow:0 30px 80px rgba(0,0,0,.6)!important;color:#e8eaee;
+-webkit-backdrop-filter:none;backdrop-filter:none}
+${P} .rbt{background:#161a21!important;border:1px solid #22262e!important}
+${P} .rbt button{color:#c9ced8!important}
+${P} .rbt button.on{background:#2a2f39!important;color:#fff!important;box-shadow:none!important}
+${P} :is(.rbi,.ixn){color:#e8eaee!important}
+${P} :is(.rbi,.ixn):hover{background:#1b1f27!important}
+${P} .ixn.on{background:color-mix(in srgb,var(--pri) 18%,transparent)!important;color:var(--pri)!important}
+${P} :is(.x35c,.x35h .gbk,.gbk){background:#1b1f27!important;color:#e8eaee!important;border:1px solid #2a2f39!important;box-shadow:none!important}
+${P} :is(.hint0,.cofp,.acp){background:#12151b!important;color:#9aa1ae!important;border:1px dashed #2a2f39!important}
+${P} .flist .shd button{background:#1b1f27!important;color:#c9ced8!important}
+${P} :is(details.sub,details.sub[open]>summary){background:#161a21!important;border-color:#22262e!important}
+${P} .kv{border-color:#22262e!important}
+${P} :is(.d35ic,.d35rk){background:#1b1f27!important}
+${P} .lkg .lkb{background:#161a21!important}
+${P} ::-webkit-scrollbar-thumb{background:#2a2f39;border-radius:8px}
+${P} ::selection{background:color-mix(in srgb,var(--pri) 40%,transparent)}
+}`;
+  const st = document.createElement('style');
+  st.id = 'ui35dk';
   st.textContent = css;
   document.head.appendChild(st);
 })();

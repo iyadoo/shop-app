@@ -1204,6 +1204,8 @@ document.documentElement.dataset.mode = MODE;
 document.title = MODE == 'pos' ? 'POS — شاشة البيع' : 'POS'; /* v271: اسم البرنامج POS */
 const NAV = MODE == 'pos' ? ['pos', 'inv'] : ['home', 'pos', 'inv', 'set'],
   SUB = MODE == 'pos' ? [] : ['box', 'items', 'stock', 'buy', 'rep', 'debt', 'cl', 'imp', 'acc', 'arv'];
+/* v277: تصاميم البرنامج (data-look على <html>): '' = الحالي (Apple)، lg = زجاج سائل، dk = ليلي احترافي — ستايلاتهم بـ js-13 (القسم ٩ و١٠) */
+const LOOKS = ['', 'lg', 'dk'];
 const SKINS = [
   ['', 'الافتراضي', ['#f5f6f8', '#ffffff', '#0f766e']],
   ['ocean', 'المحيط', ['#eaf3fb', '#ffffff', '#0369a1']],
@@ -1248,7 +1250,7 @@ function applyUI() {
   if (u.skin && SKINS.some(k => k[0] == u.skin)) r.dataset.skin = u.skin;
   else delete r.dataset.skin;
   /* قبل ما الإعدادات تتحمّل (V.mr) بنضل على التصميم المحفوظ بالجهاز من آخر مرة (js-01-boot) */
-  const lk = V.mr ? (u.look == 'lg' ? 'lg' : '') : r.dataset.look || '';
+  const lk = V.mr ? (LOOKS.includes(u.look) ? u.look : '') : r.dataset.look || '';
   if (V.mr)
     try {
       localStorage.setItem('look', lk);

@@ -74,7 +74,8 @@
   const r = document.documentElement;
   r.classList.add('ui35');
   try {
-    if (localStorage.getItem('look') == 'lg') r.dataset.look = 'lg';
+    const lk = localStorage.getItem('look');
+    if (lk == 'lg' || lk == 'dk') r.dataset.look = lk;
   } catch (x) {}
   setTimeout(() => r.classList.add('rdy'), 4000);
 })();

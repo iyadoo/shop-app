@@ -570,7 +570,7 @@ html:not(#z):not(#y):not(#x) .mvside .sb input{font-size:14px!important}
 /* v275: تصفّح المجموعات بشاشة البيع (F4) — أزرار الأصناف داخل المجموعة */
 .flist .spc{margin:0 4px 8px}.flist .spc button{border-radius:999px;padding:6px 14px;font-size:13.5px}
 /* v276: الشاشة مخفية لحد ما كل الملفات تتحمّل (js-20 بيحط rdy) — عشان ما ترمش على التصميم أو الأيقونات القديمة */
-html:not(.rdy){background:#eef0f5}html:not(.rdy) body{visibility:hidden}
+html:not(.rdy){background:#eef0f5}html:not(.rdy) body{visibility:hidden}html[data-look=dk]:not(.rdy){background:#0e1014}
 /* v276: حالة الاتصال بشريط شاشة البيع: أحمر لما مش متصل */
 .stat .cnn.bad{color:#ff3b30;font-weight:600}
 html.ui35:not(#z):not(#y) .sbr .cst.off{color:#ff3b30!important}
