@@ -753,6 +753,24 @@ def t_en_confirm(pg):
       try{V.tab='ivf';A.ivk({id:'sal'});V.F.dirty=true;A.ivk({id:'ret'})}finally{window.confirm=c0;V.F=null;saveUI({lang:'ar'});I18N.sync('ar')}return got}""")
     assert len(r) == 1 and not any('؀' <= ch <= 'ۿ' for ch in r[0]), r
 
+@test('حركة النوافذ: النافذة بتكبر من مكان الكبسة، ولما تسكّر بتطلع نسخة شكلية بتصغر وبتنشال، والنافذة الحقيقية بتتسكّر فوراً (بكل التصاميم)')
+def t_modal_motion(pg):
+    out = []
+    for look in ['', 'lg', 'dk']:
+        pg.evaluate("l=>{saveUI({look:l});V.li=true;V.tab='pos';V.cart=[];A.add({id:'a'});render(true)}", look)
+        pg.wait_for_timeout(200)
+        bx = pg.query_selector('[data-a=disc]').bounding_box()
+        pg.mouse.click(bx['x'] + bx['width'] / 2, bx['y'] + bx['height'] / 2); pg.wait_for_timeout(120)
+        r = pg.evaluate("""()=>{const m=document.getElementById('m'),b=m.querySelector('.box'),o=b.style.transformOrigin.split(' ').map(parseFloat);
+          return [getComputedStyle(m).display, o.length==2 && o[1]>b.offsetHeight]}""")
+        pg.keyboard.press('Escape'); pg.wait_for_timeout(30)
+        r += pg.evaluate("""()=>{const g=document.querySelectorAll('#m.mgh');const m=document.getElementById('m');
+          return [m.style.display, g.length, g.length?g[0].querySelectorAll('[id],[data-a]').length:-1, document.querySelectorAll('#m [data-pt]').length==document.querySelectorAll('#m:not(.mgh) [data-pt]').length]}""")
+        pg.wait_for_timeout(350)
+        r.append(pg.evaluate("()=>document.querySelectorAll('#m.mgh').length"))
+        out.append(r)
+    assert out == [['flex', True, 'none', 1, 0, True, 0]] * 3, out
+
 def main():
     res = []
     with sync_playwright() as p:

@@ -444,6 +444,40 @@ html.ui35 ::selection{background:color-mix(in srgb,var(--a1) 35%,transparent)}` 
       }
     }
   }; /* بينادى من render */
+  /* v283: حركة النوافذ بأسلوب Apple — النافذة بتكبر من مكان الكبسة، ولما تسكّر بتصغر لنفس المكان.
+     النافذة الحقيقية (#m) بتتسكّر فوراً زي قبل؛ اللي بيتحرك نسخة شكلية بدون أوامر ولا معرّفات، وبتنشال بعد ربع ثانية. */
+  {
+    const mm = document.getElementById('m');
+    let pt = null,
+      wasOpen = false;
+    document.addEventListener('pointerdown', ev => (pt = { x: ev.clientX, y: ev.clientY, t: Date.now() }), true);
+    if (mm)
+      new MutationObserver(() => {
+        const open = !!mm.style.display && mm.style.display != 'none';
+        if (open == wasOpen) return;
+        wasOpen = open;
+        document.querySelectorAll('#m.mgh').forEach(g => g.remove());
+        const b = mm.querySelector('.box');
+        if (!b || !document.documentElement.classList.contains('ui35')) return;
+        if (open) {
+          b.style.transformOrigin = pt && Date.now() - pt.t < 800 ? `${pt.x - b.offsetLeft}px ${pt.y - b.offsetTop}px` : '';
+          return;
+        }
+        if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        const g = mm.cloneNode(true),
+          src = mm.querySelectorAll('input,select,textarea');
+        g.querySelectorAll('input,select,textarea').forEach((x, i) => src[i] && (x.value = src[i].value));
+        g.querySelectorAll('*').forEach(x => {
+          for (const a of [...x.attributes]) if (a.name == 'id' || a.name.startsWith('on') || (a.name.startsWith('data-') && a.name != 'data-noi18n')) x.removeAttribute(a.name);
+        });
+        g.classList.add('mgh');
+        g.style.display = 'flex';
+        g.inert = true;
+        g.setAttribute('aria-hidden', 'true');
+        document.body.appendChild(g);
+        setTimeout(() => g.remove(), 260);
+      }).observe(mm, { attributes: true, attributeFilter: ['style'] });
+  }
   try {
     render(true);
   } catch (x) {}
@@ -639,9 +673,16 @@ html.ui35 #m{background:rgba(240,242,247,.45)!important;-webkit-backdrop-filter:
 html.ui35 #m .box{background:rgba(255,255,255,.82)!important;` +
     `border:1px solid rgba(255,255,255,.9)!important;border-radius:30px!important;-webkit-backdrop-filter:blur(40px) saturate(1.8);` +
     `backdrop-filter:blur(40px) saturate(1.8);box-shadow:0 40px 80px -24px rgba(30,40,70,.35)!important;` +
-    `animation:x35in .3s cubic-bezier(.2,.8,.2,1)}
-@keyframes x35in{from{opacity:0;transform:translateY(10px) scale(.98)}` +
+    `animation:x35in .32s cubic-bezier(.2,.8,.2,1)}
+@keyframes x35in{from{opacity:0;transform:scale(.9)}` +
     `to{opacity:1;transform:none}}
+/* v283: النافذة بتسكّر بنفس الحركة اللي فتحت فيها (نسخة شكلية .mgh بتختفي)، وراحة العين: بدون تكبير */
+html.ui35 #m.mgh{pointer-events:none;animation:x35fd .22s ease forwards}` +
+    `html.ui35 #m.mgh .box{animation:x35out .22s cubic-bezier(.4,0,1,1) forwards}
+@keyframes x35fd{to{opacity:0}}@keyframes x35out{to{opacity:0;transform:scale(.9)}}` +
+    `
+@media (prefers-reduced-motion:reduce){html.ui35 #m .box{animation:x35op .15s ease}html.ui35 #m.mgh{display:none!important}}
+@keyframes x35op{from{opacity:0}}
 html.ui35 #t{border-radius:999px!important;background:rgba(255,255,255,.9)!important;` +
     `color:var(--fg)!important;border:0!important;-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);` +
     `box-shadow:var(--sh)!important}
