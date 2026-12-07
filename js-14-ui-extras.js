@@ -261,6 +261,11 @@ ${P} .rbmini .rbi span{max-width:56px!important;font-size:10.5px!important}`;
     ['#1c1c1e', 'أسود'],
     ['#636366', 'رمادي']
   ];
+  /* v274: تصميمين يختار بينهم من الإعدادات: الحالي (Apple) أو الزجاج السائل (Liquid Glass — ستايله بـ js-13 القسم ٩) */
+  const LOOKS = [
+    ['', 'الحالي (Apple)'],
+    ['lg', 'زجاج سائل']
+  ];
   const css = `.acg{display:grid;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:14px 6px;margin:10px 0 4px}
 .acb{display:flex;flex-direction:column;align-items:center;gap:6px;background:none!important;border:0!important;box-shadow:none!important;padding:4px 0!important;cursor:pointer;font-size:12px;color:var(--fg)!important;font-family:inherit;min-height:0!important}
 .acb i{position:relative;width:46px;height:46px;border-radius:50%;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 0 0 .5px rgba(0,0,0,.1),0 6px 14px -6px rgba(0,0,0,.35);transition:transform .15s}
@@ -275,6 +280,14 @@ html:not(#z):not(#y):not(#x) .acb.on i{box-shadow:0 0 0 3px var(--card,#fff),0 0
 .acp .tg{width:46px;height:28px;border-radius:999px;background:var(--pri);position:relative}.acp .tg:after{content:'';position:absolute;top:2px;right:2px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 2px 4px rgba(0,0,0,.25)}
 .acp .ln{flex:1;min-width:80px;height:6px;border-radius:3px;background:linear-gradient(90deg,var(--pri) 62%,rgba(118,118,128,.2) 62%)}
 html.ui35 .rbi[data-a=ui35]{display:none!important}
+.lkg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin:10px 0 4px}
+html:not(#z):not(#y):not(#x) .lkg .lkb{display:flex;flex-direction:column;align-items:stretch;gap:8px;padding:8px!important;border-radius:18px!important;background:rgba(118,118,128,.08)!important;border:2px solid transparent!important;box-shadow:none!important;color:var(--fg)!important;font-size:13px;font-weight:600;min-height:0!important;height:auto!important;transform:none!important;filter:none!important}
+html:not(#z):not(#y):not(#x) .lkg .lkb.on{border-color:var(--pri)!important;background:color-mix(in srgb,var(--pri) 8%,transparent)!important}
+.lkp{display:grid;grid-template-columns:1fr 2fr 1.3fr;gap:5px;height:64px;padding:6px;border-radius:12px;box-sizing:border-box}
+.lkp i{border-radius:7px}
+.lk-def .lkp{background:#f5f5f7}.lk-def .lkp i{background:#fff;box-shadow:0 0 0 .5px rgba(0,0,0,.08),0 2px 6px rgba(0,0,0,.06)}
+.lk-lg .lkp{background:radial-gradient(60px 50px at 80% 0,color-mix(in srgb,var(--pri) 45%,transparent),transparent),radial-gradient(60px 50px at 10% 100%,rgba(245,185,113,.6),transparent),#e8edf4}
+.lk-lg .lkp i{background:rgba(255,255,255,.55);border:1px solid rgba(255,255,255,.9);box-shadow:inset 0 1px 0 #fff}
 html:not(#z):not(#y):not(#x) .acg .acb,html:not(#z):not(#y):not(#x) .acg .acb:is(.on,:hover,:focus,:active){background:none!important;border:0!important;box-shadow:none!important;outline:none!important;padding:4px 0!important;min-height:0!important;height:auto!important;width:auto!important}`;
   const st = document.createElement('style');
   st.id = 'acccss';
@@ -287,17 +300,21 @@ html:not(#z):not(#y):not(#x) .acg .acb,html:not(#z):not(#y):not(#x) .acg .acb:is
     } catch (x) {}
     const cur = (u.pri || '#0f766e').toLowerCase();
     const known = COL.some(([c]) => c == cur);
-    return `<label class=mut style="display:block;margin-top:14px">لون البرنامج</label>
+    const look = u.look == 'lg' ? 'lg' : '';
+    return `<label class=mut style="display:block;margin-top:14px">تصميم البرنامج</label>
+<div class=lkg>${LOOKS.map(([k, l]) => `<button type=button class="lkb lk-${k || 'def'} ${look == k ? 'on' : ''}" data-a=look data-id="${k}"><span class=lkp><i></i><i></i><i></i></span><span>${l}</span></button>`).join('')}</div>
+<label class=mut style="display:block;margin-top:14px">لون البرنامج</label>
 <div class=acg>${COL.map(([c, l]) => `<button type=button class="acb ${cur == c ? 'on' : ''}" data-a=acc data-id="${c}" style="--c:${c}"><i style="background:${c}"></i><span style="color:var(--fg)">${l}</span></button>`).join('')}
 <label class="acb ${known ? '' : 'on'}" style="--c:${known ? '#888' : cur}"><i class=rb style="${known ? '' : `background:${cur}`}"><input type=color value="${cur}" onchange="A.acc({id:this.value})"></i><span style="color:var(--fg)">لون مخصص</span></label></div>
 <div class=acp><span class=b1>زر رئيسي</span><span class=b2>زر ثانوي</span><span class=tg></span><span class=ln></span></div>
-<p class=mut style="margin:6px 2px 0;font-size:12.5px">التصميم ثابت بشكل Apple، ويتغيّر اللون في الأزرار والأيقونات والتحديد في جميع الشاشات.</p>`;
+<p class=mut style="margin:6px 2px 0;font-size:12.5px">اللون يتغيّر في الأزرار والأيقونات والتحديد في جميع الشاشات، مع التصميمين.</p>`;
   };
   A.acc = d => {
     const c = String(d.id || '').toLowerCase();
     if (!/^#[0-9a-f]{6}$/.test(c)) return;
     saveUI({ pri: c, skin: '', theme: 'light' });
   };
+  A.look = d => saveUI({ look: d.id == 'lg' ? 'lg' : '' });
   try {
     const P0 = window.pageSet;
     if (typeof P0 == 'function' && !P0.__acc) {

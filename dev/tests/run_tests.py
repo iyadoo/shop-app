@@ -584,6 +584,16 @@ def t_csp_escape(pg):
       return out}""")
     assert r == [True, 'connect-src', '&lt;a href=&#39;x&#39; onclick=&quot;y&quot;&gt;&amp;', True, 0, '0791234567'], r
 
+@test('التصميم: الاختيار بين الحالي والزجاج السائل من إعدادات الصفحة، واللون ما بيغيّر التصميم المختار')
+def t_look(pg):
+    r = pg.evaluate("""()=>{V.li=true;V.unlocked=true;V.admOk=true;A.tab({id:'set'});V.sv='page';render(true);const q=s=>document.querySelector(s);const out=[];
+      const lg=()=>getComputedStyle(q('#nav')).backgroundImage.includes('gradient');const ls=()=>[...document.querySelectorAll('.lkb')].map(b=>b.dataset.id+(b.classList.contains('on')?'*':'')).join();
+      out.push(ls(),document.documentElement.dataset.look||'',lg());
+      q('.lkb[data-id=lg]').click();render(true);out.push(UI().look,document.documentElement.dataset.look,lg(),ls());
+      A.acc({id:'#ff3b30'});render(true);out.push(UI().look,document.documentElement.dataset.look);
+      q('.lkb[data-id=""]').click();render(true);out.push(UI().look,document.documentElement.dataset.look||'',lg(),ls());return out}""")
+    assert r == ['*,lg', '', False, 'lg', 'lg', True, ',lg*', 'lg', 'lg', '', '', False, '*,lg'], r
+
 def main():
     res = []
     with sync_playwright() as p:

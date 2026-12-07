@@ -9,6 +9,7 @@
    ٦. v206: بحث زي الآيفون + رقم فاتورة المرتجع أحمر + توحيد الأخضر
    ٧. v207: شريط بحث Liquid Glass زي iOS
    ٨. v208: شريط بحث زجاجي فاتح + خط وحجم اسم الشركة
+   ٩. v274: تصميم «زجاج سائل» (Liquid Glass) — بيشتغل بس لما يختاره من الإعدادات (html[data-look=lg])
    ════════════════════════════════════════════════════════════ */
 
 /* ════════════════════════════════════════════════════════════
@@ -1213,4 +1214,61 @@ html.ui35:not(#z):not(#y) .sbr .cst.ok{color:#34c759!important}
   }
   window.cofApply = apply; /* بينادى من render */
   apply();
+})();
+
+/* ════════════════════════════════════════════════════════════
+   ٩. v274
+   ════════════════════════════════════════════════════════════ */
+/* v274: تصميم «زجاج سائل» (Liquid Glass) — ثيم اختياري فوق التصميم الحالي.
+   applyUI بيحط data-look=lg على <html> لما UI().look=='lg'. كل القواعد هون محصورة بـ P، فالتصميم الحالي ما بيتغيّر. */
+(function () {
+  const P = 'html.ui35[data-look=lg]:not(#z):not(#y)';
+  /* الأزرار العادية بس — بدون أزرار القائمة والتبويبات والبحث والألوان، وبدون إغلاق الصندوق والدفع والمرتجع */
+  const B = 'button:not(.pri):not(.on):not(.cls):not(.co):not(.rg):not(:is(#nav,.rbt,.sb,.acg,.lkg,.qa) button)';
+  const css = `@media screen{
+${P}{--gl:rgba(255,255,255,.5);--gl2:rgba(255,255,255,.6);--lgb:rgba(255,255,255,.85);
+--lgh:inset 0 1px 0 rgba(255,255,255,.95),inset 0 -1px 0 rgba(255,255,255,.3);
+--sh:0 0 0 .5px rgba(20,30,60,.06),0 10px 30px -10px rgba(20,30,60,.16),0 30px 60px -30px rgba(20,30,60,.22);
+--shs:0 0 0 .5px rgba(20,30,60,.05),0 4px 14px -6px rgba(20,30,60,.16);background:#e8edf4!important}
+${P} body::after{background:radial-gradient(42vw 42vw at 80% -8%,color-mix(in srgb,var(--pri) 50%,transparent),transparent 62%),
+radial-gradient(38vw 38vw at 8% 106%,rgba(245,185,113,.55),transparent 62%),
+radial-gradient(34vw 34vw at -4% 18%,rgba(167,139,250,.32),transparent 65%),
+radial-gradient(30vw 30vw at 104% 86%,rgba(94,234,212,.3),transparent 65%)!important}
+${P} :is(.card,.pr,.rbw,.rbp,.ixt,.ixgw,.ixbar,.xw,.x35h,.d35c,.wgw,.stat){background:linear-gradient(160deg,rgba(255,255,255,.62),rgba(255,255,255,.34))!important;
+border:1px solid var(--lgb)!important;outline:0!important;border-radius:28px!important;
+-webkit-backdrop-filter:blur(28px) saturate(2);backdrop-filter:blur(28px) saturate(2);box-shadow:var(--lgh),var(--sh)!important}
+${P} .x35h{background:linear-gradient(160deg,rgba(255,255,255,.9),rgba(255,255,255,.78))!important}
+${P} #nav{background:linear-gradient(160deg,rgba(255,255,255,.7),rgba(255,255,255,.45))!important;border:1px solid var(--lgb)!important;
+-webkit-backdrop-filter:blur(30px) saturate(2);backdrop-filter:blur(30px) saturate(2);box-shadow:var(--lgh),var(--sh)!important}
+${P} #nav button.on{background:var(--pri)!important;color:var(--on,#fff)!important;
+box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 8px 18px -8px color-mix(in srgb,var(--pri) 75%,transparent)!important}
+${P} ${B}{background:rgba(255,255,255,.55)!important;border:1px solid rgba(255,255,255,.9)!important;border-radius:16px!important;
+-webkit-backdrop-filter:blur(16px) saturate(1.8);backdrop-filter:blur(16px) saturate(1.8);box-shadow:var(--lgh),var(--shs)!important}
+${P} ${B}:not(:disabled):hover{background:rgba(255,255,255,.8)!important}
+${P} :is(button.pri:not(.co),button.on:not(.rg)):not(:is(#nav,.rbt,.acg,.lkg) button){background:linear-gradient(180deg,color-mix(in srgb,var(--pri) 80%,#fff),var(--pri))!important;
+border:1px solid rgba(255,255,255,.35)!important;border-radius:16px!important;
+box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 10px 22px -10px color-mix(in srgb,var(--pri) 75%,transparent)!important}
+${P} .qa button:not(.cls):not(.rg.on){background:rgba(255,255,255,.55)!important;border:1px solid var(--lgb)!important;border-radius:24px!important;
+-webkit-backdrop-filter:blur(24px) saturate(1.8);backdrop-filter:blur(24px) saturate(1.8);box-shadow:var(--lgh),var(--shs)!important}
+${P} :is(.qa button.cls,.qa button.rg.on,.pr .co,button.co){border-radius:24px!important}
+${P} .sb{background:rgba(255,255,255,.6)!important;border:1px solid var(--lgb)!important;border-radius:999px!important;
+-webkit-backdrop-filter:blur(20px) saturate(1.8);backdrop-filter:blur(20px) saturate(1.8);box-shadow:var(--lgh),var(--shs)!important}
+${P} .sb:focus-within{background:rgba(255,255,255,.88)!important;box-shadow:var(--lgh),0 0 0 4px color-mix(in srgb,var(--pri) 22%,transparent)!important}
+${P} :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not(.ixi),select,textarea):not(.sb *){background:rgba(255,255,255,.55)!important;
+border:1px solid rgba(255,255,255,.9)!important;border-radius:14px!important;box-shadow:inset 0 1px 2px rgba(20,30,60,.06)!important}
+${P} :is(input:not(.ixi),select,textarea):not(.sb *):focus{background:rgba(255,255,255,.92)!important;
+box-shadow:0 0 0 4px color-mix(in srgb,var(--pri) 24%,transparent)!important}
+${P} #m .box{background:linear-gradient(160deg,rgba(255,255,255,.8),rgba(255,255,255,.6))!important;border:1px solid var(--lgb)!important;border-radius:30px!important;
+-webkit-backdrop-filter:blur(36px) saturate(2);backdrop-filter:blur(36px) saturate(2);box-shadow:var(--lgh),0 30px 80px -20px rgba(20,30,60,.35)!important}
+${P} :is(.frow,.irow,button.row){background:rgba(255,255,255,.55)!important;border:1px solid var(--lgb)!important;border-radius:18px!important;box-shadow:var(--lgh),var(--shs)!important}
+${P} table th{background:rgba(255,255,255,.55)!important}
+${P} .rbt{background:rgba(255,255,255,.4)!important;border:1px solid var(--lgb)!important;border-radius:999px!important;box-shadow:var(--lgh)!important}
+${P} .rbt button{border-radius:999px!important}
+${P} .rbt button.on{background:rgba(255,255,255,.95)!important}
+${P} :is(.x35c,.x35h .gbk){background:rgba(255,255,255,.6)!important;border:1px solid var(--lgb)!important;box-shadow:var(--lgh)!important}
+}`;
+  const st = document.createElement('style');
+  st.id = 'ui35lg';
+  st.textContent = css;
+  document.head.appendChild(st);
 })();
