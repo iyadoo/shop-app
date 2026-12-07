@@ -40,38 +40,68 @@ const mvList = () => {
       .join('') || '<p class=mut>لا توجد نتائج</p>'
   );
 };
-function mvRes() {
-  const it = D.items[V.mv];
-  if (!V.mv || !it) return '';
-  const all = V.mall,
-    f = new Date(V.rf + 'T00:00:00'),
+/* v272: فترة الحركة [من، إلى) — أو كل التواريخ */
+function mvRange() {
+  if (V.mall) return [-Infinity, Infinity];
+  const f = new Date(V.rf + 'T00:00:00'),
     t = new Date(V.rt + 'T00:00:00');
+  if (isNaN(f) || isNaN(t)) return null;
   t.setDate(t.getDate() + 1);
-  if (!all && (isNaN(f) || isNaN(t))) return '<p class=mut>اختر التاريخين</p>';
-  const mine = l => l.id == V.mv || (l.id == null && l.n == it.name),
-    E = [];
+  return [f.getTime(), t.getTime()];
+}
+/* v272: حركة مجموعة مواد بمرور واحد على الفواتير والمشتريات (للمادة الوحدة أو لمواد مجموعة كاملة) */
+function mvCalc(ids, F, T) {
+  const S = {},
+    byN = {};
+  for (const id of ids) {
+    S[id] = { E: [] };
+    const n = D.items[id].name;
+    if (!(n in byN)) byN[n] = id;
+  }
+  const own = l => (l.id != null ? (l.id in S ? l.id : null) : byN[l.n]);
   for (const [id, i] of Object.entries(D.invs))
-    for (const l of i.lines || [])
-      if (mine(l)) E.push({ k: i.ret ? 'ret' : 'sal', id, no: i.no, ts: i.ts, q: l.q, p: l.p, sg: i.ret ? 1 : -1 });
+    for (const l of i.lines || []) {
+      const k = own(l);
+      if (k != null) S[k].E.push({ k: i.ret ? 'ret' : 'sal', id, no: i.no, ts: i.ts, q: l.q, p: l.p, sg: i.ret ? 1 : -1 });
+    }
   for (const [id, p] of Object.entries(D.purchases))
-    for (const l of p.lines || []) if (mine(l)) E.push({ k: 'pur', id, no: p.no, ts: p.ts, q: l.q, p: l.p, sg: 1 });
-  E.sort((a, b) => a.ts - b.ts);
-  const F = all ? -Infinity : f.getTime(),
-    T = all ? Infinity : t.getTime(),
-    cur = it.qty || 0,
-    net = a => a.reduce((x, y) => x + y.sg * y.q, 0);
-  const open = cur - net(E.filter(x => x.ts >= F)),
-    R = E.filter(x => x.ts >= F && x.ts < T),
-    later = E.filter(x => x.ts >= T);
-  const sum = k => R.filter(x => x.k == k).reduce((x, y) => x + y.q, 0),
-    pu = sum('pur'),
-    sa = sum('sal'),
-    rt = sum('ret'),
-    close = open + pu - sa + rt;
+    for (const l of p.lines || []) {
+      const k = own(l);
+      if (k != null) S[k].E.push({ k: 'pur', id, no: p.no, ts: p.ts, q: l.q, p: l.p, sg: 1 });
+    }
+  const net = a => a.reduce((x, y) => x + y.sg * y.q, 0);
+  for (const id in S) {
+    const s = S[id],
+      E = s.E.sort((a, b) => a.ts - b.ts),
+      R = E.filter(x => x.ts >= F && x.ts < T),
+      sum = k => R.filter(x => x.k == k).reduce((x, y) => x + y.q, 0);
+    s.cur = D.items[id].qty || 0;
+    s.open = s.cur - net(E.filter(x => x.ts >= F));
+    s.R = R;
+    s.later = E.filter(x => x.ts >= T);
+    s.pu = sum('pur');
+    s.sa = sum('sal');
+    s.rt = sum('ret');
+    s.close = s.open + s.pu - s.sa + s.rt;
+  }
+  return S;
+}
+const mvBox = (l, v, c) => `<div class=mvb style="${c ? 'color:' + c : ''}"><small>${l}</small><b>${v}</b></div>`;
+const mvBoxes = s =>
+  `<div class=mvg>${mvBox('رصيد البداية', N(s.open))}${mvBox('+ مشتريات', N(s.pu), '#16a34a')}${mvBox('− مبيعات', N(s.sa), 'var(--bad)')}${mvBox('+ مرتجعات', N(s.rt), '#d97706')}` +
+  `${mvBox('= الصافي بالمخزون', N(s.close))}${mvBox('المخزون الحالي', N(s.cur))}</div>`;
+function mvRes() {
+  if (V.mvg) return grpRes();
+  const it = D.items[V.mv];
+  if (!V.mv || !it) return '<p class=mut>اختر مادة أو مجموعة من القائمة على اليمين</p>';
+  const all = V.mall,
+    rg = mvRange();
+  if (!rg) return '<p class=mut>اختر التاريخين</p>';
+  const s = mvCalc([V.mv], rg[0], rg[1])[V.mv],
+    { open, R, later, pu, sa, rt, close, cur } = s;
   const tm = ts => new Date(ts).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }),
     KN = { pur: 'مشتريات', sal: 'مبيعات', ret: 'مرتجع' };
   let bal = open;
-  const box = (l, v, c) => `<div class=mvb style="${c ? 'color:' + c : ''}"><small>${l}</small><b>${v}</b></div>`;
   const txt =
     `<p class=mvs>${all ? 'منذ البداية' : 'في هذه الفترة'}: كان لدينا <b>${N(open)}</b> ${all ? '(كمية افتتاحية/تسويات خارج الفواتير)' : 'من هذه المادة في بداية الفترة'}، اشترينا <b>${N(pu)}` +
     `</b>، بعنا <b>${N(sa)}</b>، وأُعيد مرتجعاً <b>${N(rt)}</b> — فصار الصافي بالمخزون <b>${N(close)}</b>${later.length ? ' (ثم حدثت ' + later.length + ' حركة بعد الفترة، والمخزون الحالي ' + N(cur) + ')' : ''}.</p>`;
@@ -80,8 +110,8 @@ function mvRes() {
       ? `<p class=bad>⚠ الصافي المحسوب (${N(close)}) لا يطابق المخزون الحالي (${N(cur)})</p>`
       : '';
   return (
-    `<div class=mvg>${box('رصيد البداية', N(open))}${box('+ مشتريات', N(pu), '#16a34a')}${box('− مبيعات', N(sa), 'var(--bad)')}${box('+ مرتجعات', N(rt), '#d97706')}` +
-    `${box('= الصافي بالمخزون', N(close))}${box('المخزون الحالي', N(cur))}</div>` +
+    `<h3 style="margin:0 0 4px">${e(it.name)}</h3>` +
+    mvBoxes(s) +
     txt +
     chk +
     (R.length
@@ -97,6 +127,42 @@ function mvRes() {
         }).join('')}</tbody>` +
         `</table></div>`
       : '<p class=mut>لا توجد حركات لهذه المادة في هذه الفترة</p>')
+  );
+}
+/* v272: حركة مجموعة كاملة (g:…) أو صنف (c:…) — مجموع كل موادها، وجدول لكل مادة */
+function grpRes() {
+  const [w, k] = [V.mvg.slice(0, 1), V.mvg.slice(2)],
+    g = w == 'g' ? grpOf()[k] : D.cats[k];
+  if (g == null) return '';
+  const rg = mvRange();
+  if (!rg) return '<p class=mut>اختر التاريخين</p>';
+  const ids = Object.keys(D.items).filter(x => {
+    const c = D.cats[D.items[x].cat];
+    return w == 'g' ? c && c.grp == k : D.items[x].cat == k;
+  });
+  const nm = (w == 'g' ? 'مجموعة ' : 'صنف ') + (gC(g) ? gC(g) + '-' : '') + gN(g);
+  if (!ids.length) return `<h3 style="margin:0 0 4px">${e(nm)}</h3><p class=mut>لا توجد مواد هنا</p>`;
+  const S = mvCalc(ids, rg[0], rg[1]),
+    T0 = { open: 0, pu: 0, sa: 0, rt: 0, close: 0, cur: 0 };
+  for (const id of ids) for (const c in T0) T0[c] += S[id][c];
+  const L = ids
+      .filter(id => ['open', 'pu', 'sa', 'rt', 'cur'].some(c => S[id][c]))
+      .sort((a, b) => S[b].sa - S[a].sa || String(D.items[a].name).localeCompare(String(D.items[b].name), 'ar')),
+    hid = ids.length - L.length,
+    row = (l, s, x) =>
+      `<tr ${x || ''}><td class=nm>${l}</td><td>${N(s.open)}</td><td style="color:#16a34a">${N(s.pu)}</td><td class=bad>${N(s.sa)}</td>` +
+      `<td style="color:#d97706">${N(s.rt)}</td><td><b>${N(s.close)}</b></td><td>${N(s.cur)}</td></tr>`;
+  return (
+    `<h3 style="margin:0 0 4px">${e(nm)} <small class=mut>(${ids.length} مادة)</small></h3>` +
+    mvBoxes(T0) +
+    `<p class=mvs>${V.mall ? 'منذ البداية' : 'في هذه الفترة'}، لكل المواد: كان لدينا <b>${N(T0.open)}</b>، اشترينا <b>${N(T0.pu)}</b>، ` +
+    `بعنا <b>${N(T0.sa)}</b>، وأُعيد مرتجعاً <b>${N(T0.rt)}</b> — فصار الصافي بالمخزون <b>${N(T0.close)}</b>.</p>` +
+    `<div class=ptw><table class=ptb><thead><tr><th>المادة</th><th>البداية</th><th>مشتريات</th><th>مبيعات</th><th>مرتجعات</th><th>الصافي</th><th>المخزون الحالي</th></tr></thead><tbody>` +
+    L.map(id => row(`${D.items[id].tag ? '<small class=mut>#' + e(D.items[id].tag) + '</small> ' : ''}${e(D.items[id].name)}`, S[id], `data-a=mvsel data-id=${id} style="cursor:pointer"`)).join('') +
+    row('<b>الإجمالي</b>', T0, 'class=pw0 style="font-weight:700"') +
+    `</tbody></table></div>` +
+    (hid ? `<p class=mut>${hid} مادة بدون أي حركة أو مخزون لم تُعرض في الجدول (محسوبة بالإجمالي).</p>` : '') +
+    `<p class=mut>اضغط على أي مادة لعرض حركتها بالتفصيل.</p>`
   );
 }
 const REPS = [
@@ -181,18 +247,36 @@ function rep() {
       ? dc + `<div class=card id=rr>${repRes()}</div>`
       : V.rv == 'day'
         ? dc + `<div class=card id=dr>${dayRes()}</div>`
-        : dc +
-          (`<div class=card>${
-            V.mv && D.items[V.mv]
-              ? `<div class=kv><b>${e(D.items[V.mv].name)}</b><button data-a=mvclr>تغيير المادة</button></div>`
-              : `<div class=sb><span class=sbi><svg viewBox="0 0 24 24" width="22" height="22" fill=none stroke=currentColor stroke-width=2 stroke-linecap=round stroke-linejoin=round>` +
-                `<circle cx=11 cy=11 r=7 /><path d="M20 20l-3.6-3.6"/></svg></span><input id=mq data-nav=mv placeholder="ابحث عن مادة (الاسم أو رمز البطاقة أو الباركود)" value="${e(V.mq || '')}" autocomplete=off>` +
-                `<button class=sbx data-a=clrsb data-for=mq title="مسح البحث" tabindex=-1>×</button></div><div id=ml>${mvList()}` +
-                `</div>`
-          }
-<label style="display:flex;gap:8px;align-items:center;margin-top:8px">` +
-            `<input type=checkbox data-a=mall ${V.mall ? 'checked' : ''} style="width:auto;margin:0"> كل التواريخ (بدون التقيّد بـ من / إلى)</label>` +
-            `<div id=mr>${mvRes()}</div></div>`))
+        : (() => {
+            /* v272: لوحة جانبية زي شاشة المواد: التاريخ، بحث عن المادة، بحث عن المجموعة */
+            const Gs = grpOf(),
+              gl = k => (gC(Gs[k]) ? gC(Gs[k]) + '-' : '') + gN(Gs[k]),
+              cl = (k, c) => `<option value="c:${e(k)}" ${'c:' + k == V.mvg ? 'selected' : ''}>&nbsp;&nbsp;&nbsp;${e((c.code ? c.code + ' - ' : '') + c.name)}</option>`,
+              cs = f =>
+                Object.entries(D.cats)
+                  .filter(([, c]) => f(c))
+                  .sort((a, b) => String(a[1].code || '~').localeCompare(String(b[1].code || '~')))
+                  .map(([k, c]) => cl(k, c))
+                  .join('');
+            return (
+              `<div class=mvlay><div class="card mvside"><div class=drg><label>من تاريخ<input id=rf type=date value="${e(V.rf)}"></label>` +
+              `<label>إلى تاريخ<input id=rt type=date value="${e(V.rt)}"></label></div>` +
+              `<label style="display:flex;gap:8px;align-items:center;margin:8px 0 12px">` +
+              `<input type=checkbox data-a=mall ${V.mall ? 'checked' : ''} style="width:auto;margin:0"> كل التواريخ (بدون التقيّد بـ من / إلى)</label>` +
+              `<label>بحث عن المادة</label>${
+                V.mv && D.items[V.mv]
+                  ? `<div class=kv><b>${e(D.items[V.mv].name)}</b><button data-a=mvclr>تغيير المادة</button></div>`
+                  : `<div class=sb><span class=sbi><svg viewBox="0 0 24 24" width="22" height="22" fill=none stroke=currentColor stroke-width=2 stroke-linecap=round stroke-linejoin=round>` +
+                    `<circle cx=11 cy=11 r=7 /><path d="M20 20l-3.6-3.6"/></svg></span><input id=mq data-nav=mv placeholder="الاسم أو رمز البطاقة أو الباركود" value="${e(V.mq || '')}" autocomplete=off>` +
+                    `<button class=sbx data-a=clrsb data-for=mq title="مسح البحث" tabindex=-1>×</button></div><div id=ml>${mvList()}</div>`
+              }` +
+              `<label style="margin-top:12px">بحث عن المجموعة<select id=mvg><option value="">— اختر المجموعة —</option>${Object.keys(Gs)
+                .sort((a, b) => String(gC(Gs[a]) || '~').localeCompare(String(gC(Gs[b]) || '~')) || String(gN(Gs[a])).localeCompare(String(gN(Gs[b])), 'ar'))
+                .map(k => `<option value="g:${e(k)}" ${'g:' + k == V.mvg ? 'selected' : ''} style="font-weight:700">${e(gl(k))} — كل المجموعة</option>${cs(c => c.grp == k)}`)
+                .join('')}${(x => (x ? `<option disabled>بدون مجموعة</option>${x}` : ''))(cs(c => !Gs[c.grp]))}</select></label></div>` +
+              `<div class=card id=mr>${mvRes()}</div></div>`
+            );
+          })())
   );
 }
 
@@ -200,6 +284,7 @@ function rep() {
 Object.assign(A, {
   mvsel: d => {
     V.mv = d.id;
+    V.mvg = '';
     V.mq = '';
     render(true);
   },

@@ -56,6 +56,10 @@ document.addEventListener('input', ev => {
   } else if (t.id == 'mq') {
     V.mq = t.value;
     $('#ml').innerHTML = mvList();
+  } else if (t.id == 'mvg') {
+    V.mvg = t.value;
+    V.mv = null;
+    render(true);
   } else if (t.id == 'iq') {
     V.iq = t.value;
     $('#il').innerHTML = itemsList();

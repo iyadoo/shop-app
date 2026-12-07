@@ -2452,6 +2452,7 @@ function leaveHook() {
     rep: () => {
       V.rv = null;
       V.mv = null;
+      V.mvg = '';
       V.mall = false;
       V.dx = null;
       V.rf = undefined;
@@ -2494,8 +2495,8 @@ function goBack() {
   } else if (t == 'buy' && (V.pv || V.pn)) {
     V.pv = null;
     V.pn = false;
-  } else if (t == 'rep' && (V.mv || V.rv)) {
-    if (V.mv) V.mv = null;
+  } else if (t == 'rep' && (V.mv || V.mvg || V.rv)) {
+    if (V.mv || V.mvg) V.mv = V.mvg = null;
     else V.rv = null;
   } else if (t == 'box' && V.stm) V.stm = null;
   else if (t == 'cl' && V.cl) V.cl = null;
@@ -2521,7 +2522,7 @@ const canBack = () => {
     (V.hist || []).length ||
     (t == 'inv' && (V.inv || V.ei)) ||
     (t == 'buy' && (V.pv || V.pn)) ||
-    (t == 'rep' && (V.mv || V.rv)) ||
+    (t == 'rep' && (V.mv || V.mvg || V.rv)) ||
     (t == 'box' && V.stm) ||
     (t == 'cl' && V.cl) ||
     (t == 'arv' && V.ai) ||

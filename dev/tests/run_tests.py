@@ -399,6 +399,32 @@ def t_disc_report(pg):
       return [R(g.disc),invDisc(Object.values(D.invs).find(i=>i.no!=950&&!i.ret&&i.total==7))]}""")
     assert r == [3.5, 0.5], r
 
+@test('حركة المادة: لوحة جانبية فيها بحث عن المادة وبحث عن المجموعة، والمجموعة بتجمع مشتريات ومبيعات ومرتجعات كل موادها')
+def t_grp_move(pg):
+    r = pg.evaluate("""()=>{V.li=true;const t0=Date.now()-3600e3;
+      D.meta.grp={g1:{name:'قميص',code:'1'},g2:{name:'بنطلون',code:'2'}};
+      for(const k of Object.keys(D.cats))delete D.cats[k];Object.assign(D.cats,{c1:{name:'قميص رسمي',grp:'g1'},c2:{name:'قميص كاجوال',grp:'g1'},c3:{name:'جينز',grp:'g2'}});
+      for(const k of Object.keys(D.items))delete D.items[k];Object.assign(D.items,{a:{name:'قميص أبيض',cat:'c1',qty:7},b:{name:'قميص كاروه',cat:'c2',qty:3},x:{name:'جينز أزرق',cat:'c3',qty:50}});
+      Object.assign(D.purchases,{p1:{no:1,ts:t0,lines:[{id:'a',q:10,p:5},{id:'b',q:4,p:6},{id:'x',q:50,p:9}]}});
+      Object.assign(D.invs,{i1:{no:1,ts:t0+60e3,lines:[{id:'a',q:4,p:10},{id:'b',q:2,p:12},{id:'x',q:3,p:20}],total:84},
+              i2:{no:2,ts:t0+120e3,ret:true,lines:[{id:'a',q:1,p:10},{id:'b',q:1,p:12}],total:22}});
+      V.tab='rep';V.rv='mat';V.mv=null;V.mvg='';render(true);
+      const sel=document.querySelector('.mvside #mvg'),side=document.querySelector('.mvside');
+      const labels=[...side.querySelectorAll('label')].map(l=>l.childNodes[0].textContent.trim());
+      const pick=v=>{const s=document.querySelector('#mvg');s.value=v;s.dispatchEvent(new Event('input',{bubbles:true}));return [...document.querySelectorAll('#mr .mvb b')].map(b=>b.textContent.trim())};
+      const box=pick('g:g1');const rows=document.querySelectorAll('#mr tbody tr').length;const cbox=pick('c:c2');
+      return {labels,box,rows,cbox,opt:[...document.querySelectorAll('#mvg option')].map(o=>o.textContent)}}""")
+    assert 'بحث عن المادة' in r['labels'] and any(l.startswith('بحث عن المجموعة') for l in r['labels']), r
+    assert [o.strip() for o in r['opt']] == ['— اختر المجموعة —', '1-قميص — كل المجموعة', 'قميص رسمي', 'قميص كاجوال', '2-بنطلون — كل المجموعة', 'جينز'], r
+    # البداية 0، مشتريات 14، مبيعات 6، مرتجعات 2، الصافي 10، المخزون الحالي 10 — الجينز مش محسوب
+    assert r['box'] == ['0', '14', '6', '2', '10', '10'], r
+    assert r['rows'] == 3, r
+    # صنف لحاله (قميص كاجوال): اشترينا 4، بعنا 2، رجع 1، صافي 3
+    assert r['cbox'] == ['0', '4', '2', '1', '3', '3'], r
+    vp = pg.viewport_size; pg.set_viewport_size({'width': 390, 'height': 844}); pg.wait_for_timeout(200)
+    w = pg.evaluate("()=>document.documentElement.scrollWidth"); pg.set_viewport_size(vp)
+    assert w <= 392, ('الشاشة أعرض من الموبايل', w)
+
 @test('اسم البرنامج POS: تحت الأيقونة، وبعنوان الصفحة، وبشاشة الدخول (وعلامة ملفات النسخ ما تغيّرت)')
 def t_app_name(pg):
     man = json.loads((HTML.parent / 'manifest.webmanifest').read_text(encoding='utf-8'))
