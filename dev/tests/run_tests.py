@@ -336,6 +336,9 @@ def t_ui_basics(pg):
 
 @test('الواجهة 2: الجوال بدون تمرير عرضي والاسم بسطر كامل، مقارنة اليوم مع نفس الساعة أمس، الزر الوحيد مش بعرض الشاشة، وما في أزرار بتبدأ بإيموجي')
 def t_ui_more(pg):
+    # v286: وقت ثابت (الظهر) — كان الاختبار يفشل بأول ساعة بعد نص الليل لأن «نفس الساعة أمس» بتطلع قبل يومين
+    import datetime
+    pg.clock.set_fixed_time(datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT12:00:00Z'))
     r = pg.evaluate("""async()=>{V.li=true;V.unlocked=true;V.admOk=true;const now=Date.now();
       put('invs','y1',{no:1,ts:now-864e5-3600e3,lines:[{id:'a',q:1,p:10}],total:10,pay:{cash:10}});   // أمس قبل نفس الساعة
       put('invs','y2',{no:2,ts:now-864e5+3600e3,lines:[{id:'a',q:1,p:90}],total:90,pay:{cash:90}});   // أمس بعد نفس الساعة (ما بتنحسب)
