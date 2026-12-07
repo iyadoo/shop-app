@@ -523,8 +523,8 @@ window.I18N = (function () {
       '4. Quantity and cost have no columns, because they come from the purchase invoice.',
     'لم يتم استيراد أي مادة — كود الصنف إجباري (حرف A–Z معرّف في شاشة المواد).':
       'No items were imported — the category code is required (a letter A–Z defined on the Items screen).',
-    'ابحث باسم المادة أو اكتب جزءاً من الكود لتظهر المواد — أو اضغط F4 لعرض الكل':
-      'Search by item name or type part of the code to show items — or press F4 to show all',
+    'ابحث باسم المادة أو اكتب جزءاً من الكود لتظهر المواد — أو اضغط F4 لعرض المجموعات':
+      'Search by item name or type part of the code to show items — or press F4 to browse groups',
     'عند كل إغلاق صندوق تُحفظ نسخة تلقائياً بملفات Excel داخل مجلد البرنامج (Data':
       'On every cash box closing a copy is saved automatically as Excel files inside the program folder (Data',
     '1. عبّي الورقة الأولى (المواد) تحت العناوين، كل مادة بسطر، ولا تغيّر أسماء العناوين.':

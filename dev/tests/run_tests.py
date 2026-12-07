@@ -594,6 +594,27 @@ def t_look(pg):
       q('.lkb[data-id=""]').click();render(true);out.push(UI().look,document.documentElement.dataset.look||'',lg(),ls());return out}""")
     assert r == ['*,lg', '', False, 'lg', 'lg', True, ',lg*', 'lg', 'lg', '', '', False, '*,lg'], r
 
+@test('البحث بشاشة البيع: F4 بيعرض المجموعات، بتدخل على المجموعة وبتدوّر جوّاها (والأصناف كأزرار)، وEsc بيرجع للمجموعات')
+def t_browse_groups(pg):
+    r = pg.evaluate("""()=>{V.li=true;D.meta.neg=null;D.meta.grp={g1:{name:'رسمي',code:'R'},g2:{name:'كاجوال'}};
+      D.cats.c1={name:'قمصان',grp:'g1'};D.cats.c2={name:'بناطيل',grp:'g1'};D.cats.c3={name:'هوديات',grp:'g2'};
+      D.items.a.cat='c1';D.items.b.cat='c2';D.items.z.cat='c3';D.items.x={name:'حزام',qty:3,price:4,code:'X1'};
+      A.tab({id:'pos'});const q=s=>document.querySelector(s),qs=s=>[...document.querySelectorAll(s)],out=[];
+      const key=k=>q('#q').dispatchEvent(new KeyboardEvent('keydown',{key:k,bubbles:true}));
+      const typ=v=>{q('#q').value=v;q('#q').dispatchEvent(new Event('input',{bubbles:true}))};
+      const rows=()=>qs('#pt .irow:not(.spgi) .ftx b').map(b=>b.textContent).join();
+      document.dispatchEvent(new KeyboardEvent('keydown',{key:'F4',bubbles:true}));
+      out.push(qs('#pt .spgi').map(b=>b.querySelector('b').textContent+':'+b.querySelector('small').textContent).join());
+      q('#pt .spgi[data-id=g1]').click();out.push(rows(),qs('#pt .spc button').length);
+      typ('قميص');out.push(rows());typ('');q('#pt .spc button[data-id=c2]').click();out.push(rows());
+      key('Escape');out.push(qs('#pt .spgi').length,V.bg);
+      key('ArrowDown');key('Enter');out.push(rows());key('Enter');out.push(V.cart.map(l=>l.id).join(),V.sa);
+      typ('حزام');out.push(rows());typ('');
+      document.dispatchEvent(new KeyboardEvent('keydown',{key:'F4',bubbles:true}));out.push(qs('#pt .spgi').length);
+      D.meta.grp={};render(true);out.push(qs('#pt .spgi b').map(b=>b.textContent).join());return out}""")
+    assert r == ['رسمي:2 مادة,كاجوال:1 مادة,بدون مجموعة:1 مادة', 'بنطلون,قميص', 3, 'قميص', 'بنطلون', 3, None, 'صفر', 'z', False, 'حزام', 3,
+                 'بناطيل,قمصان,هوديات,بدون صنف'], r
+
 def main():
     res = []
     with sync_playwright() as p:

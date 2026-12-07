@@ -213,9 +213,34 @@ const holdsHtml = () => {
         .join('')}</div>`
     : '';
 };
+/* v275: تصفّح المواد بالمجموعات (F4): المجموعات ← المواد داخل المجموعة مع أصنافها، والبحث بيصير داخل المجموعة.
+   V.bg = المجموعة المفتوحة (رقمها، أو '~' = بدون مجموعة، أو 'c:<صنف>' لما ما في مجموعات معرّفة) — null = قائمة المجموعات. V.bc = الصنف المختار داخلها. */
+const spKey = (i, byG) => {
+  const c = D.cats[i.cat];
+  if (byG) return c && grpOf()[c.grp] ? c.grp : '~';
+  return c ? 'c:' + i.cat : 'c:';
+};
+const spNodes = () => {
+  const G = grpOf(),
+    byG = Object.keys(G).length > 0,
+    n = {};
+  for (const i of Object.values(D.items)) {
+    const k = spKey(i, byG);
+    n[k] = (n[k] || 0) + 1;
+  }
+  const L = byG
+    ? Object.entries(G).map(([id, v]) => [id, gN(v), gC(v)])
+    : Object.entries(D.cats).map(([id, c]) => ['c:' + id, c.name, c.code || '']);
+  return L.filter(x => n[x[0]])
+    .sort((a, b) => String(a[1]).localeCompare(String(b[1]), 'ar'))
+    .concat(n[byG ? '~' : 'c:'] ? [[byG ? '~' : 'c:', byG ? 'بدون مجموعة' : 'بدون صنف', '']] : [])
+    .map(x => [...x, n[x[0]]]);
+};
+const spIn = i => spKey(i, !String(V.bg).startsWith('c:')) == V.bg && (!V.bc || (i.cat || '') == V.bc);
 const spRes = q => {
   q = q.toLowerCase();
   return Object.entries(D.items)
+    .filter(([, i]) => !V.sa || V.bg == null || spIn(i))
     .map(([id, i]) => [
       id,
       i,
@@ -242,11 +267,41 @@ const spRes = q => {
 function posList() {
   const q = V.q.trim();
   if (!q && !V.sa)
-    return '<div class=hint0>ابحث باسم المادة أو اكتب جزءاً من الكود لتظهر المواد — أو اضغط F4 لعرض الكل</div>';
+    return '<div class=hint0>ابحث باسم المادة أو اكتب جزءاً من الكود لتظهر المواد — أو اضغط F4 لعرض المجموعات</div>';
+  if (V.sa && V.bg == null && !q) {
+    const g = spNodes();
+    V.si = Math.max(0, Math.min(V.si || 0, g.length - 1));
+    return (
+      `<div class=shd><b>المجموعات (${g.length})</b><button data-a=closesp>إغلاق ×</button></div>` +
+      (g
+        .map(
+          ([id, nm, cd, n], k) =>
+            `<button class="frow irow spgi${k == V.si ? ' act' : ''}" data-n=${k} data-a=spg data-id="${e(id)}"><span class=lt>${e(cd || String(nm).trim().charAt(0) || '?')}</span>` +
+            `<span class=ftx><b>${e(nm)}</b><small>${N(n)} مادة</small></span><span class=chev>‹</span></button>`
+        )
+        .join('') || '<p class=mut style="text-align:center">لا توجد مواد</p>')
+    );
+  }
   const r = spRes(q);
   V.si = Math.max(0, Math.min(V.si || 0, r.length - 1));
+  let hd = `<div class=shd><b>نتائج البحث (${r.length})</b><button data-a=closesp>إغلاق ×</button></div>`;
+  if (V.sa && V.bg != null) {
+    const nd = spNodes().find(x => x[0] == V.bg) || [V.bg, ''],
+      cs = {};
+    for (const i of Object.values(D.items)) if (spKey(i, !String(V.bg).startsWith('c:')) == V.bg) cs[i.cat || ''] = 1;
+    const ck = Object.keys(cs)
+      .filter(k => D.cats[k])
+      .sort((a, b) => String(D.cats[a].name).localeCompare(String(D.cats[b].name), 'ar'));
+    hd =
+      `<div class=shd><button data-a=spgb>→ المجموعات</button><b>${e(nd[1])} (${r.length})</b><button data-a=closesp>إغلاق ×</button></div>` +
+      (ck.length > 1
+        ? `<div class="chips spc"><button class="${V.bc ? '' : 'on'}" data-a=spc data-id="">الكل</button>${ck
+            .map(k => `<button class="${V.bc == k ? 'on' : ''}" data-a=spc data-id="${e(k)}">${e(D.cats[k].name)}</button>`)
+            .join('')}</div>`
+        : '');
+  }
   return (
-    `<div class=shd><b>نتائج البحث (${r.length})</b><button data-a=closesp>إغلاق ×</button></div>` +
+    hd +
     (r
       .map(
         ([id, i], n) =>
@@ -302,6 +357,31 @@ Object.assign(A, {
       } catch (x) {}
       return r;
     });
+  },
+  spg: d => {
+    V.bg = d.id;
+    V.bc = '';
+    V.si = 0;
+    sp();
+    const f = $('#q');
+    if (f) f.focus();
+  },
+  spgb: () => {
+    V.bg = null;
+    V.bc = '';
+    V.q = '';
+    V.si = 0;
+    const f = $('#q');
+    if (f) f.value = '';
+    sp();
+    if (f) f.focus();
+  },
+  spc: d => {
+    V.bc = d.id;
+    V.si = 0;
+    sp();
+    const f = $('#q');
+    if (f) f.focus();
   },
   closesp: () => {
     V.q = '';

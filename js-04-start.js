@@ -166,6 +166,8 @@ document.addEventListener('keydown', ev => {
     V.inv = null;
     V.stm = null;
     V.sa = true;
+    V.bg = null;
+    V.bc = '';
     V.si = 0;
     render(true);
     const f = $('#q');
@@ -206,6 +208,10 @@ document.addEventListener('keydown', ev => {
     mo = $('#m').style.display == 'flex',
     fld = /^(INPUT|TEXTAREA|SELECT)$/.test(ev.target.tagName);
   if (mo || V.tab != 'pos' || (fld && !inq)) return;
+  if (inq && k == 'Escape' && V.sa && V.bg != null) {
+    A.spgb();
+    return;
+  }
   if (inq && k == 'Escape') {
     V.q = '';
     V.sa = false;
@@ -214,8 +220,9 @@ document.addEventListener('keydown', ev => {
     return;
   }
   if (inq && on()) {
+    const gv = V.sa && V.bg == null && !V.q.trim();
     if (k == 'ArrowDown' || k == 'ArrowUp') {
-      const n = spRes(V.q.trim()).length;
+      const n = (gv ? spNodes() : spRes(V.q.trim())).length;
       if (!n) return;
       ev.preventDefault();
       V.si = k == 'ArrowDown' ? Math.min((V.si || 0) + 1, n - 1) : Math.max((V.si || 0) - 1, 0);
@@ -224,6 +231,11 @@ document.addEventListener('keydown', ev => {
     }
     if (k == 'Enter') {
       ev.preventDefault();
+      if (gv) {
+        const g = spNodes()[V.si || 0];
+        if (g) A.spg({ id: g[0] });
+        return;
+      }
       const r = spRes(V.q.trim());
       if (!r.length) return toast('لا توجد مادة مطابقة');
       const x = r[Math.min(V.si || 0, r.length - 1)];
