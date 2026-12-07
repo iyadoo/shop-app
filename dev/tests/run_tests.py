@@ -399,6 +399,16 @@ def t_disc_report(pg):
       return [R(g.disc),invDisc(Object.values(D.invs).find(i=>i.no!=950&&!i.ret&&i.total==7))]}""")
     assert r == [3.5, 0.5], r
 
+@test('اسم البرنامج POS: تحت الأيقونة، وبعنوان الصفحة، وبشاشة الدخول (وعلامة ملفات النسخ ما تغيّرت)')
+def t_app_name(pg):
+    man = json.loads((HTML.parent / 'manifest.webmanifest').read_text(encoding='utf-8'))
+    assert man['name'] == 'POS' and man['short_name'] == 'POS', man
+    r = pg.evaluate("""()=>[document.title,(()=>{D.staff={u1:{name:'أحمد',pin:'x'}};D.meta.pw={h:'x',n:4};V.li=false;try{render(true)}catch(x){}const k=document.querySelector('.kl');return k?k.textContent:''})()]""")
+    assert r[0] == 'POS', r
+    assert '<meta name="apple-mobile-web-app-title" content="POS">' in HTML.read_text(encoding='utf-8')
+    assert 'POS BY IYAD' not in r[1], r
+    assert "app: 'POS BY IYAD'" in (HTML.parent / 'js-04-save.js').read_text(encoding='utf-8')
+
 @test('ما في ملفات كود ميتة: كل ملف .js بمجلد البرنامج يا بـ modules.txt يا هو sw.js')
 def t_no_dead_files(pg):
     mods = {l.strip() for l in (HTML.parent / 'modules.txt').read_text(encoding='utf-8').split('\n') if l.strip()}

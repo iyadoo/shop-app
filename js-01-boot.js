@@ -196,7 +196,7 @@ if (location.hostname == '127.0.0.1' || location.port == '8766') {
         if (!b) return setTimeout(go, 200);
         b.style.display = 'flex';
         b.innerHTML =
-          '<div class=box style="max-width:560px;text-align:right"><h2>POS BY IYAD</h2><p style="color:#c0392b;font-weight:700">تعذر تحميل البيانات</p><pre dir=ltr style="white-space:pre-wrap;font-size:11px;text-align:left;max-height:180px;overflow:auto;background:#0001;padding:8px;border-radius:8px">' +
+          '<div class=box style="max-width:560px;text-align:right"><h2>POS</h2><p style="color:#c0392b;font-weight:700">تعذر تحميل البيانات</p><pre dir=ltr style="white-space:pre-wrap;font-size:11px;text-align:left;max-height:180px;overflow:auto;background:#0001;padding:8px;border-radius:8px">' +
           String((e && e.message) || e).replace(/</g, '&lt;') +
           '\n' +
           lg.replace(/</g, '&lt;') +

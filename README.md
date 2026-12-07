@@ -1,4 +1,4 @@
-# shop-app — POS BY IYAD
+# shop-app — POS
 برنامج البيع والمخزون والمحاسبة. البرنامج الحقيقي: فرع `main` ← https://iyadoo.github.io/shop-app/
 نسخة التجربة (بيانات وهمية، معزولة عن السحابة): فرع `staging` ← https://iyadoo.github.io/shop-app/staging/sales.html
 

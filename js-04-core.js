@@ -1201,7 +1201,7 @@ const MODE = (() => {
   POSOK = ['pos', 'inv'];
 window.MODE = MODE;
 document.documentElement.dataset.mode = MODE;
-document.title = MODE == 'pos' ? 'POS — GRAND' : 'ACC — GRAND';
+document.title = MODE == 'pos' ? 'POS — شاشة البيع' : 'POS'; /* v271: اسم البرنامج POS */
 const NAV = MODE == 'pos' ? ['pos', 'inv'] : ['home', 'pos', 'inv', 'set'],
   SUB = MODE == 'pos' ? [] : ['box', 'items', 'stock', 'buy', 'rep', 'debt', 'cl', 'imp', 'acc', 'arv'];
 const SKINS = [
@@ -2970,7 +2970,7 @@ function staffPick() {
   el.style.display = 'flex';
   window.__kp = null;
   el.innerHTML =
-    `<div class=kb><div class=kl>POS BY IYAD</div><h3>من يستخدم البرنامج؟</h3><div class=stp>${L.map(
+    `<div class=kb><div class=kl>POS</div><h3>من يستخدم البرنامج؟</h3><div class=stp>${L.map(
       ([id, x]) =>
         `<button class=stb data-sid="${id}"><span class=sta>${e((x.name || '?').charAt(0))}</span><b>${e(x.name)}</b>` +
         `<small>${ROLES[x.role] ? ROLES[x.role].n : ''}</small></button>`
@@ -3057,7 +3057,7 @@ function lgUpdate() {
   el.style.display = 'flex';
   if (mode == 'load') {
     el.className = '';
-    el.innerHTML = '<div class=box><h2>POS BY IYAD</h2><p class=mut>جاري التحميل...</p></div>';
+    el.innerHTML = '<div class=box><h2>POS</h2><p class=mut>جاري التحميل...</p></div>';
     return;
   }
   if (mode == 'setup') {
@@ -3096,7 +3096,7 @@ function kpBuild(el, c) {
     pin = '';
     el.className = 'kp';
     el.innerHTML =
-      `<div class=kb><div class=kl>POS BY IYAD</div>${V.kpPage ? '<div class=kpg>' + e(V.kpPage) + '</div>' : ''}<h3>${e(c.title)}` +
+      `<div class=kb><div class=kl>POS</div>${V.kpPage ? '<div class=kpg>' + e(V.kpPage) + '</div>' : ''}<h3>${e(c.title)}` +
       `</h3><div class=kd>${'<i></i>'.repeat(L)}</div><div class=kmsg></div><div class=kg>${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(key).join('')}${c.len ? '<button class="k sp" tabindex=-1></button>' : `<button class="k ic" data-k=ok>${KOK}</button>`}` +
       `${key(0)}<button class="k ic" data-k=bs>${KBS}</button></div>${c.txt ? '<button class=kx data-k=txt>استخدم كلمة مرور نصية</button>' : ''}${c.cancel ? '<button class=kx data-k=cancel>إلغاء</button>' : ''}` +
       `</div>`;
@@ -3105,7 +3105,7 @@ function kpBuild(el, c) {
   function paintTxt() {
     txt = true;
     el.innerHTML =
-      `<div class=kb><div class=kl>POS BY IYAD</div>${V.kpPage ? '<div class=kpg>' + e(V.kpPage) + '</div>' : ''}<h3>${e(c.title)}` +
+      `<div class=kb><div class=kl>POS</div>${V.kpPage ? '<div class=kpg>' + e(V.kpPage) + '</div>' : ''}<h3>${e(c.title)}` +
       `</h3><input id=kt class=kti type=password autocomplete=off placeholder="كلمة المرور"><div class=kmsg>` +
       `</div><button class=kok data-k=tok>دخول</button><button class=kx data-k=back>العودة للوحة الأرقام</button>${c.cancel ? '<button class=kx data-k=cancel>إلغاء</button>' : ''}` +
       `</div>`;

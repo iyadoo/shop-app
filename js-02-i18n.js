@@ -124,6 +124,7 @@ window.I18N = (function () {
     'دين': 'Debt',
     'قطع': 'pcs',
     'كاش': 'Cash',
+    'POS — شاشة البيع': 'POS — Checkout',
     'مستوردة من البرنامج القديم — للعرض فقط': 'Imported from the old system — view only',
     '% عن نفس الوقت أمس': '% vs same time yesterday',
     'مقسّم': 'Split',
