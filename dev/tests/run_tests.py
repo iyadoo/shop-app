@@ -410,12 +410,12 @@ def t_grp_move(pg):
               i2:{no:2,ts:t0+120e3,ret:true,lines:[{id:'a',q:1,p:10},{id:'b',q:1,p:12}],total:22}});
       V.tab='rep';V.rv='mat';V.mv=null;V.mvg='';render(true);
       const sel=document.querySelector('.mvside #mvg'),side=document.querySelector('.mvside');
-      const labels=[...side.querySelectorAll('label')].map(l=>l.childNodes[0].textContent.trim());
+      const labels=[...side.querySelectorAll('.mvh')].map(l=>l.textContent.trim());
       const pick=v=>{const s=document.querySelector('#mvg');s.value=v;s.dispatchEvent(new Event('input',{bubbles:true}));return [...document.querySelectorAll('#mr .mvb b')].map(b=>b.textContent.trim())};
       const box=pick('g:g1');const rows=document.querySelectorAll('#mr tbody tr').length;const cbox=pick('c:c2');
       return {labels,box,rows,cbox,opt:[...document.querySelectorAll('#mvg option')].map(o=>o.textContent)}}""")
-    assert 'بحث عن المادة' in r['labels'] and any(l.startswith('بحث عن المجموعة') for l in r['labels']), r
-    assert [o.strip() for o in r['opt']] == ['— اختر المجموعة —', '1-قميص — كل المجموعة', 'قميص رسمي', 'قميص كاجوال', '2-بنطلون — كل المجموعة', 'جينز'], r
+    assert 'بحث عن المادة' in r['labels'] and 'بحث عن المجموعة' in r['labels'], r
+    assert [o.strip() for o in r['opt']] == ['— اختر المجموعة أو الصنف —', 'كل قميص', 'قميص رسمي', 'قميص كاجوال', 'كل بنطلون', 'جينز'], r
     # البداية 0، مشتريات 14، مبيعات 6، مرتجعات 2، الصافي 10، المخزون الحالي 10 — الجينز مش محسوب
     assert r['box'] == ['0', '14', '6', '2', '10', '10'], r
     assert r['rows'] == 3, r

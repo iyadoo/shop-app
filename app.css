@@ -540,6 +540,30 @@ html button:is([data-a=invdel],[data-a=cldel],[data-a=delcat],[data-a=delgrp],[d
 .pos .hint0{display:none}.pos #pt:has(>.hint0:only-child){display:none}
 }
 
-/* v272: حركة المادة — لوحة جانبية زي شاشة المواد */
-.mvlay{display:grid;grid-template-columns:290px minmax(0,1fr);gap:10px;align-items:start}.mvlay>.card{margin:0}.mvside{position:sticky;top:64px}.mvside>label{display:block;font-weight:700;margin-bottom:4px}.mvside select{width:100%;margin-top:4px}
+/* v272: حركة المادة — لوحة جانبية زي شاشة المواد (v273: تصميم أنظف) */
+.mvlay{display:grid;grid-template-columns:280px minmax(0,1fr);gap:12px;align-items:start}.mvlay>.card{margin:0}
+.mvside{position:sticky;top:64px;padding:14px 14px 16px}
+.mvsec+.mvsec{margin-top:14px;padding-top:14px;border-top:1px solid var(--bd)}
+.mvh{font-size:12.5px;font-weight:700;color:var(--mut);margin:0 2px 8px}
+.mvd{display:grid;gap:8px}
+.mvd label{display:grid;grid-template-columns:30px minmax(0,1fr);align-items:center;gap:6px;margin:0;font-size:13.5px;font-weight:600}
+.mvd input{margin:0;height:38px;min-width:0;width:100%;box-sizing:border-box;padding:0 10px;font-size:13.5px}
+.mvd input:disabled{opacity:.45}
+.mvall{display:flex;align-items:center;gap:8px;margin:10px 2px 0;font-size:13.5px;cursor:pointer;user-select:none}
+.mvall input{width:18px;height:18px;margin:0;flex:none}
+html:not(#z):not(#y):not(#x) .mvside .sb{height:40px!important;padding:0 12px!important;gap:8px!important;border-radius:12px!important}
+html:not(#z):not(#y):not(#x) .mvside .sb input{font-size:14px!important}
+.mvside #ml .row{font-size:13.5px;padding:8px 10px}
+.mvside select{display:block;width:100%;height:40px;margin:0;padding:0 10px;font-size:14px;border:1px solid var(--bd);border-radius:10px;background:var(--card);color:var(--fg)}
+.mvpick{display:flex;align-items:center;gap:8px;height:40px;padding:0 6px 0 12px;border:1px solid var(--pri);border-radius:10px;background:color-mix(in srgb,var(--pri) 8%,transparent)}
+.mvpick b{flex:1;min-width:0;font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mvpick button{flex:none;width:28px;height:28px;padding:0;margin:0;border-radius:50%;font-size:17px;line-height:1}
+#mr{padding:16px}
+#mr>h3{font-size:17px}#mr>h3 small{font-size:13px;font-weight:500}
+#mr .mvg{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#mr .mvb{padding:8px 6px}#mr .mvb small{font-size:11.5px}#mr .mvb b{font-size:19px}
+#mr .mvs{font-size:13.5px;line-height:1.7;color:var(--mut);margin:10px 2px}#mr .mvs b{color:var(--fg)}
+#mr .ptb{font-size:13px}#mr .ptb th{padding:8px 8px}#mr .ptb td{padding:7px 8px}#mr .ptb td.nm{font-weight:600;min-width:200px}#mr .ptb th:not(:first-child),#mr .ptb td:not(.nm){text-align:center;padding-inline:6px}
+#mr>p.mut{font-size:12.5px}
+.mvempty{display:flex;flex-direction:column;align-items:center;gap:6px;padding:46px 10px;text-align:center;color:var(--mut)}.mvempty svg{width:40px;height:40px;opacity:.55}.mvempty b{color:var(--fg);font-size:15px}.mvempty span{font-size:13px}
 @media(max-width:820px){.mvlay{grid-template-columns:minmax(0,1fr)}.mvside{position:static}}

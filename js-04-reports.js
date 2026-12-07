@@ -93,7 +93,8 @@ const mvBoxes = s =>
 function mvRes() {
   if (V.mvg) return grpRes();
   const it = D.items[V.mv];
-  if (!V.mv || !it) return '<p class=mut>اختر مادة أو مجموعة من القائمة على اليمين</p>';
+  if (!V.mv || !it)
+    return `<div class=mvempty>${ICO.box}<b>اختر مادة أو مجموعة</b><span>من اللوحة على اليمين لعرض حركتها</span></div>`;
   const all = V.mall,
     rg = mvRange();
   if (!rg) return '<p class=mut>اختر التاريخين</p>';
@@ -248,32 +249,30 @@ function rep() {
       : V.rv == 'day'
         ? dc + `<div class=card id=dr>${dayRes()}</div>`
         : (() => {
-            /* v272: لوحة جانبية زي شاشة المواد: التاريخ، بحث عن المادة، بحث عن المجموعة */
+            /* v272: لوحة جانبية زي شاشة المواد: الفترة، بحث عن المادة، بحث عن المجموعة (v273: ترتيب وتصميم أنظف) */
             const Gs = grpOf(),
-              gl = k => (gC(Gs[k]) ? gC(Gs[k]) + '-' : '') + gN(Gs[k]),
-              cl = (k, c) => `<option value="c:${e(k)}" ${'c:' + k == V.mvg ? 'selected' : ''}>&nbsp;&nbsp;&nbsp;${e((c.code ? c.code + ' - ' : '') + c.name)}</option>`,
               cs = f =>
                 Object.entries(D.cats)
                   .filter(([, c]) => f(c))
                   .sort((a, b) => String(a[1].code || '~').localeCompare(String(b[1].code || '~')))
-                  .map(([k, c]) => cl(k, c))
+                  .map(([k, c]) => `<option value="c:${e(k)}" ${'c:' + k == V.mvg ? 'selected' : ''}>${e((c.code ? c.code + ' - ' : '') + c.name)}</option>`)
                   .join('');
             return (
-              `<div class=mvlay><div class="card mvside"><div class=drg><label>من تاريخ<input id=rf type=date value="${e(V.rf)}"></label>` +
-              `<label>إلى تاريخ<input id=rt type=date value="${e(V.rt)}"></label></div>` +
-              `<label style="display:flex;gap:8px;align-items:center;margin:8px 0 12px">` +
-              `<input type=checkbox data-a=mall ${V.mall ? 'checked' : ''} style="width:auto;margin:0"> كل التواريخ (بدون التقيّد بـ من / إلى)</label>` +
-              `<label>بحث عن المادة</label>${
+              `<div class=mvlay><div class="card mvside"><div class=mvsec><div class=mvh>الفترة</div><div class=mvd>` +
+              `<label><span>من</span><input id=rf type=date value="${e(V.rf)}" ${V.mall ? 'disabled' : ''}></label>` +
+              `<label><span>إلى</span><input id=rt type=date value="${e(V.rt)}" ${V.mall ? 'disabled' : ''}></label></div>` +
+              `<label class=mvall><input type=checkbox data-a=mall ${V.mall ? 'checked' : ''}> كل التواريخ</label></div>` +
+              `<div class=mvsec><div class=mvh>بحث عن المادة</div>${
                 V.mv && D.items[V.mv]
-                  ? `<div class=kv><b>${e(D.items[V.mv].name)}</b><button data-a=mvclr>تغيير المادة</button></div>`
-                  : `<div class=sb><span class=sbi><svg viewBox="0 0 24 24" width="22" height="22" fill=none stroke=currentColor stroke-width=2 stroke-linecap=round stroke-linejoin=round>` +
-                    `<circle cx=11 cy=11 r=7 /><path d="M20 20l-3.6-3.6"/></svg></span><input id=mq data-nav=mv placeholder="الاسم أو رمز البطاقة أو الباركود" value="${e(V.mq || '')}" autocomplete=off>` +
+                  ? `<div class=mvpick><b>${e(D.items[V.mv].name)}</b><button data-a=mvclr title="تغيير المادة">×</button></div>`
+                  : `<div class=sb><span class=sbi><svg viewBox="0 0 24 24" width="18" height="18" fill=none stroke=currentColor stroke-width=2 stroke-linecap=round stroke-linejoin=round>` +
+                    `<circle cx=11 cy=11 r=7 /><path d="M20 20l-3.6-3.6"/></svg></span><input id=mq data-nav=mv placeholder="الاسم أو الباركود" value="${e(V.mq || '')}" autocomplete=off>` +
                     `<button class=sbx data-a=clrsb data-for=mq title="مسح البحث" tabindex=-1>×</button></div><div id=ml>${mvList()}</div>`
-              }` +
-              `<label style="margin-top:12px">بحث عن المجموعة<select id=mvg><option value="">— اختر المجموعة —</option>${Object.keys(Gs)
+              }</div>` +
+              `<div class=mvsec><div class=mvh>بحث عن المجموعة</div><select id=mvg><option value="">— اختر المجموعة أو الصنف —</option>${Object.keys(Gs)
                 .sort((a, b) => String(gC(Gs[a]) || '~').localeCompare(String(gC(Gs[b]) || '~')) || String(gN(Gs[a])).localeCompare(String(gN(Gs[b])), 'ar'))
-                .map(k => `<option value="g:${e(k)}" ${'g:' + k == V.mvg ? 'selected' : ''} style="font-weight:700">${e(gl(k))} — كل المجموعة</option>${cs(c => c.grp == k)}`)
-                .join('')}${(x => (x ? `<option disabled>بدون مجموعة</option>${x}` : ''))(cs(c => !Gs[c.grp]))}</select></label></div>` +
+                .map(k => `<optgroup label="${e(gN(Gs[k]))}"><option value="g:${e(k)}" ${'g:' + k == V.mvg ? 'selected' : ''}>كل ${e(gN(Gs[k]))}</option>${cs(c => c.grp == k)}</optgroup>`)
+                .join('')}${(x => (x ? `<optgroup label="بدون مجموعة">${x}</optgroup>` : ''))(cs(c => !Gs[c.grp]))}</select></div></div>` +
               `<div class=card id=mr>${mvRes()}</div></div>`
             );
           })())
