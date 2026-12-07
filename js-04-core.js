@@ -1202,8 +1202,7 @@ const MODE = (() => {
 window.MODE = MODE;
 document.documentElement.dataset.mode = MODE;
 document.title = MODE == 'pos' ? 'POS — شاشة البيع' : 'POS'; /* v271: اسم البرنامج POS */
-const NAV = MODE == 'pos' ? ['pos', 'inv'] : ['home', 'pos', 'inv', 'set'],
-  SUB = MODE == 'pos' ? [] : ['box', 'items', 'stock', 'buy', 'rep', 'debt', 'cl', 'imp', 'acc', 'arv'];
+const NAV = MODE == 'pos' ? ['pos', 'inv'] : ['home', 'pos', 'inv', 'set'];
 /* v277: تصاميم البرنامج (data-look على <html>): '' = الحالي (Apple)، lg = زجاج سائل، dk = ليلي احترافي — ستايلاتهم بـ js-13 (القسم ٩ و١٠) */
 const LOOKS = ['', 'lg', 'dk'];
 const SKINS = [
@@ -2373,44 +2372,183 @@ function needShift() {
       if (V.tab == 'pos' && !curShift() && $('#m').style.display != 'flex') A.openForce();
     }, 0);
 }
-const NI = {
-  home: IC('<path d="M3 11l9-8 9 8"/><path d="M5 10v10h5v-6h4v6h5V10"/>'),
-  pos: IC(
-    '<circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2 3h3l2.6 12.2a1.5 ' +
-      '1.5 0 0 0 1.5 1.2h8.2a1.5 1.5 0 0 0 1.5-1.1L21 8H6"/>'
-  ),
-  inv: IC('<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>'),
-  set: IC(
-    '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 ' +
-      '1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 ' +
-      '0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 ' +
-      '0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 ' +
-      '0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 ' +
-      '2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>'
-  ),
-  lock: IC('<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>'),
-  unlock: IC('<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 7.5-2"/>'),
-  keys: IC(
-    '<rect x="2.5" y="6" width="19" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/>'
-  ),
-  box: IC('<rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.6"/>'),
-  items: IC('<path d="M3 12l9-9h7v7l-9 9z"/><circle cx="15" cy="9" r="1.2"/>'),
-  stock: IC('<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4h6v3H9zM9 12h6M9 16h4"/>'),
-  buy: IC(
-    '<circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2 3h3l2.6 12.2a1.5 ' +
-      '1.5 0 0 0 1.5 1.2h8.2a1.5 1.5 0 0 0 1.5-1.1L21 8H6"/>'
-  ),
-  rep: IC('<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>'),
-  debt: IC('<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M16 15h2"/>'),
-  cl: IC(
-    '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 ' +
-      '0 0 1 0 7M18 14a6.5 6.5 0 0 1 3.5 6"/>'
-  ),
-  imp: IC('<path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M4 19h16"/>'),
-  acc: IC('<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>')
+/* v286: القائمة الجانبية (#snv): شريط أيقونات رفيع (64px) بجانب الشاشة، والكبسة على الشعار بتكبّرها لقائمة كاملة (290px) فوق الشاشة.
+   كل شاشات البرنامج وأوامره بمكان واحد. SN = المجموعات؛ كل عنصر [المفتاح، الاسم، الأيقونة، 1 = بالشريط، 'lo' = بالشريط بس إذا الشاشة طويلة].
+   المفتاح: اسم شاشة (A.tab)، أو @ أمر / = شاشة فواتير / # قسم بالإعدادات (نفس مفاتيح شريط الإعدادات A.rbx، وبتحتاج دخول الإعدادات)، أو ! أمر مباشر. */
+const SNI = {
+  logo: 'M4 10l1.5-5h13L20 10M4 10v10h16V10M4 10h16M9 20v-5h6v5',
+  home: 'M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10',
+  pos: 'M6 7h12l-1 13H7L6 7zM9 7a3 3 0 0 1 6 0',
+  today: 'M6 3h12v18l-3-2-3 2-3-2-3 2V3zM9 8h6M9 12h6',
+  ret: 'M9 14L4 9l5-5M4 9h11a5 5 0 0 1 0 10h-3',
+  sal: 'M6 3h9l3 3v15H6zM9 11h6M9 15h6M9 7h3',
+  log: 'M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01',
+  arch: 'M3 4h18v4H3zM5 8v12h14V8M10 12h4',
+  items: 'M12 3l9 5-9 5-9-5 9-5zM3 13l9 5 9-5',
+  buy: 'M3 7l9-4 9 4v10l-9 4-9-4V7zM3 7l9 4 9-4M12 11v10',
+  pur: 'M6 3h12v18l-3-2-3 2-3-2-3 2V3zM12 7v6M9 10l3 3 3-3',
+  count: 'M9 3h6v3H9zM7 4.5H5V21h14V4.5h-2M9 11h6M9 15h4',
+  stk: 'M9 3h6v3H9zM7 4.5H5V21h14V4.5h-2M9 14l2 2 4-4',
+  bar: 'M4 5v14M7 5v14M10 5v14M14 5v14M17 5v14M20 5v14',
+  lbl: 'M3 12l9-9h7v7l-9 9zM15 8h.01',
+  imp: 'M12 3v12M7 10l5 5 5-5M4 19h16',
+  rep: 'M3 21h18M6 17v-6M11 17V6M16 17v-4',
+  acc: 'M5 3h14v18H5zM8 7h8v3H8zM8 14h.01M12 14h.01M16 14h.01M8 17h.01M12 17h.01M16 17h.01',
+  kpi: 'M4 18a8 8 0 1 1 16 0M12 18l4-6',
+  box: 'M3 7h18v12H3zM3 11h18M7 15h3',
+  cl: 'M16 20v-1a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v1M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM22 20v-1a4 4 0 0 0-3-3.9M16 5.1a3 3 0 0 1 0 5.8',
+  set: 'M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1M15 4v4M9 10v4M17 16v4',
+  theme: 'M12 3c.5 4.5 2 6 6.5 6.5-4.5.5-6 2-6.5 6.5-.5-4.5-2-6-6.5-6.5C10 9 11.5 7.5 12 3z',
+  users: 'M12 3l8 3v6c0 4.5-3.5 8-8 9-4.5-1-8-4.5-8-9V6l8-3zM9 12l2 2 4-4',
+  key: 'M14.5 9.5a4 4 0 1 0-5 3.9V21h3v-2h2v-2h-2v-3.6a4 4 0 0 0 2-3.9z',
+  lock: 'M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4',
+  acct: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0',
+  bkp: 'M7 18a4 4 0 0 1-.5-8 6 6 0 0 1 11.5 1.5A3.5 3.5 0 0 1 17.5 18H7zM12 16v-5M9.5 13.5L12 11l2.5 2.5',
+  dl: 'M12 4v11M7 10l5 5 5-5M5 20h14',
+  lang: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM3 12h18M12 3c2.5 2.5 3.8 5.5 3.8 9s-1.3 6.5-3.8 9c-2.5-2.5-3.8-5.5-3.8-9S9.5 5.5 12 3z',
+  keys: 'M3 6h18v12H3zM7 10h.01M11 10h.01M15 10h.01M7 14h10',
+  db: 'M12 3c4.4 0 8 1.3 8 3s-3.6 3-8 3-8-1.3-8-3 3.6-3 8-3zM4 6v12c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3',
+  fire: 'M12 3c1 3 4 5 4 9a4 4 0 0 1-8 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-5 0-8z',
+  sync: 'M20 11a8 8 0 0 0-14.9-3M4 4v4h4M4 13a8 8 0 0 0 14.9 3M20 20v-4h-4',
+  upd: 'M12 20V8M7 13l5-5 5 5M5 4h14',
+  diag: 'M3 12h4l3-7 4 14 3-7h4',
+  setup: 'M4 4h16v12H4zM8 20h8M12 16v4',
+  zero: 'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6',
+  moon: 'M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z',
+  out: 'M9 21H5V3h4M16 17l5-5-5-5M21 12H9',
+  find: 'M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-4-4',
+  menu: 'M4 7h16M4 12h16M4 17h16',
+  shut: 'M9 6l6 6-6 6',
+  wifi: 'M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0M12 19h.01'
 };
-NI.wifi = IC('<path d="M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0"/><circle cx="12" cy="19" r=".8"/>');
-NI.logout = IC('<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/>');
+const snIc = (k, w = 20) =>
+  `<svg viewBox="0 0 24 24" width="${w}" height="${w}" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${SNI[k]}"/></svg>`;
+const SN = [
+  ['المبيعات', [['home', 'الرئيسية', 'home', 1], ['pos', 'شاشة البيع', 'pos', 1], ['inv', 'فواتير اليوم', 'today', 1], ['=ret', 'المرتجعات', 'ret', 'lo'], ['=sal', 'فواتير المبيعات', 'sal'], ['@invr', 'سجل الفواتير', 'log'], ['arv', 'الأرشيف', 'arch']]],
+  ['المخزون', [['items', 'المجموعات والأصناف', 'items', 1], ['buy', 'المشتريات', 'buy', 1], ['=pur', 'فواتير المشتريات', 'pur'], ['stock', 'جرد المواد', 'count'], ['stk', 'التصفية الجردية', 'stk', 1], ['@rbnw', 'المواد الجديدة والباركود', 'bar'], ['lbl', 'تنسيق الملصق', 'lbl'], ['imp', 'استيراد البيانات', 'imp']]],
+  ['الحسابات', [['rep', 'التقارير', 'rep', 1], ['acc', 'المحاسبة', 'acc'], ['@kpipg', 'مؤشر المبيعات', 'kpi'], ['box', 'إغلاق الصندوق', 'box', 1], ['cl', 'الزبائن', 'cl', 1]]],
+  ['النظام', [['set', 'الإعدادات', 'set', 1], ['@pgset', 'المظهر والثيمات', 'theme', 'lo'], ['@staffpg', 'المستخدمون وكلمات السر', 'users', 'lo'], ['@chlp', 'رمز دخول البرنامج', 'key'], ['@chpw', 'رمز الأقسام والإعدادات', 'lock'], ['@admchg', 'حساب الإعدادات', 'acct'], ['@rbbk', 'النسخ الاحتياطي', 'bkp', 'lo'], ['@bkp', 'تنزيل نسخة احتياطية', 'dl'], ['!lang', 'اللغة', 'lang', 'lo'], ['!keys', 'اختصارات لوحة المفاتيح', 'keys'], ['!lock', 'قفل الأقسام', 'lock']]],
+  ['الصيانة', [['@sbpg', 'الربط مع Supabase', 'db'], ['#fb', 'نسخة Firebase', 'fire'], ['#xs', 'المطابقة بين الخادمين', 'sync'], ['@updpg', 'التحديثات', 'upd'], ['@diag', 'فحص النظام', 'diag'], ['@setupwiz', 'شاشة التثبيت', 'setup'], ['@rbarch', 'أرشفة سنة', 'arch'], ['@zerosales', 'تصفير المبيعات', 'zero']]]
+];
+/* مين بيشوف شو: شاشة POS للموظفين = البيع وفواتير اليوم بس؛ والموظفين حسب صلاحياتهم (TABP) */
+const snOk = k => {
+  if (MODE == 'pos') return ['pos', 'inv', '!lang', '!keys'].includes(k);
+  if (k == '!lock') return !!V.unlocked;
+  if (k[0] == '!') return true;
+  if ('@=#'.includes(k[0])) return !staffOn() || can('set');
+  const nd = TABP[k];
+  return !nd || can(nd);
+};
+const snAct = () => (V.tab == 'ivf' && V.F ? '=' + V.F.k : V.rbon || (V.tab == 'set' && V.sv) ? V.rbk || V.tab : V.tab);
+const snOpen = () => {
+  try {
+    return localStorage.getItem('snv') == '1';
+  } catch (x) {
+    return false;
+  }
+};
+function snSet(o) {
+  try {
+    localStorage.setItem('snv', o ? '1' : '');
+  } catch (x) {}
+  const el = $('#snv');
+  if (!el) return;
+  el.classList.toggle('open', o);
+  const p = el.querySelector('.snv-panel');
+  if (p) p.inert = !o;
+  el.querySelectorAll('[data-a=snt]').forEach(b => b.setAttribute('aria-expanded', String(o)));
+  if (!o && V.tab == 'pos') setTimeout(keepQ, 0);
+}
+function snFilter(q) {
+  V.snq = q || '';
+  const t = V.snq.trim().toLowerCase(),
+    L = $('#snv .snv-list');
+  if (!L) return;
+  L.querySelectorAll('.snv-i').forEach(b => (b.hidden = !!t && !b.textContent.toLowerCase().includes(t)));
+  L.querySelectorAll('.snv-h').forEach(h => {
+    let n = h.nextElementSibling,
+      any = false;
+    while (n && !n.classList.contains('snv-h')) {
+      if (!n.hidden) any = true;
+      n = n.nextElementSibling;
+    }
+    h.hidden = !any;
+  });
+}
+function snGo(k) {
+  snFilter('');
+  snSet(false);
+  V.snPend = null;
+  if (k[0] == '!') return A[k.slice(1)]();
+  if ('@=#'.includes(k[0])) {
+    /* أوامر الإعدادات بتحتاج دخول الإعدادات: بنفتح شاشة الدخول، وبعد الدخول بيكمّل (js-08) */
+    if (!V.admOk) {
+      A.tab({ id: 'set' });
+      V.snPend = k;
+      return;
+    }
+    return A.rbx({ x: k[0] == '@' ? k.slice(1) : k[0] == '=' ? 'ivbar' : 'rbgo', k, id: k[0] == '@' ? '' : k.slice(1) });
+  }
+  if (V.tab == k && !V.rbon) return render(true);
+  A.tab({ id: k });
+}
+let snH = '';
+function snDraw() {
+  const el = $('#snv');
+  if (!el) return;
+  const act = snAct(),
+    today = dkey(Date.now()),
+    nInv = Object.values(D.invs).filter(i => !i.ret && !i.void && dkey(+i.ts) == today).length,
+    S = SN.map(([t, L]) => [t, L.filter(([k]) => snOk(k))]).filter(([, L]) => L.length),
+    /* حالة الاتصال من js-04-sync (بيتحمّل بعد هالملف — أول رسم بيصير قبله) */
+    [cc, ct] = typeof window.connInfo == 'function' ? window.connInfo() : ['mut', 'محلي'],
+    nm = V.staff ? V.staff.name : D.meta.adm && D.meta.adm.u,
+    me = [nm || 'المدير', V.staff ? (ROLES[V.staff.role] || {}).n || '' : 'مدير'],
+    /* أول حرف من اسم المستخدم (بيانات، ما بتترجم)؛ بدون اسم = أيقونة */
+    av = nm ? `<b data-noi18n>${e(String(nm).trim().charAt(0))}</b>` : snIc('acct', 18),
+    co = e(UI().co || 'GRAND'),
+    dark = UI().look == 'dk',
+    badge = k => (k == 'inv' && nInv ? nInv : 0),
+    lab = (k, l) => (k == '!lang' ? l + ' — ' + (UI().lang == 'en' ? 'العربية' : 'English') : l);
+  const rail =
+    `<nav class=snv-rail aria-label="القائمة الرئيسية"><button class=snv-logo data-a=snt aria-label="فتح القائمة" aria-expanded=false>${snIc('logo', 22)}<span class=snv-tip>فتح القائمة</span></button>` +
+    S.map(
+      ([, L]) =>
+        '<i class=snv-sep></i>' +
+        L.filter(x => x[3])
+          .map(
+            ([k, l, ic, r]) =>
+              `<button class="snv-ri${k == act ? ' cur' : ''}${r == 'lo' ? ' lo' : ''}" data-a=sngo data-id="${e(k)}" aria-label="${e(lab(k, l))}">${snIc(ic)}` +
+              `${badge(k) ? '<i class=snv-dot></i>' : ''}<span class=snv-tip>${e(lab(k, l))}</span></button>`
+          )
+          .join('')
+    ).join('') +
+    `<span class=snv-gap></span><span class=snv-av title="${e(me[0])}">${av}<i class="snv-st ${cc}"></i></span></nav>`;
+  const panel =
+    `<div class=snv-scrim data-a=snc></div><aside class=snv-panel aria-label="القائمة الكاملة"><div class=snv-hd><span class=snv-mark>${snIc('logo', 22)}</span>` +
+    `<div class=snv-co><b>${co}</b><small>نظام نقاط البيع</small></div><button class=snv-x data-a=snc aria-label="إغلاق القائمة">${snIc('shut', 14)}</button></div>` +
+    `<label class=snv-q>${snIc('find', 16)}<input id=snq placeholder="ابحث في القائمة" autocomplete=off value="${e(V.snq || '')}"></label><div class=snv-list>` +
+    S.map(
+      ([t, L]) =>
+        `<div class=snv-h>${e(t)}</div>` +
+        L.map(
+          ([k, l, ic]) =>
+            `<button class="snv-i${k == act ? ' cur' : ''}" data-a=sngo data-id="${e(k)}">${snIc(ic, 18)}<span>${e(lab(k, l))}</span>` +
+            `${badge(k) ? `<b class=snv-n>${badge(k)}</b>` : ''}</button>`
+        ).join('')
+    ).join('') +
+    `</div><div class=snv-ft><button class=snv-nt data-a=snnight role=switch aria-checked=${dark}>${snIc('moon', 18)}<span>الوضع الليلي</span><i class=snv-sw></i></button>` +
+    `<div class=snv-me><span class=snv-av>${av}</span><div><b>${e(me[0])}</b><small>${e(me[1])}${me[1] ? ' · ' : ''}${e(ct)}</small></div><i class="snv-st ${cc}"></i></div>` +
+    `<button class=snv-i data-a=logout>${snIc('out', 18)}<span>تسجيل الخروج</span></button></div></aside>` +
+    `<button class=snv-mb data-a=snt aria-label="فتح القائمة" aria-expanded=false>${snIc('menu', 22)}</button>`;
+  const h = rail + panel;
+  if (h !== snH) {
+    snH = h;
+    el.innerHTML = h;
+    if (V.snq) snFilter(V.snq);
+  }
+  snSet(snOpen());
+}
 function leaveHook() {
   const cur = V.tab,
     pt = V._pt;
@@ -2540,7 +2678,6 @@ const canBack = () => {
     (t == 'stock' && V.sm)
   );
 };
-NI.back = IC('<path d="M5 12h14"/><path d="M13 6l6 6-6 6"/>');
 
 /* ════════════════════════════════════════════════════════════
    ١٥. الرسم: render
@@ -2685,21 +2822,7 @@ function renderBase(f) {
   )
     return liteUpd();
   applyUI();
-  $('#nav').innerHTML =
-    /* زر الرجوع واحد بس: "→ رجوع" بأول الصفحة */ NAV.map(
-      (k, n) =>
-        `<button data-a=tab data-id=${k} title="${T.find(t => t[0] == k)[1]} (Alt+${n + 1})" aria-label="${T.find(t => t[0] == k)[1]}" class="${(V.rbon ? 'set' : V.tab) == k ? 'on' : ''}">${NI[k]}` +
-        `</button>`
-    ).join('') +
-    (!V.rbon && SUB.includes(V.tab)
-      ? `<button class=on data-a=tab data-id=${V.tab} title="${T.find(t => t[0] == V.tab)[1]}">${NI[V.tab] || ICO.chart}</button>`
-      : '') +
-    `<button class=bt data-a=logout title="خروج" aria-label="خروج">${NI.logout}</button>` +
-    '<span class=gap></span>' +
-    (V.unlocked
-      ? `<button class=bt data-a=lock title="قفل">${NI.unlock}</button>`
-      : `<button class=bt data-a=lockinfo title="مقفل">${NI.lock}</button>`) +
-    `<button class=bt data-a=keys title="F1">${NI.keys}</button>`;
+  snDraw();
   $('#main').classList.toggle('wide', V.tab == 'pos' || V.rbon);
   needShift();
   /* v251: شاشة انفتحت من شريط الإعدادات: الشريط بيضل فوقها */
@@ -2922,7 +3045,7 @@ const afterPress = (fn, ms) =>
     else fn();
   }, ms);
 const keepQ = () => {
-  if (V.tab != 'pos' || !V.li || !document.hasFocus() || pressed()) return;
+  if (V.tab != 'pos' || !V.li || !document.hasFocus() || pressed() || snOpen()) return;
   const m = $('#m');
   if ((m && m.style.display && m.style.display != 'none') || V.pt) return;
   const a = document.activeElement;
@@ -3064,11 +3187,11 @@ function lgUpdate() {
       V.lgm = '';
       window.__kp = null;
     }
-    $('#nav').inert = false;
+    $('#snv').inert = false;
     $('#main').inert = false;
     return;
   }
-  $('#nav').inert = true;
+  $('#snv').inert = true;
   $('#main').inert = true;
   const mode = !V.mr ? 'load' : needSetup() ? 'setup' : V.pend ? 'staff' : D.meta.lp ? 'in' : 'new';
   if (V.lgm == mode) return;
@@ -3555,6 +3678,7 @@ const A = {
       V.ixq = '';
     }
     if (MODE == 'pos' && !POSOK.includes(d.id)) d = { ...d, id: 'pos' };
+    V.snPend = null; /* v286: أمر من القائمة كان مستني دخول الإعدادات بيلغى إذا رحت لشاشة ثانية */
     const nd = TABP[d.id];
     if (nd && !can(nd)) return noPerm();
     V.rg = false;
@@ -4371,6 +4495,14 @@ const A = {
       }
     ),
   lang: () => saveUI({ lang: UI().lang == 'en' ? 'ar' : 'en' }),
+  /* v286: القائمة الجانبية — فتح/سكّر، اختيار عنصر، والوضع الليلي (بيرجع للتصميم اللي كان قبل) */
+  snt: () => snSet(!snOpen()),
+  snc: () => snSet(false),
+  sngo: d => snGo(d.id),
+  snnight: () => {
+    const u = UI();
+    saveUI(u.look == 'dk' ? { look: u.lk0 && u.lk0 != 'dk' ? u.lk0 : '' } : { look: 'dk', lk0: u.look || '' });
+  },
   jrun: async () => {
     if (V.jb) return;
     const rows = jParse(V.jt);

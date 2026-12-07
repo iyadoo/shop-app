@@ -160,7 +160,7 @@ def t_one_back(pg):
 
 @test('كل زر بكل شاشة إله أمر شغّال (data-a موجود بـ A)')
 def t_actions(pg):
-    r = pg.evaluate("""async()=>{V.li=true;V.unlocked=true;V.admOk=true;const miss=new Set();const scan=w=>{for(const b of document.querySelectorAll('#main [data-a],#nav [data-a]')){const a=b.dataset.a;if(typeof A[a]!='function')miss.add(a+'@'+w)}};
+    r = pg.evaluate("""async()=>{V.li=true;V.unlocked=true;V.admOk=true;const miss=new Set();const scan=w=>{for(const b of document.querySelectorAll('#main [data-a],#snv [data-a]')){const a=b.dataset.a;if(typeof A[a]!='function')miss.add(a+'@'+w)}};
       for(const t of T){A.tab({id:'home'});A.tab({id:t[0]});await new Promise(r=>setTimeout(r,20));scan(t[0])}
       A.tab({id:'set'});for(const k of ['acc','sys','lst']){V.rbt=k;V.sv=null;render(true);scan('set/'+k)}
       for(const s of ['acc','sys','ui','staff','print','page','kpi']){V.sv=s;render(true);scan('set:'+s)}return [...miss].sort()}""")
@@ -537,14 +537,14 @@ def t_sale_sound(pg):
 @test('الإعدادات: زر من الشريط بيفتح الشاشة تحته والشريط بيضل، والتنقل من القائمة الجانبية بيشيله')
 def t_settings_ribbon(pg):
     r = pg.evaluate("""()=>{V.li=true;V.unlocked=true;V.admOk=true;A.tab({id:'set'});const q=s=>document.querySelector(s);const out=[];
-      q('.rbi[data-k="=pur"]').click();out.push(V.tab,!!q('#main .rbw.rbmini'),[...document.querySelectorAll('.rbi.on')].map(b=>b.dataset.k).join(),q('#nav button.on').dataset.id);
+      q('.rbi[data-k="=pur"]').click();out.push(V.tab,!!q('#main .rbw.rbmini'),[...document.querySelectorAll('.rbi.on')].map(b=>b.dataset.k).join(),q('#snv .snv-i.cur').dataset.id);
       q('.rbi[data-k="rep"]').click();out.push(V.tab,!!q('#main .rbmini'));
       q('.rbi[data-k="@kpipg"]').click();out.push(V.tab,V.sv,!!q('#main .rbw'));
       q('.rbt button[data-id=sys]').click();out.push(V.tab,V.sv,V.rbt);
       q('.rbi[data-k="stock"]')?out.push('stock-in-sys'):out.push('-');V.rbt='acc';render(true);q('.rbi[data-k="stock"]').click();
-      q('#nav button[data-id=pos]').click();out.push(V.tab,V.rbon,!!q('#main .rbw'));
+      q('#snv .snv-ri[data-id=pos]').click();out.push(V.tab,V.rbon,!!q('#main .rbw'));
       A.tab({id:'set'});V.admOk=false;render(true);out.push(!!q('#main .rbw'));V.admOk=true;return out}""")
-    assert r == ['ivf', True, '=pur', 'set', 'rep', True, 'set', 'kpi', True, 'set', None, 'sys', '-', 'pos', False, False, False], r
+    assert r == ['ivf', True, '=pur', '=pur', 'rep', True, 'set', 'kpi', True, 'set', None, 'sys', '-', 'pos', False, False, False], r
 
 @test('الإعدادات: الشريط ثابت (نفس المكان والحجم) بكل الشاشات اللي بتنفتح منه، وبدون حركة')
 def t_settings_ribbon_stable(pg):
@@ -587,7 +587,7 @@ def t_csp_escape(pg):
 @test('التصميم: الاختيار بين الحالي والزجاج السائل والليلي الاحترافي من إعدادات الصفحة، واللون ما بيغيّر التصميم المختار')
 def t_look(pg):
     r = pg.evaluate("""()=>{V.li=true;V.unlocked=true;V.admOk=true;A.tab({id:'set'});V.sv='page';render(true);const q=s=>document.querySelector(s);const out=[];
-      const lg=()=>getComputedStyle(q('#nav')).backgroundImage.includes('gradient');const ls=()=>[...document.querySelectorAll('.lkb')].map(b=>b.dataset.id+(b.classList.contains('on')?'*':'')).join();
+      const lg=()=>getComputedStyle(q('.x35h')).backgroundImage.includes('rgba(255, 255, 255, 0.9)');const ls=()=>[...document.querySelectorAll('.lkb')].map(b=>b.dataset.id+(b.classList.contains('on')?'*':'')).join();
       out.push(ls(),document.documentElement.dataset.look||'',lg());
       q('.lkb[data-id=lg]').click();render(true);out.push(UI().look,document.documentElement.dataset.look,lg(),ls());
       A.acc({id:'#ff3b30'});render(true);out.push(UI().look,document.documentElement.dataset.look);
@@ -620,10 +620,10 @@ def t_browse_groups(pg):
 def t_no_flash(pg):
     pg.add_init_script("""localStorage.setItem('look','lg');localStorage.setItem('shopdata',JSON.stringify({meta:{ui:{look:'lg'}}}));window.__rdy=null;
       new MutationObserver(()=>{const r=document.documentElement;if(r.classList.contains('rdy')&&!window.__rdy)window.__rdy={look:r.dataset.look||'',
-      ic:[...document.querySelectorAll('#nav svg')].map(s=>s.outerHTML).join('')}}).observe(document,{attributes:true,subtree:true,attributeFilter:['class']})""")
+      ic:[...document.querySelectorAll('#snv .snv-rail svg')].map(s=>s.outerHTML).join('')}}).observe(document,{attributes:true,subtree:true,attributeFilter:['class']})""")
     pg.reload(); pg.wait_for_timeout(2500)
     r = pg.evaluate("""()=>{const R=document.documentElement,out=[window.__rdy&&window.__rdy.look,
-      !!window.__rdy&&window.__rdy.ic==[...document.querySelectorAll('#nav svg')].map(s=>s.outerHTML).join('')&&window.__rdy.ic.length>0];
+      !!window.__rdy&&window.__rdy.ic==[...document.querySelectorAll('#snv .snv-rail svg')].map(s=>s.outerHTML).join('')&&window.__rdy.ic.length>0];
       R.classList.remove('rdy');out.push(getComputedStyle(document.body).visibility);R.classList.add('rdy');out.push(getComputedStyle(document.body).visibility);
       V.mr=false;D.meta.ui={};applyUI();out.push(R.dataset.look||'');V.mr=true;applyUI();out.push(R.dataset.look||'',localStorage.getItem('look'));return out}""")
     assert r == ['lg', True, 'hidden', 'visible', 'lg', '', ''], r
@@ -655,21 +655,21 @@ def t_press(pg):
     for look in ['', 'lg', 'dk']:
         pg.evaluate("""l=>{saveUI({look:l});V.li=true;V.ret=false;A.tab({id:'pos'});A.add({id:'a'});render(true);document.querySelector('#q').focus()}""", look)
         pg.wait_for_timeout(300)
-        for sel in ['.qa button.rg', '#nav button:not(.on)']:
+        for sel in ['.qa button.rg', '#snv .snv-ri:not(.cur)']:
             bx = pg.query_selector(sel).bounding_box()
             pg.mouse.move(bx['x'] + bx['width'] / 2, bx['y'] + bx['height'] / 2); pg.wait_for_timeout(250)
-            if sel.startswith('#nav'): pg.evaluate("()=>{window.__tab=A.tab;A.tab=()=>{}}")
+            if sel.startswith('#snv'): pg.evaluate("()=>{window.__tab=A.tab;A.tab=()=>{}}")
             pg.mouse.down(); pg.wait_for_timeout(250)
             r = pg.evaluate("""s=>{const e=document.querySelector(s),c=getComputedStyle(e);
               return [e.matches(':active'),c.transform!='none'&&+c.transform.split('(')[1].split(',')[0]<0.975,c.transitionDuration.split(',')[0]]}""", sel)
             pg.mouse.up(); pg.mouse.move(5, 400); pg.wait_for_timeout(250)
-            if sel.startswith('#nav'): pg.evaluate("()=>{A.tab=window.__tab}")
+            if sel.startswith('#snv'): pg.evaluate("()=>{A.tab=window.__tab}")
             r.append(pg.evaluate("()=>[V.ret,document.activeElement.id]") if sel.startswith('.qa') else None)
             out.append([look, sel] + r)
         pg.evaluate("()=>{V.ret=false}")
     exp = []
     for look in ['', 'lg', 'dk']:
-        exp += [[look, '.qa button.rg', True, True, '0.1s', [True, 'q']], [look, '#nav button:not(.on)', True, True, '0.1s', None]]
+        exp += [[look, '.qa button.rg', True, True, '0.1s', [True, 'q']], [look, '#snv .snv-ri:not(.cur)', True, True, '0.1s', None]]
     assert out == exp, out
 
 EN_COL = r"""(w)=>{const AR=/[؀-ۿ]/,data=[];for(const c of Object.keys(D))for(const x of Object.values(D[c]||{}))if(x&&typeof x=='object')for(const f of ['name','n','nm','sup','cust','note','cat'])if(typeof x[f]=='string'&&x[f])data.push(x[f]);
@@ -798,12 +798,55 @@ def t_a11y(pg):
                     row.append(pg.evaluate("""()=>{document.querySelector('[data-a=disc]').click();const b=document.querySelector('#m .box'),a=getComputedStyle(b).animationName;
                       document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));return a}"""))
                 else:
-                    row.append(pg.evaluate("""()=>{const c=getComputedStyle(document.querySelector('#main .card,#main .pr')),n=getComputedStyle(document.getElementById('nav'));
+                    row.append(pg.evaluate("""()=>{const c=getComputedStyle(document.querySelector('#main .card,#main .pr')),n=getComputedStyle(document.querySelector('#snv .snv-rail'));
                       return [!/rgba\\(.*,\\s*0?\\.\\d+\\)/.test(c.backgroundColor) && c.backgroundColor!='rgba(0, 0, 0, 0)', n.backdropFilter, c.outlineStyle]}"""))
             out.append(row)
     finally:
         cdp.send('Emulation.setEmulatedMedia', {'features': []})
     assert out == [[[True, 'none', 'none'], [True, 'none', 'solid'], 'x35op']] * 3, out
+
+@test('القائمة الجانبية: شريط 64px بجنب الشاشة وما بيغطي البيع، الشعار بيفتحها 290px فوق الشاشة بدون ما يتحرك جدول الفاتورة، بتتسكّر بالاختيار وبرّا وEsc، بتتذكّر، اسم الأيقونة بيطلع بالتمرير، وبتنقلب بالإنجليزي')
+def t_snv(pg):
+    pg.set_viewport_size({'width': 1366, 'height': 900})
+    r = pg.evaluate("""async()=>{const w=ms=>new Promise(r=>setTimeout(r,ms));V.li=true;V.unlocked=true;V.admOk=true;localStorage.setItem('snv','');
+      V.tab='pos';V.cart=[];A.add({id:'a'});render(true);await w(900);
+      const q=s=>document.querySelector(s),op=()=>q('#snv').classList.contains('open'),rail=q('#snv .snv-rail').getBoundingClientRect(),main=q('#main .pos').getBoundingClientRect(),cart=q('#main .pr');
+      const out=[Math.round(rail.width),Math.round(innerWidth-rail.right),main.right<=rail.left];const c0=JSON.stringify(cart.getBoundingClientRect());
+      q('#snv .snv-logo').click();await w(450);const pn=q('#snv .snv-panel').getBoundingClientRect();
+      out.push(op(),Math.round(pn.width),Math.round(innerWidth-pn.right),JSON.stringify(cart.getBoundingClientRect())==c0,localStorage.getItem('snv'),getComputedStyle(q('#snv .snv-panel')).transformOrigin);
+      render(true);out.push(op());
+      q('#snv .snv-scrim').click();out.push(op());
+      A.snt();document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));out.push(op(),V.tab);
+      A.snt();q('#snv .snv-i[data-id=items]').click();out.push(op(),V.tab,q('#snv .snv-ri.cur').dataset.id,localStorage.getItem('snv'));
+      saveUI({lang:'en'});I18N.sync('en');render(true);await w(50);
+      out.push(Math.round(q('#snv .snv-rail').getBoundingClientRect().left),q('#snv .snv-i[data-id=items]').textContent.trim());
+      saveUI({lang:'ar'});I18N.sync('ar');A.tab({id:'pos'});return out}""")
+    assert r == [64, 12, True, True, 290, 12, True, '1', '290px 0px', True, False, False, 'pos', False, 'items', 'items', '', 12, 'Groups and categories'], r
+    bx = pg.query_selector('#snv .snv-ri[data-id=inv]').bounding_box()
+    pg.mouse.move(bx['x'] + bx['width'] / 2, bx['y'] + bx['height'] / 2); pg.wait_for_timeout(350)
+    t = pg.evaluate("()=>{const t=document.querySelector('#snv .snv-ri[data-id=inv] .snv-tip');return [getComputedStyle(t).opacity,t.textContent]}")
+    assert t == ['1', 'فواتير اليوم'], t
+
+@test('القائمة الجانبية: فيها كل شاشات البرنامج وأوامره، عدّاد فواتير اليوم، الوضع الليلي بيرجع للتصميم اللي قبل، وأوامر الإعدادات بتطلب الدخول أول')
+def t_snv_items(pg):
+    r = pg.evaluate("""async()=>{V.li=true;V.unlocked=true;V.admOk=true;put('invs','b1',{no:5,ts:Date.now()-60e3,sh:'s1',lines:[{id:'a',q:1,p:15}],total:15,pay:{cash:15}});render(true);
+      const q=s=>document.querySelector(s),ids=[...document.querySelectorAll('#snv .snv-i[data-a=sngo]')].map(b=>b.dataset.id);
+      const ribbon=[];for(const t of ['acc','sys','lst']){A.tab({id:'set'});V.rbt=t;render(true);document.querySelectorAll('#main .rbi').forEach(b=>ribbon.push(b.dataset.k))}
+      const tabs=T.map(t=>t[0]).filter(t=>!['debt','ivf'].includes(t));
+      const out=[ribbon.map(k=>({'=items':'items','=cl':'cl'})[k]||k).filter(k=>!ids.includes(k)),tabs.filter(k=>!ids.includes(k)),!!q('#snv .snv-ri[data-id=inv] .snv-dot'),q('#snv .snv-i[data-id=inv] .snv-n').textContent];
+      saveUI({look:'lg'});render(true);q('#snv .snv-nt').click();out.push(UI().look,q('#snv .snv-nt').getAttribute('aria-checked'));q('#snv .snv-nt').click();out.push(UI().look);
+      V.admOk=false;A.tab({id:'pos'});q('#snv .snv-i[data-id="@pgset"]').click();out.push(V.tab,V.snPend,!!q('#main .rbw'),!!q('#admu'));
+      A.tab({id:'pos'});out.push(V.snPend);return out}""")
+    assert r == [[], [], True, '1', 'dk', 'true', 'lg', 'set', '@pgset', False, True, None], r
+
+@test('القائمة الجانبية: شاشة POS للموظفين فيها بس البيع وفواتير اليوم، والموظف بيشوف بس المسموح إله')
+def t_snv_perm(pg):
+    pg.goto(URL + '?m=pos'); pg.wait_for_timeout(2500); pg.evaluate(SETUP)
+    a = pg.evaluate("()=>{V.li=true;render(true);return [[...document.querySelectorAll('#snv .snv-ri')].map(b=>b.dataset.id),[...document.querySelectorAll('#snv .snv-i[data-a=sngo]')].map(b=>b.dataset.id)]}")
+    pg.goto(URL); pg.wait_for_timeout(2500); pg.evaluate(SETUP)
+    b = pg.evaluate("""()=>{V.li=true;V.unlocked=true;put('meta','staff',{on:true,list:{k1:{name:'سامي',role:'cashier',active:true}}});V.staff={id:'k1',name:'سامي',role:'cashier'};render(true);
+      const ids=[...document.querySelectorAll('#snv .snv-i[data-a=sngo]')].map(b=>b.dataset.id);return [ids.filter(k=>/^[@=#]/.test(k)||['items','buy','stk','rep','acc','set','imp','stock','lbl','arv'].includes(k)),document.querySelector('#snv .snv-me div b').textContent]}""")
+    assert a == [['pos', 'inv', '!lang'], ['pos', 'inv', '!lang', '!keys']] and b == [[], 'سامي'], (a, b)
 
 def main():
     res = []

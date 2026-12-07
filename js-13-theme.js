@@ -48,15 +48,6 @@ html.ui35{min-height:100%;background:
     `background-attachment:fixed!important}
 html.ui35 body{font-family:'Segoe UI Variable Text','Segoe UI',system-ui,Tahoma,Arial,sans-serif;` +
     `letter-spacing:.1px}
-html.ui35 #nav{background:var(--gl)!important;-webkit-backdrop-filter:blur(18px) saturate(1.5);` +
-    `backdrop-filter:blur(18px) saturate(1.5);border-color:var(--gb)!important;box-shadow:var(--sh)}` +
-    `
-html.ui35 #nav button{border-radius:var(--r1);border-color:transparent;background:transparent;` +
-    `transition:background .2s,transform .15s,box-shadow .2s}
-html.ui35 #nav button:hover{background:color-mix(in srgb,var(--pri) 12%,transparent)}` +
-    `
-html.ui35 #nav button.on{background:linear-gradient(135deg,var(--pri),var(--ac2))!important;` +
-    `color:#fff!important;box-shadow:0 8px 20px -8px var(--pri)}
 html.ui35 .card,html.ui35 .rbw,html.ui35 .rbp,html.ui35 .ixt,html.ui35 .ixbar,html.ui35 .ixgw,html.ui35 .xw{background:var(--gl)!important;` +
     `-webkit-backdrop-filter:blur(16px) saturate(1.4);backdrop-filter:blur(16px) saturate(1.4);border:1px solid var(--gb)!important;` +
     `border-radius:var(--r2)!important;box-shadow:var(--sh),inset 0 1px 0 color-mix(in srgb,#fff 35%,transparent)}` +
@@ -197,33 +188,6 @@ html.ui35 h4{font-weight:600;color:color-mix(in srgb,var(--fg) 85%,var(--a1))}
 html.ui35 .mut,html.ui35 small{color:var(--mut)}` +
     `
 
-/* القائمة الجانبية: Dock عائم */
-@media(min-width:821px){
-html.ui35 body{grid-template-columns:92px minmax(0,1fr)!important}` +
-    `
-html.ui35 #nav{margin:12px;height:calc(100vh - 24px)!important;top:12px!important;width:68px;` +
-    `padding:14px 0!important;border-radius:28px!important;border:1px solid transparent!important;` +
-    `background:linear-gradient(var(--gl2),var(--gl2)) padding-box,var(--edge) border-box!important;` +
-    `-webkit-backdrop-filter:blur(26px) saturate(1.7);backdrop-filter:blur(26px) saturate(1.7);box-shadow:var(--sh)!important;` +
-    `gap:8px!important}}
-@media(max-width:820px){
-html.ui35 #nav{left:10px!important;right:10px!important;` +
-    `bottom:calc(10px + env(safe-area-inset-bottom,0px))!important;padding:8px!important;border-radius:24px!important;` +
-    `border:1px solid transparent!important;background:linear-gradient(var(--gl2),var(--gl2)) padding-box,var(--edge) border-box!important;` +
-    `-webkit-backdrop-filter:blur(26px) saturate(1.7);backdrop-filter:blur(26px) saturate(1.7);box-shadow:var(--sh)!important}` +
-    `
-html.ui35 #main{padding-bottom:100px!important}}
-html.ui35 #nav button{width:48px!important;` +
-    `height:48px!important;border-radius:16px!important;color:var(--mut)!important;background:transparent!important;` +
-    `border:0!important;transition:transform .2s cubic-bezier(.2,.8,.2,1),background .2s,color .2s,box-shadow .2s}` +
-    `
-html.ui35 #nav button:hover{color:var(--fg)!important;background:color-mix(in srgb,var(--a1) 14%,transparent)!important;` +
-    `transform:scale(1.08)}
-html.ui35 #nav button.on{color:#fff!important;background:linear-gradient(135deg,var(--a1),var(--a2))!important;` +
-    `box-shadow:var(--glow),inset 0 1px 0 rgba(255,255,255,.35)!important}
-html.ui35 #nav button.on::before{display:none}` +
-    `
-html.ui35 #nav .bt{background:color-mix(in srgb,var(--fg) 6%,transparent)!important}
 
 /* رأس الصفحة الجديد */
 html.ui35 .x35h{display:flex;` +
@@ -257,7 +221,7 @@ html.ui35 button:not(:disabled):hover{transform:translateY(-2px);border-color:co
     `box-shadow:0 12px 24px -16px color-mix(in srgb,var(--a1) 80%,transparent)}
 html.ui35 button:not(:disabled):active{transform:translateY(0) scale(.97)}` +
     `
-html.ui35 button.pri,html.ui35 button.on:not(#nav button){background:linear-gradient(120deg,var(--a1),var(--a2),var(--a3),var(--a1))!important;` +
+html.ui35 button.pri,html.ui35 button.on:not(#snv button){background:linear-gradient(120deg,var(--a1),var(--a2),var(--a3),var(--a1))!important;` +
     `background-size:250% 100%!important;color:#fff!important;border-color:transparent!important;` +
     `font-weight:600;box-shadow:var(--glow),inset 0 1px 0 rgba(255,255,255,.35)!important;transition:background-position .6s ease,transform .18s,box-shadow .2s}` +
     `
@@ -532,30 +496,7 @@ html.ui35 h4{font-weight:600;color:var(--fg)}` +
     `
 html.ui35 .mut,html.ui35 small{color:var(--mut)}
 
-/* القائمة الجانبية */
-@media(min-width:821px){
-html.ui35 body{grid-template-columns:96px minmax(0,1fr)!important}` +
-    `
-html.ui35 #nav{margin:14px;height:calc(100vh - 28px)!important;top:14px!important;width:68px;` +
-    `padding:16px 0!important;border-radius:34px!important;border:1px solid rgba(255,255,255,.8)!important;` +
-    `outline:1px solid var(--ln);background:var(--gl2)!important;-webkit-backdrop-filter:blur(30px) saturate(1.8);` +
-    `backdrop-filter:blur(30px) saturate(1.8);box-shadow:var(--sh)!important;gap:10px!important}` +
-    `}
-@media(max-width:820px){
-html.ui35 #nav{left:12px!important;right:12px!important;bottom:calc(12px + env(safe-area-inset-bottom,0px))!important;` +
-    `padding:8px!important;border-radius:30px!important;border:1px solid rgba(255,255,255,.8)!important;` +
-    `background:var(--gl2)!important;-webkit-backdrop-filter:blur(30px) saturate(1.8);backdrop-filter:blur(30px) saturate(1.8);` +
-    `box-shadow:var(--sh)!important}
-html.ui35 #main{padding-bottom:104px!important}}
-html.ui35 #nav button{width:48px!important;` +
-    `height:48px!important;border-radius:50%!important;color:#86868b!important;background:transparent!important;` +
-    `border:0!important;transition:all .25s cubic-bezier(.2,.8,.2,1)}
-html.ui35 #nav button:hover{color:var(--fg)!important;` +
-    `background:rgba(0,0,0,.05)!important}
-html.ui35 #nav button.on{color:var(--pri)!important;background:#fff!important;` +
-    `box-shadow:var(--shs)!important}
-html.ui35 #nav button.on::before{display:none}
-html.ui35 #nav .bt{background:rgba(0,0,0,.04)!important}` +
+` +
     `
 
 /* رأس الصفحة */
@@ -585,7 +526,7 @@ html.ui35 button{border-radius:999px;border:0;` +
 html.ui35 button:not(:disabled):hover{background:#fff;transform:translateY(-1px);box-shadow:0 2px 4px rgba(0,0,0,.04),0 10px 24px -8px rgba(30,40,70,.18)}` +
     `
 html.ui35 button:not(:disabled):active{transform:scale(.97)}
-html.ui35 button.pri,html.ui35 button.on:not(#nav button){background:var(--pri)!important;` +
+html.ui35 button.pri,html.ui35 button.on:not(#snv button){background:var(--pri)!important;` +
     `color:#fff!important;border:0!important;font-weight:600;box-shadow:0 8px 20px -8px color-mix(in srgb,var(--pri) 70%,transparent),inset 0 1px 0 rgba(255,255,255,.25)!important}` +
     `
 html.ui35 button.pri:not(:disabled):hover{filter:brightness(1.06)}
@@ -982,11 +923,11 @@ ${wx ? `<div class=d35w>${wx.outerHTML}${wb ? wb.outerHTML : ''}</div>` : wb ? w
     '\n/* v284: الخطوط بأسلوب Apple — التباعد حسب الحجم (مش رقم واحد للكل): العناوين أضيق، النص العادي 0، الصغير أوسع شوي؛ والأسطر أضيق بالعناوين الكبيرة؛ والأرقام بعرض ثابت (tabular) عشان المبالغ تصطف وما ترقص وهي تتغيّر */' +
     '\n/* v285: راحة العين — حسب إعدادات الجهاز، وبكل التصاميم (البادئة بـ 4 معرّفات عشان تغلب الزجاج السائل والليلي): '+
     'تقليل الشفافية = أسطح صلبة بدون ضباب؛ تباين أعلى = أسطح صلبة بحدود واضحة ونص ثانوي أغمق. الحدود outline عشان ما يتحرك الترتيب */' +
-    '\n@media (prefers-reduced-transparency:reduce),(prefers-contrast:more){html.ui35:not(#z):not(#y):not(#x):not(#w) :is(.card,.pr,.rbw,.rbp,.ixt,.ixgw,.ixbar,.xw,.x35h,.d35c,.wgw,.stat,.flist,.hmc,.kt,.mvside,#nav,#t,#m .box,#m .npx){' +
+    '\n@media (prefers-reduced-transparency:reduce),(prefers-contrast:more){html.ui35:not(#z):not(#y):not(#x):not(#w) :is(.card,.pr,.rbw,.rbp,.ixt,.ixgw,.ixbar,.xw,.x35h,.d35c,.wgw,.stat,.flist,.hmc,.kt,.mvside,.snv-rail,.snv-panel,#t,#m .box,#m .npx){' +
     'background:var(--card)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}' +
     'html.ui35:not(#z):not(#y):not(#x):not(#w) #m{background:rgba(0,0,0,.5)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}' +
     'html.ui35:not(#z):not(#y):not(#x):not(#w) body::after{display:none!important}}' +
-    '\n@media (prefers-contrast:more){html.ui35:not(#z):not(#y):not(#x):not(#w) :is(.card,.pr,.rbw,.rbp,.ixt,.ixgw,.ixbar,.xw,.x35h,.d35c,.wgw,.stat,.flist,.hmc,.kt,.mvside,#nav,#m .box,.sb,button:not(.sb *),input:not(.sb *),select,textarea){' +
+    '\n@media (prefers-contrast:more){html.ui35:not(#z):not(#y):not(#x):not(#w) :is(.card,.pr,.rbw,.rbp,.ixt,.ixgw,.ixbar,.xw,.x35h,.d35c,.wgw,.stat,.flist,.hmc,.kt,.mvside,.snv-rail,.snv-panel,#m .box,.sb,button:not(:is(.sb,#snv) *),input:not(:is(.sb,#snv) *),select,textarea){' +
     'outline:1px solid color-mix(in srgb,var(--fg) 45%,transparent)!important;outline-offset:-1px}' +
     'html.ui35:not(#z):not(#y):not(#x):not(#w) :is(.mut,small,th,label){color:color-mix(in srgb,var(--fg) 88%,var(--card))!important}}' +
 '\nhtml.ui35:not(#z) :is(body,button,input,select,textarea){font-variant-numeric:tabular-nums}html.ui35 :is(small,th,.mut,label){letter-spacing:.01em}html.ui35 :is(h1,h2,h3,.x35t b,.d35hi b,.d35c b){line-height:1.2}' +
@@ -1000,11 +941,11 @@ ${wx ? `<div class=d35w>${wx.outerHTML}${wb ? wb.outerHTML : ''}</div>` : wb ? w
     '\n/* الأزرار بأسلوب آبل */\nhtml.ui35 button{box-shadow:none;background:var(--fill);border:0;' +
     'border-radius:12px;font-weight:500;color:var(--fg)}\nhtml.ui35 button:not(:disabled):hover{background:rgba(118,118,128,.18);' +
     'transform:none;box-shadow:none}\nhtml.ui35 button:not(:disabled):active{transform:scale(.97);' +
-    'opacity:.85;transition-duration:.1s}\nhtml.ui35:not(#z) :is(button.pri:not(.co),button.on:not(#nav button):not(.rg)){border-radius:12px!important;' +
-    'box-shadow:none!important}\nhtml.ui35:not(#z) :is(button.pri:not(.co),button.on:not(#nav button):not(.rg)):hover{filter:brightness(1.08)}' +
-    '\n/* الحقول */\nhtml.ui35:not(#z) :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not(.ixi),select,textarea){background:var(--fill)!important;' +
+    'opacity:.85;transition-duration:.1s}\nhtml.ui35:not(#z) :is(button.pri:not(.co),button.on:not(#snv button):not(.rg)){border-radius:12px!important;' +
+    'box-shadow:none!important}\nhtml.ui35:not(#z) :is(button.pri:not(.co),button.on:not(#snv button):not(.rg)):hover{filter:brightness(1.08)}' +
+    '\n/* الحقول */\nhtml.ui35:not(#z) :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not(.ixi),select,textarea):not(#snv *){background:var(--fill)!important;' +
     'border:0!important;border-radius:10px!important;box-shadow:none!important;outline:none!important}' +
-    '\nhtml.ui35:not(#z) :is(input:not(.ixi),select,textarea):focus{background:#fff!important;box-shadow:var(--ring)!important;' +
+    '\nhtml.ui35:not(#z) :is(input:not(.ixi),select,textarea):not(#snv *):focus{background:#fff!important;box-shadow:var(--ring)!important;' +
     'outline:none!important}\n/* شريط البحث: بدون إطار داخلي */\nhtml.ui35:not(#z) .sb{background:var(--fill)!important;' +
     'border:0!important;border-radius:12px!important;box-shadow:none!important;outline:0!important;' +
     '-webkit-backdrop-filter:none;backdrop-filter:none;transition:background .2s,box-shadow .2s}' +
@@ -1012,13 +953,7 @@ ${wx ? `<div class=d35w>${wx.outerHTML}${wb ? wb.outerHTML : ''}</div>` : wb ? w
     '\nhtml.ui35:not(#z) .sb :is(input,input:focus,input:focus-visible){background:transparent!important;' +
     'border:0!important;outline:none!important;box-shadow:none!important;border-radius:0!important}' +
     '\nhtml.ui35:not(#z) .sb button{background:transparent!important}\nhtml.ui35:not(#z) .sbr .sb,html.ui35:not(#z) .sbr .cst{border-radius:12px!important}' +
-    '\n/* القائمة الجانبية */\nhtml.ui35:not(#z) #nav{background:rgba(255,255,255,.72)!important;' +
-    'border:0!important;outline:0!important;box-shadow:var(--sh)!important;-webkit-backdrop-filter:blur(40px) saturate(1.8);' +
-    'backdrop-filter:blur(40px) saturate(1.8)}\nhtml.ui35:not(#z) #nav button{border-radius:14px!important;' +
-    'color:#8e8e93!important}\nhtml.ui35:not(#z) #nav button:hover{background:var(--fill)!important;' +
-    'transform:none!important}\nhtml.ui35:not(#z) #nav button:not(:disabled):active{transform:scale(.92)!important;transition-duration:.1s}' +
-    '\nhtml.ui35:not(#z) #nav button.on{background:color-mix(in srgb,var(--pri) 12%,transparent)!important;' +
-    'color:var(--pri)!important;box-shadow:none!important}\n/* شاشة البيع */\nhtml.ui35:not(#z) .qa button:not(.cls):not(.rg.on){background:#fff!important;' +
+    '\n/* شاشة البيع */\nhtml.ui35:not(#z) .qa button:not(.cls):not(.rg.on){background:#fff!important;' +
     'border:0!important;box-shadow:var(--shs)!important;border-radius:18px!important}\nhtml.ui35:not(#z) .qa button svg{border-radius:10px!important}' +
     '\nhtml.ui35:not(#z) .qa button.rg.on{background:linear-gradient(160deg,rgba(255,105,97,.95),rgba(255,59,48,.88))!important;' +
     'color:#fff!important;border:1px solid rgba(255,255,255,.5)!important;border-radius:18px!important;' +
@@ -1277,7 +1212,7 @@ html.ui35:not(#z):not(#y) .sbr .cst.ok{color:#34c759!important}
 (function () {
   const P = 'html.ui35[data-look=lg]:not(#z):not(#y)';
   /* الأزرار العادية بس — بدون أزرار القائمة والتبويبات والبحث والألوان، وبدون إغلاق الصندوق والدفع والمرتجع */
-  const B = 'button:not(.pri):not(.on):not(.cls):not(.co):not(.rg):not(:is(#nav,.rbt,.sb,.acg,.lkg,.qa) button)';
+  const B = 'button:not(.pri):not(.on):not(.cls):not(.co):not(.rg):not(:is(#snv,.rbt,.sb,.acg,.lkg,.qa) button)';
   const css = `@media screen{
 ${P}{--gl:rgba(255,255,255,.5);--gl2:rgba(255,255,255,.6);--lgb:rgba(255,255,255,.85);
 --lgh:inset 0 1px 0 rgba(255,255,255,.95),inset 0 -1px 0 rgba(255,255,255,.3);
@@ -1291,14 +1226,10 @@ ${P} :is(.card,.pr,.rbw,.rbp,.ixt,.ixgw,.ixbar,.xw,.x35h,.d35c,.wgw,.stat){backg
 border:1px solid var(--lgb)!important;outline:0!important;border-radius:28px!important;
 -webkit-backdrop-filter:blur(28px) saturate(2);backdrop-filter:blur(28px) saturate(2);box-shadow:var(--lgh),var(--sh)!important}
 ${P} .x35h{background:linear-gradient(160deg,rgba(255,255,255,.9),rgba(255,255,255,.78))!important}
-${P} #nav{background:linear-gradient(160deg,rgba(255,255,255,.7),rgba(255,255,255,.45))!important;border:1px solid var(--lgb)!important;
--webkit-backdrop-filter:blur(30px) saturate(2);backdrop-filter:blur(30px) saturate(2);box-shadow:var(--lgh),var(--sh)!important}
-${P} #nav button.on{background:var(--pri)!important;color:var(--on,#fff)!important;
-box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 8px 18px -8px color-mix(in srgb,var(--pri) 75%,transparent)!important}
 ${P} ${B}{background:rgba(255,255,255,.55)!important;border:1px solid rgba(255,255,255,.9)!important;border-radius:16px!important;
 -webkit-backdrop-filter:blur(16px) saturate(1.8);backdrop-filter:blur(16px) saturate(1.8);box-shadow:var(--lgh),var(--shs)!important}
 ${P} ${B}:not(:disabled):hover{background:rgba(255,255,255,.8)!important}
-${P} :is(button.pri:not(.co),button.on:not(.rg)):not(:is(#nav,.rbt,.acg,.lkg) button){background:linear-gradient(180deg,color-mix(in srgb,var(--pri) 80%,#fff),var(--pri))!important;
+${P} :is(button.pri:not(.co),button.on:not(.rg)):not(:is(#snv,.rbt,.acg,.lkg) button){background:linear-gradient(180deg,color-mix(in srgb,var(--pri) 80%,#fff),var(--pri))!important;
 border:1px solid rgba(255,255,255,.35)!important;border-radius:16px!important;
 box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 10px 22px -10px color-mix(in srgb,var(--pri) 75%,transparent)!important}
 ${P} .qa button:not(.cls):not(.rg.on){background:rgba(255,255,255,.55)!important;border:1px solid var(--lgb)!important;border-radius:24px!important;
@@ -1307,9 +1238,9 @@ ${P} :is(.qa button.cls,.qa button.rg.on,.pr .co,button.co){border-radius:24px!i
 ${P} .sb{background:rgba(255,255,255,.6)!important;border:1px solid var(--lgb)!important;border-radius:999px!important;
 -webkit-backdrop-filter:blur(20px) saturate(1.8);backdrop-filter:blur(20px) saturate(1.8);box-shadow:var(--lgh),var(--shs)!important}
 ${P} .sb:focus-within{background:rgba(255,255,255,.88)!important;box-shadow:var(--lgh),0 0 0 4px color-mix(in srgb,var(--pri) 22%,transparent)!important}
-${P} :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not(.ixi),select,textarea):not(.sb *){background:rgba(255,255,255,.55)!important;
+${P} :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not(.ixi),select,textarea):not(:is(.sb,#snv) *){background:rgba(255,255,255,.55)!important;
 border:1px solid rgba(255,255,255,.9)!important;border-radius:14px!important;box-shadow:inset 0 1px 2px rgba(20,30,60,.06)!important}
-${P} :is(input:not(.ixi),select,textarea):not(.sb *):focus{background:rgba(255,255,255,.92)!important;
+${P} :is(input:not(.ixi),select,textarea):not(:is(.sb,#snv) *):focus{background:rgba(255,255,255,.92)!important;
 box-shadow:0 0 0 4px color-mix(in srgb,var(--pri) 24%,transparent)!important}
 ${P} #m .box{background:linear-gradient(160deg,rgba(255,255,255,.8),rgba(255,255,255,.6))!important;border:1px solid var(--lgb)!important;border-radius:30px!important;
 -webkit-backdrop-filter:blur(36px) saturate(2);backdrop-filter:blur(36px) saturate(2);box-shadow:var(--lgh),0 30px 80px -20px rgba(20,30,60,.35)!important}
@@ -1333,7 +1264,7 @@ ${P} :is(.x35c,.x35h .gbk){background:rgba(255,255,255,.6)!important;border:1px 
    محصور بـ P (3 ids عشان يغلب قواعد js-14)، فباقي التصاميم ما بتتأثر. أزرار الدفع وإغلاق الصندوق والمرتجع بتضل بألوانها. */
 (function () {
   const P = 'html.ui35[data-look=dk]:not(#z):not(#y):not(#x)';
-  const B = 'button:not(.pri):not(.on):not(.cls):not(.co):not(.rg):not(:is(#nav,.rbt,.sb,.acg,.lkg,.qa) button)';
+  const B = 'button:not(.pri):not(.on):not(.cls):not(.co):not(.rg):not(:is(#snv,.rbt,.sb,.acg,.lkg,.qa) button)';
   const PN = ':is(.card,.pr,.rbw,.rbp,.ixt,.ixgw,.ixbar,.xw,.x35h,.d35c,.wgw,.stat,.flist,.hmc,.kt,.mvside,.mvlay>div)';
   const css = `@media screen{
 ${P}{color-scheme:dark;--bg:#0e1014;--card:#161a21;--fg:#e8eaee;--mut:#9aa1ae;--bd:#262b34;--ln:#22262e;--hair:#22262e;
@@ -1346,23 +1277,19 @@ border-radius:14px!important;box-shadow:none!important;-webkit-backdrop-filter:n
 ${P} .x35h{background:#0e1014!important;border-color:#22262e!important}
 ${P} :is(h1,h2,h3,h4,.x35t b,.flist .shd b,.ftx b,.d35c b,.kt b,.brand,.hmb){color:#e8eaee!important;-webkit-text-fill-color:currentColor}
 ${P} :is(.mut,small,.x35t small){color:#9aa1ae!important}
-${P} #nav{background:#12151b!important;border:1px solid #22262e!important;outline:0!important;box-shadow:none!important;-webkit-backdrop-filter:none;backdrop-filter:none}
-${P} #nav button{color:#8b93a3!important;background:transparent!important}
-${P} #nav button:hover{background:#1b1f27!important;color:#e8eaee!important}
-${P} #nav button.on{background:var(--pri)!important;color:var(--on,#fff)!important}
 ${P} ${B}{background:#1b1f27!important;color:#e8eaee!important;border:1px solid #2a2f39!important;box-shadow:none!important;border-radius:10px!important;
 -webkit-backdrop-filter:none;backdrop-filter:none}
 ${P} ${B}:not(:disabled):hover{background:#232833!important;border-color:#3a404c!important}
-${P} :is(button.pri:not(.co),button.on:not(.rg)):not(:is(#nav,.rbt,.acg,.lkg) button){background:var(--pri)!important;color:var(--on,#fff)!important;
+${P} :is(button.pri:not(.co),button.on:not(.rg)):not(:is(#snv,.rbt,.acg,.lkg) button){background:var(--pri)!important;color:var(--on,#fff)!important;
 border:0!important;border-radius:10px!important;box-shadow:none!important}
 ${P} .qa button:not(.cls):not(.rg.on){background:#161a21!important;color:#e8eaee!important;border:1px solid #2a2f39!important;border-radius:14px!important;
 box-shadow:none!important;-webkit-backdrop-filter:none;backdrop-filter:none}
 ${P} .qa button:not(.cls):not(.rg.on):hover{border-color:var(--pri)!important}
 ${P} .qa button svg{background:var(--soft)!important}
 ${P} :is(.qa button.cls,.qa button.rg.on,.pr .co,button.co){border-radius:14px!important}
-${P} :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not(.ixi),select,textarea):not(.sb *){background:#0e1014!important;
+${P} :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not(.ixi),select,textarea):not(:is(.sb,#snv) *){background:#0e1014!important;
 color:#e8eaee!important;border:1px solid #2a2f39!important;border-radius:10px!important;box-shadow:none!important}
-${P} :is(input:not(.ixi),select,textarea):not(.sb *):focus{border-color:var(--pri)!important;box-shadow:0 0 0 3px color-mix(in srgb,var(--pri) 25%,transparent)!important}
+${P} :is(input:not(.ixi),select,textarea):not(:is(.sb,#snv) *):focus{border-color:var(--pri)!important;box-shadow:0 0 0 3px color-mix(in srgb,var(--pri) 25%,transparent)!important}
 ${P} ::placeholder{color:#6b7280}
 ${P} .sb{background:#0e1014!important;border:1px solid var(--pri)!important;border-radius:10px!important;box-shadow:none!important;-webkit-backdrop-filter:none;backdrop-filter:none}
 ${P} .sb :is(input,.sbi,button){color:#e8eaee!important;background:transparent!important}

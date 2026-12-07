@@ -65,6 +65,7 @@ ${inp('admu', 'اسم المستخدم')}${inp('admp', 'كلمة المرور', 
       V.admv = {};
       V.admf = null;
       toast('أهلاً ' + a.u);
+      if (V.snPend) return snGo(V.snPend); /* v286: كمّل الأمر اللي انطلب من القائمة الجانبية */
       render(true);
       return;
     }
@@ -95,6 +96,7 @@ ${inp('admu', 'اسم المستخدم')}${inp('admp', 'كلمة المرور', 
     V.admv = {};
     V.admf = null;
     toast('تم إنشاء حساب الإعدادات');
+    if (V.snPend) return snGo(V.snPend);
     render(true);
   }
   function setNew(title, cb) {

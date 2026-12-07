@@ -1083,8 +1083,6 @@ ${
   try {
     if (!T.find(t => t[0] == 'stk')) {
       T.push(['stk', 'تصفية جردية', () => stkPage()]);
-      if (Array.isArray(SUB) && !SUB.includes('stk') && MODE != 'pos') SUB.push('stk');
-      NI.stk = NI.stock;
       TABP.stk = 'stk';
       if (!LK.includes('stk')) LK.push('stk');
       const k = T.findIndex(t => t[0] == 'stock');

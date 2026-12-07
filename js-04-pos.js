@@ -98,7 +98,7 @@ function pos() {
     `<button class=scn data-a=scan title="مسح الباركود بالكاميرا" aria-label="مسح الباركود بالكاميرا" tabindex=-1>` +
     `<svg viewBox="0 0 24 24" width="24" height="24" fill=none stroke=currentColor stroke-width=1.8 stroke-linecap=round stroke-linejoin=round>` +
     `<path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/>` +
-    `<path d="M8 8v8M11 8v8M14 8v8M17 8v8"/></svg></button></div><span class="cst ${db ? 'ok' : ''} ${cc == 'bad' ? 'off' : ''}" title="${e(ct)}">${NI.wifi}` +
+    `<path d="M8 8v8M11 8v8M14 8v8M17 8v8"/></svg></button></div><span class="cst ${db ? 'ok' : ''} ${cc == 'bad' ? 'off' : ''}" title="${e(ct)}">${snIc('wifi', 22)}` +
     `</span></div><div class=qa>${[
       ['custom', AI.plus, 'بند حر', 'fr'],
       ['pinv', AI.prev, 'فاتورة سابقة', ''],

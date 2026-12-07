@@ -623,8 +623,6 @@ ${+V.nwl > 0 ? `<p style="margin:4px 2px"><b>📌 المعروض الآن: آخ�
           return lblPage();
         }
       ]);
-      if (Array.isArray(SUB) && !SUB.includes('lbl') && MODE != 'pos') SUB.push('lbl');
-      NI.lbl = NI.items;
       TABP.lbl = 'stk';
       if (!LK.includes('lbl')) LK.push('lbl');
     }

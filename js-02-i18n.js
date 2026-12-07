@@ -1622,7 +1622,27 @@ window.I18N = (function () {
     'كل': 'All',
     'متطابق و': 'matched and',
     /* v283: تكملة 2 */
-    'مرتجعات اليوم:': 'Today\'s returns:'
+    'مرتجعات اليوم:': 'Today\'s returns:',
+    /* v286: القائمة الجانبية */
+    'المجموعات والأصناف': 'Groups and categories',
+    'المواد الجديدة والباركود': 'New items and barcodes',
+    'المستخدمون وكلمات السر': 'Users and passwords',
+    'المظهر والثيمات': 'Appearance and themes',
+    'اختصارات لوحة المفاتيح': 'Keyboard shortcuts',
+    'قفل الأقسام': 'Lock sections',
+    'الزبائن': 'Customers',
+    'الصيانة': 'Maintenance',
+    'اللغة': 'Language',
+    'فتح القائمة': 'Open menu',
+    'إغلاق القائمة': 'Close menu',
+    'القائمة الرئيسية': 'Main menu',
+    'القائمة الكاملة': 'Full menu',
+    'ابحث في القائمة': 'Search the menu',
+    'نظام نقاط البيع': 'Point of sale',
+    'الوضع الليلي': 'Dark mode',
+    'تسجيل الخروج': 'Log out',
+    'المدير': 'Manager',
+    'النظام': 'System'
   };
   const keys = Object.keys(EN).sort((a, b) => b.length - a.length),
     esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'),

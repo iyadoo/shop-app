@@ -38,7 +38,8 @@ document.addEventListener('input', ev => {
       return Math.max(0, k);
     })(spRes(qq));
     sp();
-  } else if (t.id == 'cu') V.cust = t.value.trim();
+  } else if (t.id == 'snq') snFilter(t.value);
+  else if (t.id == 'cu') V.cust = t.value.trim();
   else if (t.id == 'rq') {
     V.rq = t.value;
     $('#rl').innerHTML = invList();
@@ -138,6 +139,11 @@ document.addEventListener('keydown', ev => {
     return;
   }
   if (mo0) return;
+  if (ev.key == 'Escape' && snOpen()) {
+    ev.preventDefault();
+    snSet(false);
+    return;
+  }
   if (ev.key == 'F1') {
     ev.preventDefault();
     A.keys();
