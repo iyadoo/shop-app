@@ -297,6 +297,6 @@ document.addEventListener(
   },
   true
 );
-document.addEventListener('focusout', () => setTimeout(() => render(), 80));
+document.addEventListener('focusout', () => afterPress(() => render(), 80));
 new MutationObserver(navSync).observe(document.body, { childList: true, subtree: true });
 render(true);

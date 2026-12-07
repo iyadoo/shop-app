@@ -649,6 +649,29 @@ def t_dark_lock(pg):
         lum(getComputedStyle(k).backgroundColor)<60,lum(getComputedStyle(k.querySelector('b')).color)>200]}""")
     assert r == [True, True, 2, True, True, True], r
 
+@test('استجابة الكبسات: الزر بيصغر لحظة الضغط وبضل مكبوس طول ما الماوس نازل (بكل التصاميم)، والكبسة بتشتغل والتركيز بيرجع للبحث')
+def t_press(pg):
+    out = []
+    for look in ['', 'lg', 'dk']:
+        pg.evaluate("""l=>{saveUI({look:l});V.li=true;V.ret=false;A.tab({id:'pos'});A.add({id:'a'});render(true);document.querySelector('#q').focus()}""", look)
+        pg.wait_for_timeout(300)
+        for sel in ['.qa button.rg', '#nav button:not(.on)']:
+            bx = pg.query_selector(sel).bounding_box()
+            pg.mouse.move(bx['x'] + bx['width'] / 2, bx['y'] + bx['height'] / 2); pg.wait_for_timeout(250)
+            if sel.startswith('#nav'): pg.evaluate("()=>{window.__tab=A.tab;A.tab=()=>{}}")
+            pg.mouse.down(); pg.wait_for_timeout(250)
+            r = pg.evaluate("""s=>{const e=document.querySelector(s),c=getComputedStyle(e);
+              return [e.matches(':active'),c.transform!='none'&&+c.transform.split('(')[1].split(',')[0]<0.975,c.transitionDuration.split(',')[0]]}""", sel)
+            pg.mouse.up(); pg.mouse.move(5, 400); pg.wait_for_timeout(250)
+            if sel.startswith('#nav'): pg.evaluate("()=>{A.tab=window.__tab}")
+            r.append(pg.evaluate("()=>[V.ret,document.activeElement.id]") if sel.startswith('.qa') else None)
+            out.append([look, sel] + r)
+        pg.evaluate("()=>{V.ret=false}")
+    exp = []
+    for look in ['', 'lg', 'dk']:
+        exp += [[look, '.qa button.rg', True, True, '0.1s', [True, 'q']], [look, '#nav button:not(.on)', True, True, '0.1s', None]]
+    assert out == exp, out
+
 def main():
     res = []
     with sync_playwright() as p:

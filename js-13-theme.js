@@ -949,7 +949,7 @@ ${wx ? `<div class=d35w>${wx.outerHTML}${wb ? wb.outerHTML : ''}</div>` : wb ? w
     '\n/* الأزرار بأسلوب آبل */\nhtml.ui35 button{box-shadow:none;background:var(--fill);border:0;' +
     'border-radius:12px;font-weight:500;color:var(--fg)}\nhtml.ui35 button:not(:disabled):hover{background:rgba(118,118,128,.18);' +
     'transform:none;box-shadow:none}\nhtml.ui35 button:not(:disabled):active{transform:scale(.97);' +
-    'opacity:.85}\nhtml.ui35:not(#z) :is(button.pri:not(.co),button.on:not(#nav button):not(.rg)){border-radius:12px!important;' +
+    'opacity:.85;transition-duration:.1s}\nhtml.ui35:not(#z) :is(button.pri:not(.co),button.on:not(#nav button):not(.rg)){border-radius:12px!important;' +
     'box-shadow:none!important}\nhtml.ui35:not(#z) :is(button.pri:not(.co),button.on:not(#nav button):not(.rg)):hover{filter:brightness(1.08)}' +
     '\n/* الحقول */\nhtml.ui35:not(#z) :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not(.ixi),select,textarea){background:var(--fill)!important;' +
     'border:0!important;border-radius:10px!important;box-shadow:none!important;outline:none!important}' +
@@ -965,7 +965,8 @@ ${wx ? `<div class=d35w>${wx.outerHTML}${wb ? wb.outerHTML : ''}</div>` : wb ? w
     'border:0!important;outline:0!important;box-shadow:var(--sh)!important;-webkit-backdrop-filter:blur(40px) saturate(1.8);' +
     'backdrop-filter:blur(40px) saturate(1.8)}\nhtml.ui35:not(#z) #nav button{border-radius:14px!important;' +
     'color:#8e8e93!important}\nhtml.ui35:not(#z) #nav button:hover{background:var(--fill)!important;' +
-    'transform:none!important}\nhtml.ui35:not(#z) #nav button.on{background:color-mix(in srgb,var(--pri) 12%,transparent)!important;' +
+    'transform:none!important}\nhtml.ui35:not(#z) #nav button:not(:disabled):active{transform:scale(.92)!important;transition-duration:.1s}' +
+    '\nhtml.ui35:not(#z) #nav button.on{background:color-mix(in srgb,var(--pri) 12%,transparent)!important;' +
     'color:var(--pri)!important;box-shadow:none!important}\n/* شاشة البيع */\nhtml.ui35:not(#z) .qa button:not(.cls):not(.rg.on){background:#fff!important;' +
     'border:0!important;box-shadow:var(--shs)!important;border-radius:18px!important}\nhtml.ui35:not(#z) .qa button svg{border-radius:10px!important}' +
     '\nhtml.ui35:not(#z) .qa button.rg.on{background:linear-gradient(160deg,rgba(255,105,97,.95),rgba(255,59,48,.88))!important;' +

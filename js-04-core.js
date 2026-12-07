@@ -2913,8 +2913,16 @@ async function scDecode(cv) {
    ٢٠. التركيز على خانة البحث
    ════════════════════════════════════════════════════════════ */
 const FINE = () => matchMedia('(pointer:fine)').matches;
+/* v279: والزر مكبوس (:active) ما بنرجّع التركيز ولا بنعيد الرسم — كانوا يلغوا حالة الضغط بعد ~0.1 ثانية والزر يرجع لحجمه وهو تحت الماوس.
+   afterPress بيستنى لحد ما يفلت (والـ click يكون صار) وبعدين بينفّذ. */
+const pressed = () => !!document.querySelector(':active');
+const afterPress = (fn, ms) =>
+  setTimeout(function t() {
+    if (pressed()) setTimeout(t, 50);
+    else fn();
+  }, ms);
 const keepQ = () => {
-  if (V.tab != 'pos' || !V.li || !document.hasFocus()) return;
+  if (V.tab != 'pos' || !V.li || !document.hasFocus() || pressed()) return;
   const m = $('#m');
   if ((m && m.style.display && m.style.display != 'none') || V.pt) return;
   const a = document.activeElement;
@@ -2923,7 +2931,7 @@ const keepQ = () => {
   if (f && a !== f) f.focus({ preventScroll: true });
 };
 document.addEventListener('focusout', () => {
-  if (FINE()) setTimeout(keepQ, 60);
+  if (FINE()) afterPress(keepQ, 60);
 });
 document.addEventListener('click', () => {
   if (FINE()) setTimeout(keepQ, 60);
