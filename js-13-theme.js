@@ -681,7 +681,7 @@ html.ui35 #m.mgh{pointer-events:none;animation:x35fd .22s ease forwards}` +
     `html.ui35 #m.mgh .box{animation:x35out .22s cubic-bezier(.4,0,1,1) forwards}
 @keyframes x35fd{to{opacity:0}}@keyframes x35out{to{opacity:0;transform:scale(.9)}}` +
     `
-@media (prefers-reduced-motion:reduce){html.ui35 #m .box{animation:x35op .15s ease}html.ui35 #m.mgh{display:none!important}}
+@media (prefers-reduced-motion:reduce){html.ui35:not(#z) #m .box{animation:x35op .15s ease!important}html.ui35 #m.mgh{display:none!important}}
 @keyframes x35op{from{opacity:0}}
 html.ui35 #t{border-radius:999px!important;background:rgba(255,255,255,.9)!important;` +
     `color:var(--fg)!important;border:0!important;-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);` +
@@ -980,7 +980,16 @@ ${wx ? `<div class=d35w>${wx.outerHTML}${wb ? wb.outerHTML : ''}</div>` : wb ? w
     '\n--gl:rgba(255,255,255,.78);--gl2:rgba(255,255,255,.86);--sh:0 0 0 .5px rgba(0,0,0,.06),0 2px 6px rgba(0,0,0,.04),0 12px 32px -12px rgba(0,0,0,.10);' +
     '--shs:0 0 0 .5px rgba(0,0,0,.05),0 1px 3px rgba(0,0,0,.06);\nbackground:#f5f5f7!important;letter-spacing:0}' +
     '\n/* v284: الخطوط بأسلوب Apple — التباعد حسب الحجم (مش رقم واحد للكل): العناوين أضيق، النص العادي 0، الصغير أوسع شوي؛ والأسطر أضيق بالعناوين الكبيرة؛ والأرقام بعرض ثابت (tabular) عشان المبالغ تصطف وما ترقص وهي تتغيّر */' +
-    '\nhtml.ui35:not(#z) :is(body,button,input,select,textarea){font-variant-numeric:tabular-nums}html.ui35 :is(small,th,.mut,label){letter-spacing:.01em}html.ui35 :is(h1,h2,h3,.x35t b,.d35hi b,.d35c b){line-height:1.2}' +
+    '\n/* v285: راحة العين — حسب إعدادات الجهاز، وبكل التصاميم (البادئة بـ 4 معرّفات عشان تغلب الزجاج السائل والليلي): '+
+    'تقليل الشفافية = أسطح صلبة بدون ضباب؛ تباين أعلى = أسطح صلبة بحدود واضحة ونص ثانوي أغمق. الحدود outline عشان ما يتحرك الترتيب */' +
+    '\n@media (prefers-reduced-transparency:reduce),(prefers-contrast:more){html.ui35:not(#z):not(#y):not(#x):not(#w) :is(.card,.pr,.rbw,.rbp,.ixt,.ixgw,.ixbar,.xw,.x35h,.d35c,.wgw,.stat,.flist,.hmc,.kt,.mvside,#nav,#t,#m .box,#m .npx){' +
+    'background:var(--card)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}' +
+    'html.ui35:not(#z):not(#y):not(#x):not(#w) #m{background:rgba(0,0,0,.5)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}' +
+    'html.ui35:not(#z):not(#y):not(#x):not(#w) body::after{display:none!important}}' +
+    '\n@media (prefers-contrast:more){html.ui35:not(#z):not(#y):not(#x):not(#w) :is(.card,.pr,.rbw,.rbp,.ixt,.ixgw,.ixbar,.xw,.x35h,.d35c,.wgw,.stat,.flist,.hmc,.kt,.mvside,#nav,#m .box,.sb,button:not(.sb *),input:not(.sb *),select,textarea){' +
+    'outline:1px solid color-mix(in srgb,var(--fg) 45%,transparent)!important;outline-offset:-1px}' +
+    'html.ui35:not(#z):not(#y):not(#x):not(#w) :is(.mut,small,th,label){color:color-mix(in srgb,var(--fg) 88%,var(--card))!important}}' +
+'\nhtml.ui35:not(#z) :is(body,button,input,select,textarea){font-variant-numeric:tabular-nums}html.ui35 :is(small,th,.mut,label){letter-spacing:.01em}html.ui35 :is(h1,h2,h3,.x35t b,.d35hi b,.d35c b){line-height:1.2}' +
     '\nhtml.ui35 body::after{background:radial-gradient(70vw 60vh at 90% -10%,color-mix(in srgb,var(--pri) ' +
     '7%,transparent),transparent 70%),radial-gradient(60vw 60vh at -10% 110%,rgba(0,122,255,.06),transparent 70%)!important}' +
     '\nhtml.ui35:not(#z) :is(.card,.pr,.rbw,.rbp,.ixt,.ixgw,.ixbar,.xw,.x35h,.d35c,.wgw){background:var(--gl)!important;' +

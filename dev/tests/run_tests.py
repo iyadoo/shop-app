@@ -783,6 +783,28 @@ def t_typo(pg):
           p.remove();saveUI({lang:'ar'});I18N.sync('ar');return r}""", look))
     assert out == [[True, True, True, True, 'tabular-nums', 'tabular-nums']] * 3, out
 
+@test('راحة العين: تقليل الشفافية = أسطح صلبة بدون ضباب، تباين أعلى = حدود واضحة، تقليل الحركة = النافذة بتظهر بشفافية بس — بكل التصاميم')
+def t_a11y(pg):
+    cdp = pg.context.new_cdp_session(pg)
+    out = []
+    try:
+        for look in ['', 'lg', 'dk']:
+            pg.evaluate("l=>{saveUI({look:l});V.li=true;V.tab='pos';V.cart=[];A.add({id:'a'});render(true)}", look)
+            row = []
+            for name, val in [('prefers-reduced-transparency', 'reduce'), ('prefers-contrast', 'more'), ('prefers-reduced-motion', 'reduce')]:
+                cdp.send('Emulation.setEmulatedMedia', {'features': [{'name': name, 'value': val}]})
+                pg.wait_for_timeout(80)
+                if name == 'prefers-reduced-motion':
+                    row.append(pg.evaluate("""()=>{document.querySelector('[data-a=disc]').click();const b=document.querySelector('#m .box'),a=getComputedStyle(b).animationName;
+                      document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));return a}"""))
+                else:
+                    row.append(pg.evaluate("""()=>{const c=getComputedStyle(document.querySelector('#main .card,#main .pr')),n=getComputedStyle(document.getElementById('nav'));
+                      return [!/rgba\\(.*,\\s*0?\\.\\d+\\)/.test(c.backgroundColor) && c.backgroundColor!='rgba(0, 0, 0, 0)', n.backdropFilter, c.outlineStyle]}"""))
+            out.append(row)
+    finally:
+        cdp.send('Emulation.setEmulatedMedia', {'features': []})
+    assert out == [[[True, 'none', 'none'], [True, 'none', 'solid'], 'x35op']] * 3, out
+
 def main():
     res = []
     with sync_playwright() as p:
