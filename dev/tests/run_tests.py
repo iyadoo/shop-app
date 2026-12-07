@@ -390,6 +390,15 @@ def t_imp_lock(pg):
       return [a,b,/مستوردة من البرنامج القديم/.test(m1),/مستوردة من البرنامج القديم — للعرض فقط/.test(h)]}""")
     assert r == [False, True, True, True], r
 
+@test('التقارير: الخصومات بتنحسب صح لما الخصم موزّع على الأسطر (الحقل disc صفر) وللفواتير القديمة اللي فيها disc')
+def t_disc_report(pg):
+    r = pg.evaluate("""()=>{V.li=true;D.items.s={name:'جرابات',qty:20,price:2.5,cost:0.95,code:'S1',tag:9};const R=x=>Math.round(x*1000)/1000;
+      V.cart=[];A.add({id:'s'});A.add({id:'s'});A.add({id:'s'});V.disc={t:'v',v:0.5};A.commit({cash:7});            // خصم موزّع: disc=0 و p0=2.5
+      put('invs','od1',{no:950,ts:Date.now()-60e3,sh:'s1',lines:[{id:'a',q:1,p:15}],disc:3,total:12,pay:{cash:12}});   // خصم قديم بالحقل disc
+      const d0=new Date();d0.setHours(0,0,0,0);const g=accCalc(d0.getTime(),d0.getTime()+864e5);
+      return [R(g.disc),invDisc(Object.values(D.invs).find(i=>i.no!=950&&!i.ret&&i.total==7))]}""")
+    assert r == [3.5, 0.5], r
+
 @test('ما في ملفات كود ميتة: كل ملف .js بمجلد البرنامج يا بـ modules.txt يا هو sw.js')
 def t_no_dead_files(pg):
     mods = {l.strip() for l in (HTML.parent / 'modules.txt').read_text(encoding='utf-8').split('\n') if l.strip()}

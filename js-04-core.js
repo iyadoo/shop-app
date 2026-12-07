@@ -317,7 +317,7 @@ function accCalc(f, t) {
     } else {
       R.n++;
       R.gross += tt;
-      R.disc += +i.disc || 0;
+      R.disc += invDisc(i);
       R.cogs += cost;
       d.n++;
       d.s += tt;
@@ -407,7 +407,7 @@ function accBody() {
       const x = g(i.sn || 'بدون موظف');
       x.c++;
       x.s += i.total;
-      x.d += i.disc || 0;
+      x.d += invDisc(i);
       x.pf += pfl(i);
       const p = pm(i);
       for (const q of ['cash', 'visa', 'click', 'debt']) x[q] += p[q] || 0;
@@ -3350,6 +3350,15 @@ function cdel(t, cb) {
    ٢٤. قفل التعديل على الفواتير القديمة
    ════════════════════════════════════════════════════════════ */
 const EDMAX = 30 * 864e5,
+  /* v270: خصم الفاتورة — من v2xx الخصم بيتوزّع على أسعار الأسطر (p0 = السعر قبل الخصم) والحقل disc بيتحفظ 0،
+     فالخصم الحقيقي = مجموع الأسطر قبل الخصم − الإجمالي. التقارير كانت تقرأ disc بس فتطلع الخصومات أقل */
+  invDisc = i => {
+    if (!i) return 0;
+    if (+i.disc > 0) return +i.disc;
+    const s = (i.lines || []).reduce((a, l) => a + (+(l.p0 || l.p) || 0) * (+l.q || 0), 0),
+      x = Math.round((s - (+i.total || 0)) * CP) / CP;
+    return x > 0 ? x : 0;
+  },
   /* v269: فواتير البرنامج القديم المستوردة (imp) للعرض بس، حتى لو عمرها أقل من شهر */
   canEd = i => !!i && !i.imp && Date.now() - i.ts <= EDMAX,
   posLock = () => {

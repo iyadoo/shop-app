@@ -216,9 +216,9 @@
     const sync = window.__lastSync
       ? new Date(window.__lastSync).toLocaleString('en-GB', { dateStyle: 'short', timeStyle: 'short' })
       : '—';
-    return `<div class=rbp><div class=rbph><span>📌 رسائل التذكير</span></div><div class=rbpb>
+    return `<div class=rbp><div class=rbph><span>رسائل التذكير</span></div><div class=rbpb>
 <a href="#" data-a=rbbk>إجراء نسخة احتياطية</a><a href="#" data-a=updpg>التحديثات الجديدة</a><a href="#" data-a=diag>فحص النظام</a>
-<div class=rbst><span>الصندوق: <b>${sh ? 'مفتوح' : 'مغلق'}</b></span><span>فواتير اليوم: <b>${today.filter(i => !i.ret).length}</b></span><span>مرتجعات اليوم: <b>${today.filter(i => i.ret).length}</b></span><span>صافي اليوم: <b>${M(s)}</b></span><span>آخر مزامنة: <b dir=ltr>${sync}</b></span></div></div></div>`;
+<div class=rbst><span>الصندوق: <b>${sh ? 'مفتوح' : 'مغلق'}</b></span><span>فواتير اليوم: <b>${today.filter(i => !i.ret).length}</b></span><span>مرتجعات اليوم: <b>${today.filter(i => i.ret).length}</b></span><span>صافي اليوم: <b>${M(s)}</b></span><span>آخر مزامنة: <b dir=ltr>${sync}</b></span><span>الإصدار: <b dir=ltr>${e(window.__appName || '—')}</b></span></div></div></div>`;
   }
   function sysBody(orig) {
     const d = document.createElement('div');

@@ -166,6 +166,7 @@
       if (v0 == null) {
         v0 = v;
         window.__appVer = v;
+        window.__appName = j.name || String(v); /* v270: اسم النسخة (10.1) بشاشة الإعدادات */
         return;
       }
       if (v > v0) {
