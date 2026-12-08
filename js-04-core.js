@@ -1249,7 +1249,11 @@ function applyUI() {
   if (u.skin && SKINS.some(k => k[0] == u.skin)) r.dataset.skin = u.skin;
   else delete r.dataset.skin;
   /* v287: مرة وحدة: لون الثيم الجديد (ليموني) والزجاج السائل القديم صار نهاري — اللون بيتغيّر من الإعدادات */
-  if (V.mr && !u.th3) setTimeout(() => saveUI({ th3: 1, pri: '#c8e65a', look: u.look == 'dk' ? 'dk' : '', skin: '', theme: 'light' }), 0);
+  /* V.th3: applyUI بيتنادى كذا مرة قبل ما الحفظ يخلص — الترحيل بينحفظ مرة وحدة بس */
+  if (V.mr && !u.th3 && !V.th3) {
+    V.th3 = 1;
+    setTimeout(() => saveUI({ th3: 1, pri: '#c8e65a', look: u.look == 'dk' ? 'dk' : '', skin: '', theme: 'light' }), 0);
+  }
   /* قبل ما الإعدادات تتحمّل (V.mr) بنضل على التصميم المحفوظ بالجهاز من آخر مرة (js-01-boot) */
   const lk = V.mr ? (LOOKS.includes(u.look) ? u.look : '') : r.dataset.look || '';
   if (V.mr)

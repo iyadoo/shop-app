@@ -893,6 +893,13 @@ def t_keypad_ret(pg):
       out.push(bg('.pr .co.rt')==bg('.qa button.rg.on')&&/linear-gradient/.test(bg('.pr .co.rt')));V.ret=false;saveUI({look:''});render(true);return out}""")
     assert r == [True, True, True, True, True, True], r
 
+@test('ترحيل الثيم الجديد (th3) بينحفظ مرة وحدة بس حتى لو الشاشة انرسمت كذا مرة، والزجاج القديم بيصير نهاري')
+def t_th3_once(pg):
+    r = pg.evaluate("""async()=>{const u=D.meta.ui||{};D.meta.ui={...u,th3:0,look:'lg',pri:'#007aff'};V.th3=0;let n=0;const p0=window.put;
+      window.put=(c,id,o)=>{if(c=='meta'&&id=='ui')n++;return p0(c,id,o)};try{for(let i=0;i<5;i++)applyUI();await new Promise(r=>setTimeout(r,30))}finally{window.put=p0}
+      return [n,UI().th3,UI().pri,UI().look||'']}""")
+    assert r == [1, 1, '#c8e65a', ''], r
+
 @test('القائمة الجانبية: شاشة POS للموظفين فيها بس البيع وفواتير اليوم، والموظف بيشوف بس المسموح إله')
 def t_snv_perm(pg):
     pg.goto(URL + '?m=pos'); pg.wait_for_timeout(2500); pg.evaluate(SETUP)
