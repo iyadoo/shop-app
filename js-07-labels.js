@@ -491,7 +491,7 @@ ${+V.nwl > 0 ? `<p style="margin:4px 2px"><b>📌 المعروض الآن: آخ�
 <div class=drg><label>العرض (ملم)${num('w', c.w, 1, 15, 120)}</label><label>الارتفاع (ملم)${num('h', c.h, 1, 10, 120)}</label><label>الهامش الداخلي (ملم)${num('pad', c.pad, 0.5, 0, 10)}</label></div>
 <h4 style="margin:10px 0 4px">ضبط الطباعة (إذا ظهر الملصق منزاحاً)</h4><div class=drg><label>إزاحة يمين/يسار (ملم)${num('dx', c.dx || 0, 0.5, -10, 10)}</label><label>إزاحة للأعلى/للأسفل (ملم)${num('dy', c.dy || 0, 0.5, -10, 10)}</label></div><p class=mut style="margin:0 2px 6px">موجب = لليمين / للأسفل، سالب = لليسار / للأعلى.</p>
 <label style="display:flex;gap:8px;align-items:center">${chk('brd', c.brd)} إطار حول الملصق</label>
-<label>اسم المحل على الملصق<input data-lk="co" value="${e(c.co || '')}" placeholder="${e(UI().co || 'GRAND')}"></label>
+<label>اسم المحل على الملصق<input data-lk="co" value="${e(c.co || '')}" placeholder="${e(UI().co || '')}"></label>
 <h4 style="margin:10px 0 4px">المحتوى والترتيب</h4><p class=mut style="margin:0 2px 6px">حدّد ما تريد إظهاره، وغيّر ترتيبه بالأسهم.</p>
 <div class=ptw><table class=ptb><thead><tr><th>يظهر</th><th>العنصر</th><th>الحجم</th><th></th><th>الترتيب</th></tr></thead><tbody>${c.ord.map((k, n) => rowF(k, n, n == c.ord.length - 1)).join('')}</tbody></table></div>
 </div>

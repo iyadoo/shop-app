@@ -907,6 +907,23 @@ def t_no_old_skins(pg):
       A.pres();out.push(UI().pri);V.swm=true;A.setupwiz&&A.setupwiz();const m=document.getElementById('m');out.push(m.querySelectorAll('.lkg').length,m.querySelectorAll('.skg').length);m.style.display='none';V.swm=false;return out}""")
     assert r == ['undefined', 'undefined', 'undefined', 0, 1, 1, 0, False, '#c8e65a', 1, 0], r
 
+@test('اسم الشركة: إذا مش مكتوب بالإعدادات ما بيطلع ولا اسم (لا GRAND ولا غيره) بالرئيسية والقائمة والفاتورة والمشتريات وإغلاق الصندوق، وإذا انكتب بيطلع بكلهم')
+def t_company_name(pg):
+    r = pg.evaluate("""()=>{V.li=true;V.unlocked=true;V.admOk=true;const inv={no:7,ts:Date.now(),lines:[{id:'a',q:1,p:15}],total:15,pay:{cash:15}},pur={no:3,ts:Date.now(),lines:[{id:'a',q:1,p:5}],total:5};
+      const all=()=>{A.tab({id:'home'});render(true);return [document.querySelector('#main').textContent,document.querySelector('#snv .snv-co').textContent,rcHtml(inv),purHtml(pur),closeHtml(curShift()||{id:'x',ts:Date.now()},(curShift()||{}).id)].join('|')};
+      const out=[];saveUI({co:''});out.push(/GRAND/.test(all()));saveUI({co:'MYSHOP'});const t=all();out.push((t.match(/MYSHOP/g)||[]).length>=5);saveUI({co:''});return out}""")
+    assert r == [False, True], r
+
+@test('الليلي: بطاقة مجلد النسخ الاحتياطي نصها وأزرارها واضحة، وعمود اليوم بالرسم باللون الأساسي (مش أزرق ثابت)')
+def t_bkbar_chart(pg):
+    r = pg.evaluate("""()=>{saveUI({look:'dk',pri:'#c8e65a'});V.li=true;A.tab({id:'home'});render(true);
+      const lum=c=>{let m=c.match(/[0-9.]+/g).map(Number);if(c.startsWith('color('))m=m.map(x=>x*255);return .299*m[0]+.587*m[1]+.114*m[2]};
+      document.getElementById('bkbar')&&document.getElementById('bkbar').remove();BK.bar();const b=document.getElementById('bkbar');
+      const out=[lum(getComputedStyle(b).backgroundColor)<90,lum(getComputedStyle(b.querySelector('span')).color)>180,(()=>{const x=b.querySelector('button');return getComputedStyle(x).backgroundColor!=getComputedStyle(b.querySelectorAll('button')[1]).backgroundColor&&Math.abs(lum(getComputedStyle(x).color)-lum(getComputedStyle(x).backgroundColor))>80})()];
+      const t=document.querySelector('.d35bar.td i');out.push(!/0, 122, 255/.test(getComputedStyle(t).backgroundImage+getComputedStyle(t).backgroundColor));
+      b.remove();saveUI({look:''});return out}""")
+    assert r == [True, True, True, True], r
+
 @test('القائمة الجانبية: شاشة POS للموظفين فيها بس البيع وفواتير اليوم، والموظف بيشوف بس المسموح إله')
 def t_snv_perm(pg):
     pg.goto(URL + '?m=pos'); pg.wait_for_timeout(2500); pg.evaluate(SETUP)

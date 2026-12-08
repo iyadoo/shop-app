@@ -770,11 +770,11 @@ html.ui35 .d35w .wgs{margin:0}
       mx = Math.max(1, ...s.days.map(x => Math.abs(x.net)));
     const wd = dt => dt.toLocaleDateString(I18N.loc(), { weekday: 'short' });
     const hb = d.querySelector('.hmb'),
-      co = (hb && hb.textContent.trim()) || 'GRAND';
+      co = (hb && hb.textContent.trim()) || '';
     return (
       `<div class=d35>
 <div class=d35top><div class=d35hi><small>${hello()} · ${new Date().toLocaleDateString(I18N.loc(), { weekday: 'long', day: 'numeric', month: 'long' })}</small>` +
-      `<b>${e(String(co))}<i>.</i></b></div><div class=d35tools>${lg ? lg.outerHTML : ''}<span class=x35c>` +
+      `${co ? `<b>${e(String(co))}<i>.</i></b>` : ''}</div><div class=d35tools>${lg ? lg.outerHTML : ''}<span class=x35c>` +
       `<i class=x35d style="${navigator.onLine ? '' : 'background:#ff3b30;box-shadow:0 0 0 3px rgba(255,59,48,.18)'}">` +
       `</i>${navigator.onLine ? 'متصل' : 'غير متصل'}</span><span class="x35c x35k">🕒 <span id=x35clk>${new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}` +
       `</span></span></div></div>
@@ -1133,7 +1133,7 @@ html.ui35:not(#z):not(#y) .sbr .cst.ok{color:#34c759!important}
 <label>تباعد الحروف: <b id=colv>${ls === '' ? 'الأصلي' : ls + 'px'}</b><input type=range min=-2 max=20 step=1 value="${ls === '' ? 2 : ls}" oninput="document.getElementById('colv').textContent=this.value+'px';` +
       `document.querySelectorAll('.cofp').forEach(x=>x.style.setProperty('letter-spacing',this.value+'px','important'))" onchange="saveUI({col:+this.value})">` +
       `</label>
-</div><div class=cofp>${e(u.co || 'GRAND')}</div><div class=btns style="margin-top:8px">` +
+</div><div class=cofp>${e(u.co || 'اسم الشركة')}</div><div class=btns style="margin-top:8px">` +
       `<button data-a=cofrs>↺ رجوع للخط الأصلي</button></div></div>`
     );
   };
@@ -1172,7 +1172,7 @@ html.ui35:not(#z):not(#y) .sbr .cst.ok{color:#34c759!important}
   const DAY = 'html.ui35:not([data-look=dk]):not(#z):not(#y):not(#x)';
   const NIGHT = 'html.ui35[data-look=dk]:not(#z):not(#y):not(#x)';
   /* الأزرار الثانوية — بدون القائمة الجانبية والبحث والألوان والتصاميم وأزرار البيع السريعة */
-  const B = 'button:not(.pri):not(.on):not(.cls):not(.co):not(.rg):not(.k):not(:is(#snv,.sb,.acg,.lkg,.qa,#lg) button)';
+  const B = 'button:not(.pri):not(.on):not(.cls):not(.co):not(.rg):not(.k):not(:is(#snv,.sb,.acg,.lkg,.qa,#lg,#bkbar) button)';
   const PN = ':is(.card,.pr,.rbp,.ixt,.ixgw,.ixbar,.xw,.d35c,.wgw,.stat,.flist,.hmc,.kt,.mvside,.mvlay>div)';
   const IN = ':is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not(.ixi),select,textarea):not(:is(.sb,#snv) *)';
   /* حبيبات ناعمة فوق الخلفية (زي الصور) */
@@ -1301,6 +1301,16 @@ ${P} .kp .k.ic{background:transparent!important;border-color:transparent!importa
 ${P} .kp .kd i{border-color:var(--ta)!important;border-radius:5px!important}
 ${P} .kp .kd i.on{background:var(--ta)!important}
 ${P} #lg button.pri{background:var(--pri)!important;color:var(--on,#111)!important;border-radius:999px!important;border:0!important}
+/* شريط النسخ الاحتياطي (js-04-save): كان أبيض ثابت — بالليلي كان نصه ما بيبين */
+${P} #bkbar{background:var(--tp2)!important;color:var(--tx)!important;border:1px solid var(--tb2)!important;border-radius:18px!important;box-shadow:var(--tsh),0 20px 50px -20px rgba(0,0,0,.4)!important;
+-webkit-backdrop-filter:blur(24px) saturate(1.5);backdrop-filter:blur(24px) saturate(1.5)}
+${P} #bkbar button{background:var(--tf2)!important;color:var(--tx)!important;border:1px solid var(--tb2)!important;border-radius:999px!important}
+${P} #bkbar button:first-of-type{background:var(--pri)!important;color:var(--on,#111)!important;border:0!important;font-weight:650}
+/* رسم المبيعات بالرئيسية: الأيام باللون الأساسي الخفيف، واليوم كامل */
+${P} .d35bar i{background:color-mix(in srgb,var(--pri) 42%,transparent)!important;box-shadow:none!important}
+${P} .d35bar.td i{background:var(--pri)!important;box-shadow:0 10px 24px -12px var(--pri)!important}
+${DAY} .d35bar i{background:color-mix(in srgb,var(--pri) 70%,#fff)!important}
+${DAY} .d35bar.td i{background:var(--ta)!important}
 ${P} ::-webkit-scrollbar-thumb{background:var(--tb2);border-radius:8px}
 ${P} ::selection{background:color-mix(in srgb,var(--pri) 40%,transparent)}
 }`;

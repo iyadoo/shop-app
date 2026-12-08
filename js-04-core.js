@@ -1618,7 +1618,7 @@ function home() {
     g = h < 12 ? 'صباح الخير' : h < 18 ? 'مساء الخير' : 'مساء الخير';
   return (
     `<div class=hm><button class=lgb data-a=lang title="Language">${GLB}<span>${UI().lang == 'en' ? 'عربي' : 'EN'}</span>` +
-    `</button><div class=hmt><div class=hmb>${e(u.co || 'GRAND')}</div><div class=hmg>${g} — ${dt(Date.now())}</div>` +
+    `</button><div class=hmt><div class=hmb>${e(u.co || '')}</div><div class=hmg>${g} — ${dt(Date.now())}</div>` +
     `</div>${wgBox()}<div class=hmg2>${[
       ['pos', 'بيع', 'شاشة المبيعات وإنشاء الفواتير'],
       ['inv', 'الفواتير', 'مراجعة الفواتير السابقة'],
@@ -2463,7 +2463,7 @@ function snDraw() {
     me = [nm || 'المدير', V.staff ? (ROLES[V.staff.role] || {}).n || '' : 'مدير'],
     /* أول حرف من اسم المستخدم (بيانات، ما بتترجم)؛ بدون اسم = أيقونة */
     av = nm ? `<b data-noi18n>${e(String(nm).trim().charAt(0))}</b>` : snIc('acct', 18),
-    co = e(UI().co || 'GRAND'),
+    co = e(UI().co || ''),
     dark = UI().look == 'dk',
     badge = k => (k == 'inv' && nInv ? nInv : 0),
     lab = (k, l) => (k == '!lang' ? l + ' — ' + (UI().lang == 'en' ? 'العربية' : 'English') : l);
@@ -2484,7 +2484,7 @@ function snDraw() {
     `<span class=snv-gap></span><span class=snv-av title="${e(me[0])}">${av}<i class="snv-st ${cc}"></i></span></nav>`;
   const panel =
     `<div class=snv-scrim data-a=snc></div><aside class=snv-panel aria-label="القائمة الكاملة"><div class=snv-hd><span class=snv-mark>${snIc('logo', 22)}</span>` +
-    `<div class=snv-co><b>${co}</b><small>نظام نقاط البيع</small></div><button class=snv-x data-a=snc aria-label="إغلاق القائمة">${snIc('shut', 14)}</button></div>` +
+    `<div class=snv-co>${co ? `<b>${co}</b>` : ''}<small>نظام نقاط البيع</small></div><button class=snv-x data-a=snc aria-label="إغلاق القائمة">${snIc('shut', 14)}</button></div>` +
     `<label class=snv-q>${snIc('find', 16)}<input id=snq placeholder="ابحث في القائمة" autocomplete=off value="${e(V.snq || '')}"></label><div class=snv-list>` +
     S.map(
       ([t, L]) =>
@@ -2853,7 +2853,7 @@ const Mn = x => (+x || 0).toLocaleString('en', { minimumFractionDigits: CD, maxi
 const rcHtml = o => {
   const R = 'text-align:right;direction:ltr;white-space:nowrap',
     ln = '<div style="border-top:1.5px solid #000;margin:7px 0"></div>',
-    co = UI().co || 'GRAND',
+    co = UI().co || '',
     pr = Object.entries(pm(o)).filter(v => v[1]),
     cell = 'padding:4px 0;vertical-align:top',
     /* v269: الأسطر بتنطبع بسعرها قبل الخصم (p0)، فالخصم = مجموعها − الإجمالي (كان ما يطلع لأنه الخصم داخل أسعار الأسطر) */
@@ -2861,8 +2861,8 @@ const rcHtml = o => {
     dsc = Math.round((sub - o.total) * CP) / CP;
   return (
     `<div style="font-family:Arial,Tahoma,sans-serif;direction:ltr;text-align:left;font-size:12px;color:#000;padding:4px 2px">
-<div style="text-align:center;font-size:${co.length > 14 ? 22 : 32}px;font-weight:bold;letter-spacing:1px;line-height:1.15">${e(co)}` +
-    `</div>${o.ret ? '<div style="text-align:center;font-size:12px;font-weight:bold;margin-top:2px;font-family:Arial,sans-serif">RETURN</div>' : ''}
+${co ? `<div style="text-align:center;font-size:${co.length > 14 ? 22 : 32}px;font-weight:bold;letter-spacing:1px;line-height:1.15">${e(co)}</div>` : ''}` +
+    `${o.ret ? '<div style="text-align:center;font-size:12px;font-weight:bold;margin-top:2px;font-family:Arial,sans-serif">RETURN</div>' : ''}
 <table style="width:100%;border-collapse:collapse;margin-top:8px;font-size:11.5px">` +
     `<tr><td style="text-align:left"><span dir=ltr>Invoice No: <b>${o.no}</b></span></td><td style="${R}">${rcDate(o.ts)}` +
     `</td></tr></table>${ln}

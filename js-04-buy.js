@@ -398,7 +398,8 @@ const purHtml = p => {
     h = 'border-bottom:2px solid #000;padding:5px;text-align:right',
     d = 'border-bottom:1px solid #999;padding:5px;text-align:right';
   return (
-    `<div style="${c}"><div style="text-align:center;font-size:28px;font-weight:bold">${e(UI().co || 'GRAND')}</div>` +
+    /* v293: اسم الشركة بس إذا انكتب بالإعدادات (بدون اسم افتراضي) */
+    `<div style="${c}">${UI().co ? `<div style="text-align:center;font-size:28px;font-weight:bold">${e(UI().co)}</div>` : ''}` +
     `<div style="text-align:center;font-size:15px;margin:2px 0 12px">PURCHASE INVOICE</div><div style="line-height:1.7">Invoice No: <b>${p.no}` +
     `</b><br>Date: ${dt(p.ts)}<br>${p.sup ? 'Supplier: <b>' + e(p.sup) + '</b><br>' : ''}</div><table style="width:100%;border-collapse:collapse;margin-top:8px">` +
     `<tr><td style="${h}">#</td><td style="${h}">Card</td><td style="${h};text-align:left">Item</td>` +

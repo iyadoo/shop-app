@@ -96,7 +96,8 @@ const closeHtml = (s, id) => {
     row = (l, v) => `<tr><td style="padding:3px 0">${l}</td><td style="${R}">${v}</td></tr>`,
     tot = (u.cash || 0) + (u.visa || 0) + (u.click || 0);
   return (
-    `<div style="${c}"><div style="text-align:center;font-size:34px;font-weight:bold;line-height:1.1">GRAND</div>` +
+    /* v293: اسم الشركة من الإعدادات (كان مكتوب GRAND ثابت) — وإذا مش مكتوب ما بيطلع */
+    `<div style="${c}">${UI().co ? `<div style="text-align:center;font-size:34px;font-weight:bold;line-height:1.1">${e(UI().co)}</div>` : ''}` +
     `<div style="text-align:center;font-size:15px;font-weight:bold;margin-top:2px">SHIFT CLOSING</div>${ln}
 ${tb}` +
     `${row('Opened', rcDate(s.open))}${row('Closed', rcDate(s.close))}</table>${ln}
