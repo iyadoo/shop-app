@@ -1637,7 +1637,9 @@ window.I18N = (function () {
     'إتمام التعديلات': 'Confirm changes',
     'هل تريد حقاً إتمام التعديلات على فاتورة المشتريات #': 'Do you really want to save the changes to purchase invoice #',
     '؟ سيتم تحديث كميات المخزون والتكاليف.': '? Stock quantities and costs will be updated.',
-    'نعم، احفظ التعديلات': 'Yes, save changes'
+    'نعم، احفظ التعديلات': 'Yes, save changes',
+    /* v299: إغلاق بدون كاش */
+    'لا توجد مبيعات كاش في هذه الوردية — يمكنك إغلاق الصندوق مباشرة': 'No cash sales in this shift — you can close the cash box directly'
   };
   const keys = Object.keys(EN).sort((a, b) => b.length - a.length),
     esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'),

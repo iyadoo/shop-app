@@ -1024,6 +1024,17 @@ def t_sw_cache(pg):
         ctx.close(); srv.shutdown(); shutil.rmtree(d, ignore_errors=True)
     assert out == [True, False, 's2', v['version'], True, str(v['version'])], out
 
+@test('إغلاق الصندوق: لما ما في مبيعات كاش (كله فيزا) الخانة بتتعبّى بالمتوقع (0) وبتقدر تغلق مباشرة، ولما في كاش لازم تدخل المبلغ')
+def t_close_nocash(pg):
+    r = pg.evaluate("""()=>{V.li=true;V.unlocked=true;V.admOk=true;for(const [k,s] of Object.entries(D.shifts))if(!s.close)put('shifts',k,{...s,close:Date.now()});
+      put('shifts','sz1',{open:Date.now()-3600e3,oa:0});put('invs','vz1',{no:901,ts:Date.now()-60e3,sh:'sz1',lines:[{id:'a',q:1,p:20}],total:20,pay:{cash:0,visa:20,click:0,debt:0}});
+      window.printClosing=()=>{};window.backupClose=()=>{};window.cloudBackup=()=>{};const out=[];
+      A.close();const ci=document.getElementById('cnt');out.push(ci.value,document.querySelector('#dif b').textContent.trim());ci.value='';document.getElementById('ok').click();
+      out.push(!!D.shifts.sz1.close,D.shifts.sz1.cnt,D.shifts.sz1.exp);
+      put('shifts','sz2',{open:Date.now()-60e3,oa:0});put('invs','vz2',{no:902,ts:Date.now()-30e3,sh:'sz2',lines:[{id:'a',q:1,p:15}],total:15,pay:{cash:15,visa:0,click:0,debt:0}});
+      A.close();out.push(document.getElementById('cnt').value);document.getElementById('ok').click();out.push(!!D.shifts.sz2.close);document.getElementById('no').click();return out}""")
+    assert r[0] == '0' and r[2:6] == [True, 0, 0, ''] and r[6] is False, r
+
 @test('القائمة الجانبية: شاشة POS للموظفين فيها بس البيع وفواتير اليوم، والموظف بيشوف بس المسموح إله')
 def t_snv_perm(pg):
     pg.goto(URL + '?m=pos'); pg.wait_for_timeout(2500); pg.evaluate(SETUP)

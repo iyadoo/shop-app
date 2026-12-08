@@ -199,8 +199,15 @@ Object.assign(A, {
       `<button id=no>رجوع</button></div></div>`;
     m.style.display = 'flex';
     const ex = s.oa + u.cash - bxE(id),
-      ci = $('#cnt');
+      ci = $('#cnt'),
+      /* v299: ما في مبيعات كاش (كله فيزا/CliQ) ← الخانة بتتعبّى لحالها بالمتوقع (عادةً 0) وبتقدر تغلق مباشرة، وفاضية = المتوقع */
+      nc = Math.abs(u.cash) < 1e-9;
+    if (nc) {
+      ci.value = String(Math.max(0, Math.round(ex * CP) / CP));
+      ci.insertAdjacentHTML('afterend', '<small class=mut style="display:block;margin-top:4px">لا توجد مبيعات كاش في هذه الوردية — يمكنك إغلاق الصندوق مباشرة</small>');
+    }
     ci.focus();
+    ci.select();
     ci.oninput = () => {
       const v = parseFloat(ci.value),
         d = $('#dif b');
@@ -216,9 +223,10 @@ Object.assign(A, {
     ci.onkeydown = ev => {
       if (ev.key == 'Enter') $('#ok').click();
     };
+    if (nc) ci.oninput();
     $('#no').onclick = () => (m.style.display = 'none');
     $('#ok').onclick = () => {
-      const v = parseFloat(ci.value);
+      const v = nc && !ci.value.trim() ? Math.max(0, ex) : parseFloat(ci.value);
       if (isNaN(v) || v < 0) {
         toast('أدخل قيمة الكاش الفعلي بالصندوق');
         ci.focus();
