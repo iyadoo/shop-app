@@ -123,7 +123,7 @@
     if (busy || !R || !R.cl || window.SBOFF || !navigator.onLine) return;
     busy = true;
     try {
-      if (full && R.reload) R.reload();
+      if (full && R.reload && sbFullDue()) R.reload(); /* v298: الكامل مرة باليوم بس؛ غير هيك التغييرات بس */
       else if (R.delta) await R.delta();
     } catch (x) {
       console.warn('resync', x);
@@ -157,6 +157,30 @@
   let v0 = null,
     shown = false,
     lastChk = 0;
+  /* زر «توجد نسخة جديدة» — مرة وحدة */
+  function updBtn() {
+    if (shown) return;
+    shown = true;
+    const b = document.createElement('button');
+    b.textContent = '⬆ توجد نسخة جديدة من البرنامج — اضغط هنا للتحديث';
+    b.style.cssText =
+      'position:fixed;left:50%;transform:translateX(-50%);top:10px;z-index:9999;background:#16a34a;color:#fff;border:0;border-radius:999px;padding:10px 18px;font-size:14px;font-weight:bold;box-shadow:0 2px 10px #0006;cursor:pointer';
+    b.onclick = () => {
+      try {
+        if (
+          typeof V != 'undefined' &&
+          V.cart &&
+          V.cart.length &&
+          !confirm(I18N.tr('توجد فاتورة مفتوحة — هل أنت متأكد أنك تريد التحديث الآن؟'))
+        )
+          return;
+      } catch (x) {}
+      location.reload();
+    };
+    document.body.appendChild(b);
+  }
+  if (web && navigator.serviceWorker)
+    navigator.serviceWorker.addEventListener('message', ev => ev.data && ev.data.t == 'upd' && updBtn());
   async function chk() {
     if (!web || shown || Date.now() - lastChk < 60e3) return;
     lastChk = Date.now();
@@ -169,25 +193,12 @@
         window.__appName = j.name || String(v); /* v270: اسم النسخة (10.1) بشاشة الإعدادات */
         return;
       }
+      /* v298: البرنامج بيفتح من النسخة المحفوظة؛ النسخة الجديدة بينزّلها الـ service worker كاملة وبعدين بيبعت upd (تحت).
+         بدونه (نسخة الوندز أو التجربة) الزر بيطلع مباشرة زي قبل */
       if (v > v0) {
-        shown = true;
-        const b = document.createElement('button');
-        b.textContent = '⬆ توجد نسخة جديدة من البرنامج — اضغط هنا للتحديث';
-        b.style.cssText =
-          'position:fixed;left:50%;transform:translateX(-50%);top:10px;z-index:9999;background:#16a34a;color:#fff;border:0;border-radius:999px;padding:10px 18px;font-size:14px;font-weight:bold;box-shadow:0 2px 10px #0006;cursor:pointer';
-        b.onclick = () => {
-          try {
-            if (
-              typeof V != 'undefined' &&
-              V.cart &&
-              V.cart.length &&
-              !confirm(I18N.tr('توجد فاتورة مفتوحة — هل أنت متأكد أنك تريد التحديث الآن؟'))
-            )
-              return;
-          } catch (x) {}
-          location.reload();
-        };
-        document.body.appendChild(b);
+        const sw = navigator.serviceWorker && navigator.serviceWorker.controller;
+        if (sw) sw.postMessage('chk');
+        else updBtn();
       }
     } catch (x) {}
   }

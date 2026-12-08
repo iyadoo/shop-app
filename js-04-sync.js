@@ -41,6 +41,14 @@ async function sbClient(c) {
   }
   return cl;
 }
+/* v298: تنزيل كل البيانات من Supabase صار مرة باليوم (sbfull = وقت آخر تنزيل كامل ناجح)؛ باقي الفتحات بتجيب اللي تغيّر بس (R.delta) */
+const sbFullDue = () => {
+  try {
+    return Date.now() - (+localStorage.getItem('sbfull') || 0) > 864e5;
+  } catch (x) {
+    return true;
+  }
+};
 const SBQK = 'sbq',
   SBCK = 'sbcache',
   SBKEEP = 14,
@@ -355,6 +363,10 @@ function sbDb(R) {
     if (ic && (!lc || (ic.__ts || 0) >= (lc.__ts || 0))) lc = ic;
   }
   if (lc && lc.__ts) window.__lastSync = lc.__ts;
+  /* فتح سريع: في نسخة محلية عمرها أقل من أسبوع، وآخر تنزيل كامل أقل من يوم ← بنعرض المحلي وبنجيب التغييرات بس */
+  const quick = !!(R.cl && lc && lc.__ts && Date.now() - lc.__ts < 7 * 864e5 && !sbFullDue());
+  let qd = null;
+  const fullOk = new Set();
   const fromCache = c => new Map(Object.entries((lc && lc[c]) || {})),
     overlay = c => {
       const m = cache[c] || (cache[c] = new Map());
@@ -390,6 +402,11 @@ function sbDb(R) {
         saveCache();
         window.__lastSync = Date.now();
         emit(c);
+        fullOk.add(c);
+        if (Object.keys(cbs).every(k => fullOk.has(k)))
+          try {
+            localStorage.setItem('sbfull', String(Date.now()));
+          } catch (x) {}
         return true;
       } catch (x) {
         if (window.fbLoad)
@@ -431,20 +448,28 @@ function sbDb(R) {
     };
   R.reload = () => Object.keys(cbs).forEach(c => load(c));
   let dl = Date.now();
-  R.delta = async () => {
+  /* from: من وين نبلّش (افتراضي آخر مرة)؛ صفحات كل 1000 بترتيب ثابت (updated_at ثم coll ثم id) — زي درس v249 */
+  R.delta = async from => {
     if (!R.cl) return 0;
     const t0 = Date.now(),
-      since = new Date(dl - 180e3).toISOString();
-    const r = await R.cl
-      .from('kv')
-      .select('coll,id,data,updated_at')
-      .gt('updated_at', since)
-      .neq('coll', '_backup')
-      .order('updated_at')
-      .limit(2000);
-    if (r.error) throw r.error;
+      since = new Date((from || dl) - 180e3).toISOString(),
+      rows = [];
+    for (let a = 0; ; a += 1000) {
+      const r = await R.cl
+        .from('kv')
+        .select('coll,id,data,updated_at')
+        .gt('updated_at', since)
+        .neq('coll', '_backup')
+        .order('updated_at')
+        .order('coll')
+        .order('id')
+        .range(a, a + 999);
+      if (r.error) throw r.error;
+      rows.push(...(r.data || []));
+      if ((r.data || []).length < 1000) break;
+    }
     const ch = new Set();
-    for (const x of r.data || []) {
+    for (const x of rows) {
       let c = x.coll,
         id = String(x.id),
         del = false;
@@ -466,9 +491,9 @@ function sbDb(R) {
       ch.add(c);
     }
     dl = t0;
+    window.__lastSync = Date.now();
     if (ch.size) {
       saveCache();
-      window.__lastSync = Date.now();
       ch.forEach(c => emit(c));
       if ([...ch].some(c => c != 'meta')) render();
     }
@@ -585,7 +610,12 @@ function sbDb(R) {
         overlay(c);
         emit(c);
       }
-      load(c);
+      if (!quick || !cache[c]) return load(c);
+      /* v298: طلب تغييرات واحد لكل المجموعات (من آخر حفظ محلي ناقص 10 دقايق)؛ لو فشل بنرجع للتنزيل الكامل */
+      if (!qd)
+        qd = Promise.resolve()
+          .then(() => R.delta(lc.__ts - 600e3))
+          .catch(() => R.reload());
     }
   });
   R.applyServer = (c, id, d) => {

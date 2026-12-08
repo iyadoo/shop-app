@@ -981,6 +981,49 @@ def t_perf_basics(pg):
       return [L.length>0,L.every(l=>l.media=='print'||l.sheet!==null&&l.media=='all'&&l.onload!==null),L.some(l=>/IBM\\+Plex|Tajawal|Playfair/.test(l.href)),row?getComputedStyle(row).contentVisibility:'none']}""")
     assert r == [True, True, False, 'auto'], r
 
+@test('المزامنة السريعة: لما في نسخة محلية وآخر تنزيل كامل أقل من يوم، الفتح بيجيب التغييرات بس (فاتورة جديدة وفاتورة محذوفة) بدون تنزيل كل البيانات؛ وبعد يوم بينزّل الكل')
+def t_sync_quick(pg):
+    r = pg.evaluate(r"""async()=>{const w=ms=>new Promise(r=>setTimeout(r,ms));const now=Date.now();
+      const mk=(log)=>{const q=(sel)=>{const st={sel,ops:[]};const p=new Proxy(function(){},{get:(t,k)=>k=='then'?(ok)=>{log.push(st.sel);ok(st.sel=='id,data'?{data:[],error:null}:
+          {data:st.ops.some(o=>o[0]=='range'&&o[1][0]>0)?[]:[{coll:'invs',id:'b',data:{no:2,total:5},updated_at:new Date().toISOString()},{coll:'_del',id:'invs|a',data:{c:'invs',id:'a'},updated_at:new Date().toISOString()}],error:null})}:(...args)=>{st.ops.push([k,args]);return p},apply:()=>p});return p};
+        return {from:()=>({select:s=>q(s)}),rpc:async()=>({data:null,error:null}),channel:()=>({on(){return this},subscribe(){return this}}),auth:{getSession:async()=>({data:{session:{}}})}}};
+      const run=async full=>{localStorage.setItem('sbcache',JSON.stringify({invs:{a:{no:1,total:3}},items:{x:{name:'X'}},__ts:now-3600e3}));window.__idbC=null;
+        localStorage.setItem('sbfull',String(full?now-2*864e5:now-3600e3));const log=[];const R={cl:mk(log),cfg:{}};window.SBR=R;sbQ.q=[];const db2=sbDb(R);let got={};
+        for(const c of ['invs','items'])db2.collection(c).onSnapshot(s=>{got[c]=s.docs.map(d=>d.id).sort().join()},()=>{});await w(300);return [log.filter(x=>x=='id,data').length,log.filter(x=>/updated_at/.test(x)).length,got.invs,got.items]};
+      const a=await run(false),b=await run(true);localStorage.removeItem('sbcache');localStorage.removeItem('sbfull');return [a,b]}""")
+    assert r[0] == [0, 1, 'b', 'x'] and r[1][0] == 2, r
+
+@test('فتح فوري: ملفات البرنامج من النسخة المحفوظة (ما بتنزل كل مرة)، ولما تنزل نسخة جديدة بتتنزّل كلها مع بعض وبتنحط دفعة وحدة، ونسخة التجربة ما بتنلمس')
+def t_sw_cache(pg):
+    import os, shutil, tempfile, threading, http.server, functools, socketserver, json as _j
+    src = os.path.dirname(os.path.abspath(URL.replace('file://', '')))
+    d = tempfile.mkdtemp()
+    for f in os.listdir(src):
+        if f.startswith('.') or f in ('dev',): continue
+        (shutil.copytree if os.path.isdir(os.path.join(src, f)) else shutil.copy)(os.path.join(src, f), os.path.join(d, f))
+    os.makedirs(os.path.join(d, 'staging'), exist_ok=True); open(os.path.join(d, 'staging', 'x.txt'), 'w').write('s1')
+    vj = os.path.join(d, 'version.json'); v = _j.load(open(vj, encoding='utf-8'))
+    class Q(http.server.SimpleHTTPRequestHandler):
+        def log_message(self, *a): pass
+    srv = socketserver.ThreadingTCPServer(('localhost', 0), functools.partial(Q, directory=d)); srv.daemon_threads = True
+    threading.Thread(target=srv.serve_forever, daemon=True).start(); base = 'http://localhost:%d/' % srv.server_address[1]
+    ctx = pg.context.browser.new_context(); ctx.route(lambda u: not u.startswith(base), lambda r: r.abort()); p2 = ctx.new_page()
+    try:
+        p2.goto(base + 'sales.html'); p2.wait_for_timeout(1500)
+        p2.evaluate("async()=>{await navigator.serviceWorker.register('sw.js');await Promise.race([navigator.serviceWorker.ready,new Promise(r=>setTimeout(r,8000))])}")
+        p2.reload(); p2.wait_for_timeout(1500)
+        out = [p2.evaluate("()=>!!navigator.serviceWorker.controller")]
+        open(os.path.join(d, 'app.css'), 'a').write('/*NEW1*/'); open(os.path.join(d, 'staging', 'x.txt'), 'w').write('s2')
+        p2.reload(); p2.wait_for_timeout(1500)
+        out += p2.evaluate("async()=>[(await (await fetch('app.css')).text()).includes('NEW1'),await (await fetch('staging/x.txt')).text()]")
+        v['version'] += 1; open(vj, 'w', encoding='utf-8').write(_j.dumps(v))
+        p2.evaluate("()=>{window.__upd=0;navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.t=='upd')window.__upd=e.data.v})}")
+        p2.evaluate("()=>navigator.serviceWorker.controller.postMessage('chk')"); p2.wait_for_timeout(2500)
+        out += p2.evaluate("async()=>[window.__upd,(await (await fetch('app.css')).text()).includes('NEW1'),await (await caches.open('posiyad-v3')).match('./__ver').then(r=>r.text())]")
+    finally:
+        ctx.close(); srv.shutdown(); shutil.rmtree(d, ignore_errors=True)
+    assert out == [True, False, 's2', v['version'], True, str(v['version'])], out
+
 @test('القائمة الجانبية: شاشة POS للموظفين فيها بس البيع وفواتير اليوم، والموظف بيشوف بس المسموح إله')
 def t_snv_perm(pg):
     pg.goto(URL + '?m=pos'); pg.wait_for_timeout(2500); pg.evaluate(SETUP)

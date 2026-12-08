@@ -1,34 +1,65 @@
-/* POS — يخلي البرنامج يفتح حتى لو النت مقطوع.
-   ملفات البرنامج: من الإنترنت أولاً (عشان التحديثات)، وإذا ما في نت من النسخة المحفوظة.
-   المكتبات (lib/) جزء من ملفات البرنامج، ومكتبة Supabase بتنحفظ من أول مرة. الخطوط: من النسخة المحفوظة أولاً.
-   طلبات Supabase وFirebase ما بنلمسها أبداً. */
-const CACHE = 'posiyad-v2';
+/* POS — يخلي البرنامج يفتح فوراً، وحتى لو النت مقطوع.
+   v298: ملفات البرنامج من النسخة المحفوظة أولاً (فتح فوري، بدون ما ينزل ~1MB كل مرة). مع كل فتحة بنفحص version.json بالخلفية:
+   إذا في نسخة جديدة بننزّل كل ملفاتها مع بعض (?v=رقم النسخة عشان ما نوخذ ملف قديم من الـ CDN)، وبس لما كلهم يوصلوا سليمين
+   بنحطهم مكان القديمة دفعة وحدة (ما في خلط نسخ)، وبنبلّغ البرنامج (رسالة upd) فبيطلع زر «توجد نسخة جديدة».
+   نسخة التجربة (/staging/) ما بنلمسها. المكتبات الخارجية والخطوط: من النسخة المحفوظة أولاً. طلبات Supabase وFirebase ما بنلمسها أبداً. */
+const CACHE = 'posiyad-v3';
 const LIBS = /^https:\/\/(cdn\.jsdelivr\.net|fonts\.googleapis\.com|fonts\.gstatic\.com)\//;
+const EXTRA = ['./manifest.webmanifest', './icon-192.png', './icon-512.png', './lib/supabase.min.js', './lib/lenis.min.js', './shopify-sales.mp3'];
+const keyOf = u => './' + new URL(u, self.location).pathname.replace(/^.*\//, '');
+const verNow = () => fetch('./version.json?' + Date.now(), { cache: 'no-store' }).then(r => r.json()).then(j => +j.version || 0);
+const verCached = () => caches.open(CACHE).then(c => c.match('./__ver')).then(r => (r ? r.text() : '0')).then(Number);
+
+async function fetchAll(ver) {
+  const t = await fetch('./modules.txt?v=' + ver, { cache: 'no-store' }).then(r => (r.ok ? r.text() : Promise.reject(new Error('modules'))));
+  const files = [...EXTRA, ...t.split('\n').filter(Boolean).map(f => './' + f.trim())];
+  const rs = await Promise.all(files.map(f => fetch(f + '?v=' + ver, { cache: 'no-store' }).then(r => {
+    if (!r.ok) throw new Error(f);
+    return [keyOf(f), r];
+  })));
+  const c = await caches.open(CACHE);
+  await Promise.all(rs.map(([k, r]) => c.put(k, r)));
+  await c.put('./__ver', new Response(String(ver)));
+}
+let checking = null;
+function check() {
+  if (!checking)
+    checking = (async () => {
+      const [n, o] = await Promise.all([verNow(), verCached()]);
+      if (n > o) {
+        await fetchAll(n);
+        (await self.clients.matchAll()).forEach(c => c.postMessage({ t: 'upd', v: n }));
+      }
+    })().catch(() => {}).finally(() => (checking = null));
+  return checking;
+}
 
 self.addEventListener('install', e => {
-  e.waitUntil(fetch('./modules.txt', { cache: 'no-store' }).then(r => r.ok ? r.text() : 'sales.html')
-    .catch(() => 'sales.html')
-    .then(t => caches.open(CACHE).then(c => c.addAll(['./manifest.webmanifest', './icon-192.png', './icon-512.png', './lib/supabase.min.js', './shopify-sales.mp3', ...t.split('\n').filter(Boolean).map(f => './' + f.trim())])))
-    .then(() => self.skipWaiting()));
+  e.waitUntil(verNow().then(fetchAll).catch(() => {}).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
 });
-
-const timeout = (p, ms) => new Promise((ok, no) => { const t = setTimeout(() => no(new Error('timeout')), ms); p.then(r => { clearTimeout(t); ok(r) }, er => { clearTimeout(t); no(er) }) });
+self.addEventListener('message', e => {
+  if (e.data === 'chk') e.waitUntil(check());
+});
 
 self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   const same = url.origin === self.location.origin;
-  if (same && /version\.json$/.test(url.pathname)) return; // فحص التحديثات دايماً من النت
+  const nav = req.mode === 'navigate' && /(\/|sales\.html)$/.test(url.pathname);
+  if (same && req.mode === 'navigate' && !nav) return; // صفحات ثانية (مثل dev/) من النت
+  /* من النت دايماً: فحص النسخة، نسخة التجربة، وأي طلب فيه ?… (غير فتح البرنامج نفسه مثل ?m=pos) */
+  if (same && (/version\.json$/.test(url.pathname) || /\/staging\//.test(url.pathname) || (url.search && !nav))) return;
   if (same) {
-    const key = req.mode === 'navigate' ? './sales.html' : url.pathname.replace(/^.*\//, './');
-    e.respondWith(timeout(fetch(req, { cache: 'no-store' }), 6000).then(r => {
+    const key = nav ? './sales.html' : keyOf(req.url);
+    if (nav) e.waitUntil(check());
+    e.respondWith(caches.open(CACHE).then(c => c.match(key)).then(hit => hit || fetch(req).then(r => {
       if (r && r.ok) { const cp = r.clone(); caches.open(CACHE).then(c => c.put(key, cp)) }
       return r;
-    }).catch(() => caches.match(key).then(h => h || caches.match(req))));
+    })));
     return;
   }
   if (LIBS.test(req.url)) {
