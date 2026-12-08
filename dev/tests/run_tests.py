@@ -872,6 +872,16 @@ def t_theme_color(pg):
       out.push(a[0]!=b[0],a[2]!=b[2],c[0]!=d[0]);saveUI({look:''});return out}""")
     assert r == [True, True, True, True, True, True], r
 
+@test('شاشة البيع: زر الدفع وإغلاق الصندوق زجاج بلون الثيم المختار (بالثيمين)، وزر المرتجع بيضل أحمر')
+def t_pay_color(pg):
+    r = pg.evaluate("""()=>{V.li=true;V.ret=false;A.tab({id:'pos'});A.add({id:'a'});const out=[];
+      const bg=s=>getComputedStyle(document.querySelector(s)).backgroundImage;
+      for(const l of ['','dk'])for(const c of ['#c8e65a','#ff3b30']){saveUI({look:l,pri:c});render(true);
+        const m=c=='#ff3b30'?'srgb 1 0.231373 0.188235':'srgb 0.784314 0.901961 0.352941';out.push(bg('.pr .co').includes(m)&&bg('.qa button.cls').includes(m))}
+      V.ret=true;saveUI({pri:'#c8e65a'});render(true);const co=document.querySelector('.pr .co');out.push(co.classList.contains('rt'),!bg('.pr .co').includes('srgb 0.784314 0.901961 0.352941'));
+      V.ret=false;saveUI({look:''});return out}""")
+    assert r == [True, True, True, True, True, True], r
+
 @test('القائمة الجانبية: شاشة POS للموظفين فيها بس البيع وفواتير اليوم، والموظف بيشوف بس المسموح إله')
 def t_snv_perm(pg):
     pg.goto(URL + '?m=pos'); pg.wait_for_timeout(2500); pg.evaluate(SETUP)

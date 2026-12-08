@@ -1231,6 +1231,14 @@ ${P} .qa button:not(.cls):not(.rg.on){background:var(--tp)!important;color:var(-
 ${P} .qa button:not(.cls):not(.rg.on):hover{border-color:color-mix(in srgb,var(--pri) 60%,transparent)!important;background:var(--tp2)!important}
 ${P} .qa button svg{background:var(--soft)!important;color:var(--ta)!important}
 ${P} :is(.qa button.cls,.qa button.rg.on,.pr .co,button.co){border-radius:18px!important}
+/* إغلاق الصندوق وزر الدفع: زجاج بلون الثيم المختار (المرتجع .rt بيضل أحمر) */
+${P} :is(.qa button.cls,.pr .co:not(.rt),button.co:not(.rt)){background:linear-gradient(160deg,color-mix(in srgb,var(--pri) 95%,transparent),color-mix(in srgb,var(--pri) 78%,transparent))!important;
+color:var(--on,#111)!important;border:1px solid color-mix(in srgb,var(--pri) 55%,#fff)!important;
+box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 -1px 0 rgba(0,0,0,.08),0 14px 32px -14px color-mix(in srgb,var(--pri) 85%,transparent)!important;
+-webkit-backdrop-filter:blur(18px) saturate(1.6);backdrop-filter:blur(18px) saturate(1.6)}
+${P} :is(.qa button.cls,.pr .co:not(.rt),button.co:not(.rt)) *{color:var(--on,#111)!important}
+${P} :is(.qa button.cls,.pr .co:not(.rt),button.co:not(.rt)):not(:disabled):hover{filter:brightness(1.06) saturate(1.05)}
+${P} .qa button.cls svg{background:rgba(255,255,255,.28)!important;color:var(--on,#111)!important}
 /* الحقول */
 ${P} ${IN}{background:var(--ti)!important;color:var(--tx)!important;border:1px solid var(--tb2)!important;border-radius:12px!important;box-shadow:none!important;transition:border-color .18s,box-shadow .18s}
 ${P} ${IN}:focus{border-color:color-mix(in srgb,var(--pri) 75%,var(--tx))!important;box-shadow:0 0 0 3px color-mix(in srgb,var(--pri) 28%,transparent)!important;outline:0!important}
