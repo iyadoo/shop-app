@@ -973,6 +973,14 @@ def t_slow_boot(pg):
     pg.unroute('**/js-14-ui-extras.js')
     assert a == [False, 'hidden', True, '#ff9500', True] and b == [True, 'visible', 'function', 'dk'], (a, b)
 
+@test('الأداء: خطوط Google ما بتوقّف تحميل البرنامج (بتتحمّل بالخلفية)، الخطوط اللي مش مستعملة انشالت، وصفوف القوائم الطويلة برّا الشاشة ما بتنرسم')
+def t_perf_basics(pg):
+    r = pg.evaluate("""()=>{V.li=true;A.tab({id:'pos'});render(true);const q=document.getElementById('q');q.value='ق';q.dispatchEvent(new Event('input',{bubbles:true}));
+      const L=[...document.querySelectorAll('link[rel=stylesheet]')].filter(l=>/fonts\\.googleapis/.test(l.href));
+      const row=document.querySelector('#pt .irow');
+      return [L.length>0,L.every(l=>l.media=='print'||l.sheet!==null&&l.media=='all'&&l.onload!==null),L.some(l=>/IBM\\+Plex|Tajawal|Playfair/.test(l.href)),row?getComputedStyle(row).contentVisibility:'none']}""")
+    assert r == [True, True, False, 'auto'], r
+
 @test('القائمة الجانبية: شاشة POS للموظفين فيها بس البيع وفواتير اليوم، والموظف بيشوف بس المسموح إله')
 def t_snv_perm(pg):
     pg.goto(URL + '?m=pos'); pg.wait_for_timeout(2500); pg.evaluate(SETUP)

@@ -126,6 +126,9 @@ html.ui35 ::selection{background:color-mix(in srgb,var(--pri) 30%,transparent)}`
   const lk = document.createElement('link');
   lk.rel = 'stylesheet';
   lk.href = 'https://fonts.googleapis.com/css2?family=Readex+Pro:wght@300;400;500;600;700&display=swap';
+  /* v297: الخط بيتحمّل بالخلفية (media=print لحد ما يوصل) — قبل كان يوقّف تحميل باقي ملفات البرنامج لحد ما Google يرد */
+  lk.media = 'print';
+  lk.onload = () => (lk.media = 'all');
   document.head.appendChild(lk);
   const S =
     `
@@ -1078,6 +1081,8 @@ html.ui35:not(#z):not(#y) .sbr .cst.ok{color:#34c759!important}
       'https://fonts.googleapis.com/css2?family=' +
       encodeURIComponent(f).replace(/%20/g, '+') +
       ':wght@400;700;900&display=swap';
+    l.media = 'print';
+    l.onload = () => (l.media = 'all');
     document.head.appendChild(l);
   }
   let ap = document.getElementById('cofcss');

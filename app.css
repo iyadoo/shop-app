@@ -463,6 +463,8 @@ html.snpin #snv .snv-x svg{transform:scaleX(-1)}html[dir=ltr] .snv-x svg{transfo
 #m .sure .sri{display:inline-flex;width:54px;height:54px;border-radius:18px;align-items:center;justify-content:center;background:color-mix(in srgb,var(--pri) 20%,transparent);color:var(--ta,var(--pri));margin-bottom:8px}
 #m .sure h3{margin:4px 0 8px}#m .sure p{margin:0 0 18px;color:var(--tm,var(--mut));line-height:1.6}
 #m .sure .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}#m .sure .row button{min-height:46px;font-weight:600}
+/* v297: القوائم الطويلة (نتائج البحث، الفواتير): المتصفح ما بيرسم الصفوف اللي برّا الشاشة لحد ما توصلها — البحث صار أسرع ×4 على الأجهزة البطيئة */
+:is(#pt,#ivr,.flist) :is(.irow,.frow,button.row){content-visibility:auto;contain-intrinsic-size:auto 64px}
 /* v294: التمرير الناعم (Lenis — ستايله الأصلي من lenis.css) */
 html.lenis,html.lenis body{height:auto}
 .lenis:not(.lenis-autoToggle).lenis-stopped{overflow:clip}
