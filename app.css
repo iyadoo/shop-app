@@ -211,15 +211,17 @@ tr[data-nr].act td{background:color-mix(in srgb,var(--pri) 16%,transparent)}
 .kp .kl{font-family:'Poiret One',Arial,sans-serif;letter-spacing:6px;font-size:15px;color:var(--mut);margin-bottom:12px}
 .kp .kb h3{margin:0 0 22px;font-size:23px;font-weight:500;color:var(--fg);text-align:center}
 .kp .kd{display:flex;gap:26px;height:22px;margin-bottom:6px;direction:ltr;align-items:center}
-.kp .kd i{width:15px;height:15px;border:2px solid var(--fg);border-radius:50%;box-sizing:content-box;transition:background .1s,transform .1s}
+.kp .kd i{width:15px;height:15px;border:2px solid var(--fg);border-radius:5px;box-sizing:content-box;transition:background .1s,transform .1s}
 .kp .kd i.on{background:var(--fg);transform:scale(1.12)}
 .kp .kd.sh{animation:shk .4s}@keyframes shk{0%,100%{transform:translateX(0)}20%{transform:translateX(-12px)}40%{transform:translateX(10px)}60%{transform:translateX(-8px)}80%{transform:translateX(6px)}}
 .kp .kmsg{min-height:22px;color:var(--bad);font-size:13px;margin:0 0 14px;text-align:center}
 .kp .kg{display:grid;grid-template-columns:repeat(3,var(--ks));gap:calc(var(--ks)*.2) calc(var(--ks)*.25);direction:ltr}
-.kp .k{width:var(--ks);height:var(--ks);border-radius:50%;border:1px solid color-mix(in srgb,var(--fg) 16%,transparent);background:color-mix(in srgb,var(--fg) 11%,transparent);color:var(--fg);display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;padding:0;font-family:Arial,sans-serif;-webkit-tap-highlight-color:transparent;user-select:none;touch-action:manipulation}
+/* v290: أزرار الأرقام مربعة بزوايا ناعمة (شكل الثيم الجديد) — الدائرية القديمة انشالت */
+.kp .k{width:var(--ks);height:var(--ks);border-radius:calc(var(--ks)*.26);border:1px solid var(--tb2,color-mix(in srgb,var(--fg) 16%,transparent));background:var(--tf,color-mix(in srgb,var(--fg) 11%,transparent));color:var(--tx,var(--fg));-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);transition:background .15s,border-color .15s,transform .1s;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;padding:0;font-family:Arial,sans-serif;-webkit-tap-highlight-color:transparent;user-select:none;touch-action:manipulation}
 .kp .k b{font-size:calc(var(--ks)*.42);font-weight:300;line-height:1;pointer-events:none}.kp .k i{font-style:normal;font-size:calc(var(--ks)*.13);letter-spacing:2px;font-weight:700;height:calc(var(--ks)*.14);margin-top:2px;opacity:.9;pointer-events:none}.kp .k svg{pointer-events:none}
 
-@media(hover:hover){.kp .k:hover{background:color-mix(in srgb,var(--fg) 20%,transparent)}}
+@media(hover:hover){.kp .k:hover{background:var(--tf2,color-mix(in srgb,var(--fg) 20%,transparent));border-color:color-mix(in srgb,var(--pri) 50%,transparent)}}
+.kp .k:active{transform:scale(.95);background:color-mix(in srgb,var(--pri) 28%,transparent)}
 .kp .k.sp{visibility:hidden;pointer-events:none}.kp .k.ic{background:transparent;border-color:transparent}
 .kp .kx{background:none;border:0;color:var(--mut);margin-top:18px;font-size:13px;cursor:pointer;font-family:inherit;padding:6px 12px}
 .kpg{font-size:26px;font-weight:800;color:var(--pri);margin:2px 0 6px;text-align:center}

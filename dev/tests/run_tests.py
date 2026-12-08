@@ -882,6 +882,17 @@ def t_pay_color(pg):
       V.ret=false;saveUI({look:''});return out}""")
     assert r == [True, True, True, True, True, True], r
 
+@test('رمز المرور: أزرار الأرقام مربعة بزوايا ناعمة بكل الشاشات (القفل ونافذة الرمز) ومن أول ما يفتح البرنامج، ووضع المرتجع زر الدفع أحمر زجاجي زي زر المرتجع')
+def t_keypad_ret(pg):
+    r = pg.evaluate("""async()=>{const out=[];const sq=el=>{const c=getComputedStyle(el),w=el.getBoundingClientRect().width,rad=parseFloat(c.borderTopLeftRadius);return w>0&&rad>4&&rad<w*.4};
+      /* القاعدة الأصلية بـ app.css (قبل ما يتحمّل الثيم) مربعة كمان */
+      D.meta.lp={h:await pinHash('1234'),n:4};V.li=false;render(true);const ST=[...document.querySelectorAll('style')];ST.forEach(x=>x.disabled=true);out.push(sq(document.querySelector('#lg .k')));ST.forEach(x=>x.disabled=false);V.li=true;
+      for(const l of ['','dk']){saveUI({look:l});D.meta.lp={h:await pinHash('1234'),n:4};V.li=false;render(true);out.push(sq(document.querySelector('#lg .k')));V.li=true;render(true);
+        const p=pinVerify('رمز',{h:'zz',n:4});await new Promise(r=>setTimeout(r,50));out.push(sq(document.querySelector('#pp .k')));document.querySelector('#pp [data-k=cancel]').click();await p}
+      saveUI({look:'dk'});V.ret=true;A.tab({id:'pos'});A.add({id:'a'});render(true);const bg=s=>getComputedStyle(document.querySelector(s)).backgroundImage;
+      out.push(bg('.pr .co.rt')==bg('.qa button.rg.on')&&/linear-gradient/.test(bg('.pr .co.rt')));V.ret=false;saveUI({look:''});render(true);return out}""")
+    assert r == [True, True, True, True, True, True], r
+
 @test('القائمة الجانبية: شاشة POS للموظفين فيها بس البيع وفواتير اليوم، والموظف بيشوف بس المسموح إله')
 def t_snv_perm(pg):
     pg.goto(URL + '?m=pos'); pg.wait_for_timeout(2500); pg.evaluate(SETUP)
