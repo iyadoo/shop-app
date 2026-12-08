@@ -1,0 +1,15 @@
+name: probe
+on: { push: { branches: [audit-probe] } }
+permissions: { contents: read }
+jobs:
+  p:
+    runs-on: ubuntu-24.04
+    steps:
+      - run: |
+          K=AIzaSyBhOpQYnTbqDBCUfb0c3_wG3y5tSZqR2Cg; P=posiyad-52ed7
+          echo "1) Firestore read without login:"
+          for c in invs items meta kv; do curl -s -o /tmp/o -w "  $c -> HTTP %{http_code} " "https://firestore.googleapis.com/v1/projects/$P/databases/(default)/documents/$c?pageSize=1"; grep -o '"status": "[A-Z_]*"' /tmp/o || echo; done
+          echo "2) Firebase email signup (weak password, cannot create an account):"
+          curl -s -X POST -H 'Content-Type: application/json' -d '{"email":"probe-check@example.com","password":"1","returnSecureToken":true}' "https://identitytoolkit.googleapis.com/v1/accounts:signUp?key=$K" | grep -o '"message": "[^"]*"' | head -1
+          echo "3) Supabase without key:"
+          curl -s -o /dev/null -w "  rest -> HTTP %{http_code}\n" "https://kvydljyaxcfcdlsdaijt.supabase.co/rest/v1/kv?select=id"
