@@ -1242,7 +1242,8 @@ function applyUI() {
         0.299 * parseInt(h.slice(0, 2), 16) + 0.587 * parseInt(h.slice(2, 4), 16) + 0.114 * parseInt(h.slice(4, 6), 16);
     r.style.setProperty('--pri', u.pri);
     r.style.setProperty('--on', L > 150 ? '#111' : '#fff');
-  } else {
+  } else if (V.mr) {
+    /* قبل ما الإعدادات تتحمّل بنضل على اللون المحفوظ بالجهاز (js-01-boot) */
     r.style.removeProperty('--pri');
     r.style.removeProperty('--on');
   }
@@ -1258,6 +1259,7 @@ function applyUI() {
   if (V.mr)
     try {
       localStorage.setItem('look', lk);
+      localStorage.setItem('pri', u.pri || '');
     } catch (x) {}
   if (lk) r.dataset.look = lk;
   else delete r.dataset.look;

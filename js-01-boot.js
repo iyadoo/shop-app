@@ -68,16 +68,35 @@
   bar();
 })();
 
-/* v276: بدون رمشة عند فتح البرنامج: التصميم المختار آخر مرة (look) بيتطبق فوراً، والشاشة مخفية (app.css: html:not(.rdy))
-   لحد ما كل الملفات تتحمّل وترسم بأيقوناتها النهائية — js-20 (آخر ملف) بيحط rdy. لو صار خطأ بالتحميل، بتظهر بعد 4 ثواني. */
+/* v276: بدون رمشة عند فتح البرنامج: التصميم المختار آخر مرة (look) بيتطبق فوراً، والشاشة مخفية (html:not(.rdy))
+   لحد ما كل الملفات تتحمّل وترسم بأيقوناتها النهائية — js-20 (آخر ملف) بيحط rdy.
+   v296: كانت بتنكشف بعد 4 ثواني حتى لو الملفات لسا بتتحمّل (نت بطيء) — فكانت تبيّن الأيقونات القديمة والتصميم النهاري.
+   هلأ: بتنكشف بس لما يخلص التحميل، أو لو صار خطأ (ملف ما تحمّل أو غلط بالكود)، أو بعد 25 ثانية كحد أقصى. ولحد ما تنكشف: خلفية الثيم المختار
+   (ليلي/نهاري بلونه) ومؤشر تحميل صغير — من هون مباشرة، قبل ما app.css يوصل. */
 (function () {
   const r = document.documentElement;
   r.classList.add('ui35');
+  let lk = '',
+    pri = '';
   try {
-    const lk = localStorage.getItem('look');
-    if (lk == 'dk') r.dataset.look = lk;
+    lk = localStorage.getItem('look') == 'dk' ? 'dk' : '';
+    pri = localStorage.getItem('pri') || '';
   } catch (x) {}
-  setTimeout(() => r.classList.add('rdy'), 4000);
+  if (lk) r.dataset.look = lk;
+  if (/^#[0-9a-f]{6}$/i.test(pri)) r.style.setProperty('--pri', pri);
+  const bg = lk ? '#081116' : '#f1f3f0',
+    st = document.createElement('style');
+  st.id = 'bootcss';
+  st.textContent =
+    `html:not(.rdy){background:${bg};color-scheme:${lk ? 'dark' : 'light'}}html:not(.rdy) body{visibility:hidden}` +
+    `html:not(.rdy)::after{content:'';position:fixed;top:50%;left:50%;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;` +
+    `border:3px solid ${lk ? 'rgba(255,255,255,.12)' : 'rgba(0,0,0,.1)'};border-top-color:var(--pri,#c8e65a);animation:bootspin .8s linear infinite}` +
+    `@keyframes bootspin{to{transform:rotate(360deg)}}@media(prefers-reduced-motion:reduce){html:not(.rdy)::after{animation:none}}`;
+  (document.head || r).appendChild(st);
+  const show = () => r.classList.add('rdy');
+  /* غلط بالكود (window) أو ملف برنامج ما تحمّل (SCRIPT) — مش الخطوط أو الصور (بتفشل عادي بدون نت) */
+  window.addEventListener('error', ev => (ev.target === window || (ev.target && ev.target.tagName == 'SCRIPT')) && show(), true);
+  setTimeout(show, 25000);
 })();
 /* v238: تسجيل أخطاء البرنامج بـ Supabase (مجموعة _errors) — بنعرف بالغلط قبل ما يوصلنا من المحل. ما بيسجّل بيانات زباين ولا مبالغ */
 (function () {

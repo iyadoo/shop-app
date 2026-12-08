@@ -960,6 +960,19 @@ def t_buy_screen(pg):
       q('[data-a=psave]').click();q('#m #ok').click();out.push(D.purchases.pu1.lines[0].q,D.items.b1.qty,!!V.pedit);return out}""")
     assert r == ['pnewi,pold,ptpl,pimp,pexp,pfix', False, False, True, True, True, True, 3, 3, True, 5, 5, False], r
 
+@test('فتح البرنامج والنت بطيء: الشاشة بتضل مخفية بخلفية الثيم الليلي ولونه (مش نهاري ولا أيقونات قديمة) لحد ما كل الملفات تتحمّل، حتى لو أخذت أكثر من 4 ثواني')
+def t_slow_boot(pg):
+    pg.add_init_script("""if(!sessionStorage.getItem('sb1')){sessionStorage.setItem('sb1','1');localStorage.setItem('look','dk');localStorage.setItem('pri','#ff9500');localStorage.setItem('shopdata',JSON.stringify({meta:{ui:{look:'dk',pri:'#ff9500',th3:1}}}))}""")
+    held = []
+    pg.route('**/js-14-ui-extras.js', lambda r: held.append(r))
+    pg.goto(URL, wait_until='commit'); pg.wait_for_timeout(5000)
+    a = pg.evaluate("""()=>{const R=document.documentElement;return [R.classList.contains('rdy'),getComputedStyle(document.body).visibility,(c=>{let m=c.match(/[0-9.]+/g).map(Number);if(c.startsWith('color('))m=m.map(x=>x*255);return .299*m[0]+.587*m[1]+.114*m[2]<40})(getComputedStyle(R).backgroundColor),R.style.getPropertyValue('--pri'),getComputedStyle(R,'::after').content!='none']}""")
+    for r in held: r.continue_()
+    pg.wait_for_timeout(2500)
+    b = pg.evaluate("()=>[document.documentElement.classList.contains('rdy'),getComputedStyle(document.body).visibility,typeof window.lookBox,document.documentElement.dataset.look]")
+    pg.unroute('**/js-14-ui-extras.js')
+    assert a == [False, 'hidden', True, '#ff9500', True] and b == [True, 'visible', 'function', 'dk'], (a, b)
+
 @test('القائمة الجانبية: شاشة POS للموظفين فيها بس البيع وفواتير اليوم، والموظف بيشوف بس المسموح إله')
 def t_snv_perm(pg):
     pg.goto(URL + '?m=pos'); pg.wait_for_timeout(2500); pg.evaluate(SETUP)
