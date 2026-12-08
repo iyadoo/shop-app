@@ -314,3 +314,17 @@ document.addEventListener(
 document.addEventListener('focusout', () => afterPress(() => render(), 80));
 new MutationObserver(navSync).observe(document.body, { childList: true, subtree: true });
 render(true);
+/* v294: تمرير ناعم للصفحة (Lenis، من lib/ — مبني من مصدره الرسمي). بس على الكمبيوتر بالماوس؛ الجوال تمريره الأصلي ناعم أصلاً.
+   القوائم اللي إلها تمرير لحالها (جدول الفاتورة، الجداول) بتضل تمريرها الأصلي (allowNestedScroll)، وكمان النوافذ والقائمة الجانبية
+   وشاشة الدخول (prevent). اللي مفعّل «تقليل الحركة» بالجهاز بيضل تمريره عادي (Lenis بيحترمه). */
+if (matchMedia('(pointer:fine)').matches)
+  libLoad(['lib/lenis.min.js'], null, () => window.Lenis)
+    .then(() => {
+      window.LNS = new window.Lenis({
+        autoRaf: true,
+        lerp: 0.12,
+        allowNestedScroll: true,
+        prevent: n => ['m', 'pp', 'lg', 'snv'].includes(n.id)
+      });
+    })
+    .catch(() => {});

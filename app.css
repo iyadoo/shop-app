@@ -456,3 +456,8 @@ html.snpin #snv .snv-x svg{transform:scaleX(-1)}html[dir=ltr] .snv-x svg{transfo
 @media(max-width:820px){.snv-rail{display:none}#snv .snv-mb{position:fixed;z-index:12;top:10px;inset-inline-start:10px;width:44px;height:44px;border-radius:14px;border:1px solid var(--sbd);padding:0;background:var(--sg);color:var(--sfg);box-shadow:var(--ssh);display:flex;align-items:center;justify-content:center;-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}.snv-panel{top:8px;bottom:8px;inset-inline-start:8px}}
 @media(prefers-reduced-motion:reduce){.snv-panel,.snv-panel>*,#main{transition:none!important}}
 @media print{#snv{display:none}}
+/* v294: التمرير الناعم (Lenis — ستايله الأصلي من lenis.css) */
+html.lenis,html.lenis body{height:auto}
+.lenis:not(.lenis-autoToggle).lenis-stopped{overflow:clip}
+.lenis [data-lenis-prevent]{overscroll-behavior:contain}
+.lenis.lenis-smooth iframe{pointer-events:none}

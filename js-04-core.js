@@ -2517,6 +2517,8 @@ function leaveHook() {
   const cur = V.tab,
     pt = V._pt;
   V._pt = cur;
+  /* v294: لما تتغيّر الشاشة، التمرير الناعم بيوقف بمكانه (ما بيكمّل حركة الشاشة اللي قبل) */
+  if (window.LNS && pt !== cur) window.LNS.scrollTo(window.scrollY, { immediate: true, force: true });
   if (pt === undefined || pt === cur) {
     V._bk = false;
     return;

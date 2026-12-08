@@ -924,6 +924,30 @@ def t_bkbar_chart(pg):
       b.remove();saveUI({look:''});return out}""")
     assert r == [True, True, True, True], r
 
+@test('التمرير الناعم (Lenis): بيتحمّل من lib/ على الكمبيوتر، العجلة بتمرّر الصفحة بنعومة (مش قفزة)، وجوّا القائمة الجانبية ما بيتحرك الصفحة، وتغيير الشاشة بيوقف الحركة')
+def t_lenis(pg):
+    pg.set_viewport_size({'width': 1366, 'height': 700})
+    pg.wait_for_function("()=>!!window.LNS", timeout=5000)
+    pg.evaluate("""()=>{V.li=true;V.unlocked=true;V.admOk=true;localStorage.setItem('snv','');for(let i=0;i<150;i++)put('items','ln'+i,{name:'مادة '+i,p:1,q:1});A.tab({id:'items'});V.it='';render(true);
+      const d=document.createElement('div');d.id='lnpad';d.style.height='3000px';document.getElementById('main').appendChild(d);window.scrollTo(0,0);window.LNS.resize()}""")
+    pg.wait_for_timeout(300)
+    pg.mouse.move(700, 400); pg.mouse.wheel(0, 600); pg.wait_for_timeout(60)
+    mid = pg.evaluate("()=>window.scrollY")
+    pg.wait_for_timeout(1200)
+    end = pg.evaluate("()=>window.scrollY")
+    a = [pg.evaluate("()=>document.documentElement.classList.contains('lenis')"), 0 < mid < end, end >= 550]
+    pg.evaluate("()=>snSet(true)"); pg.wait_for_timeout(500)
+    y0 = pg.evaluate("()=>window.scrollY"); bx = pg.query_selector('#snv .snv-list').bounding_box()
+    pg.mouse.move(bx['x'] + 50, bx['y'] + 100); pg.mouse.wheel(0, 400); pg.wait_for_timeout(700)
+    a.append(pg.evaluate("()=>window.scrollY") == y0)
+    pg.evaluate("()=>{snSet(false);window.scrollTo(0,0);window.LNS.scrollTo(0,{immediate:true,force:true})}"); pg.wait_for_timeout(200)
+    pg.mouse.move(700, 400); pg.mouse.wheel(0, 900); pg.wait_for_timeout(50)
+    pg.evaluate("()=>{const d=document.getElementById('lnpad');A.tab({id:'stock'});document.getElementById('main').appendChild(d)}")
+    y1 = pg.evaluate("()=>window.scrollY"); pg.wait_for_timeout(700)
+    a.append(pg.evaluate("()=>window.scrollY") == y1)
+    pg.evaluate("()=>{document.getElementById('lnpad')&&document.getElementById('lnpad').remove()}")
+    assert a == [True, True, True, True, True], (a, mid, end)
+
 @test('القائمة الجانبية: شاشة POS للموظفين فيها بس البيع وفواتير اليوم، والموظف بيشوف بس المسموح إله')
 def t_snv_perm(pg):
     pg.goto(URL + '?m=pos'); pg.wait_for_timeout(2500); pg.evaluate(SETUP)
