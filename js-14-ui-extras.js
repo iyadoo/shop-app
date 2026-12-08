@@ -167,76 +167,13 @@
 })();
 
 /* ===== كتلة 35 ===== */
-/* v211: أيقونات الإعدادات — شكل آيفون على الجوال، وشكل مرتب للكمبيوتر */
+/* v252: عنوان الصفحة وزر الرجوع في سطر واحد، كي لا يتغير ارتفاع العنوان بين الشاشات (أيقونات شريط الإعدادات انشالت مع الشريط بـ v287) */
 (function () {
   const P = 'html:not(#z):not(#y):not(#x)';
-  const T = [
-    '#fff4d6,#ffe7a8',
-    '#ffe1e1,#ffc9c9',
-    '#dfeeff,#c6e0ff',
-    '#dcf7f4,#bfeee8',
-    '#ece8ff,#dcd3ff',
-    '#e3f8e6,#c8efcf',
-    '#fff0e0,#ffdcb8',
-    '#eef0f4,#dfe3ea'
-  ];
-  const tint = T.map(
-    (c, i) => `${P} .rbr .rbi:nth-child(8n+${i + 1}) svg{background:linear-gradient(160deg,${c})!important}`
-  ).join('\n');
-  const css = `@media screen{
-${P} .rbn{overflow:visible!important;background:transparent!important}
-${P} .rbg{border:0!important;flex:none!important}
-${P} .rbc{order:-1!important;text-align:start!important;border:0!important;padding:0!important;font-weight:600!important;color:#8e8e93!important}
-${P} .rbr{display:grid!important;flex:none!important}
-${P} .rbi{width:auto!important;min-height:0!important;padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important;border-radius:0!important;color:#1d1d1f!important;-webkit-tap-highlight-color:transparent;transition:transform .12s;display:flex!important;flex-direction:column!important;align-items:center!important}
-${P} .rbi:hover,${P} .rbi:focus{background:transparent!important;border:0!important;outline:none}
-${P} .rbi svg{box-sizing:border-box;flex:none;border:0;box-shadow:inset 0 1px 0 rgba(255,255,255,.8),0 0 0 .5px rgba(0,0,0,.06),0 6px 14px -8px rgba(0,0,0,.3);transition:transform .15s,box-shadow .15s}
-${P} .rbi:active{transform:scale(.9)}
-${P} .rbi span{line-height:1.25!important;color:#1d1d1f!important;display:-webkit-box!important;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;text-align:center}
-${tint}
-}
-/* الجوال: مثل الشاشة الرئيسية للآيفون */
-@media screen and (max-width:700px){
-${P} .rbn{display:flex!important;flex-direction:column!important;gap:12px!important;padding:12px 10px 14px!important}
-${P} .rbg{display:flex!important;flex-direction:column!important;width:100%!important;padding:12px 8px 14px!important;border-radius:22px!important;background:rgba(255,255,255,.6)!important;box-shadow:0 0 0 .5px rgba(0,0,0,.05),0 6px 18px -12px rgba(0,0,0,.2)!important}
-${P} .rbc{margin:0 8px 12px!important;font-size:13px!important}
-${P} .rbr{grid-template-columns:repeat(4,1fr)!important;gap:12px 2px!important}
-${P} .rbi{gap:6px!important;font-size:12px!important;font-weight:500!important}
-${P} .rbi svg{width:48px!important;height:48px!important;padding:7px;border-radius:12px}
-${P} .rbi span{max-width:72px;font-size:11.5px!important}
-}
-@media screen and (max-width:360px){${P} .rbr{grid-template-columns:repeat(3,1fr)!important}}
-/* الكمبيوتر: مجموعات متجاورة بشكل مرتب */
-@media screen and (min-width:701px){
-${P} .rbn{display:flex!important;flex-direction:row!important;flex-wrap:wrap!important;gap:8px!important;padding:10px!important;align-items:stretch}
-${P} .rbg{display:flex!important;flex-direction:column!important;width:auto!important;padding:6px 8px 8px!important;border-radius:14px!important;background:rgba(255,255,255,.65)!important;box-shadow:0 0 0 .5px rgba(0,0,0,.06),0 6px 18px -12px rgba(0,0,0,.18)!important}
-${P} .rbc{margin:0 2px 6px!important;font-size:11px!important}
-${P} .rbr{grid-auto-flow:column!important;grid-auto-columns:66px!important;gap:2px!important}
-${P} .rbi{gap:4px!important;padding:5px 1px!important;border-radius:12px!important;font-size:11px!important;font-weight:500!important}
-${P} .rbi:hover{background:rgba(0,0,0,.04)!important}
-${P} .rbi svg{width:34px!important;height:34px!important;padding:6px;border-radius:10px}
-${P} .rbi:hover svg{transform:translateY(-2px);box-shadow:inset 0 1px 0 rgba(255,255,255,.8),0 0 0 .5px rgba(0,0,0,.08),0 12px 20px -10px rgba(0,0,0,.35)}
-${P} .rbi span{max-width:64px;font-size:11px!important}
-}
-/* v251: الزر المفتوح معلّم */
-${P} .rbi.on svg{box-shadow:0 0 0 2px var(--a1,#007aff),0 6px 14px -8px rgba(0,0,0,.3)!important}
-${P} .rbi.on span{font-weight:700!important}
-/* v251-252: شريط الإعدادات: صف واحد قابل للتمرير، بالحجم نفسه في جميع الشاشات (عناوين المجموعات صغيرة، ومخفية على الجوال) */
-${P} .rbw.rbmini{margin-bottom:10px!important}
-/* v252: عنوان الصفحة وزر الرجوع في سطر واحد، كي لا يتغير ارتفاع العنوان بين الشاشات */
-${P} .x35h .gbk{white-space:nowrap!important}
-${P} .x35h .x35t b,${P} .x35h .x35t small{white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
-${P} .rbmini .rbn{flex-direction:row!important;flex-wrap:nowrap!important;overflow-x:auto!important;gap:6px!important;padding:6px 8px!important}
-${P} .rbmini .rbg{width:auto!important;flex:none!important;padding:3px 5px!important;border-radius:12px!important}
-${P} .rbmini .rbc{font-size:10px!important;margin:0 2px 2px!important;line-height:1.2!important}
-@media screen and (max-width:700px){${P} .rbmini .rbc{display:none!important}}
-${P} .rbmini .rbr{display:flex!important;gap:2px!important}
-${P} .rbmini .rbi{width:58px!important;padding:4px 1px!important;gap:3px!important}
-${P} .rbmini .rbi svg{width:28px!important;height:28px!important;padding:4px!important;border-radius:8px!important}
-${P} .rbmini .rbi span{max-width:56px!important;font-size:10.5px!important}`;
   const st = document.createElement('style');
   st.id = 'rbgrid2';
-  st.textContent = css;
+  st.textContent = `${P} .x35h .gbk{white-space:nowrap!important}
+${P} .x35h .x35t b,${P} .x35h .x35t small{white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}`;
   document.head.appendChild(st);
 })();
 
@@ -248,6 +185,7 @@ ${P} .rbmini .rbi span{max-width:56px!important;font-size:10.5px!important}`;
   } catch (x) {}
   document.documentElement.classList.add('ui35');
   const COL = [
+    ['#c8e65a', 'ليموني'],
     ['#0f766e', 'أخضر بترولي'],
     ['#007aff', 'أزرق'],
     ['#0a84a8', 'سماوي'],
@@ -261,8 +199,8 @@ ${P} .rbmini .rbi span{max-width:56px!important;font-size:10.5px!important}`;
     ['#1c1c1e', 'أسود'],
     ['#636366', 'رمادي']
   ];
-  /* v274/v277: تصاميم البرنامج يختار بينهم من الإعدادات (الأسماء هون، والقائمة LOOKS بـ js-04-core) */
-  const LKN = { '': 'الحالي (Apple)', lg: 'زجاج سائل', dk: 'ليلي احترافي' };
+  /* v287: التصميمين (الأسماء هون، والقائمة LOOKS بـ js-04-core) */
+  const LKN = { '': 'نهاري', dk: 'ليلي' };
   const css = `.acg{display:grid;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:14px 6px;margin:10px 0 4px}
 .acb{display:flex;flex-direction:column;align-items:center;gap:6px;background:none!important;border:0!important;box-shadow:none!important;padding:4px 0!important;cursor:pointer;font-size:12px;color:var(--fg)!important;font-family:inherit;min-height:0!important}
 .acb i{position:relative;width:46px;height:46px;border-radius:50%;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 0 0 .5px rgba(0,0,0,.1),0 6px 14px -6px rgba(0,0,0,.35);transition:transform .15s}
@@ -276,16 +214,15 @@ html:not(#z):not(#y):not(#x) .acb.on i{box-shadow:0 0 0 3px var(--card,#fff),0 0
 .acp .b2{padding:9px 18px;border-radius:999px;background:color-mix(in srgb,var(--pri) 14%,transparent);color:var(--pri);font-weight:600;font-size:14px}
 .acp .tg{width:46px;height:28px;border-radius:999px;background:var(--pri);position:relative}.acp .tg:after{content:'';position:absolute;top:2px;right:2px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 2px 4px rgba(0,0,0,.25)}
 .acp .ln{flex:1;min-width:80px;height:6px;border-radius:3px;background:linear-gradient(90deg,var(--pri) 62%,rgba(118,118,128,.2) 62%)}
-html.ui35 .rbi[data-a=ui35]{display:none!important}
 .lkg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin:10px 0 4px}
 html:not(#z):not(#y):not(#x) .lkg .lkb{display:flex;flex-direction:column;align-items:stretch;gap:8px;padding:8px!important;border-radius:18px!important;background:rgba(118,118,128,.08)!important;border:2px solid transparent!important;box-shadow:none!important;color:var(--fg)!important;font-size:13px;font-weight:600;min-height:0!important;height:auto!important;transform:none!important;filter:none!important}
 html:not(#z):not(#y):not(#x) .lkg .lkb.on{border-color:var(--pri)!important;background:color-mix(in srgb,var(--pri) 8%,transparent)!important}
 .lkp{display:grid;grid-template-columns:1fr 2fr 1.3fr;gap:5px;height:64px;padding:6px;border-radius:12px;box-sizing:border-box}
 .lkp i{border-radius:7px}
-.lk-def .lkp{background:#f5f5f7}.lk-def .lkp i{background:#fff;box-shadow:0 0 0 .5px rgba(0,0,0,.08),0 2px 6px rgba(0,0,0,.06)}
-.lk-lg .lkp{background:radial-gradient(60px 50px at 80% 0,color-mix(in srgb,var(--pri) 45%,transparent),transparent),radial-gradient(60px 50px at 10% 100%,rgba(245,185,113,.6),transparent),#e8edf4}
-.lk-lg .lkp i{background:rgba(255,255,255,.55);border:1px solid rgba(255,255,255,.9);box-shadow:inset 0 1px 0 #fff}
-.lk-dk .lkp{background:#0e1014}.lk-dk .lkp i{background:#161a21;border:1px solid #2a2f39}.lk-dk .lkp i:last-child{background:var(--pri);border:0}
+.lk-def .lkp{background:radial-gradient(60px 50px at 20% 10%,rgba(190,224,80,.5),transparent),radial-gradient(60px 50px at 90% 100%,rgba(60,180,165,.3),transparent),#edf1ea}
+.lk-def .lkp i{background:rgba(255,255,255,.75);border:1px solid rgba(12,28,34,.08)}.lk-def .lkp i:last-child{background:var(--pri);border:0;border-radius:999px}
+.lk-dk .lkp{background:radial-gradient(60px 50px at 20% 10%,rgba(176,214,64,.3),transparent),radial-gradient(60px 50px at 90% 100%,rgba(30,150,140,.32),transparent),#081116}
+.lk-dk .lkp i{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12)}.lk-dk .lkp i:last-child{background:var(--pri);border:0;border-radius:999px}
 html:not(#z):not(#y):not(#x) .acg .acb,html:not(#z):not(#y):not(#x) .acg .acb:is(.on,:hover,:focus,:active){background:none!important;border:0!important;box-shadow:none!important;outline:none!important;padding:4px 0!important;min-height:0!important;height:auto!important;width:auto!important}`;
   const st = document.createElement('style');
   st.id = 'acccss';

@@ -1203,8 +1203,8 @@ window.MODE = MODE;
 document.documentElement.dataset.mode = MODE;
 document.title = MODE == 'pos' ? 'POS — شاشة البيع' : 'POS'; /* v271: اسم البرنامج POS */
 const NAV = MODE == 'pos' ? ['pos', 'inv'] : ['home', 'pos', 'inv', 'set'];
-/* v277: تصاميم البرنامج (data-look على <html>): '' = الحالي (Apple)، lg = زجاج سائل، dk = ليلي احترافي — ستايلاتهم بـ js-13 (القسم ٩ و١٠) */
-const LOOKS = ['', 'lg', 'dk'];
+/* v287: تصميمين بس (data-look على <html>): '' = نهاري، dk = ليلي — ستايلهم بـ js-13 (القسم ٩) */
+const LOOKS = ['', 'dk'];
 const SKINS = [
   ['', 'الافتراضي', ['#f5f6f8', '#ffffff', '#0f766e']],
   ['ocean', 'المحيط', ['#eaf3fb', '#ffffff', '#0369a1']],
@@ -1248,6 +1248,8 @@ function applyUI() {
   else delete r.dataset.theme;
   if (u.skin && SKINS.some(k => k[0] == u.skin)) r.dataset.skin = u.skin;
   else delete r.dataset.skin;
+  /* v287: مرة وحدة: لون الثيم الجديد (ليموني) والزجاج السائل القديم صار نهاري — اللون بيتغيّر من الإعدادات */
+  if (V.mr && !u.th3) setTimeout(() => saveUI({ th3: 1, pri: '#c8e65a', look: u.look == 'dk' ? 'dk' : '', skin: '', theme: 'light' }), 0);
   /* قبل ما الإعدادات تتحمّل (V.mr) بنضل على التصميم المحفوظ بالجهاز من آخر مرة (js-01-boot) */
   const lk = V.mr ? (LOOKS.includes(u.look) ? u.look : '') : r.dataset.look || '';
   if (V.mr)
@@ -2439,25 +2441,37 @@ const snOk = k => {
   const nd = TABP[k];
   return !nd || can(nd);
 };
+/* v287: قبل دخول الإعدادات بتبين الأساسيات بس؛ بعد الدخول (اسم المستخدم وكلمة السر) بتبين كل الأزرار */
+const SNB = [['القائمة', [['pos', 'شاشة البيع', 'pos', 1], ['inv', 'الفواتير', 'today', 1], ['set', 'الإعدادات', 'set', 1]]]];
 const snAct = () => (V.tab == 'ivf' && V.F ? '=' + V.F.k : V.rbon || (V.tab == 'set' && V.sv) ? V.rbk || V.tab : V.tab);
-const snOpen = () => {
+/* مثبّتة (زر الشعار، بتنحفظ لكل جهاز) أو مفتوحة بمرور الماوس (V.snHov، ما بتنحفظ) */
+const snPin = () => {
   try {
     return localStorage.getItem('snv') == '1';
   } catch (x) {
     return false;
   }
 };
-function snSet(o) {
-  try {
-    localStorage.setItem('snv', o ? '1' : '');
-  } catch (x) {}
+const snOpen = () => !!V.snHov || snPin();
+function snSet(o, hov) {
+  if (hov) V.snHov = o;
+  else {
+    V.snHov = false;
+    try {
+      localStorage.setItem('snv', o ? '1' : '');
+    } catch (x) {}
+  }
   const el = $('#snv');
   if (!el) return;
-  el.classList.toggle('open', o);
+  const on = snOpen(),
+    pin = snPin();
+  el.classList.toggle('open', on);
+  el.classList.toggle('hov', on && !pin);
+  document.documentElement.classList.toggle('snpin', pin);
   const p = el.querySelector('.snv-panel');
-  if (p) p.inert = !o;
-  el.querySelectorAll('[data-a=snt]').forEach(b => b.setAttribute('aria-expanded', String(o)));
-  if (!o && V.tab == 'pos') setTimeout(keepQ, 0);
+  if (p) p.inert = !on;
+  el.querySelectorAll('[data-a=snt]').forEach(b => b.setAttribute('aria-expanded', String(on)));
+  if (!on && V.tab == 'pos') setTimeout(keepQ, 0);
 }
 function snFilter(q) {
   V.snq = q || '';
@@ -2477,7 +2491,8 @@ function snFilter(q) {
 }
 function snGo(k) {
   snFilter('');
-  snSet(false);
+  /* القائمة بتضل مفتوحة والشاشة بتتغيّر تحتها؛ بتتسكّر بس لما تكون فوق الشاشة (جوال أو شاشة ضيقة) */
+  if (!V.snHov && matchMedia('(max-width:1099px)').matches) snSet(false);
   V.snPend = null;
   if (k[0] == '!') return A[k.slice(1)]();
   if ('@=#'.includes(k[0])) {
@@ -2499,7 +2514,7 @@ function snDraw() {
   const act = snAct(),
     today = dkey(Date.now()),
     nInv = Object.values(D.invs).filter(i => !i.ret && !i.void && dkey(+i.ts) == today).length,
-    S = SN.map(([t, L]) => [t, L.filter(([k]) => snOk(k))]).filter(([, L]) => L.length),
+    S = (MODE != 'pos' && !V.admOk ? SNB : SN).map(([t, L]) => [t, L.filter(([k]) => snOk(k))]).filter(([, L]) => L.length),
     /* حالة الاتصال من js-04-sync (بيتحمّل بعد هالملف — أول رسم بيصير قبله) */
     [cc, ct] = typeof window.connInfo == 'function' ? window.connInfo() : ['mut', 'محلي'],
     nm = V.staff ? V.staff.name : D.meta.adm && D.meta.adm.u,
@@ -2511,18 +2526,19 @@ function snDraw() {
     badge = k => (k == 'inv' && nInv ? nInv : 0),
     lab = (k, l) => (k == '!lang' ? l + ' — ' + (UI().lang == 'en' ? 'العربية' : 'English') : l);
   const rail =
-    `<nav class=snv-rail aria-label="القائمة الرئيسية"><button class=snv-logo data-a=snt aria-label="فتح القائمة" aria-expanded=false>${snIc('logo', 22)}<span class=snv-tip>فتح القائمة</span></button>` +
-    S.map(
-      ([, L]) =>
-        '<i class=snv-sep></i>' +
-        L.filter(x => x[3])
-          .map(
+    `<nav class=snv-rail aria-label="القائمة الرئيسية"><button class=snv-logo data-a=snt aria-label="فتح القائمة" aria-expanded=false>${snIc('logo', 22)}</button>` +
+    S.map(([, L]) => L.filter(x => x[3]))
+      .filter(L => L.length)
+      .map(
+        L =>
+          '<i class=snv-sep></i>' +
+          L.map(
             ([k, l, ic, r]) =>
-              `<button class="snv-ri${k == act ? ' cur' : ''}${r == 'lo' ? ' lo' : ''}" data-a=sngo data-id="${e(k)}" aria-label="${e(lab(k, l))}">${snIc(ic)}` +
-              `${badge(k) ? '<i class=snv-dot></i>' : ''}<span class=snv-tip>${e(lab(k, l))}</span></button>`
-          )
-          .join('')
-    ).join('') +
+              `<button class="snv-ri${r == 'lo' ? ' lo' : ''}" data-a=sngo data-id="${e(k)}" aria-label="${e(lab(k, l))}">${snIc(ic)}` +
+              `${badge(k) ? '<i class=snv-dot></i>' : ''}</button>`
+          ).join('')
+      )
+      .join('') +
     `<span class=snv-gap></span><span class=snv-av title="${e(me[0])}">${av}<i class="snv-st ${cc}"></i></span></nav>`;
   const panel =
     `<div class=snv-scrim data-a=snc></div><aside class=snv-panel aria-label="القائمة الكاملة"><div class=snv-hd><span class=snv-mark>${snIc('logo', 22)}</span>` +
@@ -2533,7 +2549,7 @@ function snDraw() {
         `<div class=snv-h>${e(t)}</div>` +
         L.map(
           ([k, l, ic]) =>
-            `<button class="snv-i${k == act ? ' cur' : ''}" data-a=sngo data-id="${e(k)}">${snIc(ic, 18)}<span>${e(lab(k, l))}</span>` +
+            `<button class=snv-i data-a=sngo data-id="${e(k)}">${snIc(ic, 18)}<span>${e(lab(k, l))}</span>` +
             `${badge(k) ? `<b class=snv-n>${badge(k)}</b>` : ''}</button>`
         ).join('')
     ).join('') +
@@ -2543,11 +2559,17 @@ function snDraw() {
     `<button class=snv-mb data-a=snt aria-label="فتح القائمة" aria-expanded=false>${snIc('menu', 22)}</button>`;
   const h = rail + panel;
   if (h !== snH) {
+    /* بنبني من جديد بس لما يتغيّر المحتوى، وبنرجّع مكان التمرير */
+    const L = el.querySelector('.snv-list'),
+      y = L ? L.scrollTop : 0;
     snH = h;
     el.innerHTML = h;
     if (V.snq) snFilter(V.snq);
+    if (y) el.querySelector('.snv-list').scrollTop = y;
   }
-  snSet(snOpen());
+  /* الزر الحالي بيتعلّم بمكانه — بدون إعادة بناء، فما في رمشة */
+  el.querySelectorAll('[data-a=sngo]').forEach(b => b.classList.toggle('cur', b.dataset.id == act));
+  snSet(snOpen(), V.snHov);
 }
 function leaveHook() {
   const cur = V.tab,
@@ -2826,7 +2848,7 @@ function renderBase(f) {
   $('#main').classList.toggle('wide', V.tab == 'pos' || V.rbon);
   needShift();
   /* v251: شاشة انفتحت من شريط الإعدادات: الشريط بيضل فوقها */
-  $('#main').innerHTML = (V.rbon && V.tab != 'set' && window.rbHead ? rbHead() : '') + T.find(t => t[0] == V.tab)[2]();
+  $('#main').innerHTML = T.find(t => t[0] == V.tab)[2]();
   sp();
   lgUpdate();
   if (V.tab == 'pos' && FINE()) setTimeout(keepQ, 0);
@@ -4496,12 +4518,11 @@ const A = {
     ),
   lang: () => saveUI({ lang: UI().lang == 'en' ? 'ar' : 'en' }),
   /* v286: القائمة الجانبية — فتح/سكّر، اختيار عنصر، والوضع الليلي (بيرجع للتصميم اللي كان قبل) */
-  snt: () => snSet(!snOpen()),
+  snt: () => snSet(!snPin()),
   snc: () => snSet(false),
   sngo: d => snGo(d.id),
   snnight: () => {
-    const u = UI();
-    saveUI(u.look == 'dk' ? { look: u.lk0 && u.lk0 != 'dk' ? u.lk0 : '' } : { look: 'dk', lk0: u.look || '' });
+    saveUI({ look: UI().look == 'dk' ? '' : 'dk' });
   },
   jrun: async () => {
     if (V.jb) return;

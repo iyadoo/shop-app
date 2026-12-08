@@ -1,214 +1,6 @@
 /* ===== كتلة 21 ===== */
-/* v195: شاشة الإعدادات بشكل شريط (Ribbon): المحاسبة والفواتير + إعدادات النظام */
+/* v195: صفحة الإعدادات — الرسائل والحالة + إعدادات النظام (v287: الشريط القديم انشال، وكل الأزرار صارت بالقائمة الجانبية) */
 (function () {
-  const I = (body, vb) => `<svg viewBox="0 0 32 32" width=34 height=34 aria-hidden=true>${body}</svg>`;
-  const ic = {
-    inv: I(
-      '<rect x="7" y="3" width="18" height="26" rx="2" fill="#fde68a" stroke="#b45309"/><rect x="10" y="9" width="12" height="2" fill="#b45309"/><rect x="10" y="14" width="12" height="2" fill="#b45309"/><rect x="10" y="19" width="8" height="2" fill="#b45309"/><circle cx="23" cy="24" r="6" fill="#16a34a"/><path d="M20.5 24l2 2 3.5-4" stroke="#fff" stroke-width="2" fill="none"/>'
-    ),
-    ret: I(
-      '<rect x="7" y="3" width="18" height="26" rx="2" fill="#fecaca" stroke="#b91c1c"/><rect x="10" y="9" width="12" height="2" fill="#b91c1c"/><rect x="10" y="14" width="12" height="2" fill="#b91c1c"/><circle cx="23" cy="24" r="6" fill="#dc2626"/><path d="M26 24h-5m2-2.5L20.5 24l2.5 2.5" stroke="#fff" stroke-width="2" fill="none"/>'
-    ),
-    pur: I(
-      '<path d="M4 6h4l3 14h14l3-10H10" fill="none" stroke="#1d4ed8" stroke-width="2.4" stroke-linejoin="round"/><rect x="12" y="9" width="13" height="8" rx="1.5" fill="#93c5fd"/><circle cx="13" cy="25" r="2.5" fill="#1d4ed8"/><circle cx="23" cy="25" r="2.5" fill="#1d4ed8"/>'
-    ),
-    pos: I(
-      '<rect x="4" y="6" width="24" height="15" rx="2" fill="#0ea5e9"/><rect x="7" y="9" width="18" height="9" rx="1" fill="#e0f2fe"/><rect x="10" y="22" width="12" height="5" rx="1" fill="#0369a1"/><rect x="11" y="11" width="9" height="2" fill="#0369a1"/>'
-    ),
-    list: I(
-      '<rect x="5" y="4" width="22" height="24" rx="2" fill="#e5e7eb" stroke="#4b5563"/><circle cx="9.5" cy="10" r="1.8" fill="#16a34a"/><circle cx="9.5" cy="16" r="1.8" fill="#16a34a"/><circle cx="9.5" cy="22" r="1.8" fill="#dc2626"/><rect x="13" y="9" width="10" height="2" fill="#4b5563"/><rect x="13" y="15" width="10" height="2" fill="#4b5563"/><rect x="13" y="21" width="10" height="2" fill="#4b5563"/>'
-    ),
-    items: I(
-      '<circle cx="11" cy="20" r="6.5" fill="#ef4444"/><circle cx="21" cy="20" r="6.5" fill="#22c55e"/><circle cx="16" cy="11" r="6.5" fill="#facc15"/><circle cx="14" cy="9" r="2" fill="#fff" opacity=".7"/>'
-    ),
-    cust: I(
-      '<circle cx="12" cy="11" r="5" fill="#60a5fa"/><path d="M3 27a9 9 0 0118 0z" fill="#2563eb"/><circle cx="22" cy="12" r="4" fill="#34d399"/><path d="M15 27a7.5 7.5 0 0114.5-1v1z" fill="#059669"/>'
-    ),
-    debt: I(
-      '<rect x="4" y="8" width="24" height="17" rx="3" fill="#a78bfa"/><rect x="4" y="12" width="24" height="3" fill="#5b21b6"/><rect x="8" y="19" width="8" height="2.5" fill="#ede9fe"/><circle cx="24" cy="22" r="5" fill="#f59e0b"/><text x="24" y="25" font-size="7" text-anchor="middle" fill="#fff" font-weight="bold">JD</text>'
-    ),
-    box: I(
-      '<rect x="3" y="12" width="26" height="14" rx="2" fill="#16a34a"/><rect x="6" y="6" width="20" height="8" rx="1.5" fill="#bbf7d0" stroke="#15803d"/><circle cx="16" cy="19" r="3.5" fill="#dcfce7"/><rect x="12" y="8.5" width="8" height="2" fill="#15803d"/>'
-    ),
-    stock: I(
-      '<rect x="6" y="4" width="20" height="25" rx="2" fill="#fff7ed" stroke="#c2410c"/><rect x="11" y="2" width="10" height="5" rx="1.5" fill="#fb923c"/><path d="M10 13l2 2 3-3M10 20l2 2 3-3" stroke="#16a34a" stroke-width="2" fill="none"/><rect x="17" y="13" width="6" height="2" fill="#c2410c"/><rect x="17" y="20" width="6" height="2" fill="#c2410c"/>'
-    ),
-    stk: I(
-      '<rect x="4" y="15" width="11" height="12" fill="#b45309"/><rect x="17" y="15" width="11" height="12" fill="#d97706"/><rect x="10" y="4" width="12" height="11" fill="#f59e0b"/><circle cx="24" cy="9" r="5" fill="#fff" stroke="#1f2937" stroke-width="2"/><path d="M27.5 12.5L30 15" stroke="#1f2937" stroke-width="2.4"/>'
-    ),
-    bar: I(
-      '<rect x="3" y="6" width="26" height="20" fill="#fff" stroke="#374151"/><g fill="#111827"><rect x="6" y="9" width="2" height="12"/><rect x="9.5" y="9" width="1" height="12"/><rect x="12" y="9" width="2.5" height="12"/><rect x="16" y="9" width="1" height="12"/><rect x="18.5" y="9" width="2" height="12"/><rect x="22" y="9" width="1" height="12"/><rect x="24" y="9" width="2" height="12"/></g><rect x="6" y="22" width="20" height="2" fill="#dc2626"/>'
-    ),
-    lbl: I(
-      '<path d="M4 6h14l10 10-12 12L4 16z" fill="#c4b5fd" stroke="#6d28d9"/><circle cx="10" cy="12" r="2.5" fill="#fff" stroke="#6d28d9"/><path d="M14 21l6-6" stroke="#6d28d9" stroke-width="2"/>'
-    ),
-    imp: I(
-      '<rect x="5" y="14" width="22" height="13" rx="2" fill="#16a34a"/><text x="16" y="24" font-size="8" text-anchor="middle" fill="#fff" font-weight="bold">XLS</text><path d="M16 3v11m-5-5l5 5 5-5" stroke="#15803d" stroke-width="2.6" fill="none"/>'
-    ),
-    acc: I(
-      '<rect x="6" y="3" width="20" height="26" rx="2" fill="#1e3a8a"/><rect x="9" y="6" width="14" height="6" rx="1" fill="#bfdbfe"/><g fill="#93c5fd"><rect x="9" y="15" width="4" height="3"/><rect x="14" y="15" width="4" height="3"/><rect x="19" y="15" width="4" height="3"/><rect x="9" y="20" width="4" height="3"/><rect x="14" y="20" width="4" height="3"/></g><rect x="19" y="20" width="4" height="7" fill="#f59e0b"/><rect x="9" y="24" width="9" height="3" fill="#93c5fd"/>'
-    ),
-    rep: I(
-      '<rect x="4" y="4" width="24" height="24" rx="2" fill="#f8fafc" stroke="#475569"/><rect x="8" y="17" width="4" height="8" fill="#22c55e"/><rect x="14" y="11" width="4" height="14" fill="#3b82f6"/><rect x="20" y="14" width="4" height="11" fill="#f59e0b"/><path d="M7 13l6-5 5 3 7-5" stroke="#dc2626" stroke-width="1.8" fill="none"/>'
-    ),
-    kpi: I(
-      '<path d="M4 24a12 12 0 0124 0z" fill="#e5e7eb"/><path d="M4 24a12 12 0 016-10.4L16 24z" fill="#ef4444"/><path d="M10 13.6a12 12 0 0112 0L16 24z" fill="#facc15"/><path d="M22 13.6A12 12 0 0128 24H16z" fill="#22c55e"/><path d="M16 24l6-9" stroke="#111827" stroke-width="2.2"/><circle cx="16" cy="24" r="2" fill="#111827"/>'
-    ),
-    arch: I(
-      '<rect x="4" y="5" width="24" height="7" rx="1.5" fill="#a16207"/><rect x="6" y="12" width="20" height="15" fill="#ca8a04"/><rect x="12" y="15" width="8" height="3" rx="1" fill="#fef3c7"/>'
-    ),
-    key: I(
-      '<circle cx="11" cy="16" r="7" fill="#f59e0b" stroke="#92400e"/><circle cx="11" cy="16" r="2.5" fill="#fff"/><path d="M17 16h12v4h-3v-2h-3v3h-3v-5" fill="#f59e0b" stroke="#92400e"/>'
-    ),
-    lock: I(
-      '<rect x="6" y="14" width="20" height="14" rx="2.5" fill="#2563eb"/><path d="M10 14v-4a6 6 0 0112 0v4" stroke="#1e3a8a" stroke-width="3" fill="none"/><circle cx="16" cy="20" r="2.5" fill="#fff"/><rect x="15" y="21" width="2" height="4" fill="#fff"/>'
-    ),
-    staff: I(
-      '<circle cx="16" cy="10" r="5.5" fill="#f9a8d4"/><path d="M5 28a11 11 0 0122 0z" fill="#be185d"/><rect x="13" y="17" width="6" height="7" fill="#fdf2f8"/><path d="M16 17l-1.5 4 1.5 2 1.5-2z" fill="#1f2937"/>'
-    ),
-    theme: I(
-      '<path d="M16 3a13 13 0 100 26c2 0 2.5-1.5 1.5-3s0-3.5 2-3.5H24a5 5 0 005-5C29 9.5 23 3 16 3z" fill="#fde68a" stroke="#a16207"/><circle cx="10" cy="13" r="2.3" fill="#ef4444"/><circle cx="15" cy="8.5" r="2.3" fill="#3b82f6"/><circle cx="21.5" cy="10" r="2.3" fill="#22c55e"/><circle cx="9.5" cy="20" r="2.3" fill="#a855f7"/>'
-    ),
-    db: I(
-      '<ellipse cx="16" cy="7" rx="10" ry="4" fill="#34d399"/><path d="M6 7v18c0 2.2 4.5 4 10 4s10-1.8 10-4V7" fill="#10b981"/><path d="M6 13c0 2.2 4.5 4 10 4s10-1.8 10-4M6 19c0 2.2 4.5 4 10 4s10-1.8 10-4" stroke="#065f46" fill="none"/>'
-    ),
-    fire: I(
-      '<path d="M16 3c1 5 7 7 7 15a7 7 0 01-14 0c0-4 2-6 3-8 0 3 2 4 2 4 0-5 1-8 2-11z" fill="#f97316"/><path d="M16 14c.5 3 4 4 4 8a4 4 0 01-8 0c0-2 1-3 2-4 0 2 1 2 1 2 0-2 .5-4 1-6z" fill="#fde047"/>'
-    ),
-    sync: I(
-      '<path d="M26 12A11 11 0 006 10" stroke="#2563eb" stroke-width="3" fill="none"/><path d="M6 4v6h6" stroke="#2563eb" stroke-width="3" fill="none"/><path d="M6 20a11 11 0 0020 2" stroke="#16a34a" stroke-width="3" fill="none"/><path d="M26 28v-6h-6" stroke="#16a34a" stroke-width="3" fill="none"/>'
-    ),
-    bkp: I(
-      '<path d="M8 24a6 6 0 01-.5-12A9 9 0 0125 11a6.5 6.5 0 01-1 13z" fill="#93c5fd" stroke="#1d4ed8"/><path d="M16 23v-9m-4 4l4-4 4 4" stroke="#1d4ed8" stroke-width="2.4" fill="none"/>'
-    ),
-    upd: I(
-      '<circle cx="16" cy="16" r="13" fill="#22c55e"/><path d="M16 8v12m-5-5l5 5 5-5" stroke="#fff" stroke-width="3" fill="none"/><rect x="10" y="22" width="12" height="2.5" fill="#fff"/>'
-    ),
-    diag: I(
-      '<rect x="4" y="5" width="24" height="17" rx="2" fill="#1f2937"/><path d="M7 15h4l2-5 3 9 2-4h7" stroke="#22c55e" stroke-width="2" fill="none"/><rect x="12" y="23" width="8" height="3" fill="#6b7280"/><rect x="9" y="26" width="14" height="2" fill="#6b7280"/>'
-    ),
-    setup: I(
-      '<circle cx="16" cy="16" r="6" fill="#e5e7eb" stroke="#374151" stroke-width="2"/><path d="M16 3v5M16 24v5M3 16h5M24 16h5M6.8 6.8l3.5 3.5M21.7 21.7l3.5 3.5M6.8 25.2l3.5-3.5M21.7 10.3l3.5-3.5" stroke="#374151" stroke-width="3"/>'
-    ),
-    zero: I(
-      '<rect x="7" y="8" width="18" height="20" rx="2" fill="#fee2e2" stroke="#b91c1c"/><rect x="5" y="5" width="22" height="4" rx="1" fill="#dc2626"/><rect x="13" y="2" width="6" height="4" rx="1" fill="#991b1b"/><path d="M12 13v11M16 13v11M20 13v11" stroke="#b91c1c" stroke-width="2"/>'
-    ),
-    home: I(
-      '<path d="M4 15L16 4l12 11" stroke="#1d4ed8" stroke-width="2.6" fill="none"/><rect x="8" y="14" width="16" height="13" fill="#bfdbfe" stroke="#1d4ed8"/><rect x="14" y="19" width="4" height="8" fill="#1d4ed8"/>'
-    ),
-    sales: I(
-      '<rect x="3" y="18" width="5" height="9" fill="#22c55e"/><rect x="10" y="13" width="5" height="14" fill="#16a34a"/><rect x="17" y="8" width="5" height="19" fill="#15803d"/><path d="M4 12l7-5 5 3 9-7" stroke="#f59e0b" stroke-width="2.4" fill="none"/><path d="M22 3h3v3" stroke="#f59e0b" stroke-width="2.4" fill="none"/>'
-    )
-  };
-  const LC = () => !!window.LOCAL;
-  function groups(t) {
-    if (t == 'lst')
-      return [
-        [
-          'الأدلة',
-          [
-            ['=items', 'دليل المواد', 'items'],
-            ['=cl', 'دليل العملاء', 'cust']
-          ]
-        ],
-        [
-          'الأرشيف',
-          [
-            ['@rbarch', 'أرشفة سنة', 'arch'],
-            ['arv', 'عرض الأرشيف', 'list']
-          ]
-        ]
-      ];
-    if (t == 'sys')
-      return [
-        [
-          'الحماية',
-          [
-            ['@chlp', 'رمز دخول البرنامج', 'key'],
-            ['@chpw', 'رمز الأقسام والإعدادات', 'lock'],
-            ['@admchg', 'حساب الإعدادات', 'key'],
-            ['@staffpg', 'الموظفون والصلاحيات', 'staff']
-          ]
-        ],
-        ['المظهر', [['@pgset', 'الثيم وإعدادات الصفحة', 'theme']]],
-        [
-          'قواعد البيانات',
-          [
-            ['@sbpg', 'الربط مع Supabase', 'db'],
-            ['#fb', 'نسخة Firebase', 'fire'],
-            ['#xs', 'المطابقة بين الخادمين', 'sync'],
-            ['@rbbk', 'نسخة احتياطية سحابية', 'bkp'],
-            ['@bkp', 'تنزيل نسخة احتياطية', 'bkp']
-          ]
-        ],
-        [
-          'التحديثات والصيانة',
-          [
-            ['@updpg', 'التحديثات', 'upd'],
-            ['@diag', 'فحص النظام', 'diag'],
-            ['@setupwiz', 'شاشة التثبيت', 'setup'],
-            ['@zerosales', 'تصفير المبيعات', 'zero']
-          ]
-        ]
-      ];
-    return [
-      [
-        'الفواتير',
-        [
-          ['=sal', 'فواتير المبيعات', 'inv'],
-          ['=ret', 'مرتجعات المبيعات', 'ret'],
-          ['=pur', 'فواتير المشتريات', 'pur'],
-          ['pos', 'شاشة البيع', 'pos'],
-          ['@invr', 'سجل الفواتير', 'list']
-        ]
-      ],
-      ['الحسابات', [['box', 'الصندوق والإغلاقات', 'box']]],
-      [
-        'المخزون',
-        [
-          ['stock', 'جرد المواد', 'stock'],
-          ['stk', 'التصفية الجردية', 'stk'],
-          ['@rbnw', 'المواد الجديدة وطباعة الباركود', 'bar'],
-          ['lbl', 'تنسيق الملصق', 'lbl'],
-          ['imp', 'استيراد البيانات', 'imp']
-        ]
-      ],
-      [
-        'المحاسبة والتقارير',
-        [
-          ['acc', 'المحاسبة', 'acc'],
-          ['rep', 'التقارير', 'rep'],
-          ['@kpipg', 'مؤشر المبيعات', 'kpi']
-        ]
-      ]
-    ];
-  }
-  function btn([k, l, i]) {
-    let a, id;
-    if (k[0] == '@') {
-      a = k.slice(1);
-      id = '';
-    } else if (k[0] == '=') {
-      a = 'ivbar';
-      id = k.slice(1);
-    } else if (k[0] == '#') {
-      a = 'rbgo';
-      id = k.slice(1);
-    } else {
-      a = 'tab';
-      id = k;
-    }
-    /* v251: كل زر بيمر من A.rbx: الشاشة بتنفتح تحت الشريط، والزر المفتوح بيضل معلّم */
-    return `<button class="rbi${V.rbk == k && (V.rbon || V.sv || V.tab != 'set') ? ' on' : ''}" data-a=rbx data-x=${a} data-k="${e(k)}" ${id ? `data-id=${id}` : ''} title="${e(l)}">${ic[i] || ic.list}<span>${e(l)}</span></button>`;
-  }
-  /* v252: الشريط بنفس الشكل والحجم بكل مكان (صفحة الإعدادات والشاشات اللي بتنفتح تحته) */
-  function ribbon() {
-    const t = V.rbt || 'acc';
-    return `<div class="rbw rbmini"><div class=rbt><button data-a=rbt data-id=acc class="${t == 'acc' ? 'on' : ''}">المحاسبة والفواتير</button><button data-a=rbt data-id=sys class="${t == 'sys' ? 'on' : ''}">إعدادات النظام</button><button data-a=rbt data-id=lst class="${t == 'lst' ? 'on' : ''}">قوائم ثابتة</button><span style="flex:1"></span><button data-a=admout style="font-weight:normal;font-size:12.5px">خروج من الإعدادات</button></div>
-<div class=rbn>${groups(t)
-      .map(([g, L]) => `<div class=rbg><div class=rbr>${L.map(btn).join('')}</div><div class=rbc>${e(g)}</div></div>`)
-      .join('')}</div></div>`;
-  }
   function accHome() {
     const sh = curShift(),
       today = Object.values(D.invs).filter(i => dkey(i.ts) == dkey(Date.now()));
@@ -233,31 +25,11 @@
     return d.innerHTML;
   }
   const st = document.createElement('style');
-  st.textContent = `.rbw{margin:-2px 0 12px;border:1px solid var(--bd);border-radius:14px;overflow:hidden;background:var(--card);box-shadow:0 1px 3px rgba(0,0,0,.06)}
-.rbt{display:flex;gap:4px;padding:6px 8px 0;background:color-mix(in srgb,var(--pri) 9%,var(--card));border-bottom:1px solid var(--bd)}
-.rbt button{border:1px solid transparent;border-bottom:0;border-radius:10px 10px 0 0;background:transparent!important;color:var(--mut)!important;padding:8px 18px;font-weight:600;font-size:14px;cursor:pointer;margin-bottom:-1px;box-shadow:none}
-.rbt button.on{background:var(--card)!important;border-color:var(--bd);color:var(--pri)!important;box-shadow:inset 0 3px 0 var(--pri)}
-.rbn{display:flex;overflow-x:auto;background:var(--card);padding:8px 4px 0}
-.rbg{display:flex;flex-direction:column;flex:none;border-inline-end:1px solid var(--bd);padding:0 5px}
-.rbg:last-child{border-inline-end:0}.rbr{display:flex;gap:3px;flex:1}
-.rbc{text-align:center;font-size:11.5px;color:var(--mut);padding:4px 0 6px;border-top:1px solid var(--bd);margin-top:4px;font-weight:600}
-.rbi{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:4px;width:80px;min-height:80px;padding:6px 3px;border:1px solid transparent;border-radius:10px;background:transparent!important;color:var(--fg)!important;cursor:pointer;font-size:11.5px;line-height:1.25;text-align:center;box-shadow:none;transition:background .15s,border-color .15s}
-.rbi:hover{background:color-mix(in srgb,var(--pri) 12%,transparent)!important;border-color:color-mix(in srgb,var(--pri) 40%,transparent)}
-.rbi svg{filter:drop-shadow(0 1px 1px rgba(0,0,0,.15))}
-.rbi span{display:block;white-space:normal;color:var(--fg)!important}
-.rbp{border:1px solid var(--bd);border-radius:12px;background:var(--card);overflow:hidden;max-width:920px;margin:0 auto 10px}
+  st.textContent = `.rbp{border:1px solid var(--bd);border-radius:12px;background:var(--card);overflow:hidden;max-width:920px;margin:0 auto 10px}
 .rbph{display:flex;justify-content:space-between;align-items:center;padding:9px 14px;background:color-mix(in srgb,var(--pri) 9%,var(--card));border-bottom:1px solid var(--bd);font-weight:bold;color:var(--fg)}
 .rbpb{padding:12px 16px;display:flex;flex-direction:column;gap:8px}.rbpb a{color:var(--pri);text-decoration:underline;font-weight:600;width:max-content}
 .rbst{display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:6px;padding-top:10px;border-top:1px dashed var(--bd);color:var(--mut);font-size:13.5px}.rbst b{color:var(--fg)}`;
   document.head.appendChild(st);
-  A.rbt = d => {
-    V.rbt = d.id;
-    V.rbk = null;
-    if (V.tab != 'set' || V.sv) return A.tab({ id: 'set' });
-    render(true);
-  };
-  /* v251: زر من شريط الإعدادات: الشاشة بتنفتح تحت الشريط. صفحات الإعدادات والنوافذ بتنفتح من صفحة الإعدادات */
-  window.rbHead = () => (V.admOk && MODE != 'pos' ? ribbon() : '');
   A.rbx = d => {
     const f = A[d.x];
     if (!f) return;
@@ -276,7 +48,6 @@
     toast('أرشفة السنة تعمل من برنامج الكمبيوتر (ويندوز) فقط');
   };
   A.rbgo = d => {
-    V.rbt = 'sys';
     render(true);
     setTimeout(() => {
       const k = d.id == 'fb' ? 'Firebase' : 'المطابقة';
@@ -311,9 +82,8 @@
       const f = T[k][2];
       T[k][2] = () => {
         const h = f();
-        if (!V.admOk) return h;
-        if (V.sv) return ribbon() + h;
-        return ribbon() + (V.rbt == 'sys' ? sysBody(h) : accHome());
+        if (!V.admOk || V.sv) return h;
+        return accHome() + sysBody(h);
       };
       T[k].rb = 1;
     }

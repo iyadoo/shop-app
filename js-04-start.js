@@ -284,6 +284,15 @@ document.addEventListener('mousemove', ev => {
   V.si = n;
   document.querySelectorAll('#pt .irow[data-n]').forEach(x => x.classList.toggle('act', x === r));
 });
+/* v287: القائمة الجانبية بتنفتح لما يمرّ عليها الماوس، وبتتسكّر بعد ما يطلع منها بلحظة (المثبّتة بزر الشعار ما بتتأثر) */
+let snHT = 0;
+document.addEventListener('pointerover', ev => {
+  if (ev.pointerType != 'mouse' || snPin()) return;
+  const inS = ev.target.closest && ev.target.closest('.snv-rail,.snv-panel');
+  clearTimeout(snHT);
+  if (inS && !V.snHov) snHT = setTimeout(() => snSet(true, 1), 70);
+  else if (!inS && V.snHov) snHT = setTimeout(() => snSet(false, 1), 200);
+});
 document.addEventListener('input', ev => {
   if (ev.target.id == 'isz') document.documentElement.style.setProperty('--is', ev.target.value);
 });

@@ -9,8 +9,7 @@
    ٦. v206: بحث زي الآيفون + رقم فاتورة المرتجع أحمر + توحيد الأخضر
    ٧. v207: شريط بحث Liquid Glass زي iOS
    ٨. v208: شريط بحث زجاجي فاتح + خط وحجم اسم الشركة
-   ٩. v274: تصميم «زجاج سائل» (Liquid Glass) — بيشتغل بس لما يختاره من الإعدادات (html[data-look=lg])
-   ١٠. v277: تصميم «ليلي احترافي» — غامق، أرقام مرتبة، حدود رفيعة (html[data-look=dk])
+   ٩. v287: الثيمين «نهاري» و«ليلي» (html[data-look=dk]) — زجاج، توهّج، أزرار كبسولة؛ مكان ثيمات v274 وv277
    ════════════════════════════════════════════════════════════ */
 
 /* ════════════════════════════════════════════════════════════
@@ -48,7 +47,7 @@ html.ui35{min-height:100%;background:
     `background-attachment:fixed!important}
 html.ui35 body{font-family:'Segoe UI Variable Text','Segoe UI',system-ui,Tahoma,Arial,sans-serif;` +
     `letter-spacing:.1px}
-html.ui35 .card,html.ui35 .rbw,html.ui35 .rbp,html.ui35 .ixt,html.ui35 .ixbar,html.ui35 .ixgw,html.ui35 .xw{background:var(--gl)!important;` +
+html.ui35 .card,html.ui35 .rbp,html.ui35 .ixt,html.ui35 .ixbar,html.ui35 .ixgw,html.ui35 .xw{background:var(--gl)!important;` +
     `-webkit-backdrop-filter:blur(16px) saturate(1.4);backdrop-filter:blur(16px) saturate(1.4);border:1px solid var(--gb)!important;` +
     `border-radius:var(--r2)!important;box-shadow:var(--sh),inset 0 1px 0 color-mix(in srgb,#fff 35%,transparent)}` +
     `
@@ -67,10 +66,9 @@ html.ui35 button:not(:disabled):active{transform:translateY(0) scale(.98)}` +
 html.ui35 button.pri,html.ui35 button.on{background:linear-gradient(135deg,var(--pri),var(--ac2))!important;` +
     `border-color:transparent!important;color:#fff!important;box-shadow:0 8px 22px -10px var(--pri),inset 0 1px 0 rgba(255,255,255,.3)}` +
     `
-html.ui35 .rbt button.on,html.ui35 .ixn.on{background:linear-gradient(135deg,var(--pri),var(--ac2))!important;` +
+html.ui35 .ixn.on{background:linear-gradient(135deg,var(--pri),var(--ac2))!important;` +
     `color:#fff!important}
-html.ui35 .rbt button.on{box-shadow:none}
-html.ui35 .rbi:hover,html.ui35 .ixn:hover{transform:translateY(-1px)}` +
+html.ui35 .ixn:hover{transform:translateY(-1px)}` +
     `
 html.ui35 input:not([type=checkbox]):not([type=radio]):not([type=range]):not(.ixi),html.ui35 select,html.ui35 textarea{border-radius:12px!important;` +
     `border:1px solid var(--gb)!important;background:color-mix(in srgb,var(--card) 88%,transparent);` +
@@ -172,7 +170,7 @@ filter:blur(40px) saturate(1.2);opacity:.55;animation:x35aur 26s ease-in-out inf
     `100%{transform:translate3d(2vmax,-2vmax,0) rotate(-6deg)}}
 
 /* ألواح زجاجية بحواف متدرجة */
-html.ui35 :is(.card,.pr,.rbw,.rbp,.ixt,.ixgw,.ixbar,.wgw,.xw,.x35h){background:linear-gradient(var(--gl),var(--gl)) padding-box,var(--edge) border-box!important;` +
+html.ui35 :is(.card,.pr,.rbp,.ixt,.ixgw,.ixbar,.wgw,.xw,.x35h){background:linear-gradient(var(--gl),var(--gl)) padding-box,var(--edge) border-box!important;` +
     `border:1px solid transparent!important;border-radius:24px!important;-webkit-backdrop-filter:blur(24px) saturate(1.6);` +
     `backdrop-filter:blur(24px) saturate(1.6);box-shadow:var(--sh),inset 0 1px 0 color-mix(in srgb,#fff 30%,transparent)!important}` +
     `
@@ -296,21 +294,7 @@ html.ui35 .pr .co,html.ui35 button.co{border-radius:18px!important;font-weight:7
 html.ui35 .cst{border-radius:16px!important;` +
     `background:var(--gl2)!important;border:1px solid var(--ln)!important}
 
-/* الشريط والإعدادات ودليل المواد */
-html.ui35 .rbt{background:transparent!important;` +
-    `border-bottom:1px solid var(--ln)!important}
-html.ui35 .rbt button.on{background:linear-gradient(135deg,var(--a1),var(--a2))!important;` +
-    `color:#fff!important;border-color:transparent!important;border-radius:14px 14px 0 0!important}` +
-    `
-html.ui35 .rbn{background:transparent!important}
-html.ui35 .rbi{border-radius:18px!important}` +
-    `
-html.ui35 .rbi:hover{background:color-mix(in srgb,var(--a1) 12%,transparent)!important;border-color:color-mix(in srgb,var(--a1) 35%,transparent)!important;` +
-    `transform:translateY(-3px)}
-html.ui35 .rbi svg{filter:drop-shadow(0 6px 10px color-mix(in srgb,var(--a1) 35%,transparent))}` +
-    `
-html.ui35 .rbg{border-color:var(--ln)!important}html.ui35 .rbc{border-color:var(--ln)!important;` +
-    `letter-spacing:.3px}
+/* الإعدادات ودليل المواد */
 html.ui35 :is(.ixn.on,.rbph){background:linear-gradient(135deg,var(--a1),var(--a2))!important;` +
     `color:#fff!important}
 html.ui35 .rbph{border-bottom:0!important}html.ui35 .ixth{background:transparent!important;` +
@@ -383,16 +367,12 @@ html.ui35 ::selection{background:color-mix(in srgb,var(--a1) 35%,transparent)}` 
         const m = document.getElementById('main');
         if (m) {
           if (lastTab !== V.tab) {
-            /* v252: الصفحة اللي فيها شريط الإعدادات ما بتتحرك (الشريط لازم يضل ثابت) */
-            if (!m.querySelector(':scope>.rbw')) {
-              m.classList.remove('x35in');
-              void m.offsetWidth;
-              m.classList.add('x35in');
-              setTimeout(() => m.classList.remove('x35in'), 700);
-            }
+            m.classList.remove('x35in');
+            void m.offsetWidth;
+            m.classList.add('x35in');
+            setTimeout(() => m.classList.remove('x35in'), 700);
             lastTab = V.tab;
           }
-          if (m.querySelector(':scope>.rbw')) m.classList.remove('x35in');
           if (V.tab != 'home' && (V.tab != 'pos' || V.rbon) && !m.querySelector(':scope>.x35h')) {
             const h = document.createElement('div');
             h.className = 'x35h';
@@ -485,7 +465,7 @@ radial-gradient(60vw 50vh at 50% 110%,rgba(125,211,252,.18),transparent 70%)}` +
     `
 
 /* ألواح الزجاج */
-html.ui35 :is(.card,.pr,.rbw,.rbp,.ixt,.ixgw,.ixbar,.wgw,.xw,.x35h,.d35c){background:var(--gl)!important;` +
+html.ui35 :is(.card,.pr,.rbp,.ixt,.ixgw,.ixbar,.wgw,.xw,.x35h,.d35c){background:var(--gl)!important;` +
     `border:1px solid rgba(255,255,255,.75)!important;outline:1px solid var(--ln);outline-offset:-1px;` +
     `border-radius:26px!important;-webkit-backdrop-filter:blur(30px) saturate(1.8);backdrop-filter:blur(30px) saturate(1.8);` +
     `box-shadow:var(--sh)!important}
@@ -578,21 +558,7 @@ html.ui35 :is(.pr .co,button.co){border-radius:20px!important;font-weight:600!im
 html.ui35 .cst{border-radius:50%!important;background:#fff!important;border:0!important;box-shadow:var(--shs)}` +
     `
 
-/* الشريط ودليل المواد */
-html.ui35 .rbt{background:transparent!important;border-bottom:0!important;` +
-    `padding:10px!important;gap:6px!important}
-html.ui35 .rbt button{border-radius:999px!important;` +
-    `border:0!important;margin:0!important}
-html.ui35 .rbt button.on{background:#fff!important;color:var(--fg)!important;` +
-    `box-shadow:var(--shs)!important}
-html.ui35 .rbn{background:transparent!important;padding:8px!important}` +
-    `
-html.ui35 .rbi{border-radius:20px!important;box-shadow:none!important;background:transparent!important}` +
-    `
-html.ui35 .rbi:hover{background:rgba(255,255,255,.9)!important;box-shadow:var(--shs)!important;` +
-    `border-color:transparent!important}
-html.ui35 .rbg,html.ui35 .rbc{border-color:var(--ln)!important}` +
-    `
+/* دليل المواد */
 html.ui35 .rbph,html.ui35 .ixth{background:transparent!important;border-color:var(--ln)!important;` +
     `font-weight:600}
 html.ui35 .ixn{border-radius:14px!important;box-shadow:none!important}
@@ -821,7 +787,7 @@ html.ui35 .d35w .wgs{margin:0}
 <div class=d35c><div class=d35ic>📈</div><small>ربح اليوم</small><b>${fmt(s.gp)}<span>${e(CUR)}` +
       `</span></b><em>هامش ${s.net > 0 ? Math.round((s.gp / s.net) * 100) : 0}%</em></div>
 <div class=d35c><div class=d35ic>🛍</div>` +
-      `<small>متوسط الفاتورة</small><b>${fmt(s.avg)}<span>${e(CUR)}</span></b><em>الصندوق ${sh ? '<span style="color:#34c759">مفتوح</span>' : 'مغلق'}</em>` +
+      `<small>متوسط الفاتورة</small><b>${fmt(s.avg)}<span>${e(CUR)}</span></b><em>الصندوق ${sh ? '<span style="color:var(--ok,#34c759)">مفتوح</span>' : 'مغلق'}</em>` +
       `</div>
 </div>
 <div class=d35row>
@@ -923,17 +889,17 @@ ${wx ? `<div class=d35w>${wx.outerHTML}${wb ? wb.outerHTML : ''}</div>` : wb ? w
     '\n/* v284: الخطوط بأسلوب Apple — التباعد حسب الحجم (مش رقم واحد للكل): العناوين أضيق، النص العادي 0، الصغير أوسع شوي؛ والأسطر أضيق بالعناوين الكبيرة؛ والأرقام بعرض ثابت (tabular) عشان المبالغ تصطف وما ترقص وهي تتغيّر */' +
     '\n/* v285: راحة العين — حسب إعدادات الجهاز، وبكل التصاميم (البادئة بـ 4 معرّفات عشان تغلب الزجاج السائل والليلي): '+
     'تقليل الشفافية = أسطح صلبة بدون ضباب؛ تباين أعلى = أسطح صلبة بحدود واضحة ونص ثانوي أغمق. الحدود outline عشان ما يتحرك الترتيب */' +
-    '\n@media (prefers-reduced-transparency:reduce),(prefers-contrast:more){html.ui35:not(#z):not(#y):not(#x):not(#w) :is(.card,.pr,.rbw,.rbp,.ixt,.ixgw,.ixbar,.xw,.x35h,.d35c,.wgw,.stat,.flist,.hmc,.kt,.mvside,.snv-rail,.snv-panel,#t,#m .box,#m .npx){' +
+    '\n@media (prefers-reduced-transparency:reduce),(prefers-contrast:more){html.ui35:not(#z):not(#y):not(#x):not(#w) :is(.card,.pr,.rbp,.ixt,.ixgw,.ixbar,.xw,.x35h,.d35c,.wgw,.stat,.flist,.hmc,.kt,.mvside,.snv-rail,.snv-panel,#t,#m .box,#m .npx){' +
     'background:var(--card)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}' +
     'html.ui35:not(#z):not(#y):not(#x):not(#w) #m{background:rgba(0,0,0,.5)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}' +
     'html.ui35:not(#z):not(#y):not(#x):not(#w) body::after{display:none!important}}' +
-    '\n@media (prefers-contrast:more){html.ui35:not(#z):not(#y):not(#x):not(#w) :is(.card,.pr,.rbw,.rbp,.ixt,.ixgw,.ixbar,.xw,.x35h,.d35c,.wgw,.stat,.flist,.hmc,.kt,.mvside,.snv-rail,.snv-panel,#m .box,.sb,button:not(:is(.sb,#snv) *),input:not(:is(.sb,#snv) *),select,textarea){' +
+    '\n@media (prefers-contrast:more){html.ui35:not(#z):not(#y):not(#x):not(#w) :is(.card,.pr,.rbp,.ixt,.ixgw,.ixbar,.xw,.x35h,.d35c,.wgw,.stat,.flist,.hmc,.kt,.mvside,.snv-rail,.snv-panel,#m .box,.sb,button:not(:is(.sb,#snv) *),input:not(:is(.sb,#snv) *),select,textarea){' +
     'outline:1px solid color-mix(in srgb,var(--fg) 45%,transparent)!important;outline-offset:-1px}' +
     'html.ui35:not(#z):not(#y):not(#x):not(#w) :is(.mut,small,th,label){color:color-mix(in srgb,var(--fg) 88%,var(--card))!important}}' +
 '\nhtml.ui35:not(#z) :is(body,button,input,select,textarea){font-variant-numeric:tabular-nums}html.ui35 :is(small,th,.mut,label){letter-spacing:.01em}html.ui35 :is(h1,h2,h3,.x35t b,.d35hi b,.d35c b){line-height:1.2}' +
     '\nhtml.ui35 body::after{background:radial-gradient(70vw 60vh at 90% -10%,color-mix(in srgb,var(--pri) ' +
     '7%,transparent),transparent 70%),radial-gradient(60vw 60vh at -10% 110%,rgba(0,122,255,.06),transparent 70%)!important}' +
-    '\nhtml.ui35:not(#z) :is(.card,.pr,.rbw,.rbp,.ixt,.ixgw,.ixbar,.xw,.x35h,.d35c,.wgw){background:var(--gl)!important;' +
+    '\nhtml.ui35:not(#z) :is(.card,.pr,.rbp,.ixt,.ixgw,.ixbar,.xw,.x35h,.d35c,.wgw){background:var(--gl)!important;' +
     'border:0!important;outline:0!important;border-radius:22px!important;box-shadow:var(--sh)!important;' +
     '-webkit-backdrop-filter:blur(40px) saturate(1.8);backdrop-filter:blur(40px) saturate(1.8)}\nhtml.ui35 :is(h1,h2,h3){letter-spacing:-.025em!important;' +
     'font-weight:700!important}\nhtml.ui35 .x35t b,html.ui35 .d35hi b{font-weight:700!important;' +
@@ -968,13 +934,8 @@ ${wx ? `<div class=d35w>${wx.outerHTML}${wb ? wb.outerHTML : ''}</div>` : wb ? w
     'color:#8e8e93!important;font-weight:600!important;font-size:12px!important;border-color:var(--hair)!important}' +
     '\nhtml.ui35:not(#z) table td{border-color:var(--hair)!important}\nhtml.ui35:not(#z) .kv{border-color:var(--hair)!important}' +
     '\nhtml.ui35:not(#z) :is(.frow,.irow,button.row){background:#fff!important;border:0!important;' +
-    'box-shadow:var(--shs)!important;border-radius:14px!important}\nhtml.ui35:not(#z) .rbt{background:var(--fill)!important;' +
-    'border-radius:12px!important;padding:3px!important;margin:10px!important;display:inline-flex!important;' +
-    'gap:2px!important}\nhtml.ui35:not(#z) .rbt button{background:transparent!important;color:var(--fg)!important;' +
-    'border-radius:9px!important;padding:6px 16px!important;font-weight:500!important}\nhtml.ui35:not(#z) .rbt button.on{background:#fff!important;' +
-    'color:var(--fg)!important;box-shadow:0 3px 8px rgba(0,0,0,.12),0 3px 1px rgba(0,0,0,.04)!important}' +
-    '\nhtml.ui35:not(#z) .rbi:hover{background:var(--fill2)!important;box-shadow:none!important;' +
-    'transform:none!important}\nhtml.ui35:not(#z) .ixn.on{background:color-mix(in srgb,var(--pri) 12%,transparent)!important;' +
+    'box-shadow:var(--shs)!important;border-radius:14px!important}' +
+    '\nhtml.ui35:not(#z) .ixn.on{background:color-mix(in srgb,var(--pri) 12%,transparent)!important;' +
     'color:var(--pri)!important;box-shadow:none!important}\nhtml.ui35:not(#z) .x35c{background:var(--fill)!important;' +
     'box-shadow:none!important}\nhtml.ui35:not(#z) .x35h .gbk{background:var(--fill)!important;box-shadow:none!important}' +
     '\nhtml.ui35:not(#z) #m .box{background:rgba(255,255,255,.9)!important;border:0!important;border-radius:24px!important;' +
@@ -1205,142 +1166,136 @@ html.ui35:not(#z):not(#y) .sbr .cst.ok{color:#34c759!important}
 })();
 
 /* ════════════════════════════════════════════════════════════
-   ٩. v274
+   ٩. v287
    ════════════════════════════════════════════════════════════ */
-/* v274: تصميم «زجاج سائل» (Liquid Glass) — ثيم اختياري فوق التصميم الحالي.
-   applyUI بيحط data-look=lg على <html> لما UI().look=='lg'. كل القواعد هون محصورة بـ P، فالتصميم الحالي ما بيتغيّر. */
+/* v287: ثيمين بس — «ليلي» (كحلي غامق، زجاج، توهّج ليموني/فيروزي، حبيبات ناعمة) و«نهاري» (عكسه: فاتح بنفس الروح).
+   كل الشكل مبني على متغيّرات --t*؛ القواعد مشتركة والفرق بالمتغيّرات بس. applyUI بيحط data-look=dk لليلي.
+   محصور بـ P (3 ids + class) عشان يغلب قواعد js-14. أزرار الدفع وإغلاق الصندوق والمرتجع (co/cls/rg) بتضل بألوانها. */
 (function () {
-  const P = 'html.ui35[data-look=lg]:not(#z):not(#y)';
-  /* الأزرار العادية بس — بدون أزرار القائمة والتبويبات والبحث والألوان، وبدون إغلاق الصندوق والدفع والمرتجع */
-  const B = 'button:not(.pri):not(.on):not(.cls):not(.co):not(.rg):not(:is(#snv,.rbt,.sb,.acg,.lkg,.qa) button)';
+  const P = 'html.ui35:not(#z):not(#y):not(#x)';
+  const DAY = 'html.ui35:not([data-look=dk]):not(#z):not(#y):not(#x)';
+  const NIGHT = 'html.ui35[data-look=dk]:not(#z):not(#y):not(#x)';
+  /* الأزرار الثانوية — بدون القائمة الجانبية والبحث والألوان والتصاميم وأزرار البيع السريعة */
+  const B = 'button:not(.pri):not(.on):not(.cls):not(.co):not(.rg):not(:is(#snv,.sb,.acg,.lkg,.qa,#lg) button)';
+  const PN = ':is(.card,.pr,.rbp,.ixt,.ixgw,.ixbar,.xw,.d35c,.wgw,.stat,.flist,.hmc,.kt,.mvside,.mvlay>div)';
+  const IN = ':is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not(.ixi),select,textarea):not(:is(.sb,#snv) *)';
+  /* حبيبات ناعمة فوق الخلفية (زي الصور) */
+  const GR = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")`;
   const css = `@media screen{
-${P}{--gl:rgba(255,255,255,.5);--gl2:rgba(255,255,255,.6);--lgb:rgba(255,255,255,.85);
---lgh:inset 0 1px 0 rgba(255,255,255,.95),inset 0 -1px 0 rgba(255,255,255,.3);
---sh:0 0 0 .5px rgba(20,30,60,.06),0 10px 30px -10px rgba(20,30,60,.16),0 30px 60px -30px rgba(20,30,60,.22);
---shs:0 0 0 .5px rgba(20,30,60,.05),0 4px 14px -6px rgba(20,30,60,.16);background:#e8edf4!important}
-${P} body::after{background:radial-gradient(42vw 42vw at 80% -8%,color-mix(in srgb,var(--pri) 50%,transparent),transparent 62%),
-radial-gradient(38vw 38vw at 8% 106%,rgba(245,185,113,.55),transparent 62%),
-radial-gradient(34vw 34vw at -4% 18%,rgba(167,139,250,.32),transparent 65%),
-radial-gradient(30vw 30vw at 104% 86%,rgba(94,234,212,.3),transparent 65%)!important}
-${P} :is(.card,.pr,.rbw,.rbp,.ixt,.ixgw,.ixbar,.xw,.x35h,.d35c,.wgw,.stat){background:linear-gradient(160deg,rgba(255,255,255,.62),rgba(255,255,255,.34))!important;
-border:1px solid var(--lgb)!important;outline:0!important;border-radius:28px!important;
--webkit-backdrop-filter:blur(28px) saturate(2);backdrop-filter:blur(28px) saturate(2);box-shadow:var(--lgh),var(--sh)!important}
-${P} .x35h{background:linear-gradient(160deg,rgba(255,255,255,.9),rgba(255,255,255,.78))!important}
-${P} ${B}{background:rgba(255,255,255,.55)!important;border:1px solid rgba(255,255,255,.9)!important;border-radius:16px!important;
--webkit-backdrop-filter:blur(16px) saturate(1.8);backdrop-filter:blur(16px) saturate(1.8);box-shadow:var(--lgh),var(--shs)!important}
-${P} ${B}:not(:disabled):hover{background:rgba(255,255,255,.8)!important}
-${P} :is(button.pri:not(.co),button.on:not(.rg)):not(:is(#snv,.rbt,.acg,.lkg) button){background:linear-gradient(180deg,color-mix(in srgb,var(--pri) 80%,#fff),var(--pri))!important;
-border:1px solid rgba(255,255,255,.35)!important;border-radius:16px!important;
-box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 10px 22px -10px color-mix(in srgb,var(--pri) 75%,transparent)!important}
-${P} .qa button:not(.cls):not(.rg.on){background:rgba(255,255,255,.55)!important;border:1px solid var(--lgb)!important;border-radius:24px!important;
--webkit-backdrop-filter:blur(24px) saturate(1.8);backdrop-filter:blur(24px) saturate(1.8);box-shadow:var(--lgh),var(--shs)!important}
-${P} :is(.qa button.cls,.qa button.rg.on,.pr .co,button.co){border-radius:24px!important}
-${P} .sb{background:rgba(255,255,255,.6)!important;border:1px solid var(--lgb)!important;border-radius:999px!important;
--webkit-backdrop-filter:blur(20px) saturate(1.8);backdrop-filter:blur(20px) saturate(1.8);box-shadow:var(--lgh),var(--shs)!important}
-${P} .sb:focus-within{background:rgba(255,255,255,.88)!important;box-shadow:var(--lgh),0 0 0 4px color-mix(in srgb,var(--pri) 22%,transparent)!important}
-${P} :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not(.ixi),select,textarea):not(:is(.sb,#snv) *){background:rgba(255,255,255,.55)!important;
-border:1px solid rgba(255,255,255,.9)!important;border-radius:14px!important;box-shadow:inset 0 1px 2px rgba(20,30,60,.06)!important}
-${P} :is(input:not(.ixi),select,textarea):not(:is(.sb,#snv) *):focus{background:rgba(255,255,255,.92)!important;
-box-shadow:0 0 0 4px color-mix(in srgb,var(--pri) 24%,transparent)!important}
-${P} #m .box{background:linear-gradient(160deg,rgba(255,255,255,.8),rgba(255,255,255,.6))!important;border:1px solid var(--lgb)!important;border-radius:30px!important;
--webkit-backdrop-filter:blur(36px) saturate(2);backdrop-filter:blur(36px) saturate(2);box-shadow:var(--lgh),0 30px 80px -20px rgba(20,30,60,.35)!important}
-${P} :is(.frow,.irow,button.row){background:rgba(255,255,255,.55)!important;border:1px solid var(--lgb)!important;border-radius:18px!important;box-shadow:var(--lgh),var(--shs)!important}
-${P} table th{background:rgba(255,255,255,.55)!important}
-${P} .rbt{background:rgba(255,255,255,.4)!important;border:1px solid var(--lgb)!important;border-radius:999px!important;box-shadow:var(--lgh)!important}
-${P} .rbt button{border-radius:999px!important}
-${P} .rbt button.on{background:rgba(255,255,255,.95)!important}
-${P} :is(.x35c,.x35h .gbk){background:rgba(255,255,255,.6)!important;border:1px solid var(--lgb)!important;box-shadow:var(--lgh)!important}
-}`;
-  const st = document.createElement('style');
-  st.id = 'ui35lg';
-  st.textContent = css;
-  document.head.appendChild(st);
-})();
-
-/* ════════════════════════════════════════════════════════════
-   ١٠. v277
-   ════════════════════════════════════════════════════════════ */
-/* v277: تصميم «ليلي احترافي» — ثيم اختياري غامق: خلفية فحمي، ألواح بحدود رفيعة بدون زجاج، أرقام بعرض ثابت، واللون المختار للتمييز.
-   محصور بـ P (3 ids عشان يغلب قواعد js-14)، فباقي التصاميم ما بتتأثر. أزرار الدفع وإغلاق الصندوق والمرتجع بتضل بألوانها. */
-(function () {
-  const P = 'html.ui35[data-look=dk]:not(#z):not(#y):not(#x)';
-  const B = 'button:not(.pri):not(.on):not(.cls):not(.co):not(.rg):not(:is(#snv,.rbt,.sb,.acg,.lkg,.qa) button)';
-  const PN = ':is(.card,.pr,.rbw,.rbp,.ixt,.ixgw,.ixbar,.xw,.x35h,.d35c,.wgw,.stat,.flist,.hmc,.kt,.mvside,.mvlay>div)';
-  const css = `@media screen{
-${P}{color-scheme:dark;--bg:#0e1014;--card:#161a21;--fg:#e8eaee;--mut:#9aa1ae;--bd:#262b34;--ln:#22262e;--hair:#22262e;
---fill:#1b1f27;--fill2:#161a21;--gl:#12151b;--gl2:#12151b;--soft:color-mix(in srgb,var(--pri) 18%,#12151b);
---sh:none;--shs:none;--ok:#34c759;--bad:#ff453a;--prt:color-mix(in srgb,var(--pri) 60%,#fff);--wf:#1b1f27;--wb:#2a2f39;--wb2:#2a2f39;--wd:#e8eaee;--wi:#e8eaee;background:#0e1014!important}
-${P} body{color:#e8eaee;font-variant-numeric:tabular-nums}
-${P} body::after{background:none!important}
-${P} ${PN}{background:#12151b!important;background-image:none!important;border:1px solid #22262e!important;outline:0!important;
-border-radius:14px!important;box-shadow:none!important;-webkit-backdrop-filter:none;backdrop-filter:none;color:#e8eaee}
-${P} .x35h{background:#0e1014!important;border-color:#22262e!important}
-${P} :is(h1,h2,h3,h4,.x35t b,.flist .shd b,.ftx b,.d35c b,.kt b,.brand,.hmb){color:#e8eaee!important;-webkit-text-fill-color:currentColor}
-${P} :is(.mut,small,.x35t small){color:#9aa1ae!important}
-${P} ${B}{background:#1b1f27!important;color:#e8eaee!important;border:1px solid #2a2f39!important;box-shadow:none!important;border-radius:10px!important;
--webkit-backdrop-filter:none;backdrop-filter:none}
-${P} ${B}:not(:disabled):hover{background:#232833!important;border-color:#3a404c!important}
-${P} :is(button.pri:not(.co),button.on:not(.rg)):not(:is(#snv,.rbt,.acg,.lkg) button){background:var(--pri)!important;color:var(--on,#fff)!important;
-border:0!important;border-radius:10px!important;box-shadow:none!important}
-${P} .qa button:not(.cls):not(.rg.on){background:#161a21!important;color:#e8eaee!important;border:1px solid #2a2f39!important;border-radius:14px!important;
-box-shadow:none!important;-webkit-backdrop-filter:none;backdrop-filter:none}
-${P} .qa button:not(.cls):not(.rg.on):hover{border-color:var(--pri)!important}
-${P} .qa button svg{background:var(--soft)!important}
-${P} :is(.qa button.cls,.qa button.rg.on,.pr .co,button.co){border-radius:14px!important}
-${P} :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not(.ixi),select,textarea):not(:is(.sb,#snv) *){background:#0e1014!important;
-color:#e8eaee!important;border:1px solid #2a2f39!important;border-radius:10px!important;box-shadow:none!important}
-${P} :is(input:not(.ixi),select,textarea):not(:is(.sb,#snv) *):focus{border-color:var(--pri)!important;box-shadow:0 0 0 3px color-mix(in srgb,var(--pri) 25%,transparent)!important}
-${P} ::placeholder{color:#6b7280}
-${P} .sb{background:#0e1014!important;border:1px solid var(--pri)!important;border-radius:10px!important;box-shadow:none!important;-webkit-backdrop-filter:none;backdrop-filter:none}
-${P} .sb :is(input,.sbi,button){color:#e8eaee!important;background:transparent!important}
-${P} .sb .sbk{background:var(--pri)!important;color:var(--on,#fff)!important;border:0!important}
-${P} .sbr .cst{background:#12151b!important;border:1px solid #22262e!important;box-shadow:none!important;color:#9aa1ae!important}
-${P} .sbr .cst.ok{color:#34c759!important}${P} .sbr .cst.off{color:#ff453a!important}
-${P} table th{background:#161a21!important;color:#8b93a3!important;border-color:#22262e!important}
-${P} table td{border-color:#22262e!important;color:#e8eaee}
+${NIGHT}{color-scheme:dark;--t0:#081116;--tg1:rgba(176,214,64,.22);--tg2:rgba(30,150,140,.22);--tg3:rgba(56,96,200,.2);
+--tp:rgba(17,30,37,.58);--tp2:rgba(20,35,43,.86);--tb:rgba(255,255,255,.08);--tb2:rgba(255,255,255,.15);
+--tf:rgba(255,255,255,.05);--tf2:rgba(255,255,255,.1);--ti:rgba(3,10,14,.5);--tx:#eef3f1;--tm:#98a8ad;
+--ta:color-mix(in srgb,var(--pri) 82%,#fff);--tsh:inset 0 1px 0 rgba(255,255,255,.05),0 24px 48px -26px rgba(0,0,0,.75);--tsc:rgba(2,6,8,.55);
+--bg:#081116;--card:#0f1b21;--fg:#eef3f1;--mut:#98a8ad;--bd:rgba(255,255,255,.1);--ln:rgba(255,255,255,.07);--hair:rgba(255,255,255,.07);
+--fill:rgba(255,255,255,.05);--fill2:rgba(255,255,255,.08);--ok:#4ade80;--bad:#ff5a52;--wf:#13222a;--wb:rgba(255,255,255,.14);--wb2:rgba(255,255,255,.14);--wd:#eef3f1;--wi:#eef3f1}
+${DAY}{color-scheme:light;--t0:#edf1ea;--tg1:rgba(190,224,80,.42);--tg2:rgba(60,180,165,.22);--tg3:rgba(90,130,230,.16);
+--tp:rgba(255,255,255,.62);--tp2:rgba(255,255,255,.9);--tb:rgba(12,28,34,.08);--tb2:rgba(12,28,34,.14);
+--tf:rgba(255,255,255,.72);--tf2:#fff;--ti:rgba(255,255,255,.82);--tx:#0d191e;--tm:#56666c;
+--ta:color-mix(in srgb,var(--pri) 48%,#0d191e);--tsh:inset 0 1px 0 rgba(255,255,255,.9),0 1px 2px rgba(12,28,34,.04),0 18px 40px -22px rgba(12,28,34,.28);--tsc:rgba(12,28,34,.22);
+--bg:#edf1ea;--card:#fff;--fg:#0d191e;--mut:#56666c;--bd:rgba(12,28,34,.12);--ln:rgba(12,28,34,.08);--hair:rgba(12,28,34,.08);
+--fill:rgba(12,28,34,.04);--fill2:rgba(12,28,34,.06);--ok:#16a34a;--bad:#dc2626;--wf:#fff;--wb:rgba(12,28,34,.14);--wb2:rgba(12,28,34,.14);--wd:#0d191e;--wi:#0d191e}
+${P}{--a1:var(--pri);--prt:var(--ta);--soft:color-mix(in srgb,var(--pri) 16%,transparent);--gl:var(--tp);--gl2:var(--tp2);--sh:var(--tsh);--shs:none;background:var(--t0)!important}
+${P} body{color:var(--tx);background:transparent!important;font-variant-numeric:tabular-nums}
+${P} body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;display:block!important;
+background:${GR},radial-gradient(46vw 40vw at 22% 18%,var(--tg1),transparent 68%),radial-gradient(40vw 36vw at 88% 30%,var(--tg2),transparent 70%),
+radial-gradient(44vw 40vw at 60% 104%,var(--tg3),transparent 70%),radial-gradient(30vw 30vw at -4% 92%,var(--tg1),transparent 70%)!important}
+/* الألواح: زجاج بحد رفيع */
+${P} ${PN}{background:var(--tp)!important;background-image:none!important;border:1px solid var(--tb)!important;outline:0!important;border-radius:20px!important;
+box-shadow:var(--tsh)!important;-webkit-backdrop-filter:blur(22px) saturate(1.4);backdrop-filter:blur(22px) saturate(1.4);color:var(--tx)}
+${P} .x35h{background:var(--tp2)!important;background-image:none!important;border:1px solid var(--tb)!important;border-radius:20px!important;box-shadow:var(--tsh)!important;
+-webkit-backdrop-filter:blur(24px) saturate(1.5);backdrop-filter:blur(24px) saturate(1.5)}
+${P} :is(h1,h2,h3,h4,.x35t b,.flist .shd b,.ftx b,.d35c b,.kt b,.brand,.hmb,label,th,td,.kv,legend,summary){color:var(--tx);-webkit-text-fill-color:currentColor}
+${P} .x35t b{font-weight:800!important;letter-spacing:-.02em!important}
+${P} :is(.mut,small,.x35t small,.kl){color:var(--tm)!important}
+${P} :is(a,.d35rk,.d35c i){color:var(--ta)!important}
+/* الأزرار الثانوية: زجاج، حد رفيع، زوايا 12 */
+${P} ${B}{background:var(--tf)!important;color:var(--tx)!important;border:1px solid var(--tb2)!important;border-radius:12px!important;box-shadow:none!important;
+font-weight:500;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);transition:background .18s,border-color .18s,transform .12s}
+${P} ${B}:not(:disabled):hover{background:var(--tf2)!important;border-color:color-mix(in srgb,var(--pri) 45%,var(--tb2))!important}
+${P} ${B}:disabled{opacity:.45}
+/* أزرار الحذف: حمرا بكل الثيمين */
+${P} ${B}:is(.bad,.rmb){color:var(--bad)!important;border-color:color-mix(in srgb,var(--bad) 40%,transparent)!important}
+${P} ${B}:is(.bad,.rmb) svg{color:var(--bad)!important}
+${P} ${B}:is(.bad,.rmb):not(:disabled):hover{background:color-mix(in srgb,var(--bad) 14%,transparent)!important;border-color:var(--bad)!important}
+/* الزر الرئيسي: كبسولة باللون الأساسي ونص غامق/فاتح حسب اللون (--on) */
+${P} button.pri:not(.co):not(:is(#snv,.acg,.lkg) button){background:var(--pri)!important;color:var(--on,#111)!important;border:0!important;border-radius:999px!important;font-weight:650!important;
+box-shadow:0 10px 24px -12px color-mix(in srgb,var(--pri) 80%,transparent),inset 0 1px 0 rgba(255,255,255,.3)!important;transition:filter .18s,transform .12s,box-shadow .18s}
+${P} button.pri:not(.co):not(:disabled):hover{filter:brightness(1.06) saturate(1.05)}
+/* الزر المختار (تبويب/فلتر/صنف): تعبئة باللون الأساسي */
+${P} button.on:not(.rg):not(.pri):not(:is(#snv,.acg,.lkg) button){background:var(--pri)!important;color:var(--on,#111)!important;border:1px solid transparent!important;border-radius:12px!important;box-shadow:none!important;font-weight:600}
+/* أزرار البيع السريعة (شاشة البيع) */
+${P} .qa button:not(.cls):not(.rg.on){background:var(--tp)!important;color:var(--tx)!important;border:1px solid var(--tb)!important;border-radius:18px!important;box-shadow:var(--tsh)!important;
+-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}
+${P} .qa button:not(.cls):not(.rg.on):hover{border-color:color-mix(in srgb,var(--pri) 60%,transparent)!important;background:var(--tp2)!important}
+${P} .qa button svg{background:var(--soft)!important;color:var(--ta)!important}
+${P} :is(.qa button.cls,.qa button.rg.on,.pr .co,button.co){border-radius:18px!important}
+/* الحقول */
+${P} ${IN}{background:var(--ti)!important;color:var(--tx)!important;border:1px solid var(--tb2)!important;border-radius:12px!important;box-shadow:none!important;transition:border-color .18s,box-shadow .18s}
+${P} ${IN}:focus{border-color:color-mix(in srgb,var(--pri) 75%,var(--tx))!important;box-shadow:0 0 0 3px color-mix(in srgb,var(--pri) 28%,transparent)!important;outline:0!important}
+${P} select option{background:var(--card);color:var(--tx)}
+${P} ::placeholder{color:var(--tm);opacity:.85}
+/* شريط البحث (شاشة البيع والإعدادات): كبسولة زجاج */
+${P} .sb{background:var(--ti)!important;border:1px solid var(--tb2)!important;border-radius:999px!important;box-shadow:none!important;-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
+${P} .sb:focus-within{border-color:color-mix(in srgb,var(--pri) 75%,var(--tx))!important;box-shadow:0 0 0 3px color-mix(in srgb,var(--pri) 26%,transparent)!important}
+${P} .sb :is(input,.sbi,button:not(.sbk)){color:var(--tx)!important;background:transparent!important;border:0!important;box-shadow:none!important}
+${P} .sb .sbk{background:var(--pri)!important;color:var(--on,#111)!important;border:0!important;border-radius:999px!important}
+${P} .sbr .cst{background:var(--tf)!important;border:1px solid var(--tb)!important;box-shadow:none!important;color:var(--tm)!important;border-radius:999px!important}
+${P} .sbr .cst.ok{color:var(--ok)!important}${P} .sbr .cst.off{color:var(--bad)!important}
+/* الجداول */
+${P} table th{background:transparent!important;color:var(--tm)!important;border-color:var(--tb)!important;font-weight:600}
+${P} table td{border-color:var(--tb)!important;color:var(--tx)}
 ${P} table tbody tr:nth-child(even) td{background:transparent!important}
-${P} table tbody tr:hover td{background:color-mix(in srgb,var(--pri) 10%,transparent)!important}
+${P} table tbody tr:hover td{background:color-mix(in srgb,var(--pri) 9%,transparent)!important}
 ${P} :is(tr.sel,tr.sel td){background:color-mix(in srgb,var(--pri) 18%,transparent)!important}
-${P} :is(.frow,.irow,button.row){background:#161a21!important;border:1px solid #22262e!important;box-shadow:none!important;border-radius:12px!important;color:#e8eaee!important}
-${P} :is(.frow,.irow,button.row):hover,${P} :is(.frow,.irow).act{border-color:var(--pri)!important;outline:0!important}
-${P} .irow .lt{background:#1b1f27!important;border:1px solid #2a2f39!important;color:var(--prt)!important}
-${P} :is(a,.d35rk,.d35c i){color:var(--prt)!important}
-${P} .rbg{background:#161a21!important;border:1px solid #22262e!important;box-shadow:none!important}
-${P} :is(.rbi span,.row b,.row span:not(.ok):not(.bad)){color:#e8eaee!important}
-${P} :is(#ivr button,button.row[data-nr]){color:#e8eaee!important}
-${P} :is(#ivr button,button.row[data-nr]) :is(span:not(.ok):not(.bad),b){color:#e8eaee!important}
-${P} :is(#ivr button,button.row[data-nr]) small{color:#9aa1ae!important}
-${P} :is(#ivr button,button.row[data-nr]):is(.act,:hover){background:color-mix(in srgb,var(--pri) 14%,#12151b)!important}
-${P} .irow .ip{background:#1b1f27!important;color:#e8eaee!important}
-${P} .irow.act .ip{background:var(--pri)!important;color:var(--on,#fff)!important}
-${P} #m{background:rgba(0,0,0,.6)!important}
-${P} #m .box{background:#12151b!important;border:1px solid #2a2f39!important;box-shadow:0 30px 80px rgba(0,0,0,.6)!important;color:#e8eaee;
--webkit-backdrop-filter:none;backdrop-filter:none}
-${P} .rbt{background:#161a21!important;border:1px solid #22262e!important}
-${P} .rbt button{color:#c9ced8!important}
-${P} .rbt button.on{background:#2a2f39!important;color:#fff!important;box-shadow:none!important}
-${P} :is(.rbi,.ixn){color:#e8eaee!important}
-${P} :is(.rbi,.ixn):hover{background:#1b1f27!important}
-${P} .ixn.on{background:color-mix(in srgb,var(--pri) 18%,transparent)!important;color:var(--pri)!important}
-${P} :is(.x35c,.x35h .gbk,.gbk){background:#1b1f27!important;color:#e8eaee!important;border:1px solid #2a2f39!important;box-shadow:none!important}
-${P} :is(.hint0,.cofp,.acp){background:#12151b!important;color:#9aa1ae!important;border:1px dashed #2a2f39!important}
-${P} .flist .shd button{background:#1b1f27!important;color:#c9ced8!important}
-${P} :is(details.sub,details.sub[open]>summary){background:#161a21!important;border-color:#22262e!important}
-${P} .kv{border-color:#22262e!important}
-${P} :is(.d35ic,.d35rk){background:#1b1f27!important}
-${P} .lkg .lkb{background:#161a21!important}
+/* الصفوف والقوائم */
+${P} :is(.frow,.irow,button.row){background:var(--tf)!important;border:1px solid var(--tb)!important;box-shadow:none!important;border-radius:14px!important;color:var(--tx)!important}
+${P} :is(.frow,.irow,button.row):hover,${P} :is(.frow,.irow).act{border-color:color-mix(in srgb,var(--pri) 65%,transparent)!important;outline:0!important}
+${P} :is(.row b,.row span:not(.ok):not(.bad),#ivr button,button.row[data-nr]){color:var(--tx)!important}
+${P} :is(#ivr button,button.row[data-nr]) :is(span:not(.ok):not(.bad),b){color:var(--tx)!important}
+${P} :is(#ivr button,button.row[data-nr]) small{color:var(--tm)!important}
+${P} :is(#ivr button,button.row[data-nr]):is(.act,:hover){background:color-mix(in srgb,var(--pri) 12%,var(--tf))!important}
+${P} .irow .lt{background:var(--soft)!important;border:1px solid var(--tb)!important;color:var(--ta)!important}
+${P} .irow .ip{background:var(--tf2)!important;color:var(--tx)!important}
+${P} .irow.act .ip{background:var(--pri)!important;color:var(--on,#111)!important}
+${P} :is(.ok){color:var(--ok)!important}${P} :is(.bad){color:var(--bad)!important}
+/* النوافذ */
+${P} #m{background:var(--tsc)!important;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+${P} #m .box{background:var(--tp2)!important;border:1px solid var(--tb2)!important;border-radius:24px!important;color:var(--tx);
+box-shadow:0 40px 90px -30px rgba(0,0,0,.6)!important;-webkit-backdrop-filter:blur(30px) saturate(1.5);backdrop-filter:blur(30px) saturate(1.5)}
+/* التبويبات والكبسولات */
+${P} .ixn{color:var(--tx)!important;border-radius:999px!important}
+${P} .ixn:hover{background:var(--tf2)!important}
+${P} .ixn.on{background:color-mix(in srgb,var(--pri) 18%,transparent)!important;color:var(--ta)!important;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--pri) 55%,transparent)!important}
+${P} :is(.x35c,.x35h .gbk,.gbk){background:var(--tf)!important;color:var(--tx)!important;border:1px solid var(--tb)!important;box-shadow:none!important;border-radius:999px!important}
+${P} :is(.hint0,.cofp,.acp){background:var(--tf)!important;color:var(--tm)!important;border:1px dashed var(--tb2)!important}
+${P} .flist .shd button{background:var(--tf)!important;color:var(--tx)!important}
+${P} :is(details.sub,details.sub[open]>summary){background:var(--tf)!important;border-color:var(--tb)!important}
+${P} .kv{border-color:var(--tb)!important}
+${P} :is(.d35ic,.d35rk){background:var(--soft)!important;color:var(--ta)!important}
+${P} .rbph{background:color-mix(in srgb,var(--pri) 10%,transparent)!important;border-color:var(--tb)!important;color:var(--tx)}
+${P} .rbst{border-color:var(--tb2)!important;color:var(--tm)!important}${P} .rbst b{color:var(--tx)!important}
 /* شاشة الدخول ورمز المرور (#lg) */
-${P} #lg,${P} #lg.kp::before{background:#0e1014!important;color:#e8eaee}
-${P} #lg :is(h2,h3,b){color:#e8eaee!important}
-${P} #lg :is(.kl,.mut,small){color:#9aa1ae!important}
-${P} #lg .box{background:#12151b!important;border:1px solid #22262e!important;box-shadow:none!important;color:#e8eaee}
-${P} #lg .k{background:#161a21!important;border:1px solid #2a2f39!important;color:#e8eaee!important;box-shadow:none!important}
-${P} #lg .k i{color:#9aa1ae!important}
-${P} #lg .k:hover{background:#1b1f27!important}
-${P} #lg .k:active{background:color-mix(in srgb,var(--pri) 30%,#161a21)!important}
-${P} #lg .kd i{border-color:var(--prt)!important}
-${P} #lg .kd i.on{background:var(--prt)!important}
-${P} ::-webkit-scrollbar-thumb{background:#2a2f39;border-radius:8px}
+${P} #lg,${P} #lg.kp::before{background:var(--t0)!important;color:var(--tx)}
+${P} #lg :is(h2,h3,b){color:var(--tx)!important}
+${P} #lg :is(.kl,.mut,small){color:var(--tm)!important}
+${P} #lg .box{background:var(--tp2)!important;border:1px solid var(--tb)!important;box-shadow:var(--tsh)!important;color:var(--tx);border-radius:24px!important}
+${P} #lg .k{background:var(--tf)!important;border:1px solid var(--tb2)!important;color:var(--tx)!important;box-shadow:none!important}
+${P} #lg .k i{color:var(--tm)!important}
+${P} #lg .k:hover{background:var(--tf2)!important}
+${P} #lg .k:active{background:color-mix(in srgb,var(--pri) 30%,var(--tf))!important}
+${P} #lg .kd i{border-color:var(--ta)!important}
+${P} #lg .kd i.on{background:var(--ta)!important}
+${P} #lg button.pri{background:var(--pri)!important;color:var(--on,#111)!important;border-radius:999px!important;border:0!important}
+/* شريط النسخ الاحتياطي (js-04-save): كان أبيض ثابت — بالليلي كان نصه ما بيبين */
+${P} #bkbar{background:var(--tp2)!important;color:var(--tx)!important;border:1px solid var(--tb2)!important;border-radius:18px!important;box-shadow:var(--tsh),0 20px 50px -20px rgba(0,0,0,.4)!important;
+-webkit-backdrop-filter:blur(24px) saturate(1.5);backdrop-filter:blur(24px) saturate(1.5)}
+${P} #bkbar button:first-of-type{background:var(--pri)!important;color:var(--on,#111)!important;border:0!important;border-radius:999px!important;font-weight:650}
+/* رسم المبيعات بالرئيسية: الأيام باللون الأساسي الخفيف، واليوم كامل */
+${P} .d35bar i{background:color-mix(in srgb,var(--pri) 42%,transparent)!important;box-shadow:none!important}
+${P} .d35bar.td i{background:var(--pri)!important;box-shadow:0 10px 24px -12px var(--pri)!important}
+${DAY} .d35bar i{background:color-mix(in srgb,var(--pri) 70%,#fff)!important}
+${DAY} .d35bar.td i{background:var(--ta)!important}
+${P} ::-webkit-scrollbar-thumb{background:var(--tb2);border-radius:8px}
 ${P} ::selection{background:color-mix(in srgb,var(--pri) 40%,transparent)}
 }`;
   const st = document.createElement('style');

@@ -162,14 +162,14 @@ def t_one_back(pg):
 def t_actions(pg):
     r = pg.evaluate("""async()=>{V.li=true;V.unlocked=true;V.admOk=true;const miss=new Set();const scan=w=>{for(const b of document.querySelectorAll('#main [data-a],#snv [data-a]')){const a=b.dataset.a;if(typeof A[a]!='function')miss.add(a+'@'+w)}};
       for(const t of T){A.tab({id:'home'});A.tab({id:t[0]});await new Promise(r=>setTimeout(r,20));scan(t[0])}
-      A.tab({id:'set'});for(const k of ['acc','sys','lst']){V.rbt=k;V.sv=null;render(true);scan('set/'+k)}
+      A.tab({id:'set'});V.sv=null;render(true);scan('set');
       for(const s of ['acc','sys','ui','staff','print','page','kpi']){V.sv=s;render(true);scan('set:'+s)}return [...miss].sort()}""")
     assert r == [], r
 
-@test('أزرار الإعدادات بتفتح فواتير المبيعات والمرتجعات والمشتريات والمواد والعملاء')
+@test('أزرار القائمة الجانبية (بعد دخول الإعدادات) بتفتح فواتير المبيعات والمرتجعات والمشتريات والمواد والعملاء')
 def t_settings_open(pg):
-    r = pg.evaluate("""()=>{V.li=true;V.unlocked=true;V.admOk=true;const out=[];for(const k of ['sal','ret','pur','items','cl']){A.tab({id:'set'});V.rbt=k=='items'||k=='cl'?'lst':'acc';render(true);
-      const b=document.querySelector('#main [data-x=ivbar][data-id='+k+']');if(!b){out.push(k+':no-button');continue}b.click();out.push(k+':'+V.tab+(V.tab=='ivf'&&V.F?'/'+V.F.k:''))}return out}""")
+    r = pg.evaluate("""()=>{V.li=true;V.unlocked=true;V.admOk=true;const out=[];for(const k of ['=sal','=ret','=pur','items','cl']){A.tab({id:'set'});render(true);
+      const b=document.querySelector('#snv .snv-i[data-id="'+k+'"]');if(!b){out.push(k+':no-button');continue}b.click();out.push(k.replace('=','')+':'+V.tab+(V.tab=='ivf'&&V.F?'/'+V.F.k:''))}return out}""")
     assert r == ['sal:ivf/sal', 'ret:ivf/ret', 'pur:ivf/pur', 'items:items', 'cl:cl'], r
 
 @test('تسجيل الأخطاء: الخطأ بينحفظ بـ _errors مرة وحدة وبدون تكرار')
@@ -537,26 +537,49 @@ def t_sale_sound(pg):
       window.Audio=OA;return [played,Object.keys(D.invs).length-n0]}""")
     assert r == [[['./shopify-sales.mp3', 0.7]], 1], r
 
-@test('الإعدادات: زر من الشريط بيفتح الشاشة تحته والشريط بيضل، والتنقل من القائمة الجانبية بيشيله')
-def t_settings_ribbon(pg):
-    r = pg.evaluate("""()=>{V.li=true;V.unlocked=true;V.admOk=true;A.tab({id:'set'});const q=s=>document.querySelector(s);const out=[];
-      q('.rbi[data-k="=pur"]').click();out.push(V.tab,!!q('#main .rbw.rbmini'),[...document.querySelectorAll('.rbi.on')].map(b=>b.dataset.k).join(),q('#snv .snv-i.cur').dataset.id);
-      q('.rbi[data-k="rep"]').click();out.push(V.tab,!!q('#main .rbmini'));
-      q('.rbi[data-k="@kpipg"]').click();out.push(V.tab,V.sv,!!q('#main .rbw'));
-      q('.rbt button[data-id=sys]').click();out.push(V.tab,V.sv,V.rbt);
-      q('.rbi[data-k="stock"]')?out.push('stock-in-sys'):out.push('-');V.rbt='acc';render(true);q('.rbi[data-k="stock"]').click();
-      q('#snv .snv-ri[data-id=pos]').click();out.push(V.tab,V.rbon,!!q('#main .rbw'));
-      A.tab({id:'set'});V.admOk=false;render(true);out.push(!!q('#main .rbw'));V.admOk=true;return out}""")
-    assert r == ['ivf', True, '=pur', '=pur', 'rep', True, 'set', 'kpi', True, 'set', None, 'sys', '-', 'pos', False, False, False], r
+@test('الإعدادات بدون الشريط القديم: صفحة الإعدادات فيها الرسائل والحالة، والأوامر من القائمة الجانبية بتفتح شاشتها')
+def t_settings_noribbon(pg):
+    r = pg.evaluate("""()=>{V.li=true;V.unlocked=true;V.admOk=true;A.tab({id:'set'});render(true);const q=s=>document.querySelector(s);const out=[];
+      out.push(!!q('#main .rbw,#main .rbi,#main .rbt'),!!q('#main .rbp'),typeof window.rbHead);
+      q('#snv .snv-i[data-id="=pur"]').click();out.push(V.tab,V.F&&V.F.k,!!q('#main .rbw'),q('#snv .snv-i.cur').dataset.id);
+      q('#snv .snv-i[data-id="@kpipg"]').click();out.push(V.tab,V.sv,q('#snv .snv-i.cur').dataset.id);
+      q('#snv .snv-i[data-id=pos]').click();out.push(V.tab,V.rbon);return out}""")
+    assert r == [False, True, 'undefined', 'ivf', 'pur', False, '=pur', 'set', 'kpi', '@kpipg', 'pos', False], r
 
-@test('الإعدادات: الشريط ثابت (نفس المكان والحجم) بكل الشاشات اللي بتنفتح منه، وبدون حركة')
-def t_settings_ribbon_stable(pg):
-    r = pg.evaluate("""async()=>{V.li=true;V.unlocked=true;V.admOk=true;V.hist=['home','pos'];A.tab({id:'set'});const q=s=>document.querySelector(s);
-      const pos=()=>{const b=q('#main .rbw').getBoundingClientRect();return [Math.round(b.top),Math.round(b.height),Math.round(b.width)].join('/')};
-      const seen=new Set([pos()]);let anim=0;
-      for(const k of ['=pur','stock','pos','rep','box','@invr','=sal','@kpipg','acc']){q('.rbi[data-k="'+k+'"]').click();if(q('#main').classList.contains('x35in'))anim++;seen.add(pos())}
-      return [seen.size,anim,document.querySelectorAll('#main > .gbk').length]}""")
-    assert r == [1, 0, 0], r
+@test('القائمة الجانبية بتضل مفتوحة لما تختار منها، والشاشة بتتغيّر تحتها بدون ما القائمة تنبني من جديد أو يرجع التمرير لفوق')
+def t_snv_stay(pg):
+    pg.set_viewport_size({'width': 1366, 'height': 700})
+    r = pg.evaluate("""async()=>{const w=ms=>new Promise(r=>setTimeout(r,ms));V.li=true;V.unlocked=true;V.admOk=true;localStorage.setItem('snv','');A.tab({id:'home'});render(true);
+      const q=s=>document.querySelector(s);snSet(true,1);await w(50);const pn=q('#snv .snv-panel'),L=q('#snv .snv-list');L.scrollTop=200;const y=L.scrollTop;
+      const out=[q('#snv').classList.contains('hov'),getComputedStyle(q('#snv .snv-scrim')).pointerEvents];
+      for(const k of ['=pur','stock','rep','box']){q('#snv .snv-i[data-id="'+k+'"]').click();await w(30)}
+      out.push(q('#snv').classList.contains('open'),q('#snv .snv-panel')===pn,q('#snv .snv-list').scrollTop==y&&y>0,q('#snv .snv-i.cur').dataset.id,document.querySelectorAll('#snv .cur').length,localStorage.getItem('snv'));
+      snSet(false,1);A.snt();await w(50);out.push(q('#snv').classList.contains('hov'),localStorage.getItem('snv'),document.documentElement.classList.contains('snpin'));
+      q('#snv .snv-i[data-id=rep]').click();out.push(q('#snv').classList.contains('open'),V.tab);A.snc();out.push(document.documentElement.classList.contains('snpin'));return out}""")
+    assert r == [True, 'none', True, True, True, 'box', 2, '', False, '1', True, True, 'rep', False], r
+
+@test('القائمة الجانبية بتنفتح لما يمرّ عليها الماوس وبتتسكّر لما يطلع منها (بدون ما تنحفظ مفتوحة)')
+def t_snv_hover(pg):
+    pg.set_viewport_size({'width': 1366, 'height': 800})
+    pg.evaluate("()=>{V.li=true;localStorage.setItem('snv','');A.tab({id:'home'});render(true)}"); pg.wait_for_timeout(300)
+    pg.mouse.move(600, 400); pg.wait_for_timeout(100)
+    bx = pg.query_selector('#snv .snv-rail').bounding_box()
+    pg.mouse.move(bx['x'] + 30, bx['y'] + 200, steps=4); pg.wait_for_timeout(500)
+    a = pg.evaluate("()=>[document.querySelector('#snv').classList.contains('open'),document.querySelector('#snv').classList.contains('hov'),localStorage.getItem('snv')]")
+    pb = pg.query_selector('#snv .snv-panel').bounding_box()
+    pg.mouse.move(pb['x'] + 150, pb['y'] + 300, steps=4); pg.wait_for_timeout(400)
+    b = pg.evaluate("()=>document.querySelector('#snv').classList.contains('open')")
+    pg.mouse.move(600, 400, steps=4); pg.wait_for_timeout(600)
+    c = pg.evaluate("()=>[document.querySelector('#snv').classList.contains('open'),localStorage.getItem('snv')]")
+    assert a == [True, True, ''] and b and c == [False, ''], (a, b, c)
+
+@test('القائمة الجانبية قبل دخول الإعدادات فيها بس شاشة البيع والفواتير والإعدادات، وبعد الدخول بتبين كل الأزرار')
+def t_snv_basic(pg):
+    r = pg.evaluate("""()=>{V.li=true;V.unlocked=true;V.admOk=false;A.tab({id:'home'});render(true);const ids=s=>[...document.querySelectorAll(s)].map(b=>b.dataset.id).join();
+      const out=[ids('#snv .snv-i[data-a=sngo]'),ids('#snv .snv-ri'),document.querySelector('#snv .snv-i[data-id=inv]').textContent.trim()];
+      V.admOk=true;render(true);const n=document.querySelectorAll('#snv .snv-i[data-a=sngo]').length;out.push(n>30,ids('#snv .snv-ri').split(',').length>8);
+      A.admout();out.push(ids('#snv .snv-i[data-a=sngo]'));return out}""")
+    assert r == ['pos,inv,set', 'pos,inv,set', 'الفواتير', True, True, 'pos,inv,set'], r
 
 @test('الرموز: 5 محاولات غلط = قفل، القفل بيضل بعد تحديث الصفحة، ونفس الحد لدخول الإعدادات')
 def t_pin_lock(pg):
@@ -587,16 +610,16 @@ def t_csp_escape(pg):
       return out}""")
     assert r == [True, 'connect-src', '&lt;a href=&#39;x&#39; onclick=&quot;y&quot;&gt;&amp;', True, 0, '0791234567'], r
 
-@test('التصميم: الاختيار بين الحالي والزجاج السائل والليلي الاحترافي من إعدادات الصفحة، واللون ما بيغيّر التصميم المختار')
+@test('التصميم: ثيمين بس (نهاري وليلي) من إعدادات الصفحة، الليموني أول لون، واللون ما بيغيّر التصميم المختار، والزجاج القديم صار نهاري')
 def t_look(pg):
     r = pg.evaluate("""()=>{V.li=true;V.unlocked=true;V.admOk=true;A.tab({id:'set'});V.sv='page';render(true);const q=s=>document.querySelector(s);const out=[];
-      const lg=()=>getComputedStyle(q('.x35h')).backgroundImage.includes('rgba(255, 255, 255, 0.9)');const ls=()=>[...document.querySelectorAll('.lkb')].map(b=>b.dataset.id+(b.classList.contains('on')?'*':'')).join();
-      out.push(ls(),document.documentElement.dataset.look||'',lg());
-      q('.lkb[data-id=lg]').click();render(true);out.push(UI().look,document.documentElement.dataset.look,lg(),ls());
+      const cs=()=>[getComputedStyle(document.body).color,getComputedStyle(document.documentElement).backgroundColor];const ls=()=>[...document.querySelectorAll('.lkb')].map(b=>b.dataset.id+(b.classList.contains('on')?'*':'')).join();
+      out.push(ls(),document.documentElement.dataset.look||'',...cs(),q('.acb').dataset.id);
+      q('.lkb[data-id=dk]').click();render(true);out.push(UI().look,document.documentElement.dataset.look,...cs(),ls());
       A.acc({id:'#ff3b30'});render(true);out.push(UI().look,document.documentElement.dataset.look);
-      q('.lkb[data-id=dk]').click();render(true);out.push(UI().look,document.documentElement.dataset.look,getComputedStyle(document.body).color,getComputedStyle(document.documentElement).backgroundColor,ls());
-      q('.lkb[data-id=""]').click();render(true);out.push(UI().look,document.documentElement.dataset.look||'',lg(),ls());return out}""")
-    assert r == ['*,lg,dk', '', False, 'lg', 'lg', True, ',lg*,dk', 'lg', 'lg', 'dk', 'dk', 'rgb(232, 234, 238)', 'rgb(14, 16, 20)', ',lg,dk*', '', '', False, '*,lg,dk'], r
+      q('.lkb[data-id=""]').click();render(true);out.push(UI().look,document.documentElement.dataset.look||'',ls());
+      saveUI({look:'lg'});render(true);out.push(document.documentElement.dataset.look||'');return out}""")
+    assert r == ['*,dk', '', 'rgb(13, 25, 30)', 'rgb(237, 241, 234)', '#c8e65a', 'dk', 'dk', 'rgb(238, 243, 241)', 'rgb(8, 17, 22)', ',dk*', 'dk', 'dk', '', '', '*,dk', ''], r
 
 @test('البحث بشاشة البيع: F4 بيعرض المجموعات، بتدخل على المجموعة وبتدوّر جوّاها (والأصناف كأزرار)، وEsc بيرجع للمجموعات')
 def t_browse_groups(pg):
@@ -621,7 +644,7 @@ def t_browse_groups(pg):
 
 @test('فتح البرنامج بدون رمشة: الشاشة مخفية لحد آخر ملف، وبتظهر بالتصميم المختار وبالأيقونات النهائية من أول مرة')
 def t_no_flash(pg):
-    pg.add_init_script("""localStorage.setItem('look','lg');localStorage.setItem('shopdata',JSON.stringify({meta:{ui:{look:'lg'}}}));window.__rdy=null;
+    pg.add_init_script("""localStorage.setItem('look','dk');localStorage.setItem('shopdata',JSON.stringify({meta:{ui:{look:'dk'}}}));window.__rdy=null;
       new MutationObserver(()=>{const r=document.documentElement;if(r.classList.contains('rdy')&&!window.__rdy)window.__rdy={look:r.dataset.look||'',
       ic:[...document.querySelectorAll('#snv .snv-rail svg')].map(s=>s.outerHTML).join('')}}).observe(document,{attributes:true,subtree:true,attributeFilter:['class']})""")
     pg.reload(); pg.wait_for_timeout(2500)
@@ -629,7 +652,7 @@ def t_no_flash(pg):
       !!window.__rdy&&window.__rdy.ic==[...document.querySelectorAll('#snv .snv-rail svg')].map(s=>s.outerHTML).join('')&&window.__rdy.ic.length>0];
       R.classList.remove('rdy');out.push(getComputedStyle(document.body).visibility);R.classList.add('rdy');out.push(getComputedStyle(document.body).visibility);
       V.mr=false;D.meta.ui={};applyUI();out.push(R.dataset.look||'');V.mr=true;applyUI();out.push(R.dataset.look||'',localStorage.getItem('look'));return out}""")
-    assert r == ['lg', True, 'hidden', 'visible', 'lg', '', ''], r
+    assert r == ['dk', True, 'hidden', 'visible', 'dk', '', ''], r
 
 @test('حالة الاتصال بشريط شاشة البيع: أخضر متصل، أحمر لما ينقطع النت أو يفشل الحفظ، وما في شريط عائم')
 def t_conn_status(pg):
@@ -655,10 +678,11 @@ def t_dark_lock(pg):
 @test('استجابة الكبسات: الزر بيصغر لحظة الضغط وبضل مكبوس طول ما الماوس نازل (بكل التصاميم)، والكبسة بتشتغل والتركيز بيرجع للبحث')
 def t_press(pg):
     out = []
-    for look in ['', 'lg', 'dk']:
+    for look in ['', 'dk']:
         pg.evaluate("""l=>{saveUI({look:l});V.li=true;V.ret=false;A.tab({id:'pos'});A.add({id:'a'});render(true);document.querySelector('#q').focus()}""", look)
         pg.wait_for_timeout(300)
-        for sel in ['.qa button.rg', '#snv .snv-ri:not(.cur)']:
+        for sel in ['.qa button.rg', '#snv .snv-i:not(.cur)']:
+            if sel.startswith('#snv'): pg.evaluate("()=>A.snt()"); pg.wait_for_timeout(500)
             bx = pg.query_selector(sel).bounding_box()
             pg.mouse.move(bx['x'] + bx['width'] / 2, bx['y'] + bx['height'] / 2); pg.wait_for_timeout(250)
             if sel.startswith('#snv'): pg.evaluate("()=>{window.__tab=A.tab;A.tab=()=>{}}")
@@ -666,13 +690,13 @@ def t_press(pg):
             r = pg.evaluate("""s=>{const e=document.querySelector(s),c=getComputedStyle(e);
               return [e.matches(':active'),c.transform!='none'&&+c.transform.split('(')[1].split(',')[0]<0.975,c.transitionDuration.split(',')[0]]}""", sel)
             pg.mouse.up(); pg.mouse.move(5, 400); pg.wait_for_timeout(250)
-            if sel.startswith('#snv'): pg.evaluate("()=>{A.tab=window.__tab}")
+            if sel.startswith('#snv'): pg.evaluate("()=>{A.tab=window.__tab;A.snc()}")
             r.append(pg.evaluate("()=>[V.ret,document.activeElement.id]") if sel.startswith('.qa') else None)
             out.append([look, sel] + r)
         pg.evaluate("()=>{V.ret=false}")
     exp = []
-    for look in ['', 'lg', 'dk']:
-        exp += [[look, '.qa button.rg', True, True, '0.1s', [True, 'q']], [look, '#snv .snv-ri:not(.cur)', True, True, '0.1s', None]]
+    for look in ['', 'dk']:
+        exp += [[look, '.qa button.rg', True, True, '0.1s', [True, 'q']], [look, '#snv .snv-i:not(.cur)', True, True, '0.1s', None]]
     assert out == exp, out
 
 EN_COL = r"""(w)=>{const AR=/[؀-ۿ]/,data=[];for(const c of Object.keys(D))for(const x of Object.values(D[c]||{}))if(x&&typeof x=='object')for(const f of ['name','n','nm','sup','cust','note','cat'])if(typeof x[f]=='string'&&x[f])data.push(x[f]);
@@ -743,12 +767,11 @@ def t_en_stock(pg):
 def t_en_settings(pg):
     pg.evaluate("()=>{V.unlocked=true;V.admOk=true;window.claude=undefined}")
     steps = [[t, "V.tab='%s';V.F=null;render(true)" % t] for t in pg.evaluate("()=>T.map(t=>t[0])")]
-    for rt in ['acc', 'sys', 'lst']:
-        n = pg.evaluate("rt=>{V.tab='set';V.rbt=rt;V.rbon=false;render(true);return document.querySelectorAll('.rbi').length}", rt)
-        for k in range(n):
-            steps.append(['set %s #%d' % (rt, k), "V.tab='set';V.rbt='%s';V.rbon=false;V.sv=null;render(true);document.querySelectorAll('.rbi')[%d].click()" % (rt, k)])
+    # v287: أوامر الإعدادات صارت بالقائمة الجانبية (بدل الشريط)
+    for k in pg.evaluate("()=>{render(true);return [...document.querySelectorAll('#snv .snv-i[data-a=sngo]')].map(b=>b.dataset.id).filter(k=>/^[@=#]/.test(k))}"):
+        steps.append(['set ' + k, "V.tab='set';V.rbon=false;V.sv=null;V.F=null;render(true);snGo('%s')" % k])
     left = en_left(pg, steps)
-    assert len(steps) > 40 and left == [], (len(steps), left[:15])
+    assert len(steps) > 35 and left == [], (len(steps), left[:15])
 
 @test('الإنجليزي: رسائل المتصفح (confirm) كمان بتطلع إنجليزي')
 def t_en_confirm(pg):
@@ -808,39 +831,34 @@ def t_a11y(pg):
         cdp.send('Emulation.setEmulatedMedia', {'features': []})
     assert out == [[[True, 'none', 'none'], [True, 'none', 'solid'], 'x35op']] * 3, out
 
-@test('القائمة الجانبية: شريط 64px بجنب الشاشة وما بيغطي البيع، الشعار بيفتحها 290px فوق الشاشة بدون ما يتحرك جدول الفاتورة، بتتسكّر بالاختيار وبرّا وEsc، بتتذكّر، اسم الأيقونة بيطلع بالتمرير، وبتنقلب بالإنجليزي')
+@test('القائمة الجانبية: شريط 64px بجنب الشاشة وما بيغطي البيع، الشعار بيثبّتها 290px وبتزق الشاشة، بتتسكّر بزرها وEsc، بتضل مفتوحة لما تختار، بتتذكّر، وبتنقلب بالإنجليزي')
 def t_snv(pg):
     pg.set_viewport_size({'width': 1366, 'height': 900})
     r = pg.evaluate("""async()=>{const w=ms=>new Promise(r=>setTimeout(r,ms));V.li=true;V.unlocked=true;V.admOk=true;localStorage.setItem('snv','');
       V.tab='pos';V.cart=[];A.add({id:'a'});render(true);await w(900);
-      const q=s=>document.querySelector(s),op=()=>q('#snv').classList.contains('open'),rail=q('#snv .snv-rail').getBoundingClientRect(),main=q('#main .pos').getBoundingClientRect(),cart=q('#main .pr');
-      const out=[Math.round(rail.width),Math.round(innerWidth-rail.right),main.right<=rail.left];const c0=JSON.stringify(cart.getBoundingClientRect());
-      q('#snv .snv-logo').click();await w(450);const pn=q('#snv .snv-panel').getBoundingClientRect();
-      out.push(op(),Math.round(pn.width),Math.round(innerWidth-pn.right),JSON.stringify(cart.getBoundingClientRect())==c0,localStorage.getItem('snv'),getComputedStyle(q('#snv .snv-panel')).transformOrigin);
+      const q=s=>document.querySelector(s),op=()=>q('#snv').classList.contains('open'),rail=q('#snv .snv-rail').getBoundingClientRect(),main=q('#main .pos').getBoundingClientRect();
+      const out=[Math.round(rail.width),Math.round(innerWidth-rail.right),main.right<=rail.left];
+      q('#snv .snv-logo').click();await w(600);const pn=q('#snv .snv-panel').getBoundingClientRect();
+      out.push(op(),Math.round(pn.width),Math.round(innerWidth-pn.right),q('#main .pos').getBoundingClientRect().right<=pn.left+1,localStorage.getItem('snv'),getComputedStyle(q('#snv .snv-scrim')).display);
       render(true);out.push(op());
-      q('#snv .snv-scrim').click();out.push(op());
+      q('#snv .snv-x').click();out.push(op());
       A.snt();document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));out.push(op(),V.tab);
       A.snt();q('#snv .snv-i[data-id=items]').click();out.push(op(),V.tab,q('#snv .snv-ri.cur').dataset.id,localStorage.getItem('snv'));
       saveUI({lang:'en'});I18N.sync('en');render(true);await w(50);
-      out.push(Math.round(q('#snv .snv-rail').getBoundingClientRect().left),q('#snv .snv-i[data-id=items]').textContent.trim());
-      saveUI({lang:'ar'});I18N.sync('ar');A.tab({id:'pos'});return out}""")
-    assert r == [64, 12, True, True, 290, 12, True, '1', '290px 0px', True, False, False, 'pos', False, 'items', 'items', '', 12, 'Groups and categories'], r
-    bx = pg.query_selector('#snv .snv-ri[data-id=inv]').bounding_box()
-    pg.mouse.move(bx['x'] + bx['width'] / 2, bx['y'] + bx['height'] / 2); pg.wait_for_timeout(350)
-    t = pg.evaluate("()=>{const t=document.querySelector('#snv .snv-ri[data-id=inv] .snv-tip');return [getComputedStyle(t).opacity,t.textContent]}")
-    assert t == ['1', 'فواتير اليوم'], t
+      out.push(Math.round(q('#snv .snv-rail').getBoundingClientRect().left),q('#snv .snv-i[data-id=items]').textContent.trim(),q('#snv .snv-ri[data-id=items]').getAttribute('aria-label'));
+      saveUI({lang:'ar'});I18N.sync('ar');A.snc();A.tab({id:'pos'});return out}""")
+    assert r == [64, 12, True, True, 290, 12, True, '1', 'none', True, False, False, 'pos', True, 'items', 'items', '1', 12, 'Groups and categories', 'Groups and categories'], r
 
-@test('القائمة الجانبية: فيها كل شاشات البرنامج وأوامره، عدّاد فواتير اليوم، الوضع الليلي بيرجع للتصميم اللي قبل، وأوامر الإعدادات بتطلب الدخول أول')
+@test('القائمة الجانبية: فيها كل شاشات البرنامج وأوامره، عدّاد فواتير اليوم، مفتاح الوضع الليلي بيبدّل بين الليلي والنهاري، وأوامر الإعدادات بتطلب الدخول أول')
 def t_snv_items(pg):
     r = pg.evaluate("""async()=>{V.li=true;V.unlocked=true;V.admOk=true;put('invs','b1',{no:5,ts:Date.now()-60e3,sh:'s1',lines:[{id:'a',q:1,p:15}],total:15,pay:{cash:15}});render(true);
       const q=s=>document.querySelector(s),ids=[...document.querySelectorAll('#snv .snv-i[data-a=sngo]')].map(b=>b.dataset.id);
-      const ribbon=[];for(const t of ['acc','sys','lst']){A.tab({id:'set'});V.rbt=t;render(true);document.querySelectorAll('#main .rbi').forEach(b=>ribbon.push(b.dataset.k))}
       const tabs=T.map(t=>t[0]).filter(t=>!['debt','ivf'].includes(t));
-      const out=[ribbon.map(k=>({'=items':'items','=cl':'cl'})[k]||k).filter(k=>!ids.includes(k)),tabs.filter(k=>!ids.includes(k)),!!q('#snv .snv-ri[data-id=inv] .snv-dot'),q('#snv .snv-i[data-id=inv] .snv-n').textContent];
-      saveUI({look:'lg'});render(true);q('#snv .snv-nt').click();out.push(UI().look,q('#snv .snv-nt').getAttribute('aria-checked'));q('#snv .snv-nt').click();out.push(UI().look);
-      V.admOk=false;A.tab({id:'pos'});q('#snv .snv-i[data-id="@pgset"]').click();out.push(V.tab,V.snPend,!!q('#main .rbw'),!!q('#admu'));
+      const out=[tabs.filter(k=>!ids.includes(k)),['@kpipg','@invr','=sal','=ret','=pur','@pgset','@sbpg','@zerosales'].filter(k=>!ids.includes(k)),!!q('#snv .snv-ri[data-id=inv] .snv-dot'),q('#snv .snv-i[data-id=inv] .snv-n').textContent];
+      saveUI({look:''});render(true);q('#snv .snv-nt').click();out.push(UI().look,q('#snv .snv-nt').getAttribute('aria-checked'));q('#snv .snv-nt').click();out.push(UI().look);
+      V.admOk=false;A.tab({id:'pos'});snGo('@pgset');out.push(V.tab,V.snPend,!!q('#admu'));
       A.tab({id:'pos'});out.push(V.snPend);return out}""")
-    assert r == [[], [], True, '1', 'dk', 'true', 'lg', 'set', '@pgset', False, True, None], r
+    assert r == [[], [], True, '1', 'dk', 'true', '', 'set', '@pgset', True, None], r
 
 @test('القائمة الجانبية: شاشة POS للموظفين فيها بس البيع وفواتير اليوم، والموظف بيشوف بس المسموح إله')
 def t_snv_perm(pg):
