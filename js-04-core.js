@@ -190,6 +190,22 @@ const curShift = () => Object.entries(D.shifts).find(([, s]) => !s.close),
     return L;
   },
   tot = () => Math.round(dl().reduce((s, l) => s + l.p * l.q, 0) * CP) / CP;
+/* v295: نافذة تأكيد مرتبة (عنوان + سؤال + زرين) — بدل confirm تبع المتصفح */
+function sure(t, msg, ok, cb) {
+  const m = $('#m');
+  m.innerHTML =
+    `<div class="box sure"><i class=sri><svg viewBox="0 0 24 24" width=26 height=26 fill=none stroke=currentColor stroke-width=2 stroke-linecap=round stroke-linejoin=round aria-hidden=true><path d="M5 12l5 5 9-10"/></svg></i>` +
+    `<h3>${e(t)}</h3><p>${e(msg)}</p><div class=row><button class=pri id=ok>${e(ok)}</button><button id=no>رجوع</button></div></div>`;
+  m.style.display = 'flex';
+  const close = () => ((m.style.display = 'none'), (m.innerHTML = ''));
+  $('#no').onclick = close;
+  $('#ok').onclick = () => {
+    close();
+    cb();
+  };
+  m.querySelector('.sure').onkeydown = ev => ev.key == 'Escape' && close();
+  $('#ok').focus();
+}
 function ask(t, fs, cb) {
   const m = $('#m');
   m.innerHTML =
@@ -2733,7 +2749,7 @@ function render12(f) {
     if (IV)
       try {
         const m = document.getElementById('main');
-        if (m) m.classList.toggle('wide', V.tab == 'pos' || V.tab == 'ivf' || V.rbon);
+        if (m) m.classList.toggle('wide', V.tab == 'pos' || V.tab == 'ivf' || V.tab == 'buy' || V.rbon);
       } catch (x) {}
   }
   {
@@ -2789,7 +2805,7 @@ function renderBase(f) {
     return liteUpd();
   applyUI();
   snDraw();
-  $('#main').classList.toggle('wide', V.tab == 'pos' || V.rbon);
+  $('#main').classList.toggle('wide', V.tab == 'pos' || V.tab == 'buy' || V.rbon);
   needShift();
   /* v251: شاشة انفتحت من شريط الإعدادات: الشريط بيضل فوقها */
   $('#main').innerHTML = T.find(t => t[0] == V.tab)[2]();

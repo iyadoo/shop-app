@@ -213,7 +213,7 @@ def t_purchase(pg):
 
 @test('المشتريات: تعديل الفاتورة أو حذف سطر أو حذف الفاتورة كلها بيرجّع حساب متوسط التكلفة من جديد')
 def t_purchase_avg(pg):
-    r = pg.evaluate("""()=>{V.li=true;ask=(t,f,cb)=>cb({});cdel=(m,cb)=>cb();const out=[];
+    r = pg.evaluate("""()=>{V.li=true;ask=(t,f,cb)=>cb({});cdel=(m,cb)=>cb();sure=(t,m,o,cb)=>cb();const out=[];
       const buy=(q,p)=>{V.pd=tdy();V.ps='';V.pc=[{id:'a',tg:1,n:'قميص',q,p}];A.psave({});return Object.entries(D.purchases).sort((x,y)=>y[1].no-x[1].no)[0][0]};
       let id=buy(10,12);out.push(D.items.a.cost,D.items.a.qty);
       A.puredit({id});V.pc[0].p=11;A.psave({});out.push(D.items.a.cost,D.items.a.qty);
@@ -947,6 +947,18 @@ def t_lenis(pg):
     a.append(pg.evaluate("()=>window.scrollY") == y1)
     pg.evaluate("()=>{document.getElementById('lnpad')&&document.getElementById('lnpad').remove()}")
     assert a == [True, True, True, True, True], (a, mid, end)
+
+@test('المشتريات: شريط أوامر مرتب، بدون اقتراح إعادة الطلب، «مشتريات سابقة» بتفتح القائمة مع تعديل، وحفظ التعديل بيطلب تأكيد بنافذة مرتبة')
+def t_buy_screen(pg):
+    r = pg.evaluate("""async()=>{V.li=true;V.unlocked=true;V.admOk=true;put('items','b1',{name:'قميص شراء',price:10,cost:4,qty:0});
+      put('purchases','pu1',{no:1,ts:Date.now()-864e5,sup:'',lines:[{id:'b1',n:'قميص شراء',q:3,p:4}],total:12});put('items','b1',{...D.items.b1,qty:3});
+      A.tab({id:'buy'});V.pn=false;V.pv=null;V.pold=false;render(true);const q=s=>document.querySelector(s),out=[];
+      out.push([...document.querySelectorAll('#main .pbar button')].map(b=>b.dataset.a).join(),/قاربت على النفاد/.test(q('#main').textContent),!!q('#main #pll'),q('#main').classList.contains('wide'));
+      q('#main .pbar [data-a=pold]').click();out.push(!!q('#main #pll'),!!q('#pll [data-a=puredit][data-id=pu1]'));
+      q('#pll [data-a=puredit][data-id=pu1]').click();V.pc[0].q=5;q('[data-a=psave]').click();
+      const box=q('#m .sure');out.push(!!box,D.purchases.pu1.lines[0].q);q('#m #no').click();out.push(D.purchases.pu1.lines[0].q,!!V.pedit);
+      q('[data-a=psave]').click();q('#m #ok').click();out.push(D.purchases.pu1.lines[0].q,D.items.b1.qty,!!V.pedit);return out}""")
+    assert r == ['pnewi,pold,ptpl,pimp,pexp,pfix', False, False, True, True, True, True, 3, 3, True, 5, 5, False], r
 
 @test('القائمة الجانبية: شاشة POS للموظفين فيها بس البيع وفواتير اليوم، والموظف بيشوف بس المسموح إله')
 def t_snv_perm(pg):

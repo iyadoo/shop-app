@@ -79,46 +79,6 @@ function reconPur(L, cov) {
   const fixed = fixCosts(ids);
   return { fixed, neg: [...ids].filter(id => (D.items[id].qty || 0) < -1e-9).map(id => D.items[id].name) };
 }
-const restock = () => {
-  const n = Date.now(),
-    from = n - 30 * 864e5,
-    sold = {};
-  for (const i of Object.values(D.invs)) {
-    if (i.ts < from) continue;
-    const g = i.ret ? -1 : 1;
-    for (const l of i.lines || []) if (l.id) sold[l.id] = (sold[l.id] || 0) + g * l.q;
-  }
-  return Object.entries(D.items)
-    .map(([id, i]) => {
-      const s = Math.max(0, sold[id] || 0),
-        r = s / 30,
-        q = i.qty || 0,
-        d = r > 0 ? q / r : Infinity,
-        low = (i.min > 0 && q <= i.min) || (r > 0 && d <= 14) || (q <= 0 && s > 0);
-      return { id, i, s, q, d, sug: Math.max(1, Math.ceil(r * 30 - Math.max(q, 0))), low };
-    })
-    .filter(x => x.low)
-    .sort((a, b) => a.d - b.d);
-};
-const pRest = () => {
-  const L = restock();
-  if (!L.length) return '';
-  return (
-    `<div class="card pwn" style="border-color:#d97706;background:color-mix(in srgb,#d97706 7%,var(--card))">` +
-    `<b>${L.length} مادة قاربت على النفاد — اقتراح إعادة الطلب</b><p class=mut style="margin:4px 0">الكمية المقترحة تكفي 30 يوماً حسب معدل بيعك آخر 30 يوماً.</p>` +
-    `<div class=ptw><table class=ptb><thead><tr><th>رمز البطاقة</th><th>المادة</th><th>المخزون</th>` +
-    `<th>مباع (30 يوماً)</th><th>يكفي لـ</th><th>المقترح</th></tr></thead><tbody>${L.slice(0, 40)
-      .map(
-        x =>
-          `<tr><td>${x.i.tag ? '#' + e(x.i.tag) : ''}</td><td class=nm>${e(x.i.name)}</td><td class="${x.q <= 0 ? 'bad' : ''}">${N(x.q)}` +
-          `</td><td>${N(x.s)}</td><td>${x.d == Infinity ? '—' : x.q <= 0 ? 'نفد' : Math.floor(x.d) + ' يوم'}</td><td>` +
-          `<b>${N(x.sug)}</b></td></tr>`
-      )
-      .join('')}</tbody>` +
-    `</table></div><div class=btns><button class=pri data-a=prest>إنشاء فاتورة مشتريات بالكميات المقترحة</button>` +
-    `</div></div>`
-  );
-};
 const pPend = () => {
   const x = pIds();
   return Object.entries(D.items)
@@ -387,7 +347,7 @@ const pList = () => {
         ([id, p]) =>
           `<tr class="${DU[pSig(p)] > 1 ? 'pw' : ''}"><td>#${p.no}${DU[pSig(p)] > 1 ? ' <small class=bad title="توجد فاتورة أخرى بالمواد والكميات والمبلغ نفسه">⚠ مكررة؟</small>' : ''}</td>` +
           `<td>${dt(p.ts)}</td><td class=nm>${e(p.sup || '—')}</td><td>${(p.lines || []).length}</td><td>` +
-          `<b>${M(p.total)}</b></td><td style="white-space:nowrap"><button data-a=pvi data-id=${id}>عرض</button> <button class=pri data-a=ppr data-id=${id}>طباعة</button>` +
+          `<b>${M(p.total)}</b></td><td style="white-space:nowrap"><button data-a=pvi data-id=${id}>عرض</button> <button data-a=puredit data-id=${id}>✏️ تعديل</button> <button data-a=ppr data-id=${id}>طباعة</button>` +
           `</td></tr>`
       )
       .join('') || '<tr><td colspan=6 class=mut>لا توجد فواتير مشتريات</td></tr>'
@@ -593,12 +553,23 @@ function buy() {
       `</div></div>`
     );
   }
+  /* v295: شريط أوامر مرتب (أزرار متساوية جنب بعض)، والمشتريات السابقة بتنفتح من زرها (V.pold) — اقتراح إعادة الطلب انشال */
+  const PB = [
+    ['pnewi', 'إنشاء فاتورة جديدة', 'M12 5v14M5 12h14', 'pri'],
+    ['pold', 'مشتريات سابقة', 'M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01', V.pold ? 'on' : ''],
+    ['ptpl', 'نموذج Excel', 'M6 3h9l3 3v15H6zM9 13l3 3 3-3M12 9v7'],
+    ['pimp', 'استيراد من Excel', 'M12 15V4M7 9l5-5 5 5M5 20h14'],
+    ['pexp', 'تصدير Excel', 'M12 4v11M7 10l5 5 5-5M5 20h14'],
+    ['pfix', 'تحديث تكاليف المبيعات', 'M20 11a8 8 0 0 0-14.9-3M4 4v4h4M4 13a8 8 0 0 0 14.9 3M20 20v-4h-4']
+  ];
   if (!V.pn)
     return (
-      `<div class=card><div class=btns style="margin:0"><button class=pri data-a=pnewi>＋ إنشاء فاتورة مشتريات جديدة</button>` +
-      `<button data-a=ptpl>نموذج Excel</button><button data-a=pimp>استيراد من Excel</button><button data-a=pexp>تصدير المشتريات Excel</button>` +
-      `<button data-a=pfix>تحديث تكاليف المبيعات السابقة</button></div></div>${pWarn('إنشاء فاتورة بهذه المواد')}${pRest()}` +
-      `<div class=card><h3>فواتير المشتريات السابقة (${Object.keys(D.purchases).length})</h3>${(() => {
+      `<div class=pbar>${PB.map(
+        ([a, l, d, c]) =>
+          `<button class="${c || ''}" data-a=${a}><svg viewBox="0 0 24 24" width=20 height=20 fill=none stroke=currentColor stroke-width=1.8 stroke-linecap=round stroke-linejoin=round aria-hidden=true><path d="${d}"/></svg><span>${l}</span></button>`
+      ).join('')}</div>${pWarn('إنشاء فاتورة بهذه المواد')}` +
+      (V.pold
+        ?       `<div class="card pold"><h3>المشتريات السابقة (${Object.keys(D.purchases).length})</h3>${(() => {
         const DU = pDups(),
           n = Object.values(D.purchases).filter(p => DU[pSig(p)] > 1).length,
           m = pMulti().length;
@@ -612,6 +583,7 @@ function buy() {
       `</div><div class=ptw><table class=ptb><thead><tr><th>رقم</th><th>التاريخ</th><th>المورد</th>` +
       `<th>عدد المواد</th><th>الإجمالي</th><th></th></tr></thead><tbody id=pll>${pList()}</tbody>` +
       `</table></div></div>`
+        : '')
     );
   return (
     `${V.pedit && D.purchases[V.pedit] ? '<div class="card pwn" style="border-color:var(--pri)"><b>✏️ تعديل فاتورة مشتريات #' + D.purchases[V.pedit].no + '</b> — عدّل الكميات والأسعار أو أضف مواد، ثم احفظ. تُعدَّل الكميات في المخزون بمقدار الفرق فقط.</div>' : ''}<div class="card top">` +
@@ -689,16 +661,6 @@ Object.assign(A, {
     }
   },
   pimp: () => A.impup({ k: 'pur' }),
-  prest: () => {
-    V.pn = true;
-    V.pv = null;
-    V.pq = '';
-    V.pc = [];
-    V.pp = {};
-    restock().forEach(x => V.pc.push({ id: x.id, tg: x.i.tag, n: x.i.name, q: x.sug, p: x.i.cost || 0 }));
-    render(true);
-    toast('عدّل الكميات والتكاليف ثم احفظ عند استلام البضاعة');
-  },
   pfix: () => {
     const n = fixCosts(null);
     toast(
@@ -821,6 +783,10 @@ Object.assign(A, {
   },
   pvi: d => {
     V.pv = d.id;
+    render(true);
+  },
+  pold: () => {
+    V.pold = !V.pold;
     render(true);
   },
   pdupt: () => {
@@ -1010,7 +976,14 @@ Object.assign(A, {
       }
     }
     return (() => {
-      if (V.pedit) return pEditSave();
+      /* v295: تأكيد قبل إتمام تعديل فاتورة مشتريات (بيغيّر المخزون والتكلفة) */
+      if (V.pedit)
+        return sure(
+          'إتمام التعديلات',
+          'هل تريد حقاً إتمام التعديلات على فاتورة المشتريات #' + ((D.purchases[V.pedit] || {}).no || '') + '؟ سيتم تحديث كميات المخزون والتكاليف.',
+          'نعم، احفظ التعديلات',
+          pEditSave
+        );
       if (!V.pc.length) return toast('الفاتورة فارغة');
       const z = V.pc.find(l => !(l.q > 0));
       if (z) return toast('حدّد كمية للمادة: ' + z.n);

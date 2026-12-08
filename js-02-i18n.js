@@ -1628,7 +1628,16 @@ window.I18N = (function () {
     'الوضع الليلي': 'Dark mode',
     'تسجيل الخروج': 'Log out',
     'المدير': 'Manager',
-    'النظام': 'System'
+    'النظام': 'System',
+    /* v295: شاشة المشتريات */
+    'إنشاء فاتورة جديدة': 'New invoice',
+    'مشتريات سابقة': 'Previous purchases',
+    'تحديث تكاليف المبيعات': 'Update sales costs',
+    'المشتريات السابقة': 'Previous purchases',
+    'إتمام التعديلات': 'Confirm changes',
+    'هل تريد حقاً إتمام التعديلات على فاتورة المشتريات #': 'Do you really want to save the changes to purchase invoice #',
+    '؟ سيتم تحديث كميات المخزون والتكاليف.': '? Stock quantities and costs will be updated.',
+    'نعم، احفظ التعديلات': 'Yes, save changes'
   };
   const keys = Object.keys(EN).sort((a, b) => b.length - a.length),
     esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'),
