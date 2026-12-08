@@ -1205,19 +1205,6 @@ document.title = MODE == 'pos' ? 'POS — شاشة البيع' : 'POS'; /* v271:
 const NAV = MODE == 'pos' ? ['pos', 'inv'] : ['home', 'pos', 'inv', 'set'];
 /* v287: تصميمين بس (data-look على <html>): '' = نهاري، dk = ليلي — ستايلهم بـ js-13 (القسم ٩) */
 const LOOKS = ['', 'dk'];
-const SKINS = [
-  ['', 'الافتراضي', ['#f5f6f8', '#ffffff', '#0f766e']],
-  ['ocean', 'المحيط', ['#eaf3fb', '#ffffff', '#0369a1']],
-  ['sunset', 'الغروب', ['#fff3e8', '#fffdfb', '#ea580c']],
-  ['forest', 'الغابة', ['#0d1812', '#14241b', '#34d399']],
-  ['royal', 'الملكي', ['#120e1f', '#1b1530', '#a78bfa']],
-  ['rose', 'الورد', ['#fdf1f5', '#ffffff', '#be185d']],
-  ['glass', 'زجاج أبيض وأسود (مخصص)', ['glass']],
-  ['glasslight', 'زجاج أبيض', ['glasslight']],
-  ['aurora', 'الشفق (زجاج ملوّن)', ['aurora']],
-  ['modern', 'عصري فاتح', ['#f4f6fb', '#ffffff', '#4f46e5']],
-  ['sand', 'رملي دافئ', ['#f5efe6', '#fffcf7', '#8b5e34']]
-];
 window.CUR = 'JD';
 window.CD = 3;
 window.CP = 1000;
@@ -1244,15 +1231,11 @@ function applyUI() {
     r.style.removeProperty('--on');
   }
   if (V.mr && window.I18N) I18N.sync(u.lang);
-  if (u.theme == 'light' || u.theme == 'dark') r.dataset.theme = u.theme;
-  else delete r.dataset.theme;
-  if (u.skin && SKINS.some(k => k[0] == u.skin)) r.dataset.skin = u.skin;
-  else delete r.dataset.skin;
   /* v287: مرة وحدة: لون الثيم الجديد (ليموني) والزجاج السائل القديم صار نهاري — اللون بيتغيّر من الإعدادات */
   /* V.th3: applyUI بيتنادى كذا مرة قبل ما الحفظ يخلص — الترحيل بينحفظ مرة وحدة بس */
   if (V.mr && !u.th3 && !V.th3) {
     V.th3 = 1;
-    setTimeout(() => saveUI({ th3: 1, pri: '#c8e65a', look: u.look == 'dk' ? 'dk' : '', skin: '', theme: 'light' }), 0);
+    setTimeout(() => saveUI({ th3: 1, pri: '#c8e65a', look: u.look == 'dk' ? 'dk' : '' }), 0);
   }
   /* قبل ما الإعدادات تتحمّل (V.mr) بنضل على التصميم المحفوظ بالجهاز من آخر مرة (js-01-boot) */
   const lk = V.mr ? (LOOKS.includes(u.look) ? u.look : '') : r.dataset.look || '';
@@ -1306,8 +1289,7 @@ const IC = p =>
       '<path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/>' +
         '<circle cx="18" cy="18" r="2"/>'
     )
-  },
-  COLS = ['#0f766e', '#2563eb', '#16a34a', '#7c3aed', '#ea580c', '#dc2626', '#db2777', '#374151'];
+  };
 const IB = p =>
     `<svg viewBox="0 0 24 24" width="58" height="58" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">${p}` +
     `</svg>`,
@@ -1745,58 +1727,14 @@ document.addEventListener('input', ev => {
   });
 });
 function pageSet() {
-  const u = UI(),
-    cur = (u.pri || '').toLowerCase();
+  const u = UI();
   return (
     `<div class=card><h3>إعدادات الصفحة</h3>
 <label class=mut>اسم الشركة (يظهر بشاشة المبيعات وعلى فواتير البيع)</label>` +
     `<input id=co value="${e(u.co || '')}" placeholder="مثال: GRAND" autocomplete=off>
-<label class=mut style="display:block;margin-top:12px">العملة</label>${curBox('curs')}
-<label class=mut style="display:block;margin-top:12px">ثيمات البرنامج</label>` +
-    `<div class=skg>${SKINS.map(
-      ([k, l, c]) =>
-        `<button class="skb ${(u.skin || '') == k ? 'on' : ''}" data-a=skin data-id="${k}"><span class=skp style="${
-          c[0] == 'aurora'
-            ? 'background:radial-gradient(60px 50px at 0 0,#14200f,transparent),radial-gradient(70px 60px ' +
-              'at 45% 30%,#d9aa36,transparent),radial-gradient(70px 70px at 100% 90%,#3d78cb,transparent),#223315'
-            : c[0] == 'glasslight'
-              ? 'background:radial-gradient(50px 40px at 85% 0,#d6e4ff,transparent),radial-gradient(50px 40px ' +
-                'at 0 100%,#f6dce8,transparent),linear-gradient(160deg,#f6f7fb,#e6e9f1)'
-              : c[0] == 'glass'
-                ? 'background:radial-gradient(60px 40px at 80% 0,#fff5,transparent),linear-gradient(160deg,#2a2a30,#050506)'
-                : ''
-        }">${
-          c[0] == 'aurora'
-            ? '<i style="background:#ffffff2e;margin:8px;border-radius:7px;border:1px solid #fff5"></i><i ' +
-              'style="background:#ffffff2e;margin:8px 8px 8px 0;border-radius:7px;border:1px solid #fff5">' +
-              '</i><i style="background:#fff;margin:8px 8px 8px 0;border-radius:7px"></i>'
-            : c[0] == 'glasslight'
-              ? '<i style="background:#ffffffb3;margin:8px;border-radius:6px;border:1px solid #1b2a4a22"></i>' +
-                '<i style="background:#ffffffb3;margin:8px 8px 8px 0;border-radius:6px;border:1px solid #1b2a4a22">' +
-                '</i><i style="background:#16181d;margin:8px 8px 8px 0;border-radius:6px"></i>'
-              : c[0] == 'glass'
-                ? '<i style="background:#ffffff14;margin:8px;border-radius:6px;border:1px solid #fff4"></i><i ' +
-                  'style="background:#ffffff14;margin:8px 8px 8px 0;border-radius:6px;border:1px solid #fff4">' +
-                  '</i><i style="background:#fff;margin:8px 8px 8px 0;border-radius:6px"></i>'
-                : c.map(x => `<i style="background:${x}"></i>`).join('')
-        }` + `</span>${l}</button>`
-    ).join('')}</div>` +
-    `<p class=mut style="margin:2px 0">الثيم يغيّر ألوان البرنامج وشكله، ويتجاوز خيارات اللون والمظهر أدناه.</p>
-<label class=mut style="display:block;margin-top:12px">لون البرنامج</label>` +
-    `<div class=sw>${COLS.map(
-      c =>
-        `<button class="swb ${cur == c ? 'on' : ''}" data-a=pcol data-id=${c} style="background:${c}" title="${c}">` +
-        `</button>`
-    ).join('')}<input type=color id=cc value="${/^#[0-9a-f]{6}$/i.test(cur) ? cur : '#0f766e'}" title="لون مخصص">` +
-    `</div>
-<label class=mut style="display:block;margin-top:12px">المظهر</label><div class=btns style="margin:4px 0">${[
-      ['auto', 'تلقائي'],
-      ['light', 'فاتح'],
-      ['dark', 'داكن']
-    ]
-      .map(([k, l]) => `<button data-a=pth data-id=${k} class="${(u.theme || 'auto') == k ? 'on' : ''}">${l}</button>`)
-      .join('')}` +
-    `</div>
+<label class=mut style="display:block;margin-top:12px">العملة</label>${curBox('curs')}` +
+    /* v291: التصميم (نهاري/ليلي) ولون البرنامج — lookBox بـ js-14 (بيتحمّل بعد هالملف — أول رسم ممكن يصير قبله) */
+    `<!--th-->${window.lookBox ? window.lookBox() : ""}
 <label class=mut style="display:block;margin-top:12px">حجم الأيقونات (الرئيسية والإعدادات والتقارير)</label>` +
     `<div class=isz><span>صغير</span><input id=isz type=range min=0.6 max=1.6 step=0.05 value="${+u.is || 1}">` +
     `<span>كبير</span></div><div class=btns style="margin:4px 0">${[
@@ -2232,7 +2170,7 @@ function swDraw() {
   if (V.swc === undefined) V.swc = u.co || '';
   const th = (() => {
     const p = pageSet(),
-      a = p.indexOf('<label class=mut style="display:block;margin-top:12px">ثيمات'),
+      a = p.indexOf('<!--th-->'),
       b = p.lastIndexOf('<div class=btns><button data-a=pres>');
     return p.slice(a, b);
   })().replace('<label class=mut style="display:block;margin-top:12px">العملة</label>', '');
@@ -4761,10 +4699,7 @@ const A = {
     V.kp = V.kp === 0 ? 1 : 0;
     render(true);
   },
-  skin: d => saveUI({ skin: d.id, pri: '' }),
-  pcol: d => saveUI({ pri: d.id, skin: '' }),
-  pth: d => saveUI({ theme: d.id }),
-  pres: () => saveUI({ pri: '', skin: '', theme: 'auto', is: 1, fs: 1 }),
+  pres: () => saveUI({ pri: '#c8e65a', is: 1, fs: 1 }),
   pfs: d => saveUI({ fs: +d.id }),
   pis: d => saveUI({ is: +d.id }),
   stm: d => {

@@ -900,6 +900,13 @@ def t_th3_once(pg):
       return [n,UI().th3,UI().pri,UI().look||'']}""")
     assert r == [1, 1, '#c8e65a', ''], r
 
+@test('الثيمات القديمة انشالت: إعدادات الصفحة وشاشة التثبيت فيها التصميم (نهاري/ليلي) واللون مرة وحدة بس، وما في ثيمات قديمة أو مظهر فاتح/داكن')
+def t_no_old_skins(pg):
+    r = pg.evaluate("""()=>{V.li=true;V.unlocked=true;V.admOk=true;A.tab({id:'set'});V.sv='page';render(true);const q=s=>document.querySelectorAll(s).length;
+      const out=[typeof window.SKINS,typeof A.skin,typeof A.pth,q('#main .skg'),q('#main .lkg'),q('#main .acg'),q('#main [data-a=pth]'),document.documentElement.hasAttribute('data-skin')];
+      A.pres();out.push(UI().pri);V.swm=true;A.setupwiz&&A.setupwiz();const m=document.getElementById('m');out.push(m.querySelectorAll('.lkg').length,m.querySelectorAll('.skg').length);m.style.display='none';V.swm=false;return out}""")
+    assert r == ['undefined', 'undefined', 'undefined', 0, 1, 1, 0, False, '#c8e65a', 1, 0], r
+
 @test('القائمة الجانبية: شاشة POS للموظفين فيها بس البيع وفواتير اليوم، والموظف بيشوف بس المسموح إله')
 def t_snv_perm(pg):
     pg.goto(URL + '?m=pos'); pg.wait_for_timeout(2500); pg.evaluate(SETUP)

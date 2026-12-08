@@ -132,7 +132,7 @@ html.ui35 ::selection{background:color-mix(in srgb,var(--pri) 30%,transparent)}`
 @media print{@page{margin:0}#rc{padding:3mm 2mm!important;box-sizing:border-box}#rc.wide{padding:8mm!important}` +
     `}
 @media screen{
-:is(.qa,.abs) button.cls,html[data-skin] :is(.qa,.abs) button.cls{background:linear-gradient(135deg,rgba(34,197,94,.92),rgba(16,185,129,.78))!important;` +
+:is(.qa,.abs) button.cls{background:linear-gradient(135deg,rgba(34,197,94,.92),rgba(16,185,129,.78))!important;` +
     `color:#fff!important;border:1px solid rgba(255,255,255,.4)!important;-webkit-backdrop-filter:blur(10px) saturate(1.4);` +
     `backdrop-filter:blur(10px) saturate(1.4);box-shadow:0 12px 28px -12px rgba(22,163,74,.8),inset 0 1px 0 rgba(255,255,255,.5),inset 0 -10px 18px -10px rgba(0,0,0,.18)!important;` +
     `text-shadow:0 1px 2px rgba(0,0,0,.2)}
@@ -437,7 +437,7 @@ html.ui35 ::selection{background:color-mix(in srgb,var(--a1) 35%,transparent)}` 
 @media print{@page{margin:0}#rc{padding:3mm 2mm!important;box-sizing:border-box}#rc.wide{padding:8mm!important}` +
     `}
 @media screen{
-:is(.qa,.abs) button.cls,html[data-skin] :is(.qa,.abs) button.cls{background:linear-gradient(160deg,rgba(52,211,153,.95),rgba(16,185,129,.85))!important;` +
+:is(.qa,.abs) button.cls{background:linear-gradient(160deg,rgba(52,211,153,.95),rgba(16,185,129,.85))!important;` +
     `color:#fff!important;border:1px solid rgba(255,255,255,.55)!important;-webkit-backdrop-filter:blur(14px) saturate(1.5);` +
     `backdrop-filter:blur(14px) saturate(1.5);box-shadow:0 14px 30px -14px rgba(16,185,129,.75),inset 0 1px 0 rgba(255,255,255,.6)!important}` +
     `

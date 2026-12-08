@@ -300,7 +300,6 @@ document.addEventListener('change', ev => {
   const t = ev.target;
   if (t.id == 'isz') saveUI({ is: +t.value });
   if (t.id == 'co') saveUI({ co: t.value.trim() });
-  else if (t.id == 'cc') saveUI({ pri: t.value });
 });
 document.addEventListener(
   'toggle',

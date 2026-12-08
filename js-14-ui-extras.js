@@ -228,12 +228,13 @@ html:not(#z):not(#y):not(#x) .acg .acb,html:not(#z):not(#y):not(#x) .acg .acb:is
   st.id = 'acccss';
   st.textContent = css;
   document.head.appendChild(st);
-  const box = () => {
+  /* v291: بينادى من pageSet (js-04-core) مكان الثيمات القديمة */
+  window.lookBox = () => {
     let u = {};
     try {
       u = UI() || {};
     } catch (x) {}
-    const cur = (u.pri || '#0f766e').toLowerCase();
+    const cur = (u.pri || '#c8e65a').toLowerCase();
     const known = COL.some(([c]) => c == cur);
     const look = LOOKS.includes(u.look) ? u.look : '';
     return `<label class=mut style="display:block;margin-top:14px">تصميم البرنامج</label>
@@ -247,28 +248,9 @@ html:not(#z):not(#y):not(#x) .acg .acb,html:not(#z):not(#y):not(#x) .acg .acb:is
   A.acc = d => {
     const c = String(d.id || '').toLowerCase();
     if (!/^#[0-9a-f]{6}$/.test(c)) return;
-    saveUI({ pri: c, skin: '', theme: 'light' });
+    saveUI({ pri: c });
   };
   A.look = d => saveUI({ look: LOOKS.includes(d.id) ? d.id : '' });
-  try {
-    const P0 = window.pageSet;
-    if (typeof P0 == 'function' && !P0.__acc) {
-      const P = function () {
-        let h = P0.apply(this, arguments);
-        const a = h.indexOf('<label class=mut style="display:block;margin-top:12px">ثيمات البرنامج</label>');
-        const b = h.indexOf('<label class=mut style="display:block;margin-top:12px">حجم الأيقونات');
-        if (a >= 0 && b > a) h = h.slice(0, a) + box() + h.slice(b);
-        return h;
-      };
-      P.__acc = 1;
-      window.pageSet = P;
-      try {
-        pageSet = P;
-      } catch (x) {}
-    }
-  } catch (x) {
-    console.error('v212', x);
-  }
 })();
 
 /* ===== كتلة 37 ===== */
