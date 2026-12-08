@@ -1169,7 +1169,7 @@ html.ui35:not(#z):not(#y) .sbr .cst.ok{color:#34c759!important}
    ٩. v287
    ════════════════════════════════════════════════════════════ */
 /* v287: ثيمين بس — «ليلي» (كحلي غامق، زجاج، توهّج ليموني/فيروزي، حبيبات ناعمة) و«نهاري» (عكسه: فاتح بنفس الروح).
-   كل الشكل مبني على متغيّرات --t*؛ القواعد مشتركة والفرق بالمتغيّرات بس. applyUI بيحط data-look=dk لليلي.
+   كل الشكل مبني على متغيّرات --t*؛ القواعد مشتركة والفرق بالمتغيّرات بس. الخلفية والتوهّج والألواح مشتقة من --pri، فتغيير اللون بيغيّر الثيم كله. applyUI بيحط data-look=dk لليلي.
    محصور بـ P (3 ids + class) عشان يغلب قواعد js-14. أزرار الدفع وإغلاق الصندوق والمرتجع (co/cls/rg) بتضل بألوانها. */
 (function () {
   const P = 'html.ui35:not(#z):not(#y):not(#x)';
@@ -1182,17 +1182,19 @@ html.ui35:not(#z):not(#y) .sbr .cst.ok{color:#34c759!important}
   /* حبيبات ناعمة فوق الخلفية (زي الصور) */
   const GR = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")`;
   const css = `@media screen{
-${NIGHT}{color-scheme:dark;--t0:#081116;--tg1:rgba(176,214,64,.22);--tg2:rgba(30,150,140,.22);--tg3:rgba(56,96,200,.2);
---tp:rgba(17,30,37,.58);--tp2:rgba(20,35,43,.86);--tb:rgba(255,255,255,.08);--tb2:rgba(255,255,255,.15);
+${NIGHT}{color-scheme:dark;--t0:color-mix(in srgb,var(--pri) 5%,#081116);--tg1:color-mix(in srgb,var(--pri) 24%,transparent);
+--tg2:color-mix(in srgb,color-mix(in oklch,var(--pri) 45%,#1e968c) 22%,transparent);--tg3:color-mix(in srgb,color-mix(in oklch,var(--pri) 30%,#3860c8) 20%,transparent);
+--tp:color-mix(in srgb,var(--pri) 4%,rgba(17,30,37,.58));--tp2:color-mix(in srgb,var(--pri) 4%,rgba(20,35,43,.88));--tb:rgba(255,255,255,.08);--tb2:rgba(255,255,255,.15);
 --tf:rgba(255,255,255,.05);--tf2:rgba(255,255,255,.1);--ti:rgba(3,10,14,.5);--tx:#eef3f1;--tm:#98a8ad;
 --ta:color-mix(in srgb,var(--pri) 82%,#fff);--tsh:inset 0 1px 0 rgba(255,255,255,.05),0 24px 48px -26px rgba(0,0,0,.75);--tsc:rgba(2,6,8,.55);
---bg:#081116;--card:#0f1b21;--fg:#eef3f1;--mut:#98a8ad;--bd:rgba(255,255,255,.1);--ln:rgba(255,255,255,.07);--hair:rgba(255,255,255,.07);
+--bg:var(--t0);--card:color-mix(in srgb,var(--pri) 5%,#0f1b21);--fg:#eef3f1;--mut:#98a8ad;--bd:rgba(255,255,255,.1);--ln:rgba(255,255,255,.07);--hair:rgba(255,255,255,.07);
 --fill:rgba(255,255,255,.05);--fill2:rgba(255,255,255,.08);--ok:#4ade80;--bad:#ff5a52;--wf:#13222a;--wb:rgba(255,255,255,.14);--wb2:rgba(255,255,255,.14);--wd:#eef3f1;--wi:#eef3f1}
-${DAY}{color-scheme:light;--t0:#edf1ea;--tg1:rgba(190,224,80,.42);--tg2:rgba(60,180,165,.22);--tg3:rgba(90,130,230,.16);
+${DAY}{color-scheme:light;--t0:color-mix(in srgb,var(--pri) 9%,#f1f3f0);--tg1:color-mix(in srgb,var(--pri) 40%,transparent);
+--tg2:color-mix(in srgb,color-mix(in oklch,var(--pri) 45%,#3cb4a5) 22%,transparent);--tg3:color-mix(in srgb,color-mix(in oklch,var(--pri) 30%,#5a82e6) 16%,transparent);
 --tp:rgba(255,255,255,.62);--tp2:rgba(255,255,255,.9);--tb:rgba(12,28,34,.08);--tb2:rgba(12,28,34,.14);
 --tf:rgba(255,255,255,.72);--tf2:#fff;--ti:rgba(255,255,255,.82);--tx:#0d191e;--tm:#56666c;
 --ta:color-mix(in srgb,var(--pri) 48%,#0d191e);--tsh:inset 0 1px 0 rgba(255,255,255,.9),0 1px 2px rgba(12,28,34,.04),0 18px 40px -22px rgba(12,28,34,.28);--tsc:rgba(12,28,34,.22);
---bg:#edf1ea;--card:#fff;--fg:#0d191e;--mut:#56666c;--bd:rgba(12,28,34,.12);--ln:rgba(12,28,34,.08);--hair:rgba(12,28,34,.08);
+--bg:var(--t0);--card:#fff;--fg:#0d191e;--mut:#56666c;--bd:rgba(12,28,34,.12);--ln:rgba(12,28,34,.08);--hair:rgba(12,28,34,.08);
 --fill:rgba(12,28,34,.04);--fill2:rgba(12,28,34,.06);--ok:#16a34a;--bad:#dc2626;--wf:#fff;--wb:rgba(12,28,34,.14);--wb2:rgba(12,28,34,.14);--wd:#0d191e;--wi:#0d191e}
 ${P}{--a1:var(--pri);--prt:var(--ta);--soft:color-mix(in srgb,var(--pri) 16%,transparent);--gl:var(--tp);--gl2:var(--tp2);--sh:var(--tsh);--shs:none;background:var(--t0)!important}
 ${P} body{color:var(--tx);background:transparent!important;font-variant-numeric:tabular-nums}

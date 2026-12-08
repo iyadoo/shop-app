@@ -549,6 +549,7 @@ def t_settings_noribbon(pg):
 @test('القائمة الجانبية بتضل مفتوحة لما تختار منها، والشاشة بتتغيّر تحتها بدون ما القائمة تنبني من جديد أو يرجع التمرير لفوق')
 def t_snv_stay(pg):
     pg.set_viewport_size({'width': 1366, 'height': 700})
+    pg.mouse.move(1250, 400)  # الماوس فوق القائمة (زي الاستعمال الحقيقي)، عشان ما تتسكّر لأنه طلع منها
     r = pg.evaluate("""async()=>{const w=ms=>new Promise(r=>setTimeout(r,ms));V.li=true;V.unlocked=true;V.admOk=true;localStorage.setItem('snv','');A.tab({id:'home'});render(true);
       const q=s=>document.querySelector(s);snSet(true,1);await w(50);const pn=q('#snv .snv-panel'),L=q('#snv .snv-list');L.scrollTop=200;const y=L.scrollTop;
       const out=[q('#snv').classList.contains('hov'),getComputedStyle(q('#snv .snv-scrim')).pointerEvents];
@@ -613,13 +614,14 @@ def t_csp_escape(pg):
 @test('التصميم: ثيمين بس (نهاري وليلي) من إعدادات الصفحة، الليموني أول لون، واللون ما بيغيّر التصميم المختار، والزجاج القديم صار نهاري')
 def t_look(pg):
     r = pg.evaluate("""()=>{V.li=true;V.unlocked=true;V.admOk=true;A.tab({id:'set'});V.sv='page';render(true);const q=s=>document.querySelector(s);const out=[];
-      const cs=()=>[getComputedStyle(document.body).color,getComputedStyle(document.documentElement).backgroundColor];const ls=()=>[...document.querySelectorAll('.lkb')].map(b=>b.dataset.id+(b.classList.contains('on')?'*':'')).join();
+      const lum=c=>{let m=c.match(/[0-9.]+/g).map(Number);if(c.startsWith('color('))m=m.map(x=>x*255);return .299*m[0]+.587*m[1]+.114*m[2]};
+      const cs=()=>[getComputedStyle(document.body).color,lum(getComputedStyle(document.documentElement).backgroundColor)>200?'light':'dark'];const ls=()=>[...document.querySelectorAll('.lkb')].map(b=>b.dataset.id+(b.classList.contains('on')?'*':'')).join();
       out.push(ls(),document.documentElement.dataset.look||'',...cs(),q('.acb').dataset.id);
       q('.lkb[data-id=dk]').click();render(true);out.push(UI().look,document.documentElement.dataset.look,...cs(),ls());
       A.acc({id:'#ff3b30'});render(true);out.push(UI().look,document.documentElement.dataset.look);
       q('.lkb[data-id=""]').click();render(true);out.push(UI().look,document.documentElement.dataset.look||'',ls());
       saveUI({look:'lg'});render(true);out.push(document.documentElement.dataset.look||'');return out}""")
-    assert r == ['*,dk', '', 'rgb(13, 25, 30)', 'rgb(237, 241, 234)', '#c8e65a', 'dk', 'dk', 'rgb(238, 243, 241)', 'rgb(8, 17, 22)', ',dk*', 'dk', 'dk', '', '', '*,dk', ''], r
+    assert r == ['*,dk', '', 'rgb(13, 25, 30)', 'light', '#c8e65a', 'dk', 'dk', 'rgb(238, 243, 241)', 'dark', ',dk*', 'dk', 'dk', '', '', '*,dk', ''], r
 
 @test('البحث بشاشة البيع: F4 بيعرض المجموعات، بتدخل على المجموعة وبتدوّر جوّاها (والأصناف كأزرار)، وEsc بيرجع للمجموعات')
 def t_browse_groups(pg):
@@ -859,6 +861,16 @@ def t_snv_items(pg):
       V.admOk=false;A.tab({id:'pos'});snGo('@pgset');out.push(V.tab,V.snPend,!!q('#admu'));
       A.tab({id:'pos'});out.push(V.snPend);return out}""")
     assert r == [[], [], True, '1', 'dk', 'true', '', 'set', '@pgset', True, None], r
+
+@test('الليلي: أسماء المواد وأسعارها بنتائج البحث واضحة، وتغيير اللون بيغيّر خلفية الثيم والتوهّج والألواح (مش بس الأزرار)')
+def t_theme_color(pg):
+    r = pg.evaluate("""()=>{saveUI({look:'dk'});V.li=true;A.tab({id:'pos'});put('items','zz1',{name:'قميص تجربة',p:10,q:3});put('items','zz2',{name:'قميص تجربة 2',p:12,q:3});const q=document.querySelector('#q');q.value='قميص تجربة';q.dispatchEvent(new Event('input',{bubbles:true}));
+      const lum=c=>{const m=c.match(/[0-9.]+/g).map(Number);return .299*m[0]+.587*m[1]+.114*m[2]};const row=document.querySelector('#pt .irow:not(.act)')||document.querySelector('#pt .irow');
+      const out=[lum(getComputedStyle(row.querySelector('.ftx b')).color)>200,lum(getComputedStyle(row.querySelector('.ip')).color)>200,lum(getComputedStyle(row.querySelector('.ftx small')).color)>120];
+      const th=()=>[getComputedStyle(document.documentElement).backgroundColor,getComputedStyle(document.body,'::after').backgroundImage.length,getComputedStyle(document.querySelector('#main .pr')).backgroundColor];
+      saveUI({pri:'#c8e65a'});const a=th();saveUI({pri:'#ff3b30'});const b=th();saveUI({look:''});const c=th();saveUI({pri:'#c8e65a'});const d=th();
+      out.push(a[0]!=b[0],a[2]!=b[2],c[0]!=d[0]);saveUI({look:''});return out}""")
+    assert r == [True, True, True, True, True, True], r
 
 @test('القائمة الجانبية: شاشة POS للموظفين فيها بس البيع وفواتير اليوم، والموظف بيشوف بس المسموح إله')
 def t_snv_perm(pg):

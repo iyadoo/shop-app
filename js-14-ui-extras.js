@@ -276,31 +276,31 @@ html:not(#z):not(#y):not(#x) .acg .acb,html:not(#z):not(#y):not(#x) .acg .acb:is
 (function () {
   const P = 'html:not(#z):not(#y):not(#x)';
   const css = `@media screen{
-${P} .flist{background:rgba(255,255,255,.72)!important;background-image:none!important;border:1px solid rgba(255,255,255,.95)!important;border-radius:22px!important;box-shadow:0 0 0 .5px rgba(0,0,0,.06),0 10px 30px -16px rgba(30,40,70,.22)!important;-webkit-backdrop-filter:blur(30px) saturate(1.8);backdrop-filter:blur(30px) saturate(1.8);padding:8px!important;gap:2px!important}
+${P} .flist{background:var(--tp)!important;background-image:none!important;border:1px solid var(--tb)!important;border-radius:22px!important;box-shadow:var(--tsh)!important;-webkit-backdrop-filter:blur(30px) saturate(1.8);backdrop-filter:blur(30px) saturate(1.8);padding:8px!important;gap:2px!important}
 ${P} .flist::before,${P} .flist::after{display:none!important}
 ${P} .flist .shd{background:transparent!important;border:0!important;padding:6px 8px 10px!important;margin:0!important;display:flex;align-items:center;justify-content:space-between}
-${P} .flist .shd b{color:#1d1d1f!important;font-size:15px!important;font-weight:700!important}
-${P} .flist .shd button{background:rgba(118,118,128,.12)!important;color:#3a3a3c!important;border:0!important;box-shadow:none!important;border-radius:999px!important;padding:5px 12px!important;min-height:0!important;font-size:12.5px!important;font-weight:600!important}
-${P} .flist .shd button:hover{background:rgba(118,118,128,.2)!important}
-${P} .flist .frow{background:transparent!important;background-image:none!important;border:0!important;border-radius:14px!important;box-shadow:none!important;padding:9px 10px!important;margin:0!important;color:#1d1d1f!important;transition:background .12s;position:relative}
-${P} .flist .frow+.frow::before{content:'';position:absolute;top:0;inset-inline:60px 12px;height:.5px;background:rgba(60,60,67,.16)}
-${P} .flist .frow:hover{background:rgba(118,118,128,.08)!important}
-${P} .flist .frow.act{background:color-mix(in srgb,var(--pri) 10%,#fff)!important;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--pri) 45%,transparent)!important}
+${P} .flist .shd b{color:var(--tx)!important;font-size:15px!important;font-weight:700!important}
+${P} .flist .shd button{background:var(--tf2)!important;color:var(--tx)!important;border:0!important;box-shadow:none!important;border-radius:999px!important;padding:5px 12px!important;min-height:0!important;font-size:12.5px!important;font-weight:600!important}
+${P} .flist .shd button:hover{background:var(--tf2)!important}
+${P} .flist .frow{background:transparent!important;background-image:none!important;border:0!important;border-radius:14px!important;box-shadow:none!important;padding:9px 10px!important;margin:0!important;color:var(--tx)!important;transition:background .12s;position:relative}
+${P} .flist .frow+.frow::before{content:'';position:absolute;top:0;inset-inline:60px 12px;height:.5px;background:var(--tb)}
+${P} .flist .frow:hover{background:var(--tf)!important}
+${P} .flist .frow.act{background:color-mix(in srgb,var(--pri) 14%,transparent)!important;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--pri) 45%,transparent)!important}
 ${P} .flist .frow.act::before,${P} .flist .frow.act+.frow::before{display:none}
-${P} .flist .frow .lt{width:40px!important;height:40px!important;min-width:40px;border-radius:12px!important;background:color-mix(in srgb,var(--pri) 13%,#fff)!important;background-image:none!important;color:var(--pri)!important;border:0!important;box-shadow:inset 0 0 0 .5px color-mix(in srgb,var(--pri) 25%,transparent)!important;font-weight:700!important;font-size:16px!important;display:flex!important;align-items:center;justify-content:center}
-${P} .flist .frow .ftx b{color:#1d1d1f!important;font-size:15px!important;font-weight:600!important}
-${P} .flist .frow .ftx small{color:#8e8e93!important;font-size:12px!important}
-${P} .flist .frow .ftx small u{text-decoration:none!important;color:#3a3a3c!important;font-weight:600}
-${P} .flist .frow .ftx small u.bad{color:#ff3b30!important}
-${P} .flist .frow .ip{color:#1d1d1f!important;background:rgba(118,118,128,.1)!important;border:0!important;border-radius:10px!important;padding:5px 10px!important;font-weight:600!important;font-variant-numeric:tabular-nums}
+${P} .flist .frow .lt{width:40px!important;height:40px!important;min-width:40px;border-radius:12px!important;background:var(--soft)!important;background-image:none!important;color:var(--ta)!important;border:0!important;box-shadow:inset 0 0 0 .5px color-mix(in srgb,var(--pri) 25%,transparent)!important;font-weight:700!important;font-size:16px!important;display:flex!important;align-items:center;justify-content:center}
+${P} .flist .frow .ftx b{color:var(--tx)!important;font-size:15px!important;font-weight:600!important}
+${P} .flist .frow .ftx small{color:var(--tm)!important;font-size:12px!important}
+${P} .flist .frow .ftx small u{text-decoration:none!important;color:var(--tx)!important;font-weight:600}
+${P} .flist .frow .ftx small u.bad{color:var(--bad)!important}
+${P} .flist .frow .ip{color:var(--tx)!important;background:var(--tf2)!important;border:0!important;border-radius:10px!important;padding:5px 10px!important;font-weight:600!important;font-variant-numeric:tabular-nums}
 ${P} .flist .frow.act .ip{background:var(--pri)!important;color:var(--on,#fff)!important}
 ${P} .flist .frow:active{transform:scale(.99)}
-${P} #ivr:not(:empty){background:rgba(255,255,255,.92)!important;background-image:none!important;border:1px solid rgba(255,255,255,.95)!important;border-radius:18px!important;box-shadow:0 0 0 .5px rgba(0,0,0,.08),0 18px 40px -18px rgba(30,40,70,.35)!important;-webkit-backdrop-filter:blur(30px) saturate(1.8);backdrop-filter:blur(30px) saturate(1.8);padding:6px!important}
-${P} :is(#ivr button,button.row[data-nr]){background:transparent!important;background-image:none!important;border:0!important;border-radius:12px!important;box-shadow:none!important;color:#1d1d1f!important;padding:9px 12px!important;text-align:start;min-height:0!important}
-${P} :is(#ivr button,button.row[data-nr]):hover{background:rgba(118,118,128,.08)!important}
-${P} :is(#ivr button,button.row[data-nr]).act{background:color-mix(in srgb,var(--pri) 10%,#fff)!important;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--pri) 45%,transparent)!important}
-${P} :is(#ivr button,button.row[data-nr]) :is(span,b){color:#1d1d1f!important}
-${P} :is(#ivr button,button.row[data-nr]) small{color:#8e8e93!important}
+${P} #ivr:not(:empty){background:var(--tp2)!important;background-image:none!important;border:1px solid var(--tb)!important;border-radius:18px!important;box-shadow:0 0 0 .5px rgba(0,0,0,.08),0 18px 40px -18px rgba(30,40,70,.35)!important;-webkit-backdrop-filter:blur(30px) saturate(1.8);backdrop-filter:blur(30px) saturate(1.8);padding:6px!important}
+${P} :is(#ivr button,button.row[data-nr]){background:transparent!important;background-image:none!important;border:0!important;border-radius:12px!important;box-shadow:none!important;color:var(--tx)!important;padding:9px 12px!important;text-align:start;min-height:0!important}
+${P} :is(#ivr button,button.row[data-nr]):hover{background:var(--tf)!important}
+${P} :is(#ivr button,button.row[data-nr]).act{background:color-mix(in srgb,var(--pri) 14%,transparent)!important;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--pri) 45%,transparent)!important}
+${P} :is(#ivr button,button.row[data-nr]) :is(span,b){color:var(--tx)!important}
+${P} :is(#ivr button,button.row[data-nr]) small{color:var(--tm)!important}
 }`;
   const st = document.createElement('style');
   st.id = 'srchcss';
