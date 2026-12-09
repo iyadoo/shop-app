@@ -322,26 +322,31 @@ const pList = () => {
       .join('') || '<tr><td colspan=6 class=mut>لا توجد فواتير مشتريات</td></tr>'
   );
 };
+/* v307: نفس شكل فاتورة المبيعات (rcHtml): ورقة 80mm، خطوط سودا، Item/Qty/Cost/Total، والمجموع تحت */
 const purHtml = p => {
-  const c = 'font-family:Arial,Tahoma,sans-serif;direction:ltr;text-align:left;font-size:13px;color:#000;padding:8px',
-    h = 'border-bottom:2px solid #000;padding:5px;text-align:right',
-    d = 'border-bottom:1px solid #999;padding:5px;text-align:right';
+  const R = 'text-align:right;direction:ltr;white-space:nowrap',
+    ln = '<div style="border-top:1.5px solid #000;margin:7px 0"></div>',
+    co = UI().co || '',
+    L = p.lines || [],
+    cell = 'padding:4px 0;vertical-align:top',
+    hd = 'padding:0 0 4px;border-bottom:1px solid #000';
   return (
+    `<div style="font-family:Arial,Tahoma,sans-serif;direction:ltr;text-align:left;font-size:12px;color:#000;padding:4px 2px">` +
     /* v293: اسم الشركة بس إذا انكتب بالإعدادات (بدون اسم افتراضي) */
-    `<div style="${c}">${UI().co ? `<div style="text-align:center;font-size:28px;font-weight:bold">${e(UI().co)}</div>` : ''}` +
-    `<div style="text-align:center;font-size:15px;margin:2px 0 12px">PURCHASE INVOICE</div><div style="line-height:1.7">Invoice No: <b>${p.no}` +
-    `</b><br>Date: ${dt(p.ts)}<br>${p.sup ? 'Supplier: <b>' + e(p.sup) + '</b><br>' : ''}</div><table style="width:100%;border-collapse:collapse;margin-top:8px">` +
-    `<tr><td style="${h}">#</td><td style="${h}">Card</td><td style="${h};text-align:left">Item</td>` +
-    `<td style="${h}">Qty</td><td style="${h}">Unit Cost</td><td style="${h}">Total</td></tr>${(p.lines || [])
-      .map(
-        (l, n) =>
-          `<tr><td style="${d}">${n + 1}</td><td style="${d}">${tgOf(l) ? e(tgOf(l)) : ''}</td><td dir=auto style="${d};text-align:left">${e(l.n)}` +
-          `</td><td style="${d}">${N(l.q)}</td><td style="${d}">${M(l.p)}</td><td style="${d}">${M(l.q * l.p)}</td>` +
-          `</tr>`
-      )
-      .join('')}</table>` +
-    `<div style="text-align:right;font-size:17px;margin-top:12px"><b>Total: ${M(p.total)}</b>` +
-    `</div></div>`
+    `${co ? `<div style="text-align:center;font-size:${co.length > 14 ? 22 : 32}px;font-weight:bold;letter-spacing:1px;line-height:1.15">${e(co)}</div>` : ''}` +
+    `<div style="text-align:center;font-size:12px;font-weight:bold;margin-top:2px">PURCHASE INVOICE</div>` +
+    `<table style="width:100%;border-collapse:collapse;margin-top:8px;font-size:11.5px"><tr><td style="text-align:left">Invoice No: <b>${p.no}</b></td>` +
+    `<td style="${R}">${dt(p.ts)}</td></tr>${p.sup ? `<tr><td colspan=2 dir=auto style="text-align:left;padding-top:3px">Supplier: <b>${e(p.sup)}</b></td></tr>` : ''}</table>${ln}` +
+    `<table style="width:100%;border-collapse:collapse;font-size:12px"><tr style="font-weight:bold;font-size:11.5px"><td style="${hd};width:46%">Item</td>` +
+    `<td style="${hd};text-align:center">Qty</td><td style="${hd};${R}">Cost</td><td style="${hd};${R}">Total</td></tr>${L.map(
+      l =>
+        `<tr><td dir=auto style="${cell};text-align:left">${tgOf(l) ? '<span dir=ltr>#' + e(tgOf(l)) + '</span> ' : ''}${e(l.n)}</td><td style="${cell};text-align:center">${N(l.q)}</td>` +
+        `<td style="${cell};${R}">${Mn(l.p)}</td><td style="${cell};${R}">${Mn(l.q * l.p)}</td></tr>`
+    ).join('')}</table>${ln}` +
+    `<table style="width:100%;border-collapse:collapse;font-size:12px"><tr><td style="padding:2px 0">Items</td><td style="${R}">${N(L.length)}</td></tr>` +
+    `<tr><td style="padding:2px 0">Pieces</td><td style="${R}">${N(L.reduce((x, l) => x + (+l.q || 0), 0))}</td></tr>` +
+    `<tr><td style="padding:3px 0;font-size:15px;font-weight:bold">Grand Total</td><td style="${R};font-size:15px;font-weight:bold">${M(p.total)}</td></tr></table>${ln}` +
+    `<div style="text-align:center;margin-top:4px;font-size:13px;font-weight:bold;letter-spacing:2px">Tabarbour</div></div>`
   );
 };
 async function savePur(p) {
@@ -355,7 +360,7 @@ async function savePur(p) {
         [
           '<!DOCTYPE html><html dir=rtl lang=ar><meta charset=utf-8><title>فاتورة مشتريات ' +
             p.no +
-            '</title><body style="font-family:Tahoma,Arial;max-width:190mm;margin:auto" onload="print()">' +
+            '</title><body style="font-family:Tahoma,Arial;max-width:80mm;margin:auto" onload="print()">' +
             I18N.html(purHtml(p)) +
             '</body></html>'
         ],
@@ -489,16 +494,12 @@ async function pdfPur(p) {
 function printPur(p) {
   if (!p) return;
   if (window.LOCAL) return savePur(p);
-  const r = $('#rc');
-  r.innerHTML = purHtml(p);
-  r.classList.add('wide');
+  $('#rc').innerHTML = purHtml(p);
   I18N.now();
   try {
     winPrint();
   } catch (x) {
     toast('تعذرت الطباعة');
-  } finally {
-    r.classList.remove('wide');
   }
 }
 function buy() {

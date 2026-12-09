@@ -23,7 +23,7 @@
   A.ui35 = () => {};
   const S =
     `
-@media print{@page{margin:0}#rc{padding:3mm 2mm!important;box-sizing:border-box}#rc.wide{padding:8mm!important}` +
+@media print{@page{margin:0}#rc{padding:3mm 2mm!important;box-sizing:border-box}` +
     `}
 @media screen{
 :is(.qa,.abs) button.cls{background:linear-gradient(135deg,rgba(34,197,94,.92),rgba(16,185,129,.78))!important;` +
@@ -132,7 +132,7 @@ html.ui35 ::selection{background:color-mix(in srgb,var(--pri) 30%,transparent)}`
   document.head.appendChild(lk);
   const S =
     `
-@media print{@page{margin:0}#rc{padding:3mm 2mm!important;box-sizing:border-box}#rc.wide{padding:8mm!important}` +
+@media print{@page{margin:0}#rc{padding:3mm 2mm!important;box-sizing:border-box}` +
     `}
 @media screen{
 :is(.qa,.abs) button.cls{background:linear-gradient(135deg,rgba(34,197,94,.92),rgba(16,185,129,.78))!important;` +
@@ -437,7 +437,7 @@ html.ui35 ::selection{background:color-mix(in srgb,var(--a1) 35%,transparent)}` 
 (function () {
   const S =
     `
-@media print{@page{margin:0}#rc{padding:3mm 2mm!important;box-sizing:border-box}#rc.wide{padding:8mm!important}` +
+@media print{@page{margin:0}#rc{padding:3mm 2mm!important;box-sizing:border-box}` +
     `}
 @media screen{
 :is(.qa,.abs) button.cls{background:linear-gradient(160deg,rgba(52,211,153,.95),rgba(16,185,129,.85))!important;` +

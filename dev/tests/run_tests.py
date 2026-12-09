@@ -1145,6 +1145,13 @@ def t_ai_busy(pg):
     r = pg.evaluate("()=>[V.aiErr||'',V.aiH.length,V.aiH[1]&&V.aiH[1].parts[0].text,V.aiM]")
     assert r == ['', 2, 'تمام', 'gemini-ok'] and seen == ['gemini-busy', 'gemini-ok'], (r, seen)
 
+@test('طباعة فاتورة المشتريات بنفس شكل فاتورة المبيعات: ورقة 80mm (مش A4)، أعمدة Item/Qty/Cost/Total، وGrand Total تحت (v307)')
+def t_pur_print(pg):
+    r = pg.evaluate("""()=>{put('items','pp1',{name:'قميص طباعة',tag:4141,price:20,cost:8,qty:0});put('purchases','ppx',{no:77,ts:Date.now(),sup:'مورد',lines:[{id:'pp1',n:'قميص طباعة',q:3,p:8}],total:24});
+      window.winPrint=()=>{window.__w=document.querySelector('#rc').classList.contains('wide')};printPur(D.purchases.ppx);const h=document.querySelector('#rc').innerHTML,t=document.querySelector('#rc').textContent;
+      return [window.__w,/Grand Total/.test(t),/Item\s*Qty\s*Cost\s*Total/.test(t),/#4141/.test(t),/Pieces\s*3/.test(t),/Unit Cost/.test(t),h.includes('border-top:1.5px solid #000')]}""")
+    assert r == [False, True, True, True, True, False, True], r
+
 @test('القائمة الجانبية: شاشة POS للموظفين فيها بس البيع وفواتير اليوم، والموظف بيشوف بس المسموح إله')
 def t_snv_perm(pg):
     pg.goto(URL + '?m=pos'); pg.wait_for_timeout(2500); pg.evaluate(SETUP)
