@@ -182,9 +182,7 @@ function saleDone(no, total, ret) {
 }
 async function saveInv(o) {
   try {
-    const d = await claude.use('downloads');
-    if (!d) return toast('الحفظ غير متاح هنا');
-    await d.save({
+    await dlSave({
       filename: 'invoice-' + o.no + '.html',
       data: new Blob(
         [

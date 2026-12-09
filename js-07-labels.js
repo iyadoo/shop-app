@@ -171,9 +171,7 @@ ${+V.nwl > 0 ? `<p style="margin:4px 2px"><b>📌 المعروض الآن: آخ�
     XLSX.utils.book_append_sheet(wb, ws, 'مواد جديدة');
     const buf = XLSX.write(wb, { bookType: 'xlsx', type: 'array' });
     try {
-      const x = await claude.use('downloads');
-      if (!x) return toast('الحفظ غير متاح هنا');
-      await x.save({
+      await dlSave({
         filename: 'new-items-' + V.nwf + '_' + V.nwt + '.xlsx',
         data: new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' })
       });

@@ -525,9 +525,7 @@ ${last ? `<h4 style="margin:12px 0 4px">آخر ما أُضيف</h4>${last}` : ''
       );
       const buf = XLSX.write(wb, { bookType: 'xlsx', type: 'array' });
       try {
-        const x = await claude.use('downloads');
-        if (!x) return toast('الحفظ غير متاح هنا');
-        await x.save({
+        await dlSave({
           filename: 'jard-' + tdy() + '.xlsx',
           data: new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' })
         });
@@ -625,9 +623,7 @@ ${last ? `<h4 style="margin:12px 0 4px">آخر ما أُضيف</h4>${last}` : ''
       XLSX.utils.book_append_sheet(wb, ws, 'مطابقة المخزون');
       const buf = XLSX.write(wb, { bookType: 'xlsx', type: 'array' });
       try {
-        const x = await claude.use('downloads');
-        if (!x) return toast('الحفظ غير متاح هنا');
-        await x.save({
+        await dlSave({
           filename: 'stock-recon-' + tdy() + '.xlsx',
           data: new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' })
         });
@@ -861,9 +857,7 @@ ${
     XLSX.utils.book_append_sheet(wb, ws, 'التصفية الجردية');
     const buf = XLSX.write(wb, { bookType: 'xlsx', type: 'array' });
     try {
-      const x = await claude.use('downloads');
-      if (!x) return toast('الحفظ غير متاح هنا');
-      await x.save({
+      await dlSave({
         filename: name,
         data: new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' })
       });

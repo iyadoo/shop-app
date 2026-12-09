@@ -283,25 +283,7 @@ if (location.hostname == '127.0.0.1' || location.port == '8766') {
               }
             })
           };
-        if (n == 'downloads')
-          return {
-            save: async o => {
-              try {
-                const r = await call('POST', '/api/save?name=' + encodeURIComponent(o.filename), o.data),
-                  pth = await r.text();
-                if (window.toast) toast('تم الحفظ: ' + pth);
-              } catch (x) {
-                const u = URL.createObjectURL(o.data instanceof Blob ? o.data : new Blob([o.data])),
-                  a = document.createElement('a');
-                a.href = u;
-                a.download = o.filename;
-                document.body.appendChild(a);
-                a.click();
-                a.remove();
-                if (window.toast) toast('تم تنزيل الملف في مجلد التنزيلات');
-              }
-            }
-          };
+        if (n == 'downloads') return { save: dlSave };
         return null;
       }
     };
@@ -309,6 +291,27 @@ if (location.hostname == '127.0.0.1' || location.port == '8766') {
     ping();
     setInterval(ping, 10000);
   })();
+}
+/* v308: حفظ ملف (Excel / PDF / HTML). بنسخة الوندز المحلية بينحفظ عن طريق /api/save، وعلى النت (أو إذا فشل)
+   بينزل بمجلد التنزيلات. قبل كانت الدالة موجودة بس بالنسخة المحلية، فكل أزرار الحفظ على النت كانت تفشل بصمت. */
+async function dlSave(o) {
+  if (window.LOCAL)
+    try {
+      const r = await fetch('/api/save?name=' + encodeURIComponent(o.filename), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: o.data });
+      if (!r.ok) throw new Error('http');
+      const pth = await r.text();
+      if (window.toast) toast('تم الحفظ: ' + pth);
+      return;
+    } catch (x) {}
+  const u = URL.createObjectURL(o.data instanceof Blob ? o.data : new Blob([o.data])),
+    a = document.createElement('a');
+  a.href = u;
+  a.download = o.filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(u), 60000);
+  if (window.toast) toast('تم تنزيل الملف في مجلد التنزيلات');
 }
 /* v242: حماية من خلط النسخ بعد تقسيم الملفات. إذا الصفحة (sales.html) طلعت قديمة من الكاش وقائمة الملفات (modules.txt) طلعت جديدة من النت،
    بتكون الصفحة ناقصها ملفات. بنجيب sales.html جديدة (بتنحفظ بالكاش) وبنعيد التحميل مرة وحدة. إذا ضل الفرق بعدها بينسجّل بـ _errors */

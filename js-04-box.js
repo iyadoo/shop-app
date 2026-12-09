@@ -121,9 +121,7 @@ function printClosing(s, id) {
 }
 async function saveClose(s, id) {
   try {
-    const d = await claude.use('downloads');
-    if (!d) return toast('الحفظ غير متاح هنا');
-    await d.save({
+    await dlSave({
       filename: 'closing-' + s.close + '.html',
       data: new Blob(
         [

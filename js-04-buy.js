@@ -352,9 +352,7 @@ const purHtml = p => {
 async function savePur(p) {
   if (!p) return;
   try {
-    const d = await claude.use('downloads');
-    if (!d) return toast('الحفظ غير متاح هنا');
-    await d.save({
+    await dlSave({
       filename: 'purchase-' + p.no + '.html',
       data: new Blob(
         [
@@ -483,10 +481,8 @@ async function pdfPur(p) {
   if (!p) return;
   try {
     toast('جاري تجهيز ملف PDF…');
-    const b = await purPdfBytes(p),
-      d = await claude.use('downloads');
-    if (!d) return toast('الحفظ غير متاح هنا');
-    await d.save({ filename: 'purchase-' + p.no + '.pdf', data: new Blob([b], { type: 'application/pdf' }) });
+    const b = await purPdfBytes(p);
+    await dlSave({ filename: 'purchase-' + p.no + '.pdf', data: new Blob([b], { type: 'application/pdf' }) });
   } catch (x) {
     toast('تعذر إنشاء PDF');
   }
@@ -621,9 +617,7 @@ Object.assign(A, {
     XLSX.utils.book_append_sheet(wb, w2, 'تعليمات');
     const buf = XLSX.write(I18N.wb(wb), { bookType: 'xlsx', type: 'array' });
     try {
-      const x = await claude.use('downloads');
-      if (!x) return toast('الحفظ غير متاح هنا');
-      await x.save({
+      await dlSave({
         filename: 'purchases-template.xlsx',
         data: new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' })
       });
@@ -672,9 +666,7 @@ Object.assign(A, {
     XLSX.utils.book_append_sheet(wb, w, t.sh);
     const buf = XLSX.write(I18N.wb(wb), { bookType: 'xlsx', type: 'array' });
     try {
-      const x = await claude.use('downloads');
-      if (!x) return toast('الحفظ غير متاح هنا');
-      await x.save({
+      await dlSave({
         filename: 'purchases-export.xlsx',
         data: new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' })
       });

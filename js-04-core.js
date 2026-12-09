@@ -3995,9 +3995,7 @@ const A = {
     );
     const buf = XLSX.write(I18N.wb(wb), { bookType: 'xlsx', type: 'array' });
     try {
-      const x = await claude.use('downloads');
-      if (!x) return toast('الحفظ غير متاح هنا');
-      await x.save({
+      await dlSave({
         filename: 'accounting-' + V.af + '_' + V.at + '.xlsx',
         data: new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' })
       });
@@ -4024,9 +4022,7 @@ const A = {
     XLSX.utils.book_append_sheet(wb, w2, 'تعليمات');
     const buf = XLSX.write(I18N.wb(wb), { bookType: 'xlsx', type: 'array' });
     try {
-      const x = await claude.use('downloads');
-      if (!x) return toast('الحفظ غير متاح هنا');
-      await x.save({
+      await dlSave({
         filename: t.f,
         data: new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' })
       });

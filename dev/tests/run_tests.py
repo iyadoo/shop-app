@@ -1149,8 +1149,15 @@ def t_ai_busy(pg):
 def t_pur_print(pg):
     r = pg.evaluate("""()=>{put('items','pp1',{name:'قميص طباعة',tag:4141,price:20,cost:8,qty:0});put('purchases','ppx',{no:77,ts:Date.now(),sup:'مورد',lines:[{id:'pp1',n:'قميص طباعة',q:3,p:8}],total:24});
       window.winPrint=()=>{window.__w=document.querySelector('#rc').classList.contains('wide')};printPur(D.purchases.ppx);const h=document.querySelector('#rc').innerHTML,t=document.querySelector('#rc').textContent;
-      return [window.__w,/Grand Total/.test(t),/Item\s*Qty\s*Cost\s*Total/.test(t),/#4141/.test(t),/Pieces\s*3/.test(t),/Unit Cost/.test(t),h.includes('border-top:1.5px solid #000')]}""")
+      return [window.__w,/Grand Total/.test(t),/Item\\s*Qty\\s*Cost\\s*Total/.test(t),/#4141/.test(t),/Pieces\\s*3/.test(t),/Unit Cost/.test(t),h.includes('border-top:1.5px solid #000')]}""")
     assert r == [False, True, True, True, True, False, True], r
+
+@test('الحفظ على النت: «نموذج Excel» للمشتريات بينزل ملف فعلاً (كان يفشل لأنه الحفظ موجود بس بنسخة الوندز) (v308)')
+def t_dl_web(pg):
+    pg.evaluate("()=>{V.li=true;V.unlocked=true;V.admOk=true;A.tab({id:'buy'});V.pn=false;V.pv=null;render(true)}")
+    with pg.expect_download(timeout=8000) as d:
+        pg.click('#main [data-a=ptpl]')
+    assert d.value.suggested_filename == 'purchases-template.xlsx', d.value.suggested_filename
 
 @test('القائمة الجانبية: شاشة POS للموظفين فيها بس البيع وفواتير اليوم، والموظف بيشوف بس المسموح إله')
 def t_snv_perm(pg):

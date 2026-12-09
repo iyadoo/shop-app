@@ -580,9 +580,7 @@ Object.assign(A, {
     XLSX.utils.book_append_sheet(wb, w2, 'تعليمات');
     const buf = XLSX.write(I18N.wb(wb), { bookType: 'xlsx', type: 'array' });
     try {
-      const d = await claude.use('downloads');
-      if (!d) return toast('الحفظ غير متاح هنا');
-      await d.save({
+      await dlSave({
         filename: 'items-template.xlsx',
         data: new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' })
       });
