@@ -1035,6 +1035,17 @@ def t_close_nocash(pg):
       A.close();out.push(document.getElementById('cnt').value);document.getElementById('ok').click();out.push(!!D.shifts.sz2.close);document.getElementById('no').click();return out}""")
     assert r[0] == '0' and r[2:6] == [True, 0, 0, ''] and r[6] is False, r
 
+@test('تعديل فاتورة مشتريات قديمة: بتظهر موادها هي بس (مش كل المواد)، والبحث بيجيب أي مادة لإضافتها، والمادة اللي انضافت أو انمسحت كميتها بتضل ظاهرة')
+def t_pur_edit_rows(pg):
+    r = pg.evaluate("""()=>{V.li=true;V.unlocked=true;V.admOk=true;for(let i=0;i<5;i++)put('items','pe'+i,{name:'مادة تعديل '+i,price:10,cost:4,qty:0,tag:900+i});
+      put('purchases','pu9',{no:9,ts:Date.now()-864e5,sup:'',lines:[{id:'pe1',n:'مادة تعديل 1',q:2,p:4},{id:'pe2',n:'مادة تعديل 2',q:3,p:4}],total:20});
+      A.tab({id:'buy'});V.pn=false;A.puredit({id:'pu9'});const ids=()=>[...document.querySelectorAll('#pg tr[data-id]')].map(t=>t.dataset.id).join();const out=[ids()];
+      V.pq='مادة تعديل 4';document.getElementById('pg').innerHTML=pGrid();out.push(ids());const inp=document.querySelector('#pg tr[data-id=pe4] [data-f=q]');inp.value='1';inp.dispatchEvent(new Event('input',{bubbles:true}));
+      V.pq='';document.getElementById('pg').innerHTML=pGrid();out.push(ids());
+      const i2=document.querySelector('#pg tr[data-id=pe2] [data-f=q]');i2.value='0';i2.dispatchEvent(new Event('input',{bubbles:true}));document.getElementById('pg').innerHTML=pGrid();out.push(ids());
+      A.pcancel?A.pcancel():(V.pn=false,V.pedit=null);return out}""")
+    assert r == ['pe1,pe2', 'pe4', 'pe1,pe2,pe4', 'pe1,pe2,pe4'], r
+
 @test('القائمة الجانبية: شاشة POS للموظفين فيها بس البيع وفواتير اليوم، والموظف بيشوف بس المسموح إله')
 def t_snv_perm(pg):
     pg.goto(URL + '?m=pos'); pg.wait_for_timeout(2500); pg.evaluate(SETUP)

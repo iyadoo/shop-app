@@ -86,12 +86,14 @@ const pPend = () => {
     .sort((a, b) => (a[1].tag || 0) - (b[1].tag || 0));
 };
 const pGrid = () => {
+  /* v300: بتعديل فاتورة قديمة بتظهر موادها هي بس (V.pids = موادها الأصلية + اللي انضاف)؛ مادة ثانية بتنضاف بالبحث */
   const q = V.pq.trim().toLowerCase(),
-    pe = new Set(pPend().map(x => x[0])),
+    ed = !!V.pedit,
+    pe = ed ? new Set() : new Set(pPend().map(x => x[0])),
     LN = {};
   V.pc.forEach(l => (LN[l.id] = l));
   const r = Object.entries(D.items)
-    .filter(([, i]) => !q || (i.name + ' ' + (i.code || '') + ' ' + (i.tag || '')).toLowerCase().includes(q))
+    .filter(([id, i]) => (q ? (i.name + ' ' + (i.code || '') + ' ' + (i.tag || '')).toLowerCase().includes(q) : !ed || LN[id] || (V.pids && V.pids.has(id))))
     .sort((a, b) => pe.has(b[0]) - pe.has(a[0]) || (a[1].tag || 0) - (b[1].tag || 0));
   if (!r.length) return '<p class=mut>لا توجد مواد — عرّفها من تبويب المواد وستظهر هنا تلقائياً</p>';
   return (
@@ -817,6 +819,7 @@ Object.assign(A, {
       } else V.pc.push({ id: l.id, tg: l.tg, n: l.n, q: l.q, p: l.p });
     });
     V.pc.forEach(l => (V.pp[l.id] = String(l.p)));
+    V.pids = new Set(V.pc.map(l => l.id));
     render(true);
   },
   purldel: d => {
