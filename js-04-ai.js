@@ -480,16 +480,35 @@ async function aiAsk(q, au) {
   const H = V.aiH;
   H.push({ role: 'user', parts: au ? [{ text: q }, { inlineData: { mimeType: 'audio/wav', data: au } }] : [{ text: q }] });
   aiStore();
-  for (let k = 0; k < 8; k++) {
+  /* v306: إذا النموذج مضغوط عند Google (503 «high demand») بنجرّب النموذج اللي بعده بالقائمة، ونعيد السؤال من أوله
+     (عشان ما نخلط خطوات نموذجين). النموذج اللي زبط بيضل لباقي الجلسة (V.aiM) */
+  const h0 = H.length,
+    c0 = aiCfg();
+  let ML = [...new Set([V.aiM, c0.m, ...(c0.ms || [])].filter(Boolean))],
+    mi = 0,
+    busy = 0;
+  if (!ML.length) ML = ['gemini-flash-latest'];
+  for (let k = 0; k < 10; k++) {
     let j;
     try {
-      j = await aiPost('models/' + (aiCfg().m || 'gemini-flash-latest') + ':generateContent', {
+      j = await aiPost('models/' + ML[mi] + ':generateContent', {
         systemInstruction: { parts: [{ text: aiSys() }] },
         contents: H.slice(-40),
         tools: [{ functionDeclarations: aiDecl() }],
         generationConfig: { temperature: 0.3 }
       });
     } catch (x) {
+      if ([500, 502, 503, 504].includes(x.code) || /high demand|overloaded|unavailable/i.test(x.message)) {
+        if (ML.length < 2 && !busy) ML = [...new Set([...ML, ...(await aiPick().catch(() => []))])];
+        busy++;
+        if (busy > ML.length + 1) throw Object.assign(new Error('خوادم Google مشغولة حالياً — حاول بعد دقائق'), { code: 503 });
+        mi = (mi + 1) % ML.length;
+        H.splice(h0);
+        V.aiSt = 'النموذج مشغول — جارٍ تجربة نموذج آخر…';
+        aiDraw();
+        await new Promise(r => setTimeout(r, busy > ML.length - 1 ? 8000 : 1200));
+        continue;
+      }
       if (x.code == 429 && k < 2) {
         V.aiSt = 'الخطة المجانية مشغولة — إعادة المحاولة بعد قليل…';
         aiDraw();
@@ -502,6 +521,7 @@ async function aiAsk(q, au) {
       parts = (c && c.content && c.content.parts) || [];
     if (!parts.length) throw new Error(c && c.finishReason ? 'لا يوجد رد (' + c.finishReason + ')' : 'لا يوجد رد');
     H.push({ role: 'model', parts });
+    V.aiM = ML[mi];
     const calls = parts.filter(p => p.functionCall);
     if (!calls.length) {
       /* الصوت ما بنبعثه مرة ثانية (حجمه كبير): بعد ما انفهم بيضل مكانه علامة */
@@ -704,7 +724,7 @@ function ai() {
       })()
     );
   return (
-    `<div class="card aic"><div class=aih><h3>المساعد الذكي</h3><span class=mut dir=ltr>${e(c.m || '')}</span><span style="flex:1"></span>` +
+    `<div class="card aic"><div class=aih><h3>المساعد الذكي</h3><span class=mut dir=ltr>${e(V.aiM || c.m || '')}</span><span style="flex:1"></span>` +
     `<button data-a=aitts class="${localStorage.getItem('aitts') == '1' ? 'on' : ''}" title="قراءة الردود بصوت">🔊 قراءة الردود</button><button data-a=aiclr>محادثة جديدة</button><button data-a=aiseto>الإعدادات</button></div>` +
     `<div id=ail class=ail>${aiMsgs()}</div>${V.aiErr ? '<p class=bad>' + e(V.aiErr) + '</p>' : ''}` +
     `<div class=aiin><textarea id=aiq rows=2 placeholder="اكتب سؤالك… (Enter للإرسال، Shift+Enter لسطر جديد)">${e(V.aiQ || '')}</textarea>` +
@@ -734,7 +754,9 @@ Object.assign(A, {
       V.aiErr =
         x.code == 400 || x.code == 403
           ? 'المفتاح غير صالح أو غير مسموح — راجعه من «الإعدادات» (' + x.message + ')'
-          : x.code == 429
+          : x.code == 503
+            ? 'خوادم Google مشغولة حالياً — حاول بعد دقائق.'
+            : x.code == 429
             ? 'تم بلوغ حد الخطة المجانية — حاول بعد دقيقة، أو غداً إذا انتهى حد اليوم.'
             : 'حدث خطأ: ' + (x.message || x);
       /* السؤال اللي ما انجاوب بيرجع للخانة، والمحادثة بترجع زي ما كانت قبله */
@@ -832,7 +854,7 @@ Object.assign(A, {
     try {
       const L = await aiPick();
       if (!L.length) throw new Error('لا يوجد نموذج Flash متاح في هذا الحساب');
-      put('meta', 'ai', { k, m: L[0] });
+      put('meta', 'ai', { k, m: L[0], ms: L.slice(0, 6) });
       V.aiSet = false;
       V.aiErr = '';
       toast('المساعد جاهز ✓');

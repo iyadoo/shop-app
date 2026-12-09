@@ -1127,6 +1127,24 @@ def t_ai(pg):
     left = en_left(pg, [['ai', "V.tab='ai';V.aiSet=false;V.aiH=[];render(true)"], ['ai set', "V.aiSet=true;render(true)"], ['ai locked', "V.aiSet=false;V.admOk=false;render(true)"]])
     assert left == [], left[:15]
 
+@test('المساعد الذكي: إذا النموذج مشغول عند Google (503) بيجرّب نموذج ثاني لحاله وبيكمّل الجواب (v306)')
+def t_ai_busy(pg):
+    seen = []
+    def route(r):
+        u = r.request.url
+        if u.startswith('file:'): return r.continue_()
+        if 'generativelanguage' not in u: return r.abort()
+        seen.append(u.split('/models/')[1].split(':')[0])
+        if 'gemini-busy' in u:
+            return r.fulfill(status=503, content_type='application/json', body=json.dumps({'error': {'code': 503, 'message': 'This model is currently experiencing high demand.', 'status': 'UNAVAILABLE'}}))
+        r.fulfill(status=200, content_type='application/json', body=json.dumps({'candidates': [{'content': {'role': 'model', 'parts': [{'text': 'تمام'}]}}]}))
+    pg.route('**/*', route)
+    pg.evaluate("()=>{localStorage.removeItem('aich');V.aiH=null;V.aiM=null;V.li=true;V.unlocked=true;V.admOk=true;D.meta.ai={k:'t',m:'gemini-busy',ms:['gemini-busy','gemini-ok']};A.tab({id:'ai'});render(true);document.querySelector('#aiq').value='مرحبا'}")
+    pg.evaluate("()=>A.aisend()")
+    pg.wait_for_timeout(2500)
+    r = pg.evaluate("()=>[V.aiErr||'',V.aiH.length,V.aiH[1]&&V.aiH[1].parts[0].text,V.aiM]")
+    assert r == ['', 2, 'تمام', 'gemini-ok'] and seen == ['gemini-busy', 'gemini-ok'], (r, seen)
+
 @test('القائمة الجانبية: شاشة POS للموظفين فيها بس البيع وفواتير اليوم، والموظف بيشوف بس المسموح إله')
 def t_snv_perm(pg):
     pg.goto(URL + '?m=pos'); pg.wait_for_timeout(2500); pg.evaluate(SETUP)

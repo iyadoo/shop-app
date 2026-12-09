@@ -1708,7 +1708,9 @@ window.I18N = (function () {
     'التسجيل غير مدعوم في هذا المتصفح': 'Recording is not supported in this browser',
     'لم يُسمح باستخدام الميكروفون': 'Microphone access was not allowed',
     'لا يوجد صوت عربي مثبّت في الجهاز — أضِفه من إعدادات ويندوز (الوقت واللغة ← الكلام)': 'No Arabic voice is installed — add one in Windows settings (Time & language → Speech)',
-    'الملف كبير — الحد 25 ميغابايت': 'File too large — the limit is 25 MB'
+    'الملف كبير — الحد 25 ميغابايت': 'File too large — the limit is 25 MB',
+    /* v306 */
+    'خوادم Google مشغولة حالياً — حاول بعد دقائق.': 'Google servers are busy right now — try again in a few minutes.'
   };
   const keys = Object.keys(EN).sort((a, b) => b.length - a.length),
     esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'),
