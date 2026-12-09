@@ -1655,7 +1655,10 @@ window.I18N = (function () {
     'نعم، افتح فاتورة جديدة': 'Yes, open a new invoice',
     ' مادة بقيمة ': ' items worth ',
     ' بتاريخ ': ' dated ',
-    '(حالياً ': '(currently '
+    '(حالياً ': '(currently ',
+    /* v303: قسم فواتير المشتريات */
+    'مواد بدون فاتورة مشتريات': 'Items without a purchase invoice',
+    'لا توجد لها كمية ولا تكلفة': 'They have no quantity or cost'
   };
   const keys = Object.keys(EN).sort((a, b) => b.length - a.length),
     esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'),

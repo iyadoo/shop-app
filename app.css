@@ -459,6 +459,16 @@ html.snpin #snv .snv-x svg{transform:scaleX(-1)}html[dir=ltr] .snv-x svg{transfo
 .pbar{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:0 0 12px}
 .pbar button{display:flex;align-items:center;justify-content:center;gap:9px;min-height:54px;padding:10px 14px;font-size:14.5px;font-weight:600;line-height:1.25;text-align:center;border-radius:16px}
 .pbar button svg{flex:none;opacity:.9}
+/* v303: قسم فواتير المشتريات — الجدول بعرض الشاشة وخانة صغيرة للمواد بدون فواتير */
+.phm{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:12px;align-items:start}.phm.one{grid-template-columns:minmax(0,1fr)}
+@media(max-width:1000px){.phm{grid-template-columns:minmax(0,1fr)}}
+.phm>.card{margin:0}.phh{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:0 0 8px}.phh h3{margin:0}
+.phm .ptw{max-height:calc(100vh - 290px)!important;min-height:260px}#main .phm .ptb :is(th,td){padding:10px 12px!important;text-align:center!important;vertical-align:middle}#main .phm .ptb td.nm{text-align:right!important}.phm .ptb td:last-child{white-space:nowrap}
+.phm .ptb tbody tr:hover>td{background:color-mix(in srgb,var(--pri) 8%,transparent)}
+.pnf{position:sticky;top:12px}.pnf h3{margin:0 0 2px;font-size:15px}.pnf p{margin:0 0 8px;font-size:12.5px}
+.pnf ul{list-style:none;margin:0 0 10px;padding:0;max-height:min(320px,50vh);overflow:auto;border:1px solid var(--tb,var(--bd));border-radius:12px}
+.pnf li{padding:7px 10px;font-size:13px;line-height:1.35;border-bottom:1px solid var(--tb,var(--bd))}.pnf li:last-child{border-bottom:0}.pnf li small{color:var(--tm,var(--mut))}
+.pnf button{width:100%}
 #m .box.sure{max-width:420px;text-align:center;padding:26px 24px 20px}
 #m .sure .sri{display:inline-flex;width:54px;height:54px;border-radius:18px;align-items:center;justify-content:center;background:color-mix(in srgb,var(--pri) 20%,transparent);color:var(--ta,var(--pri));margin-bottom:8px}
 #m .sure h3{margin:4px 0 8px}#m .sure p{margin:0 0 18px;color:var(--tm,var(--mut));line-height:1.6}

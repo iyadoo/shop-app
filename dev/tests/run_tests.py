@@ -168,9 +168,9 @@ def t_actions(pg):
 
 @test('أزرار القائمة الجانبية (بعد دخول الإعدادات) بتفتح فواتير المبيعات والمرتجعات والمشتريات والمواد والعملاء')
 def t_settings_open(pg):
-    r = pg.evaluate("""()=>{V.li=true;V.unlocked=true;V.admOk=true;const out=[];for(const k of ['=sal','=ret','=pur','items','cl']){A.tab({id:'set'});render(true);
+    r = pg.evaluate("""()=>{V.li=true;V.unlocked=true;V.admOk=true;const out=[];for(const k of ['=sal','=ret','buy','items','cl']){A.tab({id:'set'});render(true);
       const b=document.querySelector('#snv .snv-i[data-id="'+k+'"]');if(!b){out.push(k+':no-button');continue}b.click();out.push(k.replace('=','')+':'+V.tab+(V.tab=='ivf'&&V.F?'/'+V.F.k:''))}return out}""")
-    assert r == ['sal:ivf/sal', 'ret:ivf/ret', 'pur:ivf/pur', 'items:items', 'cl:cl'], r
+    assert r == ['sal:ivf/sal', 'ret:ivf/ret', 'buy:buy', 'items:items', 'cl:cl'], r
 
 @test('تسجيل الأخطاء: الخطأ بينحفظ بـ _errors مرة وحدة وبدون تكرار')
 def t_errlog(pg):
@@ -541,10 +541,10 @@ def t_sale_sound(pg):
 def t_settings_noribbon(pg):
     r = pg.evaluate("""()=>{V.li=true;V.unlocked=true;V.admOk=true;A.tab({id:'set'});render(true);const q=s=>document.querySelector(s);const out=[];
       out.push(!!q('#main .rbw,#main .rbi,#main .rbt'),!!q('#main .rbp'),typeof window.rbHead);
-      q('#snv .snv-i[data-id="=pur"]').click();out.push(V.tab,V.F&&V.F.k,!!q('#main .rbw'),q('#snv .snv-i.cur').dataset.id);
+      q('#snv .snv-i[data-id="=sal"]').click();out.push(V.tab,V.F&&V.F.k,!!q('#main .rbw'),q('#snv .snv-i.cur').dataset.id);
       q('#snv .snv-i[data-id="@kpipg"]').click();out.push(V.tab,V.sv,q('#snv .snv-i.cur').dataset.id);
       q('#snv .snv-i[data-id=pos]').click();out.push(V.tab,V.rbon);return out}""")
-    assert r == [False, True, 'undefined', 'ivf', 'pur', False, '=pur', 'set', 'kpi', '@kpipg', 'pos', False], r
+    assert r == [False, True, 'undefined', 'ivf', 'sal', False, '=sal', 'set', 'kpi', '@kpipg', 'pos', False], r
 
 @test('القائمة الجانبية بتضل مفتوحة لما تختار منها، والشاشة بتتغيّر تحتها بدون ما القائمة تنبني من جديد أو يرجع التمرير لفوق')
 def t_snv_stay(pg):
@@ -553,7 +553,7 @@ def t_snv_stay(pg):
     r = pg.evaluate("""async()=>{const w=ms=>new Promise(r=>setTimeout(r,ms));V.li=true;V.unlocked=true;V.admOk=true;localStorage.setItem('snv','');A.tab({id:'home'});render(true);
       const q=s=>document.querySelector(s);snSet(true,1);await w(50);const pn=q('#snv .snv-panel'),L=q('#snv .snv-list');L.scrollTop=200;const y=L.scrollTop;
       const out=[q('#snv').classList.contains('hov'),getComputedStyle(q('#snv .snv-scrim')).pointerEvents];
-      for(const k of ['=pur','stock','rep','box']){q('#snv .snv-i[data-id="'+k+'"]').click();await w(30)}
+      for(const k of ['=sal','stock','rep','box']){q('#snv .snv-i[data-id="'+k+'"]').click();await w(30)}
       out.push(q('#snv').classList.contains('open'),q('#snv .snv-panel')===pn,q('#snv .snv-list').scrollTop==y&&y>0,q('#snv .snv-i.cur').dataset.id,document.querySelectorAll('#snv .cur').length,localStorage.getItem('snv'));
       snSet(false,1);A.snt();await w(50);out.push(q('#snv').classList.contains('hov'),localStorage.getItem('snv'),document.documentElement.classList.contains('snpin'));
       q('#snv .snv-i[data-id=rep]').click();out.push(q('#snv').classList.contains('open'),V.tab);A.snc();out.push(document.documentElement.classList.contains('snpin'));return out}""")
@@ -760,7 +760,6 @@ def t_en_stock(pg):
         ['stock', "V.tab='stock';render(true)"],
         ['buy', "V.tab='buy';render(true)"],
         ['buy new', "V.tab='buy';render(true);const b=document.querySelector('[data-a=pnewi]');if(b)b.click()"],
-        ['buy repeated', "V.tab='buy';render(true);const b=document.querySelector('[data-a=pmult]');if(b)b.click()"],
         ['stk', "V.tab='stk';render(true)"],
         ['stk count', "V.tab='stk';render(true);const b=document.querySelector('[data-a=stkgo]');if(b)b.click()"]])
     assert left == [], left[:15]
@@ -856,7 +855,7 @@ def t_snv_items(pg):
     r = pg.evaluate("""async()=>{V.li=true;V.unlocked=true;V.admOk=true;put('invs','b1',{no:5,ts:Date.now()-60e3,sh:'s1',lines:[{id:'a',q:1,p:15}],total:15,pay:{cash:15}});render(true);
       const q=s=>document.querySelector(s),ids=[...document.querySelectorAll('#snv .snv-i[data-a=sngo]')].map(b=>b.dataset.id);
       const tabs=T.map(t=>t[0]).filter(t=>!['debt','ivf'].includes(t));
-      const out=[tabs.filter(k=>!ids.includes(k)),['@kpipg','@invr','=sal','=ret','=pur','@pgset','@sbpg','@zerosales'].filter(k=>!ids.includes(k)),!!q('#snv .snv-ri[data-id=inv] .snv-dot'),q('#snv .snv-i[data-id=inv] .snv-n').textContent];
+      const out=[tabs.filter(k=>!ids.includes(k)),['@kpipg','@invr','=sal','=ret','@pgset','@sbpg','@zerosales'].filter(k=>!ids.includes(k)),!!q('#snv .snv-ri[data-id=inv] .snv-dot'),q('#snv .snv-i[data-id=inv] .snv-n').textContent];
       saveUI({look:''});render(true);q('#snv .snv-nt').click();out.push(UI().look,q('#snv .snv-nt').getAttribute('aria-checked'));q('#snv .snv-nt').click();out.push(UI().look);
       V.admOk=false;A.tab({id:'pos'});snGo('@pgset');out.push(V.tab,V.snPend,!!q('#admu'));
       A.tab({id:'pos'});out.push(V.snPend);return out}""")
@@ -948,17 +947,17 @@ def t_lenis(pg):
     pg.evaluate("()=>{document.getElementById('lnpad')&&document.getElementById('lnpad').remove()}")
     assert a == [True, True, True, True, True], (a, mid, end)
 
-@test('المشتريات: شريط أوامر مرتب، بدون اقتراح إعادة الطلب، «مشتريات سابقة» بتفتح القائمة مع تعديل، وحفظ التعديل بيطلب تأكيد بنافذة مرتبة')
+@test('المشتريات: شريط أوامر مرتب، بدون اقتراح إعادة الطلب، الفواتير السابقة ظاهرة مع تعديل، وحفظ التعديل بيطلب تأكيد بنافذة مرتبة')
 def t_buy_screen(pg):
     r = pg.evaluate("""async()=>{V.li=true;V.unlocked=true;V.admOk=true;put('items','b1',{name:'قميص شراء',price:10,cost:4,qty:0});
       put('purchases','pu1',{no:1,ts:Date.now()-864e5,sup:'',lines:[{id:'b1',n:'قميص شراء',q:3,p:4}],total:12});put('items','b1',{...D.items.b1,qty:3});
-      A.tab({id:'buy'});V.pn=false;V.pv=null;V.pold=false;render(true);const q=s=>document.querySelector(s),out=[];
-      out.push([...document.querySelectorAll('#main .pbar button')].map(b=>b.dataset.a).join(),/قاربت على النفاد/.test(q('#main').textContent),!!q('#main #pll'),q('#main').classList.contains('wide'));
-      q('#main .pbar [data-a=pold]').click();out.push(!!q('#main #pll'),!!q('#pll [data-a=puredit][data-id=pu1]'));
+      A.tab({id:'buy'});V.pn=false;V.pv=null;render(true);const q=s=>document.querySelector(s),out=[];
+      out.push([...document.querySelectorAll('#main .pbar button')].map(b=>b.dataset.a).join(),/قاربت على النفاد/.test(q('#main').textContent),q('#main').classList.contains('wide'));
+      out.push(!!q('#main #pll'),!!q('#pll [data-a=puredit][data-id=pu1]'));
       q('#pll [data-a=puredit][data-id=pu1]').click();V.pc[0].q=5;q('[data-a=psave]').click();
       const box=q('#m .sure');out.push(!!box,D.purchases.pu1.lines[0].q);q('#m #no').click();out.push(D.purchases.pu1.lines[0].q,!!V.pedit);
       q('[data-a=psave]').click();q('#m #ok').click();out.push(D.purchases.pu1.lines[0].q,D.items.b1.qty,!!V.pedit);return out}""")
-    assert r == ['pnewi,pold,ptpl,pimp,pexp,pfix', False, False, True, True, True, True, 3, 3, True, 5, 5, False], r
+    assert r == ['pnewi,ptpl,pimp,pexp', False, True, True, True, True, 3, 3, True, 5, 5, False], r
 
 @test('فتح البرنامج والنت بطيء: الشاشة بتضل مخفية بخلفية الثيم الليلي ولونه (مش نهاري ولا أيقونات قديمة) لحد ما كل الملفات تتحمّل، حتى لو أخذت أكثر من 4 ثواني')
 def t_slow_boot(pg):
@@ -1069,6 +1068,16 @@ def t_pur_restore(pg):
       const p=D.purchases.pr27;o.push(p.lines.length,p.lines[0].id,p.total,p.sup,D.items.rs1.qty,D.items.rs2.qty,V.pn,!!V.pedit,V.pc.map(l=>l.id+':'+l.q).join());
       A.psave();o.push(Object.values(D.purchases).filter(x=>x.lines.some(l=>l.id=='rs2')).length,D.items.rs2.qty,D.purchases.pr27.lines.length);return o}""")
     assert r == [1, 0, 12, True, 1, 'rs1', 20, 'مورد', 5, 0, True, False, 'rs2:12', 1, 12, 1], r
+
+@test('المشتريات قسم واحد «فواتير المشتريات»: بالقائمة الجانبية زر واحد، والشاشة فيها الأزرار + جدول الفواتير السابقة + خانة صغيرة للمواد بدون فواتير (v303)')
+def t_pur_merged(pg):
+    r = pg.evaluate("""()=>{V.li=true;V.unlocked=true;V.admOk=true;put('items','mg1',{name:'قميص قديم',price:10,cost:4,qty:3});put('items','mg2',{name:'جاكيت جديد',tag:777,price:30,cost:0,qty:0});
+      put('purchases','mp1',{no:1,ts:Date.now()-864e5,sup:'',lines:[{id:'mg1',n:'قميص قديم',q:3,p:4}],total:12});
+      A.tab({id:'buy'});V.pn=false;V.pv=null;render(true);const q=s=>document.querySelector(s),qa=s=>[...document.querySelectorAll(s)];
+      const sn=qa('#snv .snv-i[data-a=sngo]').filter(b=>/مشتريات/.test(b.textContent)).map(b=>b.dataset.id+':'+b.textContent.trim());
+      return [sn,qa('#main .pbar button').map(b=>b.dataset.a).join(),qa('#pll [data-a=pvi]').map(b=>b.dataset.id).join(),
+        !!q('#main .phm .pnf'),qa('#main .pnf li').some(l=>l.textContent=='#777 جاكيت جديد')&&!qa('#main .pnf li').some(l=>/قميص قديم/.test(l.textContent)),!!q('#main .pnf [data-a=ppend]'),!!q('#main .pwn')]}""")
+    assert r == [['buy:فواتير المشتريات'], 'pnewi,ptpl,pimp,pexp', 'mp1', True, True, True, False], r
 
 @test('القائمة الجانبية: شاشة POS للموظفين فيها بس البيع وفواتير اليوم، والموظف بيشوف بس المسموح إله')
 def t_snv_perm(pg):

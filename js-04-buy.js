@@ -201,53 +201,6 @@ const pWarn = btn => {
     `</p><div class=btns><button class=pri data-a=ppend>${btn}</button></div></div>`
   );
 };
-const pMulti = () => {
-  const m = {};
-  for (const [pid, p] of Object.entries(D.purchases))
-    for (const l of p.lines || []) {
-      const k = l.id || 'n:' + l.n;
-      (m[k] = m[k] || { id: l.id, n: l.n, tg: tgOf(l), L: [] }).L.push({
-        pid,
-        no: p.no,
-        ts: p.ts,
-        sup: p.sup || '',
-        q: +l.q || 0,
-        p: +l.p || 0
-      });
-    }
-  const q = (V.plq || '').trim().toLowerCase();
-  return Object.values(m)
-    .filter(x => new Set(x.L.map(y => y.pid)).size > 1 && (!q || (x.n + ' ' + (x.tg || '')).toLowerCase().includes(q)))
-    .map(x => {
-      x.L.sort((a, b) => a.ts - b.ts || a.no - b.no);
-      x.n = x.id && D.items[x.id] ? D.items[x.id].name : x.n;
-      return x;
-    })
-    .sort((a, b) => b.L.length - a.L.length || (+a.tg || 0) - (+b.tg || 0));
-};
-const pMultiHtml = () => {
-  const R = pMulti();
-  if (!R.length) return '<p class=mut>لا توجد أي مادة اشتُريت في أكثر من فاتورة.</p>';
-  return (
-    `<p class=mut style="margin:6px 0">كل مادة موجودة في أكثر من فاتورة مشتريات، ومعها الفواتير. اضغط رقم الفاتورة لفتحها. السطر الأحمر يعني الكمية نفسها والسعر نفسه في أكثر من فاتورة — راجعه.</p>` +
-    `<div class=ptw><table class=ptb><thead><tr><th>رمز البطاقة</th><th>المادة</th><th>عدد الفواتير</th>` +
-    `<th>مجموع الكمية</th><th>المخزون الحالي</th><th>الفواتير (التاريخ · الكمية × السعر)</th></tr>` +
-    `</thead><tbody>${R.map(x => {
-      const sim = x.L.some((a, i) => x.L.some((b, j) => j > i && a.q == b.q && a.p == b.p));
-      return (
-        `<tr class="${sim ? 'pw' : ''}"><td>${x.tg ? '#' + e(x.tg) : ''}</td><td class=nm>${e(x.n)}</td><td>${new Set(x.L.map(y => y.pid)).size}</td>` +
-        `<td>${N(x.L.reduce((t, y) => t + y.q, 0))}</td><td>${x.id && D.items[x.id] ? N(D.items[x.id].qty || 0) : '—'}</td>` +
-        `<td style="white-space:normal">${x.L.map(
-          y =>
-            `<button class=lnk data-a=pvi data-id=${y.pid}>#${y.no}</button> <small>${dt(y.ts)} · ${N(y.q)} × ${M(y.p)}` +
-            `${y.sup ? ' · ' + e(y.sup) : ''}</small>`
-        ).join('<br>')}</td>` +
-        `</tr>`
-      );
-    }).join('')}</tbody>` +
-    `</table></div>`
-  );
-};
 function pEditSave() {
   const id = V.pedit,
     old = D.purchases[id];
@@ -569,40 +522,39 @@ function buy() {
       `</div>${pHist(V.pv)}</div>`
     );
   }
-  /* v295: شريط أوامر مرتب (أزرار متساوية جنب بعض)، والمشتريات السابقة بتنفتح من زرها (V.pold) — اقتراح إعادة الطلب انشال */
+  /* v303: «المشتريات» و«فواتير المشتريات» صاروا قسم واحد: أزرار (جديدة + Excel)، جدول الفواتير السابقة بعرض الشاشة، وخانة صغيرة للمواد اللي ما إلها فواتير */
   const PB = [
     ['pnewi', 'إنشاء فاتورة جديدة', 'M12 5v14M5 12h14', 'pri'],
-    ['pold', 'مشتريات سابقة', 'M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01', V.pold ? 'on' : ''],
     ['ptpl', 'نموذج Excel', 'M6 3h9l3 3v15H6zM9 13l3 3 3-3M12 9v7'],
     ['pimp', 'استيراد من Excel', 'M12 15V4M7 9l5-5 5 5M5 20h14'],
-    ['pexp', 'تصدير Excel', 'M12 4v11M7 10l5 5 5-5M5 20h14'],
-    ['pfix', 'تحديث تكاليف المبيعات', 'M20 11a8 8 0 0 0-14.9-3M4 4v4h4M4 13a8 8 0 0 0 14.9 3M20 20v-4h-4']
+    ['pexp', 'تصدير Excel', 'M12 4v11M7 10l5 5 5-5M5 20h14']
   ];
   /* v301: وضع التعديل موجود بس والمحرّر مفتوح — أي رجوع لصفحة المشتريات بيلغيه، فما بتنحفظ فاتورة جديدة فوق قديمة */
   if (!V.pn) V.pedit = null;
-  if (!V.pn)
+  if (!V.pn) {
+    const DU = pDups(),
+      n = Object.values(D.purchases).filter(p => DU[pSig(p)] > 1).length,
+      PL = pPend();
     return (
       `<div class=pbar>${PB.map(
         ([a, l, d, c]) =>
           `<button class="${c || ''}" data-a=${a}><svg viewBox="0 0 24 24" width=20 height=20 fill=none stroke=currentColor stroke-width=1.8 stroke-linecap=round stroke-linejoin=round aria-hidden=true><path d="${d}"/></svg><span>${l}</span></button>`
-      ).join('')}</div>${pWarn('إنشاء فاتورة بهذه المواد')}` +
-      (V.pold
-        ?       `<div class="card pold"><h3>المشتريات السابقة (${Object.keys(D.purchases).length})</h3>${(() => {
-        const DU = pDups(),
-          n = Object.values(D.purchases).filter(p => DU[pSig(p)] > 1).length,
-          m = pMulti().length;
-        return (
-          `<div class=btns>${n ? `<button class="${V.pdup ? 'on' : 'bad'}" data-a=pdupt>${V.pdup ? '✓ عرض الكل' : '⚠ في ' + n + ' فواتير يُشتبه في تكرارها — اعرضها'}</button>` : ''}<button class="${V.pmul ? 'on' : ''}" data-a=pmult>${V.pmul ? '✓ إخفاء قائمة المواد المكررة' : 'مواد اشتُريت أكثر من مرة (' + m + ')'}` +
-          `</button>${V.pmul && m ? '<button data-a=pmulx>Excel</button>' : ''}</div>`
-        );
-      })()}${V.pmul ? pMultiHtml() : ''}` +
+      ).join('')}</div><div class="phm${PL.length ? '' : ' one'}">` +
+      `<div class="card pold"><div class=phh><h3>فواتير المشتريات السابقة <small class=mut>(${Object.keys(D.purchases).length})</small></h3>` +
+      `${n ? `<button class="${V.pdup ? 'on' : 'bad'}" data-a=pdupt>${V.pdup ? '✓ عرض الكل' : '⚠ في ' + n + ' فواتير يُشتبه في تكرارها — اعرضها'}</button>` : ''}</div>` +
       `<div class=sb><span class=sbi><svg viewBox="0 0 24 24" width="22" height="22" fill=none stroke=currentColor stroke-width=2 stroke-linecap=round stroke-linejoin=round>` +
       `<circle cx=11 cy=11 r=7 /><path d="M20 20l-3.6-3.6"/></svg></span><input id=plq placeholder="ابحث برقم الفاتورة أو المورد أو التاريخ أو مادة" value="${e(V.plq || '')}">` +
       `</div><div class=ptw><table class=ptb><thead><tr><th>رقم</th><th>التاريخ</th><th>المورد</th>` +
       `<th>عدد المواد</th><th>الإجمالي</th><th></th></tr></thead><tbody id=pll>${pList()}</tbody>` +
-      `</table></div></div>`
-        : '')
+      `</table></div></div>` +
+      (PL.length
+        ? `<div class="card pnf"><h3>مواد بدون فاتورة مشتريات <small class=mut>(${PL.length})</small></h3><p class=mut>لا توجد لها كمية ولا تكلفة</p><ul>${PL.map(
+            ([, i]) => `<li>${i.tag ? '<small>#' + e(i.tag) + '</small> ' : ''}${e(i.name)}</li>`
+          ).join('')}</ul><button class=pri data-a=ppend>إنشاء فاتورة بهذه المواد</button></div>`
+        : '') +
+      `</div>`
     );
+  }
   return (
     `${V.pedit && D.purchases[V.pedit] ? '<div class="card pwn" style="border-color:var(--pri)"><b>✏️ تعديل فاتورة مشتريات #' + D.purchases[V.pedit].no + '</b> — عدّل الكميات والأسعار أو أضف مواد، ثم احفظ. تُعدَّل الكميات في المخزون بمقدار الفرق فقط.</div>' : ''}<div class="card top">` +
     `<div><small>رقم الفاتورة</small><b>#${V.pedit && D.purchases[V.pedit] ? D.purchases[V.pedit].no : pNo()}</b>` +
@@ -679,15 +631,7 @@ Object.assign(A, {
     }
   },
   pimp: () => A.impup({ k: 'pur' }),
-  pfix: () => {
-    const n = fixCosts(null);
-    toast(
-      n
-        ? 'تم تحديث تكلفة ' + n + ' سطر مبيع/مرتجع كان بدون تكلفة'
-        : 'لا توجد سطور مبيعات بدون تكلفة (أو المواد بدون تكلفة مسجّلة)'
-    );
-    render(true);
-  },
+
   pexp: async () => {
     if (typeof XLSX == 'undefined') return toast('تعذر تحميل مكتبة Excel');
     const P = Object.values(D.purchases).sort((a, b) => a.ts - b.ts || a.no - b.no);
@@ -853,18 +797,12 @@ Object.assign(A, {
       }
     );
   },
-  pold: () => {
-    V.pold = !V.pold;
-    render(true);
-  },
+
   pdupt: () => {
     V.pdup = !V.pdup;
     render(true);
   },
-  pmult: () => {
-    V.pmul = !V.pmul;
-    render(true);
-  },
+
   puredit: d => {
     const p = D.purchases[d.id];
     if (!p) return;
@@ -939,53 +877,7 @@ Object.assign(A, {
       }
     );
   },
-  pmulx: async () => {
-    if (typeof XLSX == 'undefined') return toast('تعذر تحميل مكتبة Excel');
-    const R = pMulti(),
-      rows = [
-        [
-          'رمز البطاقة',
-          'المادة',
-          'رقم فاتورة المشتريات',
-          'التاريخ',
-          'المورد',
-          'الكمية',
-          'السعر',
-          'الإجمالي',
-          'المخزون الحالي'
-        ]
-      ];
-    R.forEach(x =>
-      x.L.forEach(y =>
-        rows.push([
-          x.tg || '',
-          x.n,
-          y.no,
-          dt(y.ts),
-          y.sup,
-          y.q,
-          y.p,
-          Math.round(y.q * y.p * 1000) / 1000,
-          x.id && D.items[x.id] ? D.items[x.id].qty || 0 : ''
-        ])
-      )
-    );
-    const wb = XLSX.utils.book_new(),
-      ws = XLSX.utils.aoa_to_sheet(rows);
-    ws['!cols'] = [12, 32, 12, 12, 16, 8, 10, 12, 12].map(w => ({ wch: w }));
-    XLSX.utils.book_append_sheet(wb, ws, 'مواد مكررة بالمشتريات');
-    const buf = XLSX.write(wb, { bookType: 'xlsx', type: 'array' });
-    try {
-      const x = await claude.use('downloads');
-      if (!x) return toast('الحفظ غير متاح هنا');
-      await x.save({
-        filename: 'purchases-repeated-items-' + tdy() + '.xlsx',
-        data: new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' })
-      });
-    } catch (x) {
-      toast('لم يتم الحفظ');
-    }
-  },
+
   purdel: d => {
     const p = D.purchases[d.id];
     if (!p) return;
