@@ -1159,6 +1159,14 @@ def t_dl_web(pg):
         pg.click('#main [data-a=ptpl]')
     assert d.value.suggested_filename == 'purchases-template.xlsx', d.value.suggested_filename
 
+@test('نموذج Excel للمشتريات فاضي (العناوين بس)، وبعد ما ينعبّى بيستورد عادي (v309)')
+def t_pur_tpl_empty(pg):
+    r = pg.evaluate("""async()=>{V.li=true;V.unlocked=true;V.admOk=true;put('items','te1',{name:'قميص نموذج',tag:5151,price:20,cost:0,qty:0});
+      let got=null;const old=window.dlSave;window.dlSave=async o=>{got=o};try{await A.ptpl()}finally{window.dlSave=old}
+      if(!got)return 'no file';const wb=await XLSX.read(new Uint8Array(await got.data.arrayBuffer()),{type:'array'}),rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,defval:''});
+      return [got.filename,rows.length,rows[0].join('|')==IMP.pur.h.join('|')]}""")
+    assert r == ['purchases-template.xlsx', 1, True], r
+
 @test('القائمة الجانبية: شاشة POS للموظفين فيها بس البيع وفواتير اليوم، والموظف بيشوف بس المسموح إله')
 def t_snv_perm(pg):
     pg.goto(URL + '?m=pos'); pg.wait_for_timeout(2500); pg.evaluate(SETUP)
