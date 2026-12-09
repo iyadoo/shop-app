@@ -115,6 +115,20 @@ const pGrid = () => {
     `</table></div>${r.length > 400 ? '<p class=mut>يظهر أول 400 — استخدم البحث</p>' : ''}`
   );
 };
+/* v302: نسخ الفاتورة قبل كل تعديل (محفوظة بسجل pdlog) — زر استرجاع لكل نسخة */
+const pHist = id => {
+  const L = ((D.meta.pdlog || {}).list || []).filter(x => x.id == id && x.edit && x.before);
+  if (!L.length) return '';
+  return (
+    `<div class=card style="margin-top:12px"><h3>↩️ نسخ الفاتورة قبل التعديل</h3>` +
+    L.map(
+      x =>
+        `<div class=kv><span>قبل تعديل ${fd(x.at)} — ${N((x.before.lines || []).length)} مادة بقيمة ${M(x.before.total)} بتاريخ ${dkey(x.before.ts)}</span>` +
+        `<button data-a=prestore data-id=${id} data-at=${x.at}>استرجاع هذه النسخة</button></div>`
+    ).join('') +
+    `</div>`
+  );
+};
 const pStat = (id, on, pend) =>
   on ? '<span class=okb>✓ في الفاتورة</span>' : pend ? '<span class=wb>⚠ لم تُنزَّل كمية/تكلفة</span>' : '';
 document.addEventListener('input', ev => {
@@ -552,7 +566,7 @@ function buy() {
         .join('')}</tbody>` +
       `</table></div><div class=tot><span>المجموع</span><b>${M(p.total)}</b></div><div class=btns>` +
       `<button class=pri data-a=puredit data-id=${V.pv}>✏️ تعديل الفاتورة</button><button class=bad data-a=purdel data-id=${V.pv}>🗑 حذف فاتورة المشتريات</button>` +
-      `</div></div>`
+      `</div>${pHist(V.pv)}</div>`
     );
   }
   /* v295: شريط أوامر مرتب (أزرار متساوية جنب بعض)، والمشتريات السابقة بتنفتح من زرها (V.pold) — اقتراح إعادة الطلب انشال */
@@ -790,6 +804,54 @@ Object.assign(A, {
   pvi: d => {
     V.pv = d.id;
     render(true);
+  },
+  /* v302: استرجاع فاتورة مشتريات كما كانت قبل تعديل — بنفس طريق التعديل (المخزون والتكلفة بيتعدّلوا بالفرق، والنسخة الحالية بتنحفظ بالسجل)،
+     وبعدين عرض حفظ المواد اللي كانت مكتوبة فوقها كفاتورة جديدة (مثل اللي صار مع #27 بـ 9/12) */
+  prestore: d => {
+    const cur = D.purchases[d.id],
+      x = ((D.meta.pdlog || {}).list || []).find(y => y.id == d.id && y.edit && String(y.at) == String(d.at));
+    if (!cur || !x || !x.before) return toast('لم يتم العثور على هذه النسخة');
+    const b = x.before,
+      was = (cur.lines || []).filter(l => l.id && D.items[l.id]);
+    sure(
+      'استرجاع فاتورة المشتريات #' + cur.no,
+      'ستعود الفاتورة كما كانت: ' + (b.lines || []).length + ' مادة بقيمة ' + M(b.total) + ' (حالياً ' + (cur.lines || []).length + ' مادة بقيمة ' + M(cur.total) + '). ستُعدَّل كميات المخزون والتكاليف بمقدار الفرق.',
+      'نعم، استرجع',
+      () => {
+        V.pedit = d.id;
+        V.pc = [];
+        (b.lines || []).forEach(l => {
+          if (!l.id || !D.items[l.id]) return;
+          const y = V.pc.find(z => z.id == l.id);
+          if (y) {
+            y.p = (y.p * y.q + l.p * l.q) / (y.q + l.q || 1);
+            y.q += l.q;
+          } else V.pc.push({ id: l.id, tg: l.tg, n: l.n, q: +l.q, p: +l.p });
+        });
+        V.ps = b.sup || '';
+        V.pd = dkey(b.ts);
+        pEditSave();
+        const keep = was.filter(l => !(b.lines || []).some(o => o.id == l.id && o.q == l.q && o.p == l.p));
+        if (keep.length)
+          setTimeout(
+            () =>
+              sure(
+                'المواد اللي كانت مكتوبة فوقها',
+                'هل تريد حفظ ' + keep.length + ' مادة (' + keep.map(l => l.n + ' × ' + l.q).join('، ') + ') كفاتورة مشتريات جديدة؟ ستُفتح لمراجعتها قبل الحفظ.',
+                'نعم، افتح فاتورة جديدة',
+                () => {
+                  A.tab({ id: 'buy' });
+                  A.pnewi();
+                  V.pc = keep.map(l => ({ id: l.id, tg: l.tg, n: l.n, q: +l.q, p: +l.p }));
+                  V.pp = {};
+                  V.pc.forEach(l => (V.pp[l.id] = String(l.p)));
+                  render(true);
+                }
+              ),
+            50
+          );
+      }
+    );
   },
   pold: () => {
     V.pold = !V.pold;

@@ -1639,7 +1639,23 @@ window.I18N = (function () {
     '؟ سيتم تحديث كميات المخزون والتكاليف.': '? Stock quantities and costs will be updated.',
     'نعم، احفظ التعديلات': 'Yes, save changes',
     /* v299: إغلاق بدون كاش */
-    'لا توجد مبيعات كاش في هذه الوردية — يمكنك إغلاق الصندوق مباشرة': 'No cash sales in this shift — you can close the cash box directly'
+    'لا توجد مبيعات كاش في هذه الوردية — يمكنك إغلاق الصندوق مباشرة': 'No cash sales in this shift — you can close the cash box directly',
+    /* v301: استرجاع فاتورة مشتريات */
+    '↩️ نسخ الفاتورة قبل التعديل': '↩️ Invoice versions before editing',
+    'قبل تعديل ': 'Before edit ',
+    'استرجاع هذه النسخة': 'Restore this version',
+    'لم يتم العثور على هذه النسخة': 'This version was not found',
+    'استرجاع فاتورة المشتريات #': 'Restore purchase invoice #',
+    'ستعود الفاتورة كما كانت: ': 'The invoice will return to how it was: ',
+    '). ستُعدَّل كميات المخزون والتكاليف بمقدار الفرق.': '). Stock quantities and costs will be adjusted by the difference.',
+    'نعم، استرجع': 'Yes, restore',
+    'المواد اللي كانت مكتوبة فوقها': 'Items that were written over it',
+    'هل تريد حفظ ': 'Do you want to save ',
+    ') كفاتورة مشتريات جديدة؟ ستُفتح لمراجعتها قبل الحفظ.': ') as a new purchase invoice? It will open for review before saving.',
+    'نعم، افتح فاتورة جديدة': 'Yes, open a new invoice',
+    ' مادة بقيمة ': ' items worth ',
+    ' بتاريخ ': ' dated ',
+    '(حالياً ': '(currently '
   };
   const keys = Object.keys(EN).sort((a, b) => b.length - a.length),
     esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'),

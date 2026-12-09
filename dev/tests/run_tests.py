@@ -1058,6 +1058,18 @@ def t_pur_edit_leak(pg):
       A.puredit({id:'pl27'});V.pn=false;render(true);newInv();out.push(D.purchases.pl27.lines.length,D.items.lk1.qty,!!V.pedit);return out}""")
     assert r == [1, 5, 1, 1, 5, False], r
 
+@test('مشتريات: زر «استرجاع هذه النسخة» بيرجّع الفاتورة كما كانت قبل التعديل (مخزون + تكلفة) وبيعرض حفظ المواد المكتوبة فوقها كفاتورة جديدة (v301)')
+def t_pur_restore(pg):
+    r = pg.evaluate("""async()=>{V.li=true;V.unlocked=true;V.admOk=true;const w=ms=>new Promise(r=>setTimeout(r,ms));window.sure=(t,m,o,cb)=>cb();
+      put('items','rs1',{name:'مادة قديمة',price:10,cost:4,qty:5});put('items','rs2',{name:'بيجامة',price:20,cost:0,qty:0});
+      put('purchases','pr27',{no:27,ts:Date.now()-40*864e5,sup:'مورد',lines:[{id:'rs1',n:'مادة قديمة',q:5,p:4}],total:20});
+      A.tab({id:'buy'});A.puredit({id:'pr27'});V.pc=[{id:'rs2',tg:0,n:'بيجامة',q:12,p:14}];V.pp={rs2:'14'};A.psave();
+      const o=[D.purchases.pr27.lines.length,D.items.rs1.qty,D.items.rs2.qty];
+      A.pvi({id:'pr27'});render(true);const b=document.querySelector('[data-a=prestore]');o.push(!!b);b.click();await w(150);
+      const p=D.purchases.pr27;o.push(p.lines.length,p.lines[0].id,p.total,p.sup,D.items.rs1.qty,D.items.rs2.qty,V.pn,!!V.pedit,V.pc.map(l=>l.id+':'+l.q).join());
+      A.psave();o.push(Object.values(D.purchases).filter(x=>x.lines.some(l=>l.id=='rs2')).length,D.items.rs2.qty,D.purchases.pr27.lines.length);return o}""")
+    assert r == [1, 0, 12, True, 1, 'rs1', 20, 'مورد', 5, 0, True, False, 'rs2:12', 1, 12, 1], r
+
 @test('القائمة الجانبية: شاشة POS للموظفين فيها بس البيع وفواتير اليوم، والموظف بيشوف بس المسموح إله')
 def t_snv_perm(pg):
     pg.goto(URL + '?m=pos'); pg.wait_for_timeout(2500); pg.evaluate(SETUP)
