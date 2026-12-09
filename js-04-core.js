@@ -2340,6 +2340,7 @@ function needShift() {
 const SNI = {
   logo: 'M4 10l1.5-5h13L20 10M4 10v10h16V10M4 10h16M9 20v-5h6v5',
   home: 'M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10',
+  ai: 'M12 3l1.9 4.6L18.5 9.5l-4.6 1.9L12 16l-1.9-4.6L5.5 9.5l4.6-1.9zM19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z',
   pos: 'M6 7h12l-1 13H7L6 7zM9 7a3 3 0 0 1 6 0',
   today: 'M6 3h12v18l-3-2-3 2-3-2-3 2V3zM9 8h6M9 12h6',
   ret: 'M9 14L4 9l5-5M4 9h11a5 5 0 0 1 0 10h-3',
@@ -2386,7 +2387,7 @@ const SNI = {
 const snIc = (k, w = 20) =>
   `<svg viewBox="0 0 24 24" width="${w}" height="${w}" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${SNI[k]}"/></svg>`;
 const SN = [
-  ['المبيعات', [['home', 'الرئيسية', 'home', 1], ['pos', 'شاشة البيع', 'pos', 1], ['inv', 'فواتير اليوم', 'today', 1], ['=ret', 'المرتجعات', 'ret', 'lo'], ['=sal', 'فواتير المبيعات', 'sal'], ['@invr', 'سجل الفواتير', 'log'], ['arv', 'الأرشيف', 'arch']]],
+  ['المبيعات', [['home', 'الرئيسية', 'home', 1], ['ai', 'المساعد الذكي', 'ai', 1], ['pos', 'شاشة البيع', 'pos', 1], ['inv', 'فواتير اليوم', 'today', 1], ['=ret', 'المرتجعات', 'ret', 'lo'], ['=sal', 'فواتير المبيعات', 'sal'], ['@invr', 'سجل الفواتير', 'log'], ['arv', 'الأرشيف', 'arch']]],
   ['المخزون', [['items', 'المجموعات والأصناف', 'items', 1], ['buy', 'فواتير المشتريات', 'buy', 1], ['stock', 'جرد المواد', 'count'], ['stk', 'التصفية الجردية', 'stk', 1], ['@rbnw', 'المواد الجديدة والباركود', 'bar'], ['lbl', 'تنسيق الملصق', 'lbl'], ['imp', 'استيراد البيانات', 'imp']]],
   ['الحسابات', [['rep', 'التقارير', 'rep', 1], ['acc', 'المحاسبة', 'acc'], ['@kpipg', 'مؤشر المبيعات', 'kpi'], ['box', 'إغلاق الصندوق', 'box', 1], ['cl', 'الزبائن', 'cl', 1]]],
   ['النظام', [['set', 'الإعدادات', 'set', 1], ['@pgset', 'المظهر والثيمات', 'theme', 'lo'], ['@staffpg', 'المستخدمون وكلمات السر', 'users', 'lo'], ['@chlp', 'رمز دخول البرنامج', 'key'], ['@chpw', 'رمز الأقسام والإعدادات', 'lock'], ['@admchg', 'حساب الإعدادات', 'acct'], ['@rbbk', 'النسخ الاحتياطي', 'bkp', 'lo'], ['@bkp', 'تنزيل نسخة احتياطية', 'dl'], ['!lang', 'اللغة', 'lang', 'lo'], ['!keys', 'اختصارات لوحة المفاتيح', 'keys'], ['!lock', 'قفل الأقسام', 'lock']]],
@@ -2795,7 +2796,7 @@ function renderBase(f) {
   if (
     !f &&
     a &&
-    /^(q|cu|rq|sq|pq|plq|ps|pd|rf|rt|idt|idt2|ed|et|eq|iq|dq|cq|af|at|co|mq|avq|avf|avt|jsi|jsta|rcq)$/.test(a.id)
+    /^(q|cu|rq|sq|pq|plq|ps|pd|rf|rt|idt|idt2|ed|et|eq|iq|dq|cq|af|at|co|mq|avq|avf|avt|jsi|jsta|rcq|aiq)$/.test(a.id)
   )
     return liteUpd();
   applyUI();
@@ -3069,7 +3070,7 @@ const ROLES = {
       p: ['disc', 'ret', 'edit', 'stk', 'rep', 'set']
     }
   },
-  TABP = { items: 'stk', stock: 'stk', buy: 'stk', imp: 'stk', rep: 'rep', acc: 'rep', arv: 'rep', set: 'set' };
+  TABP = { ai: 'set', items: 'stk', stock: 'stk', buy: 'stk', imp: 'stk', rep: 'rep', acc: 'rep', arv: 'rep', set: 'set' };
 const staffOn = () => {
   const S = D.meta.staff;
   return !!(S && S.on && Object.values(S.list || {}).some(x => x.active !== false));
@@ -3508,7 +3509,7 @@ function unlockThen(cb) {
 /* ════════════════════════════════════════════════════════════
    ٢٥. تشفير الرموز وقفل الشاشات
    ════════════════════════════════════════════════════════════ */
-const LK = ['box', 'items', 'stock', 'buy', 'rep', 'debt', 'acc', 'arv', 'set'];
+const LK = ['box', 'items', 'stock', 'buy', 'rep', 'debt', 'acc', 'arv', 'ai', 'set'];
 /* v226: تشفير الرموز بـPBKDF2 بملح عشوائي (الرموز القديمة بتنقبل وبتتحوّل لحالها) */
 const PBK_IT = 150000,
   hx = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');

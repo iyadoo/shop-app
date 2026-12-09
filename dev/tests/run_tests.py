@@ -187,7 +187,7 @@ def t_modules(pg):
       const fn=n=>{try{return typeof eval(n)=='function'}catch(x){return false}};
       const need={'js-04-core.js':['render','home','items','buy'],'js-04-save.js':['put','del','fixMoney','auditPut'],'js-04-pos.js':['pos','posList','saveInv','negGate'],
         'js-04-invoices.js':['invs','invEdit','arv'],'js-04-box.js':['box','shiftDet','printClosing'],'js-04-items.js':['items','stock','itemForm','xDo'],
-        'js-04-buy.js':['buy','savePur','fixCosts'],'js-04-reports.js':['rep','repRes','dayRes'],
+        'js-04-buy.js':['buy','savePur','fixCosts'],'js-04-reports.js':['rep','repRes','dayRes'],'js-04-ai.js':['ai','aiAsk'],
         'js-04-sync.js':['sbRestore','sbFlush','doBackup']};
       const miss=[];for(const f in need)for(const n of need[f])if(!fn(n))miss.push(f+':'+n);
       for(const k of ['add','addq','inc','commit','wait','resume','ptype','scan','pinv','refresh','iedit','esave','arch','open','close','additem','xup','psave','pedit','rv','mvinv'])if(typeof A[k]!='function')miss.push('A.'+k);
@@ -1085,6 +1085,47 @@ def t_all_wide(pg):
       for(const t of ['stock','rep','acc','box','cl','stk','lbl','arv','inv','imp','items','buy','set']){A.tab({id:t});render(true);if(!document.querySelector('#main').classList.contains('wide'))narrow.push(t)}
       A.tab({id:'stock'});render(true);return [narrow,[...document.querySelectorAll('#main .pbar button')].map(b=>b.dataset.a+(b.dataset.id?':'+b.dataset.id:'')).join(),document.querySelectorAll('#main [data-a=tab][data-id=stk]').length]}""")
     assert r == [[], 'tab:stk,rcon', 1], r
+
+@test('المساعد الذكي: للمدير بس، شاشة الإعداد بدون مفتاح، الأسئلة بتمر على الأدوات، والتنفيذ (تعديل مادة) ما بيصير إلا بكبسة زر (v305)')
+def t_ai(pg):
+    calls = []
+    def route(r):
+        u = r.request.url
+        if u.startswith('file:'): return r.continue_()
+        if 'generativelanguage' not in u: return r.abort()
+        b = json.loads(r.request.post_data or '{}'); calls.append(b)
+        last = b['contents'][-1]['parts'][0]
+        if 'functionResponse' in last:
+            parts = [{'text': 'تمام، **جاهز**:\n\n| البند | القيمة |\n|---|---|\n| المبيعات | ' + str(last['functionResponse']['response']['result'].get('total', {}).get('sales', '')) + ' |'}]
+        elif any('inlineData' in x for x in b['contents'][-1]['parts']):
+            parts = [{'functionCall': {'name': 'remember', 'args': {'fact': 'الموسم الأقوى هو الشتاء'}}}]
+        elif 'سعر' in last.get('text', ''):
+            parts = [{'functionCall': {'name': 'update_item', 'args': {'item': '9191', 'price': 33}}}]
+        else:
+            parts = [{'functionCall': {'name': 'sales_summary', 'args': {'from': '2000-01-01'}}, 'thoughtSignature': 'sig1'}]
+        r.fulfill(status=200, content_type='application/json', body=json.dumps({'candidates': [{'content': {'role': 'model', 'parts': parts}}]}))
+    pg.route('**/*', route)
+    r = pg.evaluate("""async()=>{const w=ms=>new Promise(r=>setTimeout(r,ms)),q=s=>document.querySelector(s);localStorage.removeItem('aich');localStorage.removeItem('aicp');
+      V.li=true;V.unlocked=true;V.admOk=false;A.tab({id:'ai'});render(true);const out=[!!q('#main [data-a=aisend]'),!!q('#main [data-a=tab][data-id=set]')];
+      V.admOk=true;render(true);out.push(!!q('#aik'));
+      put('items','aiz',{name:'جاكيت تجربة',tag:9191,price:30,cost:12,qty:4});put('invs','aiv1',{no:9001,ts:Date.now()-3600e3,lines:[{id:'aiz',q:2,p:30,c:12}],total:60,pay:{cash:60}});
+      D.meta.ai={k:'test',m:'gemini-x'};render(true);q('#aiq').value='ملخص المبيعات';A.aisend();await w(600);
+      out.push(q('#ail .aim.bot table')&&q('#ail .aim.bot table').textContent.includes('60'),!!q('#ail .aim.bot b'));
+      q('#aiq').value='غيّر سعر الجاكيت';await A.aisend();await w(300);
+      const card=q('#ail .aicd [data-a=aido]');out.push(!!card,D.items.aiz.price);card.click();await w(100);out.push(D.items.aiz.price,!!q('#ail .aicd .ok'));
+      /* رسالة صوتية (WAV صغير) ← بتنبعت للنموذج، وبعد الرد ما بتضل بالمحادثة؛ والنموذج حفظ معلومة بالذاكرة */
+      const C=new OfflineAudioContext(1,8000,8000),o=C.createOscillator();o.connect(C.destination);o.start();const buf=await C.startRendering(),d=buf.getChannelData(0);
+      const v=new DataView(new ArrayBuffer(44+d.length*2)),ws=(x,t)=>[...t].forEach((c,k)=>v.setUint8(x+k,c.charCodeAt(0)));ws(0,'RIFF');v.setUint32(4,36+d.length*2,true);ws(8,'WAVEfmt ');
+      v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,8000,true);v.setUint32(28,16000,true);v.setUint16(32,2,true);v.setUint16(34,16,true);ws(36,'data');v.setUint32(40,d.length*2,true);
+      for(let k=0;k<d.length;k++)v.setInt16(44+k*2,d[k]*3000,true);
+      await aiVoice(new Blob([v.buffer],{type:'audio/wav'}),'تجربة');await w(400);
+      out.push(((D.meta.aimem||{}).list||[]).map(x=>x.t).join(),V.aiH.some(m=>m.parts.some(p=>p.inlineData)),aiSys().includes('الموسم الأقوى هو الشتاء'));
+      return out}""")
+    assert r == [False, True, True, True, True, True, 30, 33, True, 'الموسم الأقوى هو الشتاء', False, True], r
+    assert any(p.get('inlineData', {}).get('mimeType') == 'audio/wav' for c in calls for m in c['contents'] for p in m['parts']), 'no audio sent'
+    assert calls[1]['contents'][1]['parts'][0].get('thoughtSignature') == 'sig1' and 'functionResponse' in calls[1]['contents'][2]['parts'][0], calls[1]['contents']
+    left = en_left(pg, [['ai', "V.tab='ai';V.aiSet=false;V.aiH=[];render(true)"], ['ai set', "V.aiSet=true;render(true)"], ['ai locked', "V.aiSet=false;V.admOk=false;render(true)"]])
+    assert left == [], left[:15]
 
 @test('القائمة الجانبية: شاشة POS للموظفين فيها بس البيع وفواتير اليوم، والموظف بيشوف بس المسموح إله')
 def t_snv_perm(pg):
