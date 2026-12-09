@@ -346,7 +346,7 @@ def t_ui_more(pg):
       V.tab='home';render(true);await new Promise(r=>setTimeout(r,50));const home=document.body.innerText;
       const EM=/^\\s*(\\p{Extended_Pictographic})/u,emo=[];
       for(const t of T){V.tab=t[0];try{render(true)}catch(x){}document.querySelectorAll('#main button,#main h3,#main h4').forEach(e=>{const tx=e.textContent.trim();if(EM.test(tx)&&tx.length>3)emo.push(t[0]+':'+tx.slice(0,20))})}
-      V.tab='stock';render(true);const lone=document.querySelector('#main .btns>button:only-child'),wide=lone?lone.getBoundingClientRect().width>innerWidth*0.6:null;
+      /* v304: شاشة الجرد صار فيها شريط أزرار؛ بنفحص أول شاشة فيها زر وحيد */ let lone=null;for(const t of ['stock','box','imp','items','rep']){V.tab=t;render(true);lone=document.querySelector('#main .btns>button:only-child');if(lone)break};const wide=lone?lone.getBoundingClientRect().width>innerWidth*0.6:null;
       return [/▲\\s*50% عن نفس الوقت أمس/.test(home),emo,wide]}""")
     assert r == [True, [], False], r
     pg.set_viewport_size({'width': 390, 'height': 844})
@@ -1078,6 +1078,13 @@ def t_pur_merged(pg):
       return [sn,qa('#main .pbar button').map(b=>b.dataset.a).join(),qa('#pll [data-a=pvi]').map(b=>b.dataset.id).join(),
         !!q('#main .phm .pnf'),qa('#main .pnf li').some(l=>l.textContent=='#777 جاكيت جديد')&&!qa('#main .pnf li').some(l=>/قميص قديم/.test(l.textContent)),!!q('#main .pnf [data-a=ppend]'),!!q('#main .pwn')]}""")
     assert r == [['buy:فواتير المشتريات'], 'pnewi,ptpl,pimp,pexp', 'mp1', True, True, True, False], r
+
+@test('كل الشاشات بعرض الشاشة (مش 900px)، وشاشة الجرد أزرارها بشريط واحد مرتب (v304)')
+def t_all_wide(pg):
+    r = pg.evaluate("""()=>{V.li=true;V.unlocked=true;V.admOk=true;const narrow=[];
+      for(const t of ['stock','rep','acc','box','cl','stk','lbl','arv','inv','imp','items','buy','set']){A.tab({id:t});render(true);if(!document.querySelector('#main').classList.contains('wide'))narrow.push(t)}
+      A.tab({id:'stock'});render(true);return [narrow,[...document.querySelectorAll('#main .pbar button')].map(b=>b.dataset.a+(b.dataset.id?':'+b.dataset.id:'')).join(),document.querySelectorAll('#main [data-a=tab][data-id=stk]').length]}""")
+    assert r == [[], 'tab:stk,rcon', 1], r
 
 @test('القائمة الجانبية: شاشة POS للموظفين فيها بس البيع وفواتير اليوم، والموظف بيشوف بس المسموح إله')
 def t_snv_perm(pg):

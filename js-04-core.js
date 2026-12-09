@@ -2753,15 +2753,10 @@ function render12(f) {
     if (IV)
       try {
         const m = document.getElementById('main');
-        if (m) m.classList.toggle('wide', V.tab == 'pos' || V.tab == 'ivf' || V.tab == 'buy' || V.rbon);
+        /* v304: كل الشاشات بعرض الشاشة (كانت 900px لغير البيع والمشتريات والإعدادات) */ if (m) m.classList.add('wide');
       } catch (x) {}
   }
   {
-    /* v195 الإعدادات عريضة */ try {
-      const m = document.getElementById('main');
-      /* v252: كل شاشات شريط الإعدادات بنفس العرض */ if (m && ((V.tab == 'set' && V.admOk) || V.rbon))
-        m.classList.add('wide');
-    } catch (x) {}
     /* v196 زر رجوع بأول الصفحة (نفس سجل زر الرجوع فوق) */ try {
       const m = document.getElementById('main');
       if (m && V.tab != 'home' && canBack() && !m.querySelector(':scope>.gbk, :scope>.x35h>.gbk')) {
@@ -2780,10 +2775,6 @@ function render12(f) {
             '<div class=ivnwt><button class=pri data-a=ivnew>＋ إنشاء فاتورة مشتريات جديدة</button></div>'
           );
       }
-    } catch (x) {}
-    /* v199 المواد عريضة */ try {
-      const m = document.getElementById('main');
-      if (m && V.tab == 'items') m.classList.add('wide');
     } catch (x) {}
   }
   return r;
@@ -2809,7 +2800,7 @@ function renderBase(f) {
     return liteUpd();
   applyUI();
   snDraw();
-  $('#main').classList.toggle('wide', V.tab == 'pos' || V.tab == 'buy' || V.rbon);
+  $('#main').classList.add('wide');
   needShift();
   /* v251: شاشة انفتحت من شريط الإعدادات: الشريط بيضل فوقها */
   $('#main').innerHTML = T.find(t => t[0] == V.tab)[2]();

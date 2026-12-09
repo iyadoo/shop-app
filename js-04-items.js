@@ -127,8 +127,9 @@ const sRows = () => {
 };
 function stock() {
   return (
-    `<div class=btns><button class="${V.rcon ? 'on' : 'pri'}" data-a=rcon>${V.rcon ? '✓ إخفاء مطابقة المخزون' : 'مطابقة المخزون مع الفواتير'}</button>` +
-    `</div>` +
+    /* v304: زرّين جنب بعض بنفس شريط المشتريات (زر التصفية كان ينضاف من js-06 فوق الشاشة) */
+    `<div class=pbar><button class=pri data-a=tab data-id=stk>تصفية جردية — جرد فعلي لكل المحل${D.meta.stk && D.meta.stk.lines ? ' (يوجد جرد مفتوح)' : ''}</button>` +
+    `<button class="${V.rcon ? 'on' : ''}" data-a=rcon>${V.rcon ? '✓ إخفاء مطابقة المخزون' : 'مطابقة المخزون مع الفواتير'}</button></div>` +
     (V.rcon && window.reconHtml ? reconHtml() : '') +
     (window.astCard ? astCard() : jrCard()) +
     stock0()

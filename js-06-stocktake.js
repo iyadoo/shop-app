@@ -1085,13 +1085,6 @@ ${
       T.push(['stk', 'تصفية جردية', () => stkPage()]);
       TABP.stk = 'stk';
       if (!LK.includes('stk')) LK.push('stk');
-      const k = T.findIndex(t => t[0] == 'stock');
-      if (k >= 0) {
-        const f = T[k][2];
-        T[k][2] = () =>
-          `<div class=btns><button class=pri data-a=tab data-id=stk>تصفية جردية — جرد فعلي لكل المحل${S() ? ' (يوجد جرد مفتوح)' : ''}</button></div>` +
-          f();
-      }
     }
   } catch (x) {
     console.error('stk init', x);
