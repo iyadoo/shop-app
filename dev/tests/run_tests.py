@@ -1046,6 +1046,18 @@ def t_pur_edit_rows(pg):
       A.pcancel?A.pcancel():(V.pn=false,V.pedit=null);return out}""")
     assert r == ['pe1,pe2', 'pe4', 'pe1,pe2,pe4', 'pe1,pe2,pe4'], r
 
+@test('المشتريات: فتحت «تعديل» على فاتورة قديمة وطلعت بدون إلغاء ثم «فاتورة جديدة» ← بتنحفظ فاتورة جديدة برقم جديد والقديمة ما بتنلمس (حصلت 9/12 مع #27)')
+def t_pur_edit_leak(pg):
+    r = pg.evaluate("""()=>{V.li=true;V.unlocked=true;V.admOk=true;window.sure=(t,m,o,cb)=>cb();put('items','lk1',{name:'مادة قديمة',price:10,cost:4,qty:5});put('items','lk2',{name:'بيجامة جديدة',price:20,cost:0,qty:0});
+      put('purchases','pl27',{no:27,ts:Date.now()-40*864e5,sup:'',lines:[{id:'lk1',n:'مادة قديمة',q:5,p:4}],total:20});const out=[];
+      const newInv=()=>{A.pnewi();V.pc=[{id:'lk2',tg:0,n:'بيجامة جديدة',q:12,p:14}];V.pp={lk2:'14'};A.psave()};
+      /* 1: تعديل ← طلع لشاشة ثانية ← رجع ← فاتورة جديدة */
+      A.tab({id:'buy'});A.puredit({id:'pl27'});A.tab({id:'home'});A.tab({id:'buy'});newInv();
+      out.push(D.purchases.pl27.lines.length,D.items.lk1.qty,Object.values(D.purchases).filter(p=>p.lines.some(l=>l.id=='lk2')).length);
+      /* 2: تعديل ← «مشتريات سابقة» بنفس الشاشة ← فاتورة جديدة */
+      A.puredit({id:'pl27'});V.pn=false;render(true);newInv();out.push(D.purchases.pl27.lines.length,D.items.lk1.qty,!!V.pedit);return out}""")
+    assert r == [1, 5, 1, 1, 5, False], r
+
 @test('القائمة الجانبية: شاشة POS للموظفين فيها بس البيع وفواتير اليوم، والموظف بيشوف بس المسموح إله')
 def t_snv_perm(pg):
     pg.goto(URL + '?m=pos'); pg.wait_for_timeout(2500); pg.evaluate(SETUP)

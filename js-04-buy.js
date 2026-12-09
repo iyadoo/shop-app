@@ -564,6 +564,8 @@ function buy() {
     ['pexp', 'تصدير Excel', 'M12 4v11M7 10l5 5 5-5M5 20h14'],
     ['pfix', 'تحديث تكاليف المبيعات', 'M20 11a8 8 0 0 0-14.9-3M4 4v4h4M4 13a8 8 0 0 0 14.9 3M20 20v-4h-4']
   ];
+  /* v301: وضع التعديل موجود بس والمحرّر مفتوح — أي رجوع لصفحة المشتريات بيلغيه، فما بتنحفظ فاتورة جديدة فوق قديمة */
+  if (!V.pn) V.pedit = null;
   if (!V.pn)
     return (
       `<div class=pbar>${PB.map(
@@ -739,6 +741,7 @@ Object.assign(A, {
     );
   },
   pnewi: () => {
+    V.pedit = null; /* v301: فاتورة جديدة = مش تعديل */
     V.pn = true;
     V.pv = null;
     V.pc = [];
@@ -749,6 +752,7 @@ Object.assign(A, {
     render(true);
   },
   ppend: () => {
+    V.pedit = null;
     V.pn = true;
     V.pv = null;
     V.pq = '';
