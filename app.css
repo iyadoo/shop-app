@@ -332,6 +332,10 @@ html[dir=ltr] :is(#main,#m) table.xl tr>:last-child{border-right:0}
 .ln.lg .pbt,.pr .ln.lg .pbt{margin:0;padding:2px 8px;font-size:12.5px;font-variant-numeric:tabular-nums}
 .ln.lg .lt2{text-align:left;direction:ltr;font-size:13.5px;font-variant-numeric:tabular-nums}
 .ln.lg .ct{justify-content:center}
+/* v310: بند جديد بالسلة بيطلع بنعومة، واحد ورا الثاني (التأخير من pos() بـ js-04-pos) */
+.ln.nw{animation:lnin .26s cubic-bezier(.2,.8,.2,1) both}
+@keyframes lnin{from{opacity:0;transform:translateY(10px) scale(.98)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.ln.nw{animation:none}}
 
 /* v160: performance — no backdrop blur (heavy on slower PCs) */
 *,*::before,*::after{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}

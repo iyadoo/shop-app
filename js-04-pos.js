@@ -85,9 +85,24 @@ const IS = p =>
         '<path d="M12 11v6M9.5 14.5L12 17l2.5-2.5"/>'
     )
   };
+/* v310: بنود السلة الجديدة بتطلع واحد ورا الثاني (staggered list). البنود اللي كانت ظاهرة بتضل ثابتة،
+   فزيادة الكمية أو مسح باركود ثاني ما بيحرّك السلة كلها. lnT = البند ← وقت بداية حركته (WeakMap، ما بينحفظ مع الفاتورة).
+   إذا الشاشة انرسمت من جديد والحركة لسا ماشية، بتكمّل من مكانها (تأخير سالب). الشكل: .ln.nw بـ app.css */
+const lnT = new WeakMap(),
+  LN_DUR = 260 /* مدة حركة البند (ms) */,
+  LN_GAP = 45 /* الفرق بين بند والثاني */,
+  LN_MAX = 6; /* البنود بعد السادس بتطلع مع السادس: أطول انتظار 270ms */
+/* k = عدّاد البنود الجديدة بنفس الرسمة. بترجع التأخير (ms) إذا البند لسا بيتحرك، أو null */
+function lnFx(l, k) {
+  const now = performance.now();
+  let t = lnT.get(l);
+  if (t == null) lnT.set(l, (t = now + Math.min(k.n++, LN_MAX) * LN_GAP));
+  return now - t < LN_DUR ? Math.round(t - now) : null;
+}
 function pos() {
   const sh = curShift(),
     n = V.cart.reduce((s, l) => s + l.q, 0),
+    lk = { n: 0 },
     /* أول رسم (js-04-start) بيصير قبل ما js-04-sync يتحمّل */
     [cc, ct, cti] = typeof connInfo == 'function' ? connInfo() : ['mut', '', ''];
   return (
@@ -122,12 +137,16 @@ function pos() {
     `<span></span></div>${
       V.cart
         .map(
-          (l, i) =>
-            `<div class="ln lg ${V.sel == i ? 'sel' : ''}" data-a=pr data-i=${i}><span class=nm>${tgb(l)}${e(l.n)}</span>` +
-            `<span class=qc><button data-a=dec data-i=${i}>−</button><b>${l.q}</b><button data-a=inc data-i=${i}>+</button>` +
-            `</span><span class=up><button class=pbt data-a=pr data-i=${i} title="تغيير السعر"><span>${M(l.p)}</span>` +
-            `</button></span><b class=lt2>${M(l.p * l.q)}</b><span class=ct><button class=rmb data-a=rm data-i=${i} title="حذف من السلة">${AI.trash}` +
-            `</button></span></div>`
+          (l, i) => {
+            const d = lnFx(l, lk);
+            return (
+              `<div class="ln lg ${V.sel == i ? 'sel' : ''}${d == null ? '' : ' nw'}"${d == null ? '' : ` style="animation-delay:${d}ms"`} data-a=pr data-i=${i}>` +
+              `<span class=nm>${tgb(l)}${e(l.n)}</span><span class=qc><button data-a=dec data-i=${i}>−</button><b>${l.q}</b><button data-a=inc data-i=${i}>+</button>` +
+              `</span><span class=up><button class=pbt data-a=pr data-i=${i} title="تغيير السعر"><span>${M(l.p)}</span>` +
+              `</button></span><b class=lt2>${M(l.p * l.q)}</b><span class=ct><button class=rmb data-a=rm data-i=${i} title="حذف من السلة">${AI.trash}` +
+              `</button></span></div>`
+            );
+          }
         )
         .join('') || '<p class=mut style="text-align:center;margin-top:30px">الفاتورة فارغة</p>'
     }</div>

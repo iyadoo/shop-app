@@ -1176,6 +1176,29 @@ def t_snv_perm(pg):
       const ids=[...document.querySelectorAll('#snv .snv-i[data-a=sngo]')].map(b=>b.dataset.id);return [ids.filter(k=>/^[@=#]/.test(k)||['items','buy','stk','rep','acc','set','imp','stock','lbl','arv'].includes(k)),document.querySelector('#snv .snv-me div b').textContent]}""")
     assert a == [['pos', 'inv', '!lang'], ['pos', 'inv', '!lang', '!keys']] and b == [[], 'سامي'], (a, b)
 
+@test('سلة المبيعات: البند الجديد بيطلع بحركة ناعمة وراه اللي بعده (staggered)، البنود الظاهرة ما بتتحرك لما تزيد الكمية أو تضيف بند، الفاتورة المعلّقة لما ترجع بنودها بتطلع واحد ورا الثاني، وتقليل الحركة بيوقفها — بكل التصاميم (v310)')
+def t_cart_stagger(pg):
+    cdp = pg.context.new_cdp_session(pg)
+    out = []
+    try:
+        for look in ['', 'lg', 'dk']:
+            o = pg.evaluate("""async l=>{const w=t=>new Promise(r=>setTimeout(r,t)),o=[];saveUI({look:l});V.li=true;V.tab='pos';V.cart=[];render(true);
+              /* لكل بند: null = ثابت، أو تأخير حركته بالـ ms */
+              const rows=()=>[...document.querySelectorAll('#main .lines .ln')].map(r=>r.classList.contains('nw')?parseFloat(r.style.animationDelay):null);
+              A.add({id:'a'});const r1=document.querySelector('#main .lines .ln'),c=getComputedStyle(r1);o.push(rows(),c.animationName,parseFloat(c.animationDuration));
+              await w(350);A.add({id:'a'});o.push(rows());A.add({id:'b'});o.push(rows());
+              await w(350);A.wait();A.resume({id:Object.keys(D.holds).pop()});render(true);o.push(rows());
+              await w(100);render(true);o.push(rows());await w(350);render(true);o.push(rows());V.cart=[];render(true);return o}""", look)
+            near = lambda v, x: v is not None and abs(v - x) <= 20
+            out.append([near(o[0][0], 0), o[1], o[2] <= 0.3, o[3] == [None], o[4][0] is None and near(o[4][1], 0),
+                        near(o[5][0], 0) and near(o[5][1], 45), -250 <= o[6][0] <= -80 and near(o[6][1] - o[6][0], 45), o[7] == [None, None]])
+        cdp.send('Emulation.setEmulatedMedia', {'features': [{'name': 'prefers-reduced-motion', 'value': 'reduce'}]})
+        pg.wait_for_timeout(80)
+        out.append(pg.evaluate("""()=>{saveUI({look:''});V.cart=[];render(true);A.add({id:'a'});return getComputedStyle(document.querySelector('#main .lines .ln')).animationName}"""))
+    finally:
+        cdp.send('Emulation.setEmulatedMedia', {'features': []})
+    assert out == [[True, 'lnin', True, True, True, True, True, True]] * 3 + ['none'], out
+
 def main():
     res = []
     with sync_playwright() as p:
