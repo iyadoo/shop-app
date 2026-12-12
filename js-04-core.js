@@ -1680,91 +1680,33 @@ function settings() {
   if (V.sv == 'page') return pageSet();
   if (V.sv == 'staff') return staffSet();
   if (V.sv == 'kpi') return kpiSet();
-  const LC = window.LOCAL,
-    G = [
-      [
-        'المبيعات والصندوق',
-        'الفواتير، الصندوق والعملاء',
-        [
-          ['box', 'الصندوق', 'cash'],
-          ['@invr', 'الفواتير', 'inv'],
-          ['cl', 'العملاء', 'cust']
-        ]
-      ],
-      [
-        'المخزون والمشتريات',
-        'المواد، الجرد، فواتير الشراء والاستيراد',
-        [
-          ['items', 'المواد', 'tag'],
-          ['stock', 'جرد المواد', 'clip'],
-          ['buy', 'فاتورة مشتريات', 'cart'],
-          ['imp', 'استيراد البيانات', 'imp']
-        ]
-      ],
-      [
-        'التقارير والمحاسبة',
-        'الأرباح، الحركة، والأرشيف',
-        [
-          ['rep', 'التقارير', 'chart'],
-          ['acc', 'المحاسبة', 'chart'],
-          ['@kpipg', 'مؤشر المبيعات', 'chart'],
-          ...(LC
-            ? [
-                ['@arch', 'أرشفة سنة', 'arch'],
-                ['arv', 'عرض الأرشيف', 'inv']
-              ]
-            : [])
-        ]
-      ],
-      [
-        'الأمان',
-        'الحسابات: مدير أو كاشير، باسم مستخدم وكلمة مرور',
-        [['@staffpg', 'سجل الحسابات', 'cust']]
-      ],
-      [
-        'النظام والمظهر',
-        'الشكل العام وفحص البرنامج',
-        [
-          ['@pgset', 'إعدادات الصفحة', 'sliders'],
-          ['@diag', 'فحص النظام', 'chart'],
-          ['@setupwiz', 'شاشة التثبيت (الإعداد الأولي)', 'sliders'],
-          ['@sbpg', 'الربط مع Supabase (سحابة)', 'imp'],
-          ['@updpg', 'التحديثات', 'imp'],
-          ['@zerosales', 'تصفير المبيعات (فواتير/مرتجعات/إغلاقات)', 'imp'],
-          ['@bkp', 'نسخة احتياطية (تنزيل)', 'imp']
-        ]
-      ]
-    ];
+  /* v318: صفحة الإعدادات = كل أوامر القائمة الجانبية (SN) كأيقونات صغيرة، بنفس الأسماء والأيقونات والترتيب.
+     snOk نفسه اللي بالقائمة، فكل دور بيشوف بس الأوامر اللي مسموحله يفتحها. وتحتها الحالة (accHome) للمدير. */
+  const S = SN.map(([t, L]) => [t, L.filter(([k]) => k != 'set' && snOk(k))]).filter(([, L]) => L.length);
   return (
-    `<div class=card><h3 style="margin-bottom:8px">الإعدادات</h3><div class=sb><span class=sbi>` +
-    `<svg viewBox="0 0 24 24" width="22" height="22" fill=none stroke=currentColor stroke-width=2 stroke-linecap=round stroke-linejoin=round>` +
-    `<circle cx=11 cy=11 r=7 /><path d="M20 20l-3.6-3.6"/></svg></span><input id=stq placeholder="ابحث في الإعدادات…" autocomplete=off>` +
-    `</div></div>` +
-    G.map(
-      ([t, d, L]) =>
-        `<div class="card sgrp"><div class=sgh><b>${t}</b><small>${d}</small></div><div class=stg>${L.map(
-          ([k, l, i]) =>
-            `<button class=sti data-l="${l}" data-a=${k[0] == '@' ? k.slice(1) : 'tab'} data-id=${k}>${ICO[i]}<span>${l}` +
-            `</span></button>`
-        ).join('')}</div>` + `</div>`
-    ).join('')
+    `<div class="card sng"><h3>الإعدادات</h3>` +
+    S.map(
+      ([t, L]) =>
+        `<div class=sngh>${e(t)}</div><div class=sngg>${L.map(
+          ([k, l, ic]) => `<button data-a=sngo data-id="${e(k)}">${snIc(ic, 22)}<span>${e(snLab(k, l))}</span></button>`
+        ).join('')}</div>`
+    ).join('') +
+    `</div>` +
+    (can('set') ? accHome() : '')
   );
 }
-document.addEventListener('input', ev => {
-  const t = ev.target;
-  if (t.id != 'stq') return;
-  const q = t.value.trim().toLowerCase();
-  document.querySelectorAll('.sgrp').forEach(g => {
-    let n = 0;
-    g.querySelectorAll('.sti').forEach(b => {
-      const m =
-        !q || b.dataset.l.toLowerCase().includes(q) || g.querySelector('.sgh b').textContent.toLowerCase().includes(q);
-      b.style.display = m ? '' : 'none';
-      if (m) n++;
-    });
-    g.style.display = n ? '' : 'none';
-  });
-});
+/* v195: الحالة تحت أيقونات الإعدادات (كانت بـ js-12) */
+function accHome() {
+  const sh = curShift(),
+    today = Object.values(D.invs).filter(i => dkey(i.ts) == dkey(Date.now()));
+  const s = today.reduce((a, i) => a + (i.ret ? -1 : 1) * (+i.total || 0), 0);
+  const sync = window.__lastSync
+    ? new Date(window.__lastSync).toLocaleString('en-GB', { dateStyle: 'short', timeStyle: 'short' })
+    : '—';
+  return `<div class=rbp><div class=rbph><span>رسائل التذكير</span></div><div class=rbpb>
+<a href="#" data-a=rbbk>إجراء نسخة احتياطية</a><a href="#" data-a=updpg>التحديثات الجديدة</a><a href="#" data-a=diag>فحص النظام</a>
+<div class=rbst><span>الصندوق: <b>${sh ? 'مفتوح' : 'مغلق'}</b></span><span>فواتير اليوم: <b>${today.filter(i => !i.ret).length}</b></span><span>مرتجعات اليوم: <b>${today.filter(i => i.ret).length}</b></span><span>صافي اليوم: <b>${M(s)}</b></span><span>آخر مزامنة: <b dir=ltr>${sync}</b></span><span>الإصدار: <b dir=ltr>${e(window.__appName || '—')}</b></span></div></div></div>`;
+}
 function pageSet() {
   const u = UI();
   return (
@@ -2403,6 +2345,8 @@ const SNI = {
   shut: 'M9 6l6 6-6 6',
   wifi: 'M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0M12 19h.01'
 };
+/* اسم الأمر بالقائمة وبصفحة الإعدادات (اللغة بتبيّن اللغة الثانية) */
+const snLab = (k, l) => (k == '!lang' ? l + ' — ' + (UI().lang == 'en' ? 'العربية' : 'English') : l);
 const snIc = (k, w = 20) =>
   `<svg viewBox="0 0 24 24" width="${w}" height="${w}" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${SNI[k]}"/></svg>`;
 const SN = [
@@ -2476,7 +2420,8 @@ function snGo(k) {
     if (!can('set')) return noPerm();
     return A.rbx({ x: k[0] == '@' ? k.slice(1) : k[0] == '=' ? 'ivbar' : 'rbgo', k, id: k[0] == '@' ? '' : k.slice(1) });
   }
-  if (V.tab == k && !V.rbon) return render(true);
+  /* v318: الإعدادات من جوّا شاشة إعدادات (الحسابات، المظهر، المؤشر) بترجع لصفحة الأيقونات — كانت تضل بنفس الشاشة */
+  if (V.tab == k && !V.rbon && !(k == 'set' && V.sv)) return render(true);
   A.tab({ id: k });
 }
 let snH = '';
@@ -2495,8 +2440,7 @@ function snDraw() {
     av = nm ? `<b data-noi18n>${e(String(nm).trim().charAt(0))}</b>` : snIc('acct', 18),
     co = e(UI().co || ''),
     dark = UI().look == 'dk',
-    badge = k => (k == 'inv' && nInv ? nInv : 0),
-    lab = (k, l) => (k == '!lang' ? l + ' — ' + (UI().lang == 'en' ? 'العربية' : 'English') : l);
+    badge = k => (k == 'inv' && nInv ? nInv : 0);
   const rail =
     `<nav class=snv-rail aria-label="القائمة الرئيسية"><button class=snv-logo data-a=snt aria-label="فتح القائمة" aria-expanded=false>${snIc('logo', 22)}</button>` +
     S.map(([, L]) => L.filter(x => x[3]))
@@ -2506,7 +2450,7 @@ function snDraw() {
           '<i class=snv-sep></i>' +
           L.map(
             ([k, l, ic, r]) =>
-              `<button class="snv-ri${r == 'lo' ? ' lo' : ''}" data-a=sngo data-id="${e(k)}" aria-label="${e(lab(k, l))}">${snIc(ic)}` +
+              `<button class="snv-ri${r == 'lo' ? ' lo' : ''}" data-a=sngo data-id="${e(k)}" aria-label="${e(snLab(k, l))}">${snIc(ic)}` +
               `${badge(k) ? '<i class=snv-dot></i>' : ''}</button>`
           ).join('')
       )
@@ -2521,7 +2465,7 @@ function snDraw() {
         `<div class=snv-h>${e(t)}</div>` +
         L.map(
           ([k, l, ic]) =>
-            `<button class=snv-i data-a=sngo data-id="${e(k)}">${snIc(ic, 18)}<span>${e(lab(k, l))}</span>` +
+            `<button class=snv-i data-a=sngo data-id="${e(k)}">${snIc(ic, 18)}<span>${e(snLab(k, l))}</span>` +
             `${badge(k) ? `<b class=snv-n>${badge(k)}</b>` : ''}</button>`
         ).join('')
     ).join('') +

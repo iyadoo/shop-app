@@ -1415,6 +1415,18 @@ def t_profit_one(pg):
       return [R(agg(f,t).profit),R(c.gp),itm,st,ai,aiItm]}""")
     assert r == [15.666] * 6, r
 
+@test('الإعدادات (v318): صفحة الإعدادات فيها كل أوامر القائمة كأيقونات بنفس الترتيب، الأيقونة بتفتح شاشتها، الإعدادات من جوّا «سجل الحسابات» بترجع للأيقونات، والكاشير بيشوف بس المسموح إله')
+def t_settings_grid(pg):
+    r = pg.evaluate("""()=>{V.li=true;A.tab({id:'set'});render(true);const g=()=>[...document.querySelectorAll('#main .sng [data-a=sngo]')].map(b=>b.dataset.id);
+      const want=SN.flatMap(([,L])=>L.map(x=>x[0])).filter(k=>k!='set'&&snOk(k));const out=[g().join()==want.join(),g().length>30,!!document.querySelector('#main .rbp')];
+      document.querySelector('#main .sng [data-id="@staffpg"]').click();out.push(V.tab,V.sv);
+      snGo('set');out.push(V.tab,V.sv,g().length>30);
+      document.querySelector('#main .sng [data-id=items]').click();out.push(V.tab);
+      put('meta','staff',{on:true,list:{k1:{name:'سامي',role:'cashier',active:true}}});V.staff={id:'k1',name:'سامي',role:'cashier'};
+      A.tab({id:'set'});out.push(V.tab);V.tab='set';V.sv=null;render(true);
+      out.push(g().join(),!!document.querySelector('#main .rbp'));return out}""")
+    assert r == [True, True, True, 'set', 'staff', 'set', None, True, 'items', 'items', 'home,pos,inv,box,cl,!lang,!keys', False], r
+
 @test('زجاج سائل (v317): الأزرار وأزرار البيع والدفع والقائمة الجانبية فيها لمعة وحافة ضوء بالنهاري والليلي، والضو بيلحق الماوس، والعدسة بتشتغل بس مع lgx')
 def t_liquid_glass(pg):
     out = []

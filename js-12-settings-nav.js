@@ -1,35 +1,6 @@
 /* ===== كتلة 21 ===== */
-/* v195: صفحة الإعدادات — الرسائل والحالة + إعدادات النظام (v287: الشريط القديم انشال، وكل الأزرار صارت بالقائمة الجانبية) */
+/* v195: أوامر الإعدادات من القائمة الجانبية (A.rbx). v318: صفحة الإعدادات نفسها (الأيقونات والحالة accHome) صارت بـ js-04-core */
 (function () {
-  function accHome() {
-    const sh = curShift(),
-      today = Object.values(D.invs).filter(i => dkey(i.ts) == dkey(Date.now()));
-    const s = today.reduce((a, i) => a + (i.ret ? -1 : 1) * (+i.total || 0), 0);
-    const sync = window.__lastSync
-      ? new Date(window.__lastSync).toLocaleString('en-GB', { dateStyle: 'short', timeStyle: 'short' })
-      : '—';
-    return `<div class=rbp><div class=rbph><span>رسائل التذكير</span></div><div class=rbpb>
-<a href="#" data-a=rbbk>إجراء نسخة احتياطية</a><a href="#" data-a=updpg>التحديثات الجديدة</a><a href="#" data-a=diag>فحص النظام</a>
-<div class=rbst><span>الصندوق: <b>${sh ? 'مفتوح' : 'مغلق'}</b></span><span>فواتير اليوم: <b>${today.filter(i => !i.ret).length}</b></span><span>مرتجعات اليوم: <b>${today.filter(i => i.ret).length}</b></span><span>صافي اليوم: <b>${M(s)}</b></span><span>آخر مزامنة: <b dir=ltr>${sync}</b></span><span>الإصدار: <b dir=ltr>${e(window.__appName || '—')}</b></span></div></div></div>`;
-  }
-  function sysBody(orig) {
-    const d = document.createElement('div');
-    d.innerHTML = orig;
-    d.querySelectorAll('.sgrp').forEach(x => x.remove());
-    const s = d.querySelector('#stq');
-    if (s) {
-      const c = s.closest('.card');
-      if (c) c.remove();
-    }
-    d.querySelectorAll('#ivbar').forEach(x => x.remove());
-    return d.innerHTML;
-  }
-  const st = document.createElement('style');
-  st.textContent = `.rbp{border:1px solid var(--bd);border-radius:12px;background:var(--card);overflow:hidden;max-width:920px;margin:0 auto 10px}
-.rbph{display:flex;justify-content:space-between;align-items:center;padding:9px 14px;background:color-mix(in srgb,var(--pri) 9%,var(--card));border-bottom:1px solid var(--bd);font-weight:bold;color:var(--fg)}
-.rbpb{padding:12px 16px;display:flex;flex-direction:column;gap:8px}.rbpb a{color:var(--pri);text-decoration:underline;font-weight:600;width:max-content}
-.rbst{display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:6px;padding-top:10px;border-top:1px dashed var(--bd);color:var(--mut);font-size:13.5px}.rbst b{color:var(--fg)}`;
-  document.head.appendChild(st);
   A.rbx = d => {
     const f = A[d.x];
     if (!f) return;
@@ -76,20 +47,6 @@
       if (V.tab == 'items' && !V.nwon && A.nwon) A.nwon();
     }, 60);
   };
-  try {
-    const k = T.findIndex(t => t[0] == 'set');
-    if (k >= 0 && !T[k].rb) {
-      const f = T[k][2];
-      T[k][2] = () => {
-        const h = f();
-        if (!can('set') || V.sv) return h;
-        return accHome() + sysBody(h);
-      };
-      T[k].rb = 1;
-    }
-  } catch (x) {
-    console.error('v195', x);
-  }
   /* render مدموج بـ js-04-core.js */
 })();
 
