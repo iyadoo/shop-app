@@ -1415,6 +1415,22 @@ def t_profit_one(pg):
       return [R(agg(f,t).profit),R(c.gp),itm,st,ai,aiItm]}""")
     assert r == [15.666] * 6, r
 
+@test('زجاج سائل (v317): الأزرار وأزرار البيع والدفع والقائمة الجانبية فيها لمعة وحافة ضوء بالنهاري والليلي، والضو بيلحق الماوس، والعدسة بتشتغل بس مع lgx')
+def t_liquid_glass(pg):
+    out = []
+    for look in ['', 'dk']:
+        pg.evaluate("""l=>{saveUI({look:l});V.li=true;V.ret=false;A.tab({id:'pos'});A.add({id:'a'});render(true);
+          const b=document.createElement('button');b.id='lgt';b.textContent='x';document.getElementById('main').appendChild(b)}""", look)
+        pg.wait_for_timeout(300)
+        bx = pg.query_selector('#lgt').bounding_box()
+        pg.mouse.move(bx['x'] + 5, bx['y'] + 5); pg.wait_for_timeout(150)
+        out.append(pg.evaluate("""()=>{const c=s=>{const e=document.querySelector(s);return e?getComputedStyle(e):{}},b=c('#lgt'),q=c('.qa button.cls'),r=c('.snv-rail'),
+          lx=document.documentElement.classList.contains('lgx');
+          return [/linear-gradient/.test(b.backgroundImage),/inset/.test(b.boxShadow),/radial-gradient.*linear-gradient.*linear-gradient/.test(q.backgroundImage),
+            /linear-gradient/.test(r.backgroundImage),/inset/.test(r.boxShadow),!!document.getElementById('lgt').style.getPropertyValue('--mx'),
+            lx==!!document.getElementById('lgf'),lx?/url/.test(r.backdropFilter):r.backdropFilter=='none']}"""))
+    assert out == [[True] * 8] * 2, out
+
 def main():
     res = []
     with sync_playwright() as p:

@@ -1171,13 +1171,20 @@ html.ui35:not(#z):not(#y) .sbr .cst.ok{color:#34c759!important}
    ════════════════════════════════════════════════════════════ */
 /* v287: ثيمين بس — «ليلي» (كحلي غامق، زجاج، توهّج ليموني/فيروزي، حبيبات ناعمة) و«نهاري» (عكسه: فاتح بنفس الروح).
    كل الشكل مبني على متغيّرات --t*؛ القواعد مشتركة والفرق بالمتغيّرات بس. الخلفية والتوهّج والألواح مشتقة من --pri، فتغيير اللون بيغيّر الثيم كله. applyUI بيحط data-look=dk لليلي.
-   محصور بـ P (3 ids + class) عشان يغلب قواعد js-14. أزرار الدفع وإغلاق الصندوق والمرتجع (co/cls/rg) بتضل بألوانها. */
+   محصور بـ P (3 ids + class) عشان يغلب قواعد js-14. أزرار الدفع وإغلاق الصندوق والمرتجع (co/cls/rg) بتضل بألوانها.
+   v317: زجاج سائل (Liquid Glass زي iOS 26/27) لكل الأزرار والألواح: لمعة من فوق وانعكاس خفيف من تحت (--lgs)، حافة ضوء (--lgr)،
+   وضو بيلحق الماوس (LT: --mx/--my/--lgo على الزر نفسه). عدسة بتكسر اللي ورا الزجاج (#lgf) بس بـ html.lgx = Chrome/Edge على جهاز مش بطيء
+   وبدون «تقليل الشفافية»؛ غير هيك بيضل الزجاج بدون ضبابية زي v160. شاشة الدخول (#lg/.kp) ما إلها دخل. */
 (function () {
   const P = 'html.ui35:not(#z):not(#y):not(#x)';
   const DAY = 'html.ui35:not([data-look=dk]):not(#z):not(#y):not(#x)';
   const NIGHT = 'html.ui35[data-look=dk]:not(#z):not(#y):not(#x)';
   /* الأزرار الثانوية — بدون القائمة الجانبية والبحث والألوان والتصاميم وأزرار البيع السريعة */
   const B = 'button:not(.pri):not(.on):not(.cls):not(.co):not(.rg):not(:is(#snv,.sb,.acg,.lkg,.qa,#lg,.kp,#bkbar) button)';
+  /* v317: العدسة (PX) والضو اللي بيلحق الماوس (LT) */
+  const PX = 'html.ui35.lgx:not(#z):not(#y):not(#x)';
+  const LT = 'radial-gradient(150px circle at var(--mx,50%) var(--my,-60px),rgba(255,255,255,calc(var(--lgo,0)*.34)),transparent 70%)';
+  const LX = 'blur(3px) url(#lgf) saturate(1.7)';
   const PN = ':is(.card,.pr,.rbp,.ixt,.ixgw,.ixbar,.xw,.d35c,.wgw,.stat,.flist,.hmc,.kt,.mvside,.mvlay>div)';
   const IN = ':is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not(.ixi),select,textarea):not(:is(.sb,#snv,.kf) *)';
   /* حبيبات ناعمة فوق الخلفية (زي الصور) */
@@ -1189,14 +1196,18 @@ ${NIGHT}{color-scheme:dark;--t0:color-mix(in srgb,var(--pri) 5%,#081116);--tg1:c
 --tf:rgba(255,255,255,.05);--tf2:rgba(255,255,255,.1);--ti:rgba(3,10,14,.5);--tx:#eef3f1;--tm:#98a8ad;
 --ta:color-mix(in srgb,var(--pri) 82%,#fff);--tsh:inset 0 1px 0 rgba(255,255,255,.05),0 24px 48px -26px rgba(0,0,0,.75);--tsc:rgba(2,6,8,.55);
 --bg:var(--t0);--card:color-mix(in srgb,var(--pri) 5%,#0f1b21);--fg:#eef3f1;--mut:#98a8ad;--bd:rgba(255,255,255,.1);--ln:rgba(255,255,255,.07);--hair:rgba(255,255,255,.07);
---fill:rgba(255,255,255,.05);--fill2:rgba(255,255,255,.08);--ok:#4ade80;--bad:#ff5a52;--wf:#13222a;--wb:rgba(255,255,255,.14);--wb2:rgba(255,255,255,.14);--wd:#eef3f1;--wi:#eef3f1}
+--fill:rgba(255,255,255,.05);--fill2:rgba(255,255,255,.08);--ok:#4ade80;--bad:#ff5a52;--wf:#13222a;--wb:rgba(255,255,255,.14);--wb2:rgba(255,255,255,.14);--wd:#eef3f1;--wi:#eef3f1;
+--lgs:linear-gradient(180deg,rgba(255,255,255,.17),rgba(255,255,255,.04) 44%,rgba(255,255,255,0) 58%,rgba(255,255,255,.07));
+--lgr:inset 0 1px 0 rgba(255,255,255,.24),inset 0 -1px 1px rgba(255,255,255,.07),inset 0 0 0 .5px rgba(255,255,255,.1);--lgd:0 10px 24px -14px rgba(0,0,0,.75)}
 ${DAY}{color-scheme:light;--t0:color-mix(in srgb,var(--pri) 9%,#f1f3f0);--tg1:color-mix(in srgb,var(--pri) 40%,transparent);
 --tg2:color-mix(in srgb,color-mix(in oklch,var(--pri) 45%,#3cb4a5) 22%,transparent);--tg3:color-mix(in srgb,color-mix(in oklch,var(--pri) 30%,#5a82e6) 16%,transparent);
 --tp:rgba(255,255,255,.62);--tp2:rgba(255,255,255,.9);--tb:rgba(12,28,34,.08);--tb2:rgba(12,28,34,.14);
 --tf:rgba(255,255,255,.72);--tf2:#fff;--ti:rgba(255,255,255,.82);--tx:#0d191e;--tm:#56666c;
 --ta:color-mix(in srgb,var(--pri) 48%,#0d191e);--tsh:inset 0 1px 0 rgba(255,255,255,.9),0 1px 2px rgba(12,28,34,.04),0 18px 40px -22px rgba(12,28,34,.28);--tsc:rgba(12,28,34,.22);
 --bg:var(--t0);--card:#fff;--fg:#0d191e;--mut:#56666c;--bd:rgba(12,28,34,.12);--ln:rgba(12,28,34,.08);--hair:rgba(12,28,34,.08);
---fill:rgba(12,28,34,.04);--fill2:rgba(12,28,34,.06);--ok:#16a34a;--bad:#dc2626;--wf:#fff;--wb:rgba(12,28,34,.14);--wb2:rgba(12,28,34,.14);--wd:#0d191e;--wi:#0d191e}
+--fill:rgba(12,28,34,.04);--fill2:rgba(12,28,34,.06);--ok:#16a34a;--bad:#dc2626;--wf:#fff;--wb:rgba(12,28,34,.14);--wb2:rgba(12,28,34,.14);--wd:#0d191e;--wi:#0d191e;
+--lgs:linear-gradient(180deg,rgba(255,255,255,.62),rgba(255,255,255,.14) 44%,rgba(255,255,255,0) 58%,rgba(255,255,255,.18));
+--lgr:inset 0 1px 0 rgba(255,255,255,.95),inset 0 -1px 1px rgba(255,255,255,.4),inset 0 0 0 .5px rgba(255,255,255,.55);--lgd:0 8px 20px -12px rgba(12,28,34,.38)}
 ${P}{--a1:var(--pri);--prt:var(--ta);--soft:color-mix(in srgb,var(--pri) 16%,transparent);--gl:var(--tp);--gl2:var(--tp2);--sh:var(--tsh);--shs:none;background:var(--t0)!important}
 ${P} body{color:var(--tx);background:transparent!important;font-variant-numeric:tabular-nums}
 ${P} body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;display:block!important;
@@ -1204,7 +1215,7 @@ background:${GR},radial-gradient(46vw 40vw at 22% 18%,var(--tg1),transparent 68%
 radial-gradient(44vw 40vw at 60% 104%,var(--tg3),transparent 70%),radial-gradient(30vw 30vw at -4% 92%,var(--tg1),transparent 70%)!important}
 /* الألواح: زجاج بحد رفيع */
 ${P} ${PN}{background:var(--tp)!important;background-image:none!important;border:1px solid var(--tb)!important;outline:0!important;border-radius:20px!important;
-box-shadow:var(--tsh)!important;-webkit-backdrop-filter:blur(22px) saturate(1.4);backdrop-filter:blur(22px) saturate(1.4);color:var(--tx)}
+box-shadow:var(--lgr),var(--tsh)!important;-webkit-backdrop-filter:blur(22px) saturate(1.4);backdrop-filter:blur(22px) saturate(1.4);color:var(--tx)}
 ${P} .x35h{background:var(--tp2)!important;background-image:none!important;border:1px solid var(--tb)!important;border-radius:20px!important;box-shadow:var(--tsh)!important;
 -webkit-backdrop-filter:blur(24px) saturate(1.5);backdrop-filter:blur(24px) saturate(1.5)}
 ${P} :is(h1,h2,h3,h4,.x35t b,.flist .shd b,.ftx b,.d35c b,.kt b,.brand,.hmb,label,th,td,.kv,legend,summary){color:var(--tx);-webkit-text-fill-color:currentColor}
@@ -1212,36 +1223,36 @@ ${P} .x35t b{font-weight:800!important;letter-spacing:-.02em!important}
 ${P} :is(.mut,small,.x35t small,.kl){color:var(--tm)!important}
 ${P} :is(a,.d35rk,.d35c i){color:var(--ta)!important}
 /* الأزرار الثانوية: زجاج، حد رفيع، زوايا 12 */
-${P} ${B}{background:var(--tf)!important;color:var(--tx)!important;border:1px solid var(--tb2)!important;border-radius:12px!important;box-shadow:none!important;
+${P} ${B}{background:${LT},var(--lgs),var(--tf)!important;color:var(--tx)!important;border:1px solid var(--tb2)!important;border-radius:12px!important;box-shadow:var(--lgr),var(--lgd)!important;
 font-weight:500;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);transition:background .18s,border-color .18s,transform .12s}
-${P} ${B}:not(:disabled):hover{background:var(--tf2)!important;border-color:color-mix(in srgb,var(--pri) 45%,var(--tb2))!important}
+${P} ${B}:not(:disabled):hover{--lgo:1;background:${LT},var(--lgs),var(--tf2)!important;border-color:color-mix(in srgb,var(--pri) 45%,var(--tb2))!important}
 ${P} ${B}:disabled{opacity:.45}
 /* أزرار الحذف: حمرا بكل الثيمين */
 ${P} ${B}:is(.bad,.rmb){color:var(--bad)!important;border-color:color-mix(in srgb,var(--bad) 40%,transparent)!important}
 ${P} ${B}:is(.bad,.rmb) svg{color:var(--bad)!important}
-${P} ${B}:is(.bad,.rmb):not(:disabled):hover{background:color-mix(in srgb,var(--bad) 14%,transparent)!important;border-color:var(--bad)!important}
+${P} ${B}:is(.bad,.rmb):not(:disabled):hover{background:${LT},var(--lgs),color-mix(in srgb,var(--bad) 14%,transparent)!important;border-color:var(--bad)!important}
 /* الزر الرئيسي: كبسولة باللون الأساسي ونص غامق/فاتح حسب اللون (--on) */
-${P} button.pri:not(.co):not(:is(#snv,.acg,.lkg) button){background:var(--pri)!important;color:var(--on,#111)!important;border:0!important;border-radius:999px!important;font-weight:650!important;
-box-shadow:0 10px 24px -12px color-mix(in srgb,var(--pri) 80%,transparent),inset 0 1px 0 rgba(255,255,255,.3)!important;transition:filter .18s,transform .12s,box-shadow .18s}
-${P} button.pri:not(.co):not(:disabled):hover{filter:brightness(1.06) saturate(1.05)}
+${P} button.pri:not(.co):not(:is(#snv,.acg,.lkg,#lg,.kp) button){background:${LT},var(--lgs),var(--pri)!important;color:var(--on,#111)!important;border:0!important;border-radius:999px!important;font-weight:650!important;
+box-shadow:var(--lgr),0 10px 24px -12px color-mix(in srgb,var(--pri) 80%,transparent)!important;transition:filter .18s,transform .12s,box-shadow .18s}
+${P} button.pri:not(.co):not(:disabled):hover{--lgo:1;filter:brightness(1.06) saturate(1.05)}
 /* الزر المختار (تبويب/فلتر/صنف): تعبئة باللون الأساسي */
-${P} button.on:not(.rg):not(.pri):not(:is(#snv,.acg,.lkg) button){background:var(--pri)!important;color:var(--on,#111)!important;border:1px solid transparent!important;border-radius:12px!important;box-shadow:none!important;font-weight:600}
+${P} button.on:not(.rg):not(.pri):not(:is(#snv,.acg,.lkg,#lg,.kp) button){background:${LT},var(--lgs),var(--pri)!important;color:var(--on,#111)!important;border:1px solid transparent!important;border-radius:12px!important;box-shadow:var(--lgr)!important;font-weight:600}
 /* أزرار البيع السريعة (شاشة البيع) */
-${P} .qa button:not(.cls):not(.rg.on){background:var(--tp)!important;color:var(--tx)!important;border:1px solid var(--tb)!important;border-radius:18px!important;box-shadow:var(--tsh)!important;
+${P} .qa button:not(.cls):not(.rg.on){background:${LT},var(--lgs),var(--tp)!important;color:var(--tx)!important;border:1px solid var(--tb)!important;border-radius:18px!important;box-shadow:var(--lgr),var(--tsh)!important;
 -webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}
-${P} .qa button:not(.cls):not(.rg.on):hover{border-color:color-mix(in srgb,var(--pri) 60%,transparent)!important;background:var(--tp2)!important}
+${P} .qa button:not(.cls):not(.rg.on):hover{--lgo:1;border-color:color-mix(in srgb,var(--pri) 60%,transparent)!important;background:${LT},var(--lgs),var(--tp2)!important}
 ${P} .qa button svg{background:var(--soft)!important;color:var(--ta)!important}
 ${P} :is(.qa button.cls,.qa button.rg.on,.pr .co,button.co){border-radius:18px!important}
 /* إغلاق الصندوق وزر الدفع: زجاج بلون الثيم المختار (المرتجع .rt بيضل أحمر) */
-${P} :is(.qa button.cls,.pr .co:not(.rt),button.co:not(.rt)){background:linear-gradient(160deg,color-mix(in srgb,var(--pri) 95%,transparent),color-mix(in srgb,var(--pri) 78%,transparent))!important;
+${P} :is(.qa button.cls,.pr .co:not(.rt),button.co:not(.rt)){background:${LT},var(--lgs),linear-gradient(160deg,color-mix(in srgb,var(--pri) 95%,transparent),color-mix(in srgb,var(--pri) 78%,transparent))!important;
 color:var(--on,#111)!important;border:1px solid color-mix(in srgb,var(--pri) 55%,#fff)!important;
 box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 -1px 0 rgba(0,0,0,.08),0 14px 32px -14px color-mix(in srgb,var(--pri) 85%,transparent)!important;
 -webkit-backdrop-filter:blur(18px) saturate(1.6);backdrop-filter:blur(18px) saturate(1.6)}
 ${P} :is(.qa button.cls,.pr .co:not(.rt),button.co:not(.rt)) *{color:var(--on,#111)!important}
-${P} :is(.qa button.cls,.pr .co:not(.rt),button.co:not(.rt)):not(:disabled):hover{filter:brightness(1.06) saturate(1.05)}
+${P} :is(.qa button.cls,.pr .co:not(.rt),button.co:not(.rt)):not(:disabled):hover{--lgo:1;filter:brightness(1.06) saturate(1.05)}
 ${P} .qa button.cls svg{background:rgba(255,255,255,.28)!important;color:var(--on,#111)!important}
 /* وضع المرتجع: زر الدفع وزر المرتجع نفس الأحمر الزجاجي */
-${P} :is(.pr .co.rt,button.co.rt,.qa button.rg.on){background:linear-gradient(160deg,color-mix(in srgb,var(--bad) 95%,transparent),color-mix(in srgb,var(--bad) 78%,transparent))!important;
+${P} :is(.pr .co.rt,button.co.rt,.qa button.rg.on){background:${LT},var(--lgs),linear-gradient(160deg,color-mix(in srgb,var(--bad) 95%,transparent),color-mix(in srgb,var(--bad) 78%,transparent))!important;
 color:#fff!important;border:1px solid color-mix(in srgb,var(--bad) 55%,#fff)!important;
 box-shadow:inset 0 1px 0 rgba(255,255,255,.4),inset 0 -1px 0 rgba(0,0,0,.08),0 14px 32px -14px color-mix(in srgb,var(--bad) 85%,transparent)!important;
 -webkit-backdrop-filter:blur(18px) saturate(1.6);backdrop-filter:blur(18px) saturate(1.6)}
@@ -1256,8 +1267,8 @@ ${P} ::placeholder{color:var(--tm);opacity:.85}
 ${P} .sb{background:var(--ti)!important;border:1px solid var(--tb2)!important;border-radius:999px!important;box-shadow:none!important;-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
 ${P} .sb:focus-within{border-color:color-mix(in srgb,var(--pri) 75%,var(--tx))!important;box-shadow:0 0 0 3px color-mix(in srgb,var(--pri) 26%,transparent)!important}
 ${P} .sb :is(input,.sbi,button:not(.sbk)){color:var(--tx)!important;background:transparent!important;border:0!important;box-shadow:none!important}
-${P} .sb .sbk{background:var(--pri)!important;color:var(--on,#111)!important;border:0!important;border-radius:999px!important}
-${P} .sbr .cst{background:var(--tf)!important;border:1px solid var(--tb)!important;box-shadow:none!important;color:var(--tm)!important;border-radius:999px!important}
+${P} .sb .sbk{background:var(--lgs),var(--pri)!important;box-shadow:var(--lgr)!important;color:var(--on,#111)!important;border:0!important;border-radius:999px!important}
+${P} .sbr .cst{background:var(--lgs),var(--tf)!important;border:1px solid var(--tb)!important;box-shadow:var(--lgr),var(--lgd)!important;color:var(--tm)!important;border-radius:999px!important}
 ${P} .sbr .cst.ok{color:var(--ok)!important}${P} .sbr .cst.off{color:var(--bad)!important}
 /* الجداول */
 ${P} table th{background:transparent!important;color:var(--tm)!important;border-color:var(--tb)!important;font-weight:600}
@@ -1266,7 +1277,8 @@ ${P} table tbody tr:nth-child(even) td{background:transparent!important}
 ${P} table tbody tr:hover td{background:color-mix(in srgb,var(--pri) 9%,transparent)!important}
 ${P} :is(tr.sel,tr.sel td){background:color-mix(in srgb,var(--pri) 18%,transparent)!important}
 /* الصفوف والقوائم */
-${P} :is(.frow,.irow,button.row){background:var(--tf)!important;border:1px solid var(--tb)!important;box-shadow:none!important;border-radius:14px!important;color:var(--tx)!important}
+${P} :is(.frow,.irow,button.row){background:${LT},var(--tf)!important;border:1px solid var(--tb)!important;box-shadow:var(--lgr)!important;border-radius:14px!important;color:var(--tx)!important}
+${P} :is(.frow,.irow,button.row):hover{--lgo:1}
 ${P} :is(.frow,.irow,button.row):hover,${P} :is(.frow,.irow).act{border-color:color-mix(in srgb,var(--pri) 65%,transparent)!important;outline:0!important}
 ${P} :is(.row b,.row span:not(.ok):not(.bad),#ivr button,button.row[data-nr]){color:var(--tx)!important}
 ${P} :is(#ivr button,button.row[data-nr]) :is(span:not(.ok):not(.bad),b){color:var(--tx)!important}
@@ -1279,14 +1291,15 @@ ${P} :is(.ok){color:var(--ok)!important}${P} :is(.bad){color:var(--bad)!importan
 /* النوافذ */
 ${P} #m{background:var(--tsc)!important;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 ${P} #m .box{background:var(--tp2)!important;border:1px solid var(--tb2)!important;border-radius:24px!important;color:var(--tx);
-box-shadow:0 40px 90px -30px rgba(0,0,0,.6)!important;-webkit-backdrop-filter:blur(30px) saturate(1.5);backdrop-filter:blur(30px) saturate(1.5)}
+box-shadow:var(--lgr),0 40px 90px -30px rgba(0,0,0,.6)!important;-webkit-backdrop-filter:blur(30px) saturate(1.5);backdrop-filter:blur(30px) saturate(1.5)}
 /* التبويبات والكبسولات */
 ${P} .ixn{color:var(--tx)!important;border-radius:999px!important}
 ${P} .ixn:hover{background:var(--tf2)!important}
-${P} .ixn.on{background:color-mix(in srgb,var(--pri) 18%,transparent)!important;color:var(--ta)!important;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--pri) 55%,transparent)!important}
-${P} :is(.x35c,.x35h .gbk,.gbk){background:var(--tf)!important;color:var(--tx)!important;border:1px solid var(--tb)!important;box-shadow:none!important;border-radius:999px!important}
+${P} .ixn.on{background:var(--lgs),color-mix(in srgb,var(--pri) 18%,transparent)!important;color:var(--ta)!important;box-shadow:var(--lgr),inset 0 0 0 1px color-mix(in srgb,var(--pri) 55%,transparent)!important}
+${P} :is(.x35c,.x35h .gbk,.gbk){background:${LT},var(--lgs),var(--tf)!important;color:var(--tx)!important;border:1px solid var(--tb)!important;box-shadow:var(--lgr)!important;border-radius:999px!important}
+${P} :is(.x35c,.x35h .gbk,.gbk):hover{--lgo:1}
 ${P} :is(.hint0,.cofp,.acp){background:var(--tf)!important;color:var(--tm)!important;border:1px dashed var(--tb2)!important}
-${P} .flist .shd button{background:var(--tf)!important;color:var(--tx)!important}
+${P} .flist .shd button{background:${LT},var(--lgs),var(--tf)!important;color:var(--tx)!important;box-shadow:var(--lgr)!important}
 ${P} :is(details.sub,details.sub[open]>summary){background:var(--tf)!important;border-color:var(--tb)!important}
 ${P} .kv{border-color:var(--tb)!important}
 ${P} :is(.d35ic,.d35rk){background:var(--soft)!important;color:var(--ta)!important}
@@ -1310,8 +1323,9 @@ ${P} #lg button.pri{background:var(--pri)!important;color:var(--on,#111)!importa
 /* شريط النسخ الاحتياطي (js-04-save): كان أبيض ثابت — بالليلي كان نصه ما بيبين */
 ${P} #bkbar{background:var(--tp2)!important;color:var(--tx)!important;border:1px solid var(--tb2)!important;border-radius:18px!important;box-shadow:var(--tsh),0 20px 50px -20px rgba(0,0,0,.4)!important;
 -webkit-backdrop-filter:blur(24px) saturate(1.5);backdrop-filter:blur(24px) saturate(1.5)}
-${P} #bkbar button{background:var(--tf2)!important;color:var(--tx)!important;border:1px solid var(--tb2)!important;border-radius:999px!important}
-${P} #bkbar button:first-of-type{background:var(--pri)!important;color:var(--on,#111)!important;border:0!important;font-weight:650}
+${P} #bkbar button{background:${LT},var(--lgs),var(--tf2)!important;color:var(--tx)!important;border:1px solid var(--tb2)!important;border-radius:999px!important;box-shadow:var(--lgr)!important}
+${P} #bkbar button:hover{--lgo:1}
+${P} #bkbar button:first-of-type{background:${LT},var(--lgs),var(--pri)!important;color:var(--on,#111)!important;border:0!important;font-weight:650}
 /* رسم المبيعات بالرئيسية: الأيام باللون الأساسي الخفيف، واليوم كامل */
 ${P} .d35bar i{background:color-mix(in srgb,var(--pri) 42%,transparent)!important;box-shadow:none!important}
 ${P} .d35bar.td i{background:var(--pri)!important;box-shadow:0 10px 24px -12px var(--pri)!important}
@@ -1319,9 +1333,46 @@ ${DAY} .d35bar i{background:color-mix(in srgb,var(--pri) 70%,#fff)!important}
 ${DAY} .d35bar.td i{background:var(--ta)!important}
 ${P} ::-webkit-scrollbar-thumb{background:var(--tb2);border-radius:8px}
 ${P} ::selection{background:color-mix(in srgb,var(--pri) 40%,transparent)}
+/* v317: العدسة — بس بـ html.lgx، وبتنطفي مع «تقليل الشفافية» و«تباين أعلى». بتغلب قاعدة v160 (backdrop-filter:none على الكل) لأنها أدق.
+   بس على أزرار البيع والدفع والزر الرئيسي والنوافذ (والقائمة الجانبية بـ app.css)، مش على كل زر ولوح، عشان ما تثقّل التمرير */
+@media (prefers-reduced-transparency:no-preference) and (prefers-contrast:no-preference){
+${PX} :is(.qa button,.pr .co,button.co,button.pri:not(:is(#snv,.acg,.lkg,#lg,.kp) button),#bkbar,#m .box:not(:has(.kp))){-webkit-backdrop-filter:${LX}!important;backdrop-filter:${LX}!important}
+}
 }`;
   const st = document.createElement('style');
   st.id = 'ui35dk';
   st.textContent = css;
   document.head.appendChild(st);
+  /* v317: العدسة بس على Chrome/Edge (بيقرأ فلتر SVG ورا الزجاج) وجهاز فيه 4 أنوية و4GB أو أكثر («تقليل الشفافية» و«تباين أعلى» بيطفّوها من الـ CSS).
+     الخريطة: أحمر يمين-شمال وأخضر فوق-تحت، والنص (128) ما بيتحرك — فالحواف بس بتنكسر زي العدسة */
+  const mq = q => matchMedia(q).matches;
+  const ua = navigator.userAgentData;
+  const lens = !!(ua && ua.brands && ua.brands.some(b => /Chromium/.test(b.brand))) && (navigator.hardwareConcurrency || 0) >= 4 &&
+    (navigator.deviceMemory || 8) >= 4;
+  if (lens) {
+    const map = "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'>" +
+      "<linearGradient id='r'><stop offset='0' stop-color='#f00'/><stop offset='.16' stop-color='#800000'/><stop offset='.84' stop-color='#800000'/><stop offset='1' stop-color='#000'/></linearGradient>" +
+      "<linearGradient id='g' x2='0' y2='1'><stop offset='0' stop-color='#0f0'/><stop offset='.22' stop-color='#008000'/><stop offset='.78' stop-color='#008000'/><stop offset='1' stop-color='#000'/></linearGradient>" +
+      "<rect width='100' height='100' fill='url(#r)'/><rect width='100' height='100' fill='url(#g)' style='mix-blend-mode:screen'/></svg>";
+    const sv = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    sv.setAttribute('aria-hidden', 'true');
+    sv.setAttribute('style', 'position:absolute;width:0;height:0;overflow:hidden');
+    sv.innerHTML = '<filter id="lgf" x="0" y="0" width="1" height="1" primitiveUnits="objectBoundingBox" color-interpolation-filters="sRGB">' +
+      '<feImage x="0" y="0" width="1" height="1" preserveAspectRatio="none" result="m" href="data:image/svg+xml,' + encodeURIComponent(map) + '"/>' +
+      '<feDisplacementMap in="SourceGraphic" in2="m" scale=".07" xChannelSelector="R" yChannelSelector="G"/></filter>';
+    document.body.appendChild(sv);
+    document.documentElement.classList.add('lgx');
+  }
+  /* الضو اللي بيلحق الماوس: بس بالماوس وبدون «تقليل الحركة»؛ بيكتب مكان المؤشر على الزر (--mx/--my) مرة بكل فريم */
+  if (mq('(pointer: fine)') && !mq('(prefers-reduced-motion: reduce)')) {
+    let ev = null;
+    document.addEventListener('pointermove', e => {
+      if (!ev) requestAnimationFrame(() => {
+        const t = ev.target.closest && ev.target.closest('button,.frow,.irow,.x35c,.gbk');
+        if (t) { const r = t.getBoundingClientRect(); t.style.setProperty('--mx', (ev.clientX - r.left) + 'px'); t.style.setProperty('--my', (ev.clientY - r.top) + 'px'); }
+        ev = null;
+      });
+      ev = e;
+    }, { passive: true });
+  }
 })();
