@@ -206,7 +206,9 @@ function sure(t, msg, ok, cb) {
   m.querySelector('.sure').onkeydown = ev => ev.key == 'Escape' && close();
   $('#ok').focus();
 }
-function ask(t, fs, cb) {
+/* v312: chk (اختياري) = فحص قبل الموافقة: بياخد القيم (o) والنص الأصلي لكل خانة (r، عشان الخانة الفاضية ما تختلط بالصفر).
+   إذا رجّع رسالة بتطلع والنافذة بتضل مفتوحة بنفس اللي انكتب */
+function ask(t, fs, cb, chk) {
   const m = $('#m');
   m.innerHTML =
     `<div class=box><h3>${e(t)}</h3>${fs.map(([k, l, ty, v, op, ph]) => `<label>${e(l)}${ty == 'sel' ? `<select data-k=${k}>${ph === null ? '' : `<option value="">${e(ph || 'بدون صنف')}</option>`}${op.map(([id, c]) => `<option value="${id}" ${v == id ? 'selected' : ''}>${e(typeof c == 'string' ? c : c.name)}</option>`).join('')}</select>` : `<input data-k=${k} type=${ty == 'ro' ? 'text' : ty || 'text'} value="${e(v)}" ${ty == 'number' ? 'step=any inputmode=decimal' : ''}${ty == 'ro' ? ' readonly style="opacity:.75;font-weight:700;letter-spacing:1px;direction:ltr;text-align:center"' : ''}>`}</label>`).join('')}<div class=row>` +
@@ -223,10 +225,14 @@ function ask(t, fs, cb) {
   );
   $('#no').onclick = () => (m.style.display = 'none');
   $('#ok').onclick = () => {
-    const o = {};
-    m.querySelectorAll('[data-k]').forEach(
-      i => (o[i.dataset.k] = i.type == 'number' ? parseFloat(i.value) || 0 : i.value.trim())
-    );
+    const o = {},
+      r = {};
+    m.querySelectorAll('[data-k]').forEach(i => {
+      r[i.dataset.k] = i.value.trim();
+      o[i.dataset.k] = i.type == 'number' ? parseFloat(i.value) || 0 : i.value.trim();
+    });
+    const bad = chk && chk(o, r);
+    if (bad) return toast(bad);
     m.style.display = 'none';
     cb(o);
   };

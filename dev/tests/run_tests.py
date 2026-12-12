@@ -453,15 +453,29 @@ def t_modfix(pg):
       const e=await __modCheck('<html>…</html>',rl);return [a,b,c,d,e,n,logged,sessionStorage.getItem('modfix')]}""", mods)
     assert r == ['ok', 'reload', 'skip', 'ok', 'ok', 1, ['mixed files'], None], r
 
-@test('زر الطباعة بشاشة البيع: السلة الفاضية ما بتطبع آخر فاتورة، والسلة المليانة بتطبع محتواها')
+@test('زر الطباعة بشاشة البيع: السلة الفاضية ما بتطبع آخر فاتورة، والسلة المليانة بتنحفظ أول (دفع) وبعدين بتنطبع الفاتورة المحفوظة؛ الإلغاء ما بيطبع إشي')
 def t_prt_cart(pg):
-    r = pg.evaluate("""()=>{V.li=true;const P=[],T=[];const op=printInv,ot=toast;printInv=o=>P.push(o);toast=m=>T.push(m);
-      A.add({id:'a'});A.commit({cash:15});const last=Object.keys(D.invs).pop();V.last=last;V.cart=[];V.pe=null;
-      A.prt();const empty=[P.length,T.length];
-      A.add({id:'a'});A.add({id:'b'});A.prt();const o=P[0]||{};
-      const ok=[o.lines&&o.lines.length,o.total,!!o.no,o===D.invs[last]];
-      printInv=op;toast=ot;V.cart=[];return {empty,ok}}""")
-    assert r == {'empty': [0, 1], 'ok': [2, 17.334, True, False]}, r
+    r = pg.evaluate("""()=>{V.li=true;V.tab='pos';render(true);const P=[],T=[];const op=printInv,ot=toast;printInv=o=>P.push(o);toast=m=>T.push(m);
+      A.add({id:'a'});A.commit({cash:15});V.cart=[];V.pe=null;
+      A.prt();const empty=[P.length,T.length];const n0=Object.keys(D.invs).length;
+      A.add({id:'a'});A.add({id:'b'});A.prt();const pay=[P.length,!!V.pt,$('#m').style.display];
+      $('#no').click();const cancel=[P.length,Object.keys(D.invs).length-n0,V.cart.length];
+      A.prt();A.ptsel('visa');$('#sk').click();const o=P[0]||{};
+      const ok=[P.length,o===D.invs[V.last],o.lines&&o.lines.length,o.total,o.pay&&o.pay.visa,Object.keys(D.invs).length-n0,V.cart.length];
+      A.add({id:'a'});A.save();A.ptsel('cash');$('#sk').click();const plain=[P.length,V.cart.length];
+      printInv=op;toast=ot;return {empty,pay,cancel,ok,plain}}""")
+    assert r == {'empty': [0, 1], 'pay': [0, True, 'flex'], 'cancel': [0, 0, 2],
+                 'ok': [1, True, 2, 17.334, 17.334, 1, 0], 'plain': [1, 0]}, r
+
+@test('الطباعة من فاتورة سابقة تعدّلت: ما بتطبع النسخة القديمة، بتحفظ التعديل أول وبعدين بتطبع الفاتورة المعدّلة')
+def t_prt_edited(pg):
+    r = pg.evaluate("""()=>{V.li=true;V.tab='pos';render(true);const P=[];const op=printInv;printInv=o=>P.push(o);
+      A.add({id:'a'});A.commit({cash:15});const id=V.last,n0=Object.keys(D.invs).length;
+      A.pinv();A.add({id:'b'});A.prt();const ed=[P.length,!!V.pt];
+      A.ptsel('cash');$('#sk').click();const o=P[0]||{};
+      const after=[P.length,o===D.invs[id],o.lines&&o.lines.length,o.total,V.pe,Object.keys(D.invs).length-n0];
+      printInv=op;V.pe=null;V.cart=[];return {ed,after}}""")
+    assert r == {'ed': [0, True], 'after': [1, True, 2, 17.334, None, 0]}, r
 
 @test('الطباعة من فاتورة سابقة: زر "فاتورة سابقة" ثم طباعة بيطبع نفس الفاتورة، وما في أي سؤال بعد البيع')
 def t_prev_print(pg):
@@ -1223,6 +1237,25 @@ def t_cart_keys(pg):
                  ['قميص|بنطلون', 0, True, True, 0], ['قميص|بنطلون', 0, False, False, 0],
                  ['قميص|بنطلون', 1, False, False, 1], ['قميص|بنطلون', 0, False, False, 0],
                  True, [0, False, False]], o
+
+@test('بند حر: السعر أو الوصف أو الكمية الفاضية ما بتمرق كصفر — النافذة بتضل مفتوحة بنفس اللي انكتب؛ والسعر السالب مرفوض، والصفر المكتوب مقبول')
+def t_custom_blank(pg):
+    r = pg.evaluate("""()=>{V.li=true;V.tab='pos';V.cart=[];render(true);const T=[];const ot=toast;toast=m=>T.push(m);
+      document.querySelector('[data-a=custom]').click();const f=k=>document.querySelector('#m [data-k='+k+']'),
+        st=()=>[$('#m').style.display,V.cart.length,T[T.length-1]||''];const o=[];
+      f('n').value='تقصير بنطلون';f('p').value='';$('#ok').click();o.push(st(),f('n').value);
+      f('p').value='-2';$('#ok').click();o.push(st());
+      f('p').value='3';f('q').value='';$('#ok').click();o.push(st());
+      f('n').value='';f('q').value='1';$('#ok').click();o.push(st());
+      f('n').value='تقصير بنطلون';f('p').value='0';$('#ok').click();o.push(st(),V.cart[0]&&[V.cart[0].n,V.cart[0].p,V.cart[0].q,V.cart[0].c,!!V.cart[0].nc]);
+      document.querySelector('[data-a=custom]').click();f('n').value='تضييق';f('p').value='2.5';f('q').value='2';f('c').value='1';$('#ok').click();
+      o.push(V.cart[1]&&[V.cart[1].p,V.cart[1].q,V.cart[1].c,!!V.cart[1].nc]);toast=ot;V.cart=[];return o}""")
+    assert r == [['flex', 0, 'اكتب السعر (صفر أو أكثر)'], 'تقصير بنطلون',
+                 ['flex', 0, 'اكتب السعر (صفر أو أكثر)'],
+                 ['flex', 0, 'اكتب الكمية'],
+                 ['flex', 0, 'اكتب الوصف'],
+                 ['none', 1, 'اكتب الوصف'], ['تقصير بنطلون', 0, 1, 0, True],
+                 [2.5, 2, 1, False]], r
 
 def main():
     res = []

@@ -521,22 +521,27 @@ Object.assign(A, {
         ['c', 'التكلفة (اختياري)', 'number', '']
       ],
       o => {
-        const n = (o.n || '').trim(),
-          pr = +o.p,
-          q = +o.q;
-        if (!n || !(pr >= 0) || o.p === '' || !(q > 0)) return toast('اكتب الوصف والسعر والكمية');
         V.cart.push({
           id: null,
-          n,
-          p: pr,
-          q,
-          c: o.c !== '' && +o.c > 0 ? +o.c : 0,
-          ...(o.c !== '' && +o.c > 0 ? {} : { nc: 1 }),
+          n: o.n,
+          p: o.p,
+          q: o.q,
+          c: o.c > 0 ? o.c : 0,
+          ...(o.c > 0 ? {} : { nc: 1 }),
           cu: 1
         });
         V.sel = V.cart.length - 1;
         render(true);
-      }
+      },
+      /* v312: السعر الفاضي كان يصير صفر (ask بيحوّل الرقم الفاضي لـ 0). هلأ النافذة بتضل مفتوحة لحد ما ينكتب سعر */
+      (o, r) =>
+        !o.n
+          ? 'اكتب الوصف'
+          : r.p === '' || o.p < 0
+            ? 'اكتب السعر (صفر أو أكثر)'
+            : !(o.q > 0)
+              ? 'اكتب الكمية'
+              : ''
     ),
   disc: () => {
     if (!can('disc')) return noPerm();
@@ -570,20 +575,32 @@ Object.assign(A, {
       }
     );
   },
-  /* v245: الطباعة شرطها السلة فيها مواد (قبل كانت السلة الفاضية تطبع آخر فاتورة نزلت) */
+  /* v245: الطباعة شرطها السلة فيها مواد (قبل كانت السلة الفاضية تطبع آخر فاتورة نزلت)
+     v312: ما في طباعة لفاتورة مش محفوظة: السلة الجديدة (أو فاتورة سابقة تعدّلت) بتمر على الدفع والحفظ أول،
+     وبعدها بتنطبع الفاتورة المحفوظة نفسها (برقمها وطريقة الدفع). فاتورة سابقة بدون تعديل بتنطبع زي ما هي */
   prt: () => {
     if (!V.cart.length) return toast('السلة فارغة — أضف مواد إلى الفاتورة ثم اطبع');
-    if (V.pe && D.invs[V.pe]) return printInv(D.invs[V.pe]);
-    printInv(cur());
+    const o = V.pe && D.invs[V.pe];
+    if (o && !V.disc && !!V.ret == !!o.ret && JSON.stringify(V.cart) == JSON.stringify(o.lines)) return printInv(o);
+    A.save(null, 1);
   },
   file: () => {
     const o = cur();
     o ? saveInv(o) : toast('لا توجد فاتورة');
   },
-  save: () => {
+  /* v312: pr=1 (من زر الطباعة) = بعد ما تنحفظ الفاتورة بتنطبع. إذا الحفظ ما تم (إلغاء أو خطأ) ما بينطبع إشي */
+  save: (d, pr) => {
     if (!curShift()) return toast('افتح الصندوق أولاً');
     if (!V.cart.length) return toast('الفاتورة فارغة');
-    A.ptype(o => (V.cpre ? A.commit({ ...o, ...V.cpre }) : A.cinfo(o, A.commit)), tot());
+    const go = x => {
+      const pe = V.pe,
+        l0 = V.last;
+      A.commit(x);
+      if (pr !== 1) return;
+      const id = pe ? (!V.pe && pe) : V.last != l0 && V.last;
+      if (id && D.invs[id]) printInv(D.invs[id]);
+    };
+    A.ptype(o => (V.cpre ? go({ ...o, ...V.cpre }) : A.cinfo(o, go)), tot());
   },
   ptype: (cb, tt) => {
     const m = $('#m');
