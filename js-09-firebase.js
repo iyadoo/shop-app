@@ -252,7 +252,7 @@
     }
   }
   const rr = () => {
-    if (V.tab == 'set' && V.admOk) render(true);
+    if (V.tab == 'set' && can('set')) render(true);
   };
   let sdP = null;
   window.fbLoad = async c => {
@@ -340,7 +340,7 @@
       const f = T[k][2];
       T[k][2] = () => {
         const h = f();
-        return V.admOk ? h + card() : h;
+        return can('set') ? h + card() : h;
       };
       T[k].fb = 1;
     }
@@ -543,7 +543,7 @@
       if (manual) toast('تعذرت المطابقة: ' + st.err);
     } finally {
       st.run = false;
-      if (V.tab == 'set' && V.admOk) render(true);
+      if (V.tab == 'set' && can('set')) render(true);
     }
   }
   window.xsync = xsync;
@@ -565,7 +565,7 @@
       const f = T[k][2];
       T[k][2] = () => {
         const h = f();
-        return V.admOk ? h + card() : h;
+        return can('set') ? h + card() : h;
       };
       T[k].xs = 1;
     }

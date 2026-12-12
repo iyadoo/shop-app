@@ -223,7 +223,6 @@ tr[data-nr].act td{background:color-mix(in srgb,var(--pri) 16%,transparent)}
 .kp .k:active{transform:scale(.95);background:color-mix(in srgb,var(--pri) 28%,transparent)}
 .kp .k.sp{visibility:hidden;pointer-events:none}.kp .k.ic{background:transparent;border-color:transparent}
 .kp .kx{background:none;border:0;color:var(--mut);margin-top:18px;font-size:13px;cursor:pointer;font-family:inherit;padding:6px 12px}
-.kpg{font-size:26px;font-weight:800;color:var(--pri);margin:2px 0 6px;text-align:center}
 .kp .kti{width:100%;max-width:280px;text-align:center;font-size:18px;padding:12px;border-radius:12px;border:1px solid color-mix(in srgb,var(--fg) 25%,transparent);background:color-mix(in srgb,var(--fg) 10%,transparent);color:var(--fg);margin-bottom:8px}
 .kp .kok{width:100%;max-width:280px;padding:12px;border-radius:12px;border:0;background:var(--pri);color:var(--on);font-size:16px;font-family:inherit;cursor:pointer}
 @media(max-height:720px){.kp{--ks:min(19vw,68px)}.kp .kb h3{margin-bottom:12px}.kp .kb{padding:12px}}

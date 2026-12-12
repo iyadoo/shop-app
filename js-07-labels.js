@@ -622,7 +622,6 @@ ${+V.nwl > 0 ? `<p style="margin:4px 2px"><b>📌 المعروض الآن: آخ�
         }
       ]);
       TABP.lbl = 'stk';
-      if (!LK.includes('lbl')) LK.push('lbl');
     }
   } catch (x) {
     console.error('lbl init', x);

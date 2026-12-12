@@ -31,15 +31,9 @@ function negGate(id, go) {
   if (!window.auditLog || !(D.meta.neg && D.meta.neg.on)) return go();
   if (!id || !negShort(id)) return go();
   const it = D.items[id];
-  if (!(D.meta.pw && D.meta.pw.h)) {
-    toast('⚠ ' + it.name + ': الكمية لا تكفي');
-    return;
-  }
-  pinVerify('الكمية لا تكفي (' + it.name + ': ' + N(+it.qty || 0) + ') — رمز المدير للموافقة', D.meta.pw).then(ok => {
-    if (ok) {
-      auditLog('neg_sale', { ref: id, name: it.name, qty: +it.qty || 0 });
-      go();
-    }
+  mgrThen('الكمية لا تكفي (' + it.name + ': ' + N(+it.qty || 0) + ')', () => {
+    auditLog('neg_sale', { ref: id, name: it.name, qty: +it.qty || 0 });
+    go();
   });
 }
 

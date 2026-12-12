@@ -99,7 +99,7 @@ function items() {
   return (
     `<div class=btns><button class=pri data-a=addgrp>+ مجموعة جديدة</button><button class=pri data-a=addcat>+ صنف جديد</button>` +
     `<button class=pri data-a=additem>+ مادة جديدة</button><button data-a=tagall>ترقيم المواد (رمز البطاقة)</button>` +
-    `<button data-a=chpw>تغيير كلمة المرور</button></div><div class=btns><button data-a=xdl>تنزيل نموذج Excel</button>` +
+    `</div><div class=btns><button data-a=xdl>تنزيل نموذج Excel</button>` +
     `<button class=pri data-a=xup>رفع من Excel</button><button data-a=xpaste>لصق من Excel</button>` +
     `</div><div class=card><div class=sb><span class=sbi><svg viewBox="0 0 24 24" width="22" height="22" fill=none stroke=currentColor stroke-width=2 stroke-linecap=round stroke-linejoin=round>` +
     `<circle cx=11 cy=11 r=7 /><path d="M20 20l-3.6-3.6"/></svg></span><input id=iq data-nav=itm placeholder="ابحث عن مادة (الاسم أو الباركود)" value="${e(V.iq || '')}" autocomplete=off>` +

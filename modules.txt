@@ -17,7 +17,6 @@ js-04-sync.js
 js-05-input.js
 js-06-stocktake.js
 js-07-labels.js
-js-08-admin-login.js
 js-09-firebase.js
 js-10-sync-extras.js
 js-11-invoices.js

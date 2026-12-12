@@ -37,7 +37,7 @@
     if (d.x != 'tab' && d.x != 'ivbar' && (V.tab != 'set' || V.sv)) A.tab({ id: 'set' });
     const r = f({ ...d, a: d.x, rb: 1 });
     const done = () => {
-      V.rbon = V.tab != 'set' && V.admOk;
+      V.rbon = V.tab != 'set' && can('set');
       render(true);
     };
     if (r && r.then) r.then(done, done);
@@ -82,7 +82,7 @@
       const f = T[k][2];
       T[k][2] = () => {
         const h = f();
-        if (!V.admOk || V.sv) return h;
+        if (!can('set') || V.sv) return h;
         return accHome() + sysBody(h);
       };
       T[k].rb = 1;

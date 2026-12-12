@@ -1718,12 +1718,8 @@ function settings() {
       ],
       [
         'الأمان',
-        'رموز الدخول وحماية الأقسام',
-        [
-          ['@chlp', 'رمز دخول البرنامج', 'key'],
-          ['@chpw', 'رمز الإعدادات والأقسام', 'key'],
-          ['@staffpg', 'الموظفون والصلاحيات', 'cust']
-        ]
+        'المستخدمون وأدوارهم',
+        [['@staffpg', 'المستخدمون وكلمات السر', 'cust']]
       ],
       [
         'النظام والمظهر',
@@ -2198,7 +2194,7 @@ function curPick(v) {
    ١٣. الإعداد الأول والتحديثات
    ════════════════════════════════════════════════════════════ */
 function needSetup() {
-  return !!V.mr && !UI().setup && !D.meta.lp && !Object.keys(D.items).length && !Object.keys(D.invs).length;
+  return !!V.mr && !UI().setup && !staffOn() && !Object.keys(D.items).length && !Object.keys(D.invs).length;
 }
 function swDraw() {
   const el = V.swm ? $('#m') : $('#lg');
@@ -2388,8 +2384,6 @@ const SNI = {
   set: 'M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1M15 4v4M9 10v4M17 16v4',
   theme: 'M12 3c.5 4.5 2 6 6.5 6.5-4.5.5-6 2-6.5 6.5-.5-4.5-2-6-6.5-6.5C10 9 11.5 7.5 12 3z',
   users: 'M12 3l8 3v6c0 4.5-3.5 8-8 9-4.5-1-8-4.5-8-9V6l8-3zM9 12l2 2 4-4',
-  key: 'M14.5 9.5a4 4 0 1 0-5 3.9V21h3v-2h2v-2h-2v-3.6a4 4 0 0 0 2-3.9z',
-  lock: 'M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4',
   acct: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0',
   bkp: 'M7 18a4 4 0 0 1-.5-8 6 6 0 0 1 11.5 1.5A3.5 3.5 0 0 1 17.5 18H7zM12 16v-5M9.5 13.5L12 11l2.5 2.5',
   dl: 'M12 4v11M7 10l5 5 5-5M5 20h14',
@@ -2415,20 +2409,17 @@ const SN = [
   ['المبيعات', [['home', 'الرئيسية', 'home', 1], ['ai', 'المساعد الذكي', 'ai', 1], ['pos', 'شاشة البيع', 'pos', 1], ['inv', 'فواتير اليوم', 'today', 1], ['=ret', 'المرتجعات', 'ret', 'lo'], ['=sal', 'فواتير المبيعات', 'sal'], ['@invr', 'سجل الفواتير', 'log'], ['arv', 'الأرشيف', 'arch']]],
   ['المخزون', [['items', 'المجموعات والأصناف', 'items', 1], ['buy', 'فواتير المشتريات', 'buy', 1], ['stock', 'جرد المواد', 'count'], ['stk', 'التصفية الجردية', 'stk', 1], ['@rbnw', 'المواد الجديدة والباركود', 'bar'], ['lbl', 'تنسيق الملصق', 'lbl'], ['imp', 'استيراد البيانات', 'imp']]],
   ['الحسابات', [['rep', 'التقارير', 'rep', 1], ['acc', 'المحاسبة', 'acc'], ['@kpipg', 'مؤشر المبيعات', 'kpi'], ['box', 'إغلاق الصندوق', 'box', 1], ['cl', 'الزبائن', 'cl', 1]]],
-  ['النظام', [['set', 'الإعدادات', 'set', 1], ['@pgset', 'المظهر والثيمات', 'theme', 'lo'], ['@staffpg', 'المستخدمون وكلمات السر', 'users', 'lo'], ['@chlp', 'رمز دخول البرنامج', 'key'], ['@chpw', 'رمز الأقسام والإعدادات', 'lock'], ['@admchg', 'حساب الإعدادات', 'acct'], ['@rbbk', 'النسخ الاحتياطي', 'bkp', 'lo'], ['@bkp', 'تنزيل نسخة احتياطية', 'dl'], ['!lang', 'اللغة', 'lang', 'lo'], ['!keys', 'اختصارات لوحة المفاتيح', 'keys'], ['!lock', 'قفل الأقسام', 'lock']]],
+  ['النظام', [['set', 'الإعدادات', 'set', 1], ['@pgset', 'المظهر والثيمات', 'theme', 'lo'], ['@staffpg', 'المستخدمون وكلمات السر', 'users', 'lo'], ['@rbbk', 'النسخ الاحتياطي', 'bkp', 'lo'], ['@bkp', 'تنزيل نسخة احتياطية', 'dl'], ['!lang', 'اللغة', 'lang', 'lo'], ['!keys', 'اختصارات لوحة المفاتيح', 'keys']]],
   ['الصيانة', [['@sbpg', 'الربط مع Supabase', 'db'], ['#fb', 'نسخة Firebase', 'fire'], ['#xs', 'المطابقة بين الخادمين', 'sync'], ['@updpg', 'التحديثات', 'upd'], ['@diag', 'فحص النظام', 'diag'], ['@setupwiz', 'شاشة التثبيت', 'setup'], ['@rbarch', 'أرشفة سنة', 'arch'], ['@zerosales', 'تصفير المبيعات', 'zero']]]
 ];
-/* مين بيشوف شو: شاشة POS للموظفين = البيع وفواتير اليوم بس؛ والموظفين حسب صلاحياتهم (TABP) */
+/* مين بيشوف شو: شاشة POS = البيع وفواتير اليوم بس؛ وغير هيك حسب دور المستخدم (TABP)، وأوامر الإعدادات للمدير */
 const snOk = k => {
   if (MODE == 'pos') return ['pos', 'inv', '!lang', '!keys'].includes(k);
-  if (k == '!lock') return !!V.unlocked;
   if (k[0] == '!') return true;
-  if ('@=#'.includes(k[0])) return !staffOn() || can('set');
+  if ('@=#'.includes(k[0])) return can('set');
   const nd = TABP[k];
   return !nd || can(nd);
 };
-/* v287: قبل دخول الإعدادات بتبين الأساسيات بس؛ بعد الدخول (اسم المستخدم وكلمة السر) بتبين كل الأزرار */
-const SNB = [['القائمة', [['pos', 'شاشة البيع', 'pos', 1], ['inv', 'الفواتير', 'today', 1], ['set', 'الإعدادات', 'set', 1]]]];
 const snAct = () => (V.tab == 'ivf' && V.F ? '=' + V.F.k : V.rbon || (V.tab == 'set' && V.sv) ? V.rbk || V.tab : V.tab);
 /* مثبّتة (زر الشعار، بتنحفظ لكل جهاز) أو مفتوحة بمرور الماوس (V.snHov، ما بتنحفظ) */
 const snPin = () => {
@@ -2479,15 +2470,10 @@ function snGo(k) {
   snFilter('');
   /* القائمة بتضل مفتوحة والشاشة بتتغيّر تحتها؛ بتتسكّر بس لما تكون فوق الشاشة (جوال أو شاشة ضيقة) */
   if (!V.snHov && matchMedia('(max-width:1099px)').matches) snSet(false);
-  V.snPend = null;
   if (k[0] == '!') return A[k.slice(1)]();
   if ('@=#'.includes(k[0])) {
-    /* أوامر الإعدادات بتحتاج دخول الإعدادات: بنفتح شاشة الدخول، وبعد الدخول بيكمّل (js-08) */
-    if (!V.admOk) {
-      A.tab({ id: 'set' });
-      V.snPend = k;
-      return;
-    }
+    /* أوامر الإعدادات للمدير بس (v314: ما في دخول إعدادات منفصل) */
+    if (!can('set')) return noPerm();
     return A.rbx({ x: k[0] == '@' ? k.slice(1) : k[0] == '=' ? 'ivbar' : 'rbgo', k, id: k[0] == '@' ? '' : k.slice(1) });
   }
   if (V.tab == k && !V.rbon) return render(true);
@@ -2500,10 +2486,10 @@ function snDraw() {
   const act = snAct(),
     today = dkey(Date.now()),
     nInv = Object.values(D.invs).filter(i => !i.ret && !i.void && dkey(+i.ts) == today).length,
-    S = (MODE != 'pos' && !V.admOk ? SNB : SN).map(([t, L]) => [t, L.filter(([k]) => snOk(k))]).filter(([, L]) => L.length),
+    S = SN.map(([t, L]) => [t, L.filter(([k]) => snOk(k))]).filter(([, L]) => L.length),
     /* حالة الاتصال من js-04-sync (بيتحمّل بعد هالملف — أول رسم بيصير قبله) */
     [cc, ct] = typeof window.connInfo == 'function' ? window.connInfo() : ['mut', 'محلي'],
-    nm = V.staff ? V.staff.name : D.meta.adm && D.meta.adm.u,
+    nm = V.staff ? V.staff.name : '',
     me = [nm || 'المدير', V.staff ? (ROLES[V.staff.role] || {}).n || '' : 'مدير'],
     /* أول حرف من اسم المستخدم (بيانات، ما بتترجم)؛ بدون اسم = أيقونة */
     av = nm ? `<b data-noi18n>${e(String(nm).trim().charAt(0))}</b>` : snIc('acct', 18),
@@ -2674,7 +2660,7 @@ function goBack() {
   }
   if (!p) return toast('لا توجد صفحة سابقة');
   V._bk = true;
-  A.tab({ id: p, back: 1 });
+  A.tab({ id: p });
 }
 const canBack = () => {
   const t = V.tab;
@@ -2766,9 +2752,6 @@ function render12(f) {
     const a = document.activeElement;
     if (a && a.closest && a.closest('#ixw') && (a.tagName == 'INPUT' || a.tagName == 'SELECT')) return;
   }
-  /* v196 */ try {
-    if (V.admOk && !V.unlocked) V.unlocked = true;
-  } catch (x) {}
   let r;
   /* v191 شاشة الفاتورة: الكتابة جوّا الفاتورة ما بتعيد رسم الصفحة */
   const IV = window.ivOpen;
@@ -2806,7 +2789,6 @@ function render12(f) {
   return r;
 }
 function renderBase(f) {
-  if (!f && V.tab == 'set' && !V.admOk) return;
   /* v178 */ if (MODE == 'pos') {
     if (!POSOK.includes(V.tab)) V.tab = 'pos';
     V.rg = false;
@@ -3095,11 +3077,51 @@ const ROLES = {
       p: ['disc', 'ret', 'edit', 'stk', 'rep', 'set']
     }
   },
-  TABP = { ai: 'set', items: 'stk', stock: 'stk', buy: 'stk', imp: 'stk', rep: 'rep', acc: 'rep', arv: 'rep', set: 'set' };
+  TABP = {
+    ai: 'set',
+    items: 'stk',
+    stock: 'stk',
+    buy: 'stk',
+    imp: 'stk',
+    rep: 'rep',
+    acc: 'rep',
+    arv: 'rep',
+    ivf: 'edit',
+    set: 'set'
+  };
+/* v314: المستخدمون = الطريقة الوحيدة للدخول (بدل رمز الدخول ورمز الأقسام وحساب الإعدادات).
+   كل مستخدم: اسم + رمز واحد (h) + دور. h2 = كلمة سر الإعدادات القديمة (بديل للمدير اللي انرحّل) */
+const usrL = () => Object.entries((D.meta.staff || {}).list || {}).filter(([, x]) => x && x.active !== false);
 const staffOn = () => {
   const S = D.meta.staff;
-  return !!(S && S.on && Object.values(S.list || {}).some(x => x.active !== false));
+  return !!(S && S.on && usrL().length);
 };
+const mgrs = () => usrL().filter(([, x]) => x.role == 'manager').map(([, x]) => x);
+/* أول مرة بعد التحديث: رمز دخول البرنامج بيصير رمز المدير (نفس التشفير، فنفس الرمز بيضل يفتح)، وكلمة سر الإعدادات بديل.
+   إذا نظام الموظفين كان شغّال، الموظفين بيضلوا زي ما هم. السجلات القديمة (lp/pw/adm) ما بتنمسح */
+function usrMig() {
+  const S = D.meta.staff || {},
+    lp = D.meta.lp && D.meta.lp.h ? D.meta.lp : null,
+    adm = D.meta.adm && D.meta.adm.h ? D.meta.adm : null;
+  if (S.u || (!S.on && !lp && !adm)) return;
+  const list = S.on ? { ...(S.list || {}) } : {};
+  if (!S.on)
+    list.owner = {
+      name: (adm && adm.u) || 'المدير',
+      role: 'manager',
+      h: lp ? lp.h : '',
+      n: lp ? lp.n || 0 : 0,
+      active: true,
+      ...(adm ? { h2: adm.h } : {})
+    };
+  const q = V.quiet;
+  V.quiet = true;
+  try {
+    put('meta', 'staff', { ...S, on: true, u: 1, list });
+  } finally {
+    V.quiet = q;
+  }
+}
 const can = p => {
   if (!staffOn()) return true;
   if (!V.staff) return false;
@@ -3119,36 +3141,25 @@ function staffPick() {
       ([id, x]) =>
         `<button class=stb data-sid="${id}"><span class=sta>${e((x.name || '?').charAt(0))}</span><b>${e(x.name)}</b>` +
         `<small>${ROLES[x.role] ? ROLES[x.role].n : ''}</small></button>`
-    ).join('')}</div>` + `<button class=kx data-sid="">رجوع</button></div>`;
+    ).join('')}</div></div>`;
   el.onclick = async ev => {
     const b = ev.target.closest('[data-sid]');
     if (!b) return;
-    const id = b.dataset.sid;
-    if (!id) {
-      V.pend = false;
-      V.lgm = '';
-      lgUpdate();
-      return;
-    }
-    const x = S.list[id];
+    const id = b.dataset.sid,
+      x = S.list[id];
     if (!x) return;
-    const ok = await pinVerify('رمز ' + x.name, { h: x.h, n: x.n || 4 });
+    const ok = await pinVerify('رمز ' + x.name, x);
     if (ok) {
       V.staff = { id, name: x.name, role: x.role };
-      V.pend = false;
       lgFin();
     }
   };
 }
 function staffSet() {
-  const S = D.meta.staff || { on: false, list: {} },
-    L = Object.entries(S.list || {}),
-    on = !!S.on;
+  const S = D.meta.staff || { list: {} },
+    L = Object.entries(S.list || {});
   return (
-    `<div class=card><h3>الموظفون والصلاحيات</h3><div class="kv"><span><b class="${on ? 'okb' : 'bad'}">${on ? '● النظام مفعّل' : '○ النظام متوقف'}` +
-    `</b><br><small class=mut>${on ? 'عند فتح البرنامج يختار كل موظف اسمه ويدخل رمزه، وتُسجَّل الفواتير باسمه.' : 'البرنامج يعمل بدون موظفين كما هو الآن.'}</small>` +
-    `</span><button class="${on ? '' : 'pri'}" data-a=staffon>${on ? 'إيقاف النظام' : 'تشغيل النظام'}</button>` +
-    `</div></div>
+    `<div class=card><h3>المستخدمون وكلمات السر</h3><p class=mut style="margin:0">عند فتح البرنامج يدخل كل مستخدم رمزه، والدور يحدد الأقسام التي يراها، وتُسجَّل الفواتير باسمه.</p></div>
 <div class=card><h3>الأدوار والصلاحيات</h3>${Object.values(ROLES)
       .map(
         r =>
@@ -3157,20 +3168,20 @@ function staffSet() {
       )
       .join('')}</div>
 <div class=card>` +
-    `<div class=btns style="margin:0 0 8px"><button class=pri data-a=staffadd>＋ إضافة موظف</button>` +
+    `<div class=btns style="margin:0 0 8px"><button class=pri data-a=staffadd>＋ إضافة مستخدم</button>` +
     `</div>${
       L.map(
         ([id, x]) =>
           `<div class=kv><span><b>${e(x.name)}</b> <small class=mut>${(ROLES[x.role] || {}).n || ''}${x.active === false ? ' — موقوف' : ''}</small>` +
-          `</span><span><button data-a=staffedit data-id=${id}>تعديل</button> <button data-a=staffpin data-id=${id}>الرمز</button> <button data-a=staffact data-id=${id}>${x.active === false ? 'تفعيل' : 'إيقاف'}` +
+          `</span><span><button data-a=staffedit data-id=${id}>تعديل</button> <button data-a=staffpin data-id=${id}>تغيير الرمز</button> <button data-a=staffact data-id=${id}>${x.active === false ? 'تفعيل' : 'إيقاف'}` +
           `</button> <button class=clr data-a=staffdel data-id=${id}>حذف</button></span></div>`
-      ).join('') || '<p class=mut>لا يوجد موظفون — أضف أول موظف بدور مدير</p>'
+      ).join('') || '<p class=mut>لا يوجد مستخدمون — أضف أول مستخدم بدور مدير</p>'
     }</div>`
   );
 }
 const stfSave = (S, list) => {
-  const n = { ...S, list };
-  if (n.on && !Object.values(list).some(x => x.role == 'manager' && x.active !== false)) {
+  const n = { ...S, on: true, u: 1, list };
+  if (!Object.values(list).some(x => x.role == 'manager' && x.active !== false)) {
     toast('يجب أن يبقى مدير فعّال واحد على الأقل');
     return false;
   }
@@ -3196,7 +3207,8 @@ function lgUpdate() {
   }
   $('#snv').inert = true;
   $('#main').inert = true;
-  const mode = !V.mr ? 'load' : needSetup() ? 'setup' : V.pend ? 'staff' : D.meta.lp ? 'in' : 'new';
+  if (V.mr) usrMig();
+  const mode = !V.mr ? 'load' : needSetup() ? 'setup' : usrL().length > 1 ? 'staff' : staffOn() ? 'in' : 'new';
   if (V.lgm == mode) return;
   V.lgm = mode;
   el.style.display = 'flex';
@@ -3241,7 +3253,7 @@ function kpBuild(el, c) {
     pin = '';
     el.className = 'kp';
     el.innerHTML =
-      `<div class=kb><div class=kl>POS</div>${V.kpPage ? '<div class=kpg>' + e(V.kpPage) + '</div>' : ''}<h3>${e(c.title)}` +
+      `<div class=kb><div class=kl>POS</div><h3>${e(c.title)}` +
       `</h3><div class=kd>${'<i></i>'.repeat(L)}</div><div class=kmsg></div><div class=kg>${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(key).join('')}${c.len ? '<button class="k sp" tabindex=-1></button>' : `<button class="k ic" data-k=ok>${KOK}</button>`}` +
       `${key(0)}<button class="k ic" data-k=bs>${KBS}</button></div>${c.txt ? '<button class=kx data-k=txt>استخدم كلمة مرور نصية</button>' : ''}${c.cancel ? '<button class=kx data-k=cancel>إلغاء</button>' : ''}` +
       `</div>`;
@@ -3250,7 +3262,7 @@ function kpBuild(el, c) {
   function paintTxt() {
     txt = true;
     el.innerHTML =
-      `<div class=kb><div class=kl>POS</div>${V.kpPage ? '<div class=kpg>' + e(V.kpPage) + '</div>' : ''}<h3>${e(c.title)}` +
+      `<div class=kb><div class=kl>POS</div><h3>${e(c.title)}` +
       `</h3><input id=kt class=kti type=password autocomplete=off placeholder="كلمة المرور"><div class=kmsg>` +
       `</div><button class=kok data-k=tok>دخول</button><button class=kx data-k=back>العودة للوحة الأرقام</button>${c.cancel ? '<button class=kx data-k=cancel>إلغاء</button>' : ''}` +
       `</div>`;
@@ -3357,16 +3369,16 @@ function kpBuild(el, c) {
 function lgKp(mode) {
   const el = $('#lg');
   if (mode == 'in') {
-    const lp = D.meta.lp;
+    const [id, x] = usrL()[0];
     kpBuild(el, {
       title: 'أدخل رمز المرور',
-      len: lp.n || 0,
+      len: x.n || 0,
       txt: true,
       onDone: async p => {
         if (p.length < 4) return 'الرمز 4 أرقام على الأقل';
         if (pinLock()) return pinLock();
-        if (!(await pinTry(p, lp.h))) return pinLock() || 'رمز المرور خاطئ';
-        if (!lp.n && /^\d+$/.test(p)) put('meta', 'lp', { ...lp, n: p.length });
+        if (!(await pinTry(p, x))) return pinLock() || 'رمز المرور خاطئ';
+        V.staff = { id, name: x.name, role: x.role };
         lgFin();
       }
     });
@@ -3385,7 +3397,9 @@ function lgKp(mode) {
                 s1('الرمزان غير متطابقين');
                 return 'skip';
               }
-              put('meta', 'lp', { h: await pinHash(a), n: 4 });
+              const x = { name: 'المدير', role: 'manager', h: await pinHash(a), n: 4, active: true };
+              stfSave(D.meta.staff || {}, { owner: x });
+              V.staff = { id: 'owner', name: x.name, role: x.role };
               lgFin();
             }
           });
@@ -3397,17 +3411,9 @@ function lgKp(mode) {
 }
 function lgFin() {
   window.__kp = null;
-  if (staffOn() && !V.staff) {
-    V.pend = true;
-    V.lgm = '';
-    lgUpdate();
-    return;
-  }
-  V.pend = false;
   V.lgm = '';
   V.li = true;
   V.tab = 'home';
-  V.unlocked = false;
   render(true);
   if (!curShift()) A.open();
 }
@@ -3426,20 +3432,21 @@ function pinAsk(o) {
     o.go(pp, done);
   });
 }
+/* rec = مستخدم ({h,h2,n}) أو قائمة مستخدمين (أي واحد منهم بيقبل، مثل «رمز مدير») */
 async function pinVerify(title, rec) {
+  const L = [].concat(rec || []),
+    n = L.length && L.every(x => x.n && x.n == L[0].n) ? L[0].n : 0;
   const ok = await pinAsk({
     go: (pp, done) =>
       kpBuild(pp, {
         title,
-        len: rec.n || 0,
+        len: n,
         txt: true,
         cancel: () => done(false),
         onDone: async p => {
           if (p.length < 4) return 'الرمز 4 أرقام على الأقل';
           if (pinLock()) return pinLock();
-          if (!(await pinTry(p, rec.h))) return pinLock() || 'رمز المرور خاطئ';
-          if (!rec.n && /^\d+$/.test(p) && D.meta.pw && D.meta.pw.h == rec.h)
-            put('meta', 'pw', { ...D.meta.pw, n: p.length });
+          if (!(await pinTry(p, L))) return pinLock() || 'رمز المرور خاطئ';
           done(true);
         }
       })
@@ -3475,18 +3482,15 @@ function pinNew(title) {
     }
   });
 }
-const lgErr = t => {
-  const x = $('#lge');
-  if (x) x.textContent = t;
-};
 
 /* ════════════════════════════════════════════════════════════
    ٢٣. نافذة تأكيد الحذف (cdel)
    ════════════════════════════════════════════════════════════ */
+/* الحذف النهائي: رمز مدير دايماً (حتى لو المدير هو الداخل) */
 function cdel(t, cb) {
-  const pw = D.meta.pw;
-  if (!pw || !pw.h) return toast('أنشئ كلمة مرور الأقسام أولاً');
-  pinVerify(t, pw).then(ok => {
+  const M = mgrs();
+  if (!M.length) return cb();
+  pinVerify(t, M).then(ok => {
     if (ok) cb();
   });
 }
@@ -3518,23 +3522,17 @@ const EDMAX = 30 * 864e5,
         ? 'لا يمكن تعديل فاتورة مستوردة من البرنامج القديم — أنشئ فاتورة مرتجع بدلاً منها'
         : 'لا يمكنك تعديل فاتورة مضى عليها أكثر من شهر — أنشئ فاتورة مرتجع بدلاً منها'
     );
-function unlockThen(cb) {
-  if (V.unlocked) return cb();
-  const pw = D.meta.pw;
-  if (!pw || !pw.h) return toast('أنشئ كلمة مرور الأقسام أولاً: افتح تبويب المواد');
-  pinVerify('تعديل الفواتير', pw).then(ok => {
-    if (ok) {
-      V.unlocked = true;
-      render(true);
-      cb();
-    }
+/* موافقة المدير (تعديل فاتورة قديمة، البيع تحت الصفر): المدير الداخل ما بينسأل، غيره بيحتاج رمز مدير */
+function mgrThen(t, cb) {
+  if (can('set')) return cb();
+  pinVerify(t + ' — رمز المدير', mgrs()).then(ok => {
+    if (ok) cb();
   });
 }
 
 /* ════════════════════════════════════════════════════════════
    ٢٥. تشفير الرموز وقفل الشاشات
    ════════════════════════════════════════════════════════════ */
-const LK = ['box', 'items', 'stock', 'buy', 'rep', 'debt', 'acc', 'arv', 'ai', 'set'];
 /* v226: تشفير الرموز بـPBKDF2 بملح عشوائي (الرموز القديمة بتنقبل وبتتحوّل لحالها) */
 const PBK_IT = 150000,
   hx = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
@@ -3554,19 +3552,16 @@ function pinUpg(oldH, newH) {
     const q = V.quiet;
     V.quiet = true;
     try {
-      for (const k of ['lp', 'pw', 'adm']) {
-        const r = D.meta[k];
-        if (r && r.h === oldH) put('meta', k, { ...r, h: newH });
-      }
       const S = D.meta.staff;
       if (S && S.list) {
         let ch = 0;
         const L = { ...S.list };
         for (const id in L)
-          if (L[id] && L[id].h === oldH) {
-            L[id] = { ...L[id], h: newH };
-            ch = 1;
-          }
+          for (const f of ['h', 'h2'])
+            if (L[id] && L[id][f] === oldH) {
+              L[id] = { ...L[id], [f]: newH };
+              ch = 1;
+            }
         if (ch) put('meta', 'staff', { ...S, list: L });
       }
     } finally {
@@ -3614,9 +3609,15 @@ function pinLock() {
   if (!(w > 0)) return '';
   return 'محاولات خاطئة كثيرة — انتظر ' + (w > 9e4 ? Math.ceil(w / 6e4) + ' دقيقة' : Math.ceil(w / 1e3) + ' ثانية');
 }
-async function pinTry(p, h) {
-  const ok = await pinOk(p, h),
-    s = ok ? {} : pinLkGet();
+/* R = تشفير رمز، أو مستخدم/قائمة مستخدمين ({h, h2}: h2 = كلمة سر الإعدادات القديمة، كانت بتتشفّر مع 'adm:') */
+async function pinTry(p, R) {
+  let ok = false;
+  for (const x of typeof R == 'string' ? [{ h: R }] : [].concat(R || []))
+    if ((await pinOk(p, x.h)) || (x.h2 && (await pinOk('adm:' + p, x.h2)))) {
+      ok = true;
+      break;
+    }
+  const s = ok ? {} : pinLkGet();
   if (!ok) {
     s.f = (s.f || 0) + 1;
     if (s.f % 5 == 0) s.u = Date.now() + Math.min(3e4 * 2 ** (s.f / 5 - 1), 9e5);
@@ -3635,39 +3636,6 @@ async function sha(s) {
   const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('shop:' + s));
   return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
 }
-function gate(tab) {
-  if (db && !V.mr) return toast('جاري التحميل، حاول بعد لحظة');
-  const go = () => {
-      V.unlocked = true;
-      V.tab = tab;
-      V.inv = null;
-      V.stm = null;
-      render(true);
-      focusMain();
-    },
-    h = D.meta.pw && D.meta.pw.h;
-  const pg = (T.find(t => t[0] == tab) || [])[1] || '';
-  V.kpPage = pg;
-  if (!h) {
-    const pr = pinNew('أنشئ رمز الأقسام المحمية');
-    V.kpPage = '';
-    return pr.then(async p => {
-      if (!p) return;
-      if (D.meta.lp && (await pinOk(p, D.meta.lp.h))) {
-        toast('اختر رمزاً مختلفاً عن رمز دخول البرنامج');
-        return gate(tab);
-      }
-      put('meta', 'pw', { h: await pinHash(p), n: 4 });
-      toast('تم إنشاء رمز الإعدادات');
-      go();
-    });
-  }
-  const pv = pinVerify('أدخل رمز المرور', D.meta.pw);
-  V.kpPage = '';
-  pv.then(ok => {
-    if (ok) go();
-  });
-}
 
 /* ════════════════════════════════════════════════════════════
    ٢٦. الأوامر A (كل زر data-a=... إله أمر هون)
@@ -3681,15 +3649,13 @@ const A = {
       V.ixq = '';
     }
     if (MODE == 'pos' && !POSOK.includes(d.id)) d = { ...d, id: 'pos' };
-    V.snPend = null; /* v286: أمر من القائمة كان مستني دخول الإعدادات بيلغى إذا رحت لشاشة ثانية */
     const nd = TABP[d.id];
     if (nd && !can(nd)) return noPerm();
     V.rg = false;
     V.sv = null;
     V.rv = null;
     V.rbon = false; /* v251: أي تنقل عادي بيسكّر وضع "الشاشة جوّا الإعدادات" (A.rbx بيرجّعه) */
-    if (LK.includes(d.id) && !V.unlocked && !d.back) return gate(d.id);
-    /* الرجوع لصفحة كنت فيها بهالجلسة ما بيطلب الرمز مرة ثانية — القفل والخروج بيمسحوا السجل */ V.sa = false;
+    V.sa = false;
     V.pv = null;
     V.ei = null;
     V.ec = null;
@@ -3718,20 +3684,6 @@ const A = {
   staffpg: () => {
     V.sv = 'staff';
     render(true);
-  },
-  staffon: () => {
-    const S = D.meta.staff || { on: false, list: {} };
-    if (S.on) {
-      put('meta', 'staff', { ...S, on: false });
-      V.staff = null;
-      toast('تم إيقاف نظام الموظفين');
-      return render(true);
-    }
-    if (!Object.values(S.list || {}).some(x => x.role == 'manager' && x.active !== false))
-      return toast('أضف موظفاً بدور مدير أولاً');
-    put('meta', 'staff', { ...S, on: true });
-    toast('تم التشغيل — سجّل الدخول باسم موظف');
-    A.logout();
   },
   staffadd: () =>
     ask(
@@ -3765,7 +3717,10 @@ const A = {
       o => {
         const n = (o.n || '').trim();
         if (!n) return toast('اكتب الاسم');
-        if (stfSave(S, { ...S.list, [d.id]: { ...x, name: n, role: o.r } })) toast('تم الحفظ');
+        if (stfSave(S, { ...S.list, [d.id]: { ...x, name: n, role: o.r } })) {
+          if (V.staff && V.staff.id == d.id) V.staff = { id: d.id, name: n, role: o.r };
+          toast('تم الحفظ');
+        }
       }
     );
   },
@@ -3797,40 +3752,15 @@ const A = {
 
   goback: () => goBack(),
   logout: () => {
-    V.admOk = false;
     V.hist = [];
     V.staff = null;
-    V.pend = false;
     const m = $('#m');
     if (m) m.style.display = 'none';
     V.pt = false;
     V.li = false;
     V.lgm = '';
     V.tab = 'home';
-    V.unlocked = false;
     render(true);
-  },
-  login: async () => {
-    const a = ($('#lp') || {}).value || '';
-    if (!D.meta.lp) {
-      const b = ($('#lp2') || {}).value || '';
-      if (a.length < 4) return lgErr('كلمة المرور 4 أحرف على الأقل');
-      if (a !== b) return lgErr('كلمتا المرور غير متطابقتين');
-      put('meta', 'lp', { h: await pinHash(a) });
-    } else if (pinLock() || !(await pinTry(a, D.meta.lp.h))) {
-      lgErr(pinLock() || 'كلمة المرور خاطئة');
-      const f = $('#lp');
-      if (f) {
-        f.value = '';
-        f.focus();
-      }
-      return;
-    }
-    V.li = true;
-    V.tab = 'home';
-    V.unlocked = false;
-    render(true);
-    if (!curShift()) A.open();
   },
   keys: () => {
     const m = $('#m'),
@@ -3853,34 +3783,6 @@ const A = {
     m.style.display = 'flex';
     $('#no').onclick = () => (m.style.display = 'none');
     $('#no').focus();
-  },
-  lockinfo: () => toast('الأقسام المحمية مقفلة — ادخل لأي قسم محمي بكلمة المرور'),
-  lock: () => {
-    V.admOk = false;
-    V.unlocked = false;
-    V.hist = [];
-    if (LK.includes(V.tab)) V.tab = 'home';
-    V.inv = null;
-    V.stm = null;
-    render(true);
-  },
-  chpw: async () => {
-    const pw = D.meta.pw;
-    if (pw && pw.h && !(await pinVerify('الرمز الحالي للإعدادات والأقسام', pw))) return;
-    const n = await pinNew('رمز الإعدادات والأقسام الجديد');
-    if (!n) return;
-    if (D.meta.lp && (await pinOk(n, D.meta.lp.h))) return toast('اختر رمزاً مختلفاً عن رمز دخول البرنامج');
-    put('meta', 'pw', { h: await pinHash(n), n: 4 });
-    toast('تم تغيير رمز الإعدادات والأقسام');
-  },
-  chlp: async () => {
-    const lp = D.meta.lp;
-    if (lp && lp.h && !(await pinVerify('رمز دخول البرنامج الحالي', lp))) return;
-    const n = await pinNew('رمز دخول البرنامج الجديد');
-    if (!n) return;
-    if (D.meta.pw && (await pinOk(n, D.meta.pw.h))) return toast('اختر رمزاً مختلفاً عن رمز الإعدادات');
-    put('meta', 'lp', { h: await pinHash(n), n: 4 });
-    toast('تم تغيير رمز دخول البرنامج');
   },
   cat: d => {
     V.cat = d.id;

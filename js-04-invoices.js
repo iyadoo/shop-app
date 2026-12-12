@@ -235,7 +235,7 @@ Object.assign(A, {
       ? noPerm()
       : !canEd(D.invs[d.id])
         ? edOld(D.invs[d.id])
-        : unlockThen(() => {
+        : mgrThen('تعديل الفواتير', () => {
             const i = D.invs[d.id];
             if (!i) return;
             const dd = new Date(i.ts),

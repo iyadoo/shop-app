@@ -524,7 +524,6 @@ ${F.extra ? `<p class=mut>فيه ${F.extra} سطر لمواد محذوفة من 
   };
   try {
     if (!T.find(t => t[0] == 'ivf')) T.push(['ivf', 'الفواتير', view]);
-    if (Array.isArray(LK) && !LK.includes('ivf')) LK.push('ivf');
   } catch (x) {
     console.error('v191', x);
   }

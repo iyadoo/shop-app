@@ -40,20 +40,24 @@ def t_round(pg):
 
 @test('الإلغاء: الرقم محجوز والمخزون بيرجع')
 def t_void(pg):
-    r = pg.evaluate("""async()=>{A.add({id:'a'});A.commit({cash:15});const id=Object.keys(D.invs).pop();D.meta.pw={h:'x',n:4};const pv=pinVerify;pinVerify=async()=>true;voidInv(id);
+    r = pg.evaluate("""async()=>{A.add({id:'a'});A.commit({cash:15});const id=Object.keys(D.invs).pop();const pv=pinVerify;pinVerify=async()=>true;voidInv(id);
       await new Promise(r=>setTimeout(r,100));pinVerify=pv;const i=D.invs[id];return {void:!!i.void,no:i.no,qty:D.items.a.qty,next:nextNo()}}""")
     assert r['void'] and r['qty'] == 10 and r['next'] == r['no'] + 1, r
 
-@test('منع البيع تحت الصفر (لما يكون مفعّل)')
+@test('منع البيع تحت الصفر (لما يكون مفعّل): الكاشير بيحتاج رمز مدير، والمدير الداخل ما بينسأل')
 def t_neg(pg):
-    r = pg.evaluate("""()=>{D.meta.neg={on:true};D.meta.pw=null;A.add({id:'z'});const a=V.cart.length;A.add({id:'a'});const b=V.cart.length;D.meta.neg=null;return [a,b]}""")
-    assert r == [0, 1], r
+    r = pg.evaluate("""async()=>{const w=()=>new Promise(r=>setTimeout(r,30)),Q=()=>V.cart.reduce((a,l)=>a+(+l.q||0),0);
+      D.meta.staff={on:true,u:1,list:{m:{name:'مدير',role:'manager',h:'x',n:4,active:true},c:{name:'كاشير',role:'cashier',h:'y',n:4,active:true}}};
+      V.staff={id:'c',name:'كاشير',role:'cashier'};D.meta.neg={on:true};let asked=0,ans=false,who=null;const pv=pinVerify;pinVerify=async(t,R)=>{asked++;who=[].concat(R).map(x=>x.name).join();return ans};
+      A.add({id:'z'});await w();const a=Q();ans=true;A.add({id:'z'});await w();const b=Q();A.add({id:'a'});await w();const c=Q();
+      V.staff={id:'m',name:'مدير',role:'manager'};A.add({id:'z'});await w();const d=Q();pinVerify=pv;D.meta.neg=null;return [a,b,c,d,asked,who]}""")
+    assert r == [0, 1, 2, 3, 2, 'مدير'], r
 
 @test('الرموز: تشفير PBKDF2 والرموز القديمة بتتحوّل')
 def t_pin(pg):
     r = pg.evaluate("""async()=>{const h=await pinHash('1234');const ok=await pinOk('1234',h),bad=await pinOk('9999',h);
-      const old=await sha('4321');D.meta.lp={h:old,n:4};const lok=await pinOk('4321',old);await new Promise(r=>setTimeout(r,1500));
-      return [h.startsWith('p2$'),ok,bad,lok,String(D.meta.lp.h).startsWith('p2$')]}""")
+      const old=await sha('4321');D.meta.staff={on:true,u:1,list:{o:{name:'م',role:'manager',h:old,n:4,active:true}}};const lok=await pinOk('4321',old);await new Promise(r=>setTimeout(r,1500));
+      return [h.startsWith('p2$'),ok,bad,lok,String(D.meta.staff.list.o.h).startsWith('p2$')]}""")
     assert r == [True, True, False, True, True], r
 
 @test('المزامنة: جهازين بيبيعوا نفس المادة + رقم مكرر')
@@ -116,7 +120,7 @@ def t_atomic(pg):
 
 @test('الرجوع: سجل واحد بدون تكرار، وبيمر من فحص الصلاحيات')
 def t_back(pg):
-    r = pg.evaluate("""()=>{V.li=true;V.unlocked=true;V.admOk=true;A.tab({id:'home'});A.tab({id:'pos'});A.tab({id:'inv'});A.tab({id:'box'});
+    r = pg.evaluate("""()=>{V.li=true;A.tab({id:'home'});A.tab({id:'pos'});A.tab({id:'inv'});A.tab({id:'box'});
       const h1=JSON.stringify(V.hist);A.goback();const t1=V.tab,h2=JSON.stringify(V.hist);let via=0;const ot=A.tab;A.tab=d=>{via++;return ot(d)};A.goback();A.tab=ot;
       const t2=V.tab;A.tab({id:'home'});return [h1,t1,h2,t2,via,V.hist.length]}""")
     assert r == ['["home","pos","inv"]', 'inv', '["home","pos"]', 'pos', 1, 0], r
@@ -127,13 +131,13 @@ def t_wa(pg):
       const a=document.querySelector('#wash a');if(!a)return 'no popup';a.click();return !!D.clients.c1.wa}""")
     assert r is True, r
 
-@test('الرجوع لفاتورة المبيعات ما بيطلب الرمز مرة ثانية، وبعد القفل ما في رجوع لصفحة مقفولة')
+@test('الرجوع لفاتورة المبيعات ما بيطلب أي رمز، وتسجيل الخروج بيمسح سجل الرجوع وبيرجّع شاشة الرمز')
 def t_back_pin(pg):
-    r = pg.evaluate("""async()=>{V.li=true;V.admOk=false;V.unlocked=false;D.meta.pw={h:'x',n:4};let asked=0;const pv=pinVerify;pinVerify=async()=>{asked++;return true};
+    r = pg.evaluate("""async()=>{V.li=true;let asked=0;const pv=pinVerify;pinVerify=async()=>{asked++;return true};
       A.tab({id:'home'});ivOpen('sal');await new Promise(r=>setTimeout(r,50));const t0=V.tab;
       for(let k=0;k<3;k++){A.tab({id:'pos'});A.goback()}const t1=V.tab;
-      A.lock();const h=V.hist.length;A.tab({id:'pos'});A.goback();const t2=V.tab;pinVerify=pv;return [t0,t1,asked,h,t2]}""")
-    assert r == ['ivf', 'ivf', 1, 0, 'home'], r
+      A.logout();const h=V.hist.length,li=V.li,lg=document.querySelector('#lg').style.display;pinVerify=pv;return [t0,t1,asked,h,li,lg]}""")
+    assert r == ['ivf', 'ivf', 0, 0, False, 'flex'], r
 
 @test('شاشة البيع (?m=pos): ما في تعديل ولا حذف للفواتير، وزر الفاتورة السابقة موجود')
 def t_pos_noedit(pg):
@@ -154,14 +158,14 @@ def t_acc_edit(pg):
 
 @test('زر رجوع واحد بس بكل شاشة')
 def t_one_back(pg):
-    r = pg.evaluate("""async()=>{V.li=true;V.unlocked=true;V.admOk=true;const bad=[];const cnt=()=>[...document.querySelectorAll('button,[data-a]')].filter(b=>b.offsetParent&&(b.dataset.a=='goback'||b.dataset.a=='pgback'||(b.dataset.a=='tab'&&/رجوع/.test(b.textContent)))).length;
+    r = pg.evaluate("""async()=>{V.li=true;const bad=[];const cnt=()=>[...document.querySelectorAll('button,[data-a]')].filter(b=>b.offsetParent&&(b.dataset.a=='goback'||b.dataset.a=='pgback'||(b.dataset.a=='tab'&&/رجوع/.test(b.textContent)))).length;
       A.tab({id:'home'});const h=cnt();for(const t of T){A.tab({id:'home'});A.tab({id:t[0]});await new Promise(r=>setTimeout(r,20));if(cnt()>1)bad.push(t[0])}
       A.tab({id:'home'});A.tab({id:'set'});for(const s of ['acc','sys','ui','staff','print','page','kpi']){V.sv=s;render(true);if(cnt()>1)bad.push('set:'+s)}return [h,bad]}""")
     assert r == [0, []], r
 
 @test('كل زر بكل شاشة إله أمر شغّال (data-a موجود بـ A)')
 def t_actions(pg):
-    r = pg.evaluate("""async()=>{V.li=true;V.unlocked=true;V.admOk=true;const miss=new Set();const scan=w=>{for(const b of document.querySelectorAll('#main [data-a],#snv [data-a]')){const a=b.dataset.a;if(typeof A[a]!='function')miss.add(a+'@'+w)}};
+    r = pg.evaluate("""async()=>{V.li=true;const miss=new Set();const scan=w=>{for(const b of document.querySelectorAll('#main [data-a],#snv [data-a]')){const a=b.dataset.a;if(typeof A[a]!='function')miss.add(a+'@'+w)}};
       for(const t of T){A.tab({id:'home'});A.tab({id:t[0]});await new Promise(r=>setTimeout(r,20));scan(t[0])}
       A.tab({id:'set'});V.sv=null;render(true);scan('set');
       for(const s of ['acc','sys','ui','staff','print','page','kpi']){V.sv=s;render(true);scan('set:'+s)}return [...miss].sort()}""")
@@ -169,7 +173,7 @@ def t_actions(pg):
 
 @test('أزرار القائمة الجانبية (بعد دخول الإعدادات) بتفتح فواتير المبيعات والمرتجعات والمشتريات والمواد والعملاء')
 def t_settings_open(pg):
-    r = pg.evaluate("""()=>{V.li=true;V.unlocked=true;V.admOk=true;const out=[];for(const k of ['=sal','=ret','buy','items','cl']){A.tab({id:'set'});render(true);
+    r = pg.evaluate("""()=>{V.li=true;const out=[];for(const k of ['=sal','=ret','buy','items','cl']){A.tab({id:'set'});render(true);
       const b=document.querySelector('#snv .snv-i[data-id="'+k+'"]');if(!b){out.push(k+':no-button');continue}b.click();out.push(k.replace('=','')+':'+V.tab+(V.tab=='ivf'&&V.F?'/'+V.F.k:''))}return out}""")
     assert r == ['sal:ivf/sal', 'ret:ivf/ret', 'buy:buy', 'items:items', 'cl:cl'], r
 
@@ -227,7 +231,7 @@ def t_purchase_avg(pg):
 
 @test('إغلاق الصندوق: كاش + فيزا + مقسومة + مرتجع + ملغاة + مصروف = المتوقع صح، والصندوق بيتسكّر')
 def t_box_close(pg):
-    r = pg.evaluate("""async()=>{V.li=true;printClosing=()=>{};backupClose=()=>{};cloudBackup=()=>{};const pv=pinVerify;pinVerify=async()=>true;D.meta.pw={h:'x',n:4};
+    r = pg.evaluate("""async()=>{V.li=true;printClosing=()=>{};backupClose=()=>{};cloudBackup=()=>{};const pv=pinVerify;pinVerify=async()=>true;
       D.shifts.s1.oa=50;const R=x=>Math.round(x*1000)/1000;const last=()=>Object.keys(D.invs).pop();
       A.add({id:'a'});A.commit({cash:15});                                  // كاش 15
       A.add({id:'a'});A.add({id:'b'});A.commit({cash:10,visa:7.334});       // مقسومة 17.334
@@ -243,7 +247,7 @@ def t_box_close(pg):
 
 @test('التقارير: المبيعات والكاش والفيزا والمرتجع والربح صح، والملغاة صفر، ومجموع الأيام = ملخص الفترة')
 def t_reports(pg):
-    r = pg.evaluate("""async()=>{V.li=true;const pv=pinVerify;pinVerify=async()=>true;D.meta.pw={h:'x',n:4};
+    r = pg.evaluate("""async()=>{V.li=true;const pv=pinVerify;pinVerify=async()=>true;
       const R=x=>Math.round(x*1000)/1000,last=()=>Object.keys(D.invs).pop(),d0=new Date();d0.setHours(12,0,0,0);const y=d0.getTime()-864e5;
       A.add({id:'a'});A.add({id:'a'});A.commit({cash:30});const k1=last();put('invs',k1,{...D.invs[k1],ts:y});  // أمس: 2×15 كاش، ربح 12
       A.add({id:'b'});A.commit({visa:2.334});                                // اليوم: فيزا، ربح 1.334
@@ -313,7 +317,7 @@ def t_currency(pg):
 
 @test('اللغة: نصوص الشاشات بالفصحى — ما في كلمات عامية واضحة بأي شاشة')
 def t_fusha(pg):
-    r = pg.evaluate("""async()=>{V.li=true;V.unlocked=true;V.admOk=true;
+    r = pg.evaluate("""async()=>{V.li=true;
       const W=/(^|[^\\u0600-\\u06FF])(هلأ|لسا|مش|شو|هون|عشان|إشي|مبارح|اكبس|هالفاتورة|هالمادة|بدك|بيطلع|بينحفظ|مسكّر|ما في|رح ي[\\u0600-\\u06FF]+|رح ت[\\u0600-\\u06FF]+)(?=$|[^\\u0600-\\u06FF])/;
       const bad=[];const scan=k=>{const c=document.body.cloneNode(true);c.querySelectorAll('.wabx textarea,.wabx .wap').forEach(x=>x.remove());/* رسالة واتساب للزبائن بتضل عامية (طلب إياد) */document.body.appendChild(c);c.style.cssText='position:fixed;left:-99999px';const tx=c.innerText;c.remove();const m=tx.match(W);if(m)bad.push(k+': '+m[2])};
       for(const t of T){V.tab=t[0];try{render(true)}catch(x){}await new Promise(r=>setTimeout(r,20));scan(t[0])}
@@ -340,7 +344,7 @@ def t_ui_more(pg):
     # v286: وقت ثابت (الظهر) — كان الاختبار يفشل بأول ساعة بعد نص الليل لأن «نفس الساعة أمس» بتطلع قبل يومين
     import datetime
     pg.clock.set_fixed_time(datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT12:00:00Z'))
-    r = pg.evaluate("""async()=>{V.li=true;V.unlocked=true;V.admOk=true;const now=Date.now();
+    r = pg.evaluate("""async()=>{V.li=true;const now=Date.now();
       put('invs','y1',{no:1,ts:now-864e5-3600e3,lines:[{id:'a',q:1,p:10}],total:10,pay:{cash:10}});   // أمس قبل نفس الساعة
       put('invs','y2',{no:2,ts:now-864e5+3600e3,lines:[{id:'a',q:1,p:90}],total:90,pay:{cash:90}});   // أمس بعد نفس الساعة (ما بتنحسب)
       put('invs','t1',{no:3,ts:now-60e3,lines:[{id:'a',q:1,p:15}],total:15,pay:{cash:15}});
@@ -358,7 +362,7 @@ def t_ui_more(pg):
 
 @test('شاشة الفواتير: سبب القفل بينكتب صح (صندوق مغلق / ملغاة / أكثر من شهر)، وما في عدّاد «من» جنب الرقم')
 def t_inv_lock_reason(pg):
-    r = pg.evaluate("""()=>{V.li=true;V.unlocked=true;V.admOk=true;const now=Date.now();
+    r = pg.evaluate("""()=>{V.li=true;const now=Date.now();
       D.shifts.s0={open:now-2*864e5,close:now-864e5,oa:0};
       put('invs','c1',{no:801,ts:now-1.3*864e5,sh:'s0',lines:[{id:'a',q:1,p:15}],total:15,pay:{cash:15}});   // صندوق مسكّر، عمرها يوم
       put('invs','o1',{no:802,ts:now-40*864e5,sh:'s0',lines:[{id:'a',q:1,p:15}],total:15,pay:{cash:15}});   // أكثر من شهر
@@ -385,7 +389,7 @@ def t_disc_exact(pg):
 
 @test('الفواتير المستوردة من البرنامج القديم للعرض بس، حتى لو عمرها أقل من شهر، والسبب بينكتب صح')
 def t_imp_lock(pg):
-    r = pg.evaluate("""()=>{V.li=true;V.unlocked=true;V.admOk=true;const now=Date.now();let msg='';const ot=toast;toast=m=>{msg=m};
+    r = pg.evaluate("""()=>{V.li=true;const now=Date.now();let msg='';const ot=toast;toast=m=>{msg=m};
       put('invs','im1',{no:701,ts:now-10*864e5,imp:1,lines:[{id:'a',q:1,p:15}],total:15,pay:{cash:15}});
       put('invs','nw1',{no:702,ts:now-60e3,sh:'s1',lines:[{id:'a',q:1,p:15}],total:15,pay:{cash:15}});
       const a=canEd(D.invs.im1),b=canEd(D.invs.nw1);A.iedit({id:'im1'});const m1=msg;
@@ -433,7 +437,7 @@ def t_grp_move(pg):
 def t_app_name(pg):
     man = json.loads((HTML.parent / 'manifest.webmanifest').read_text(encoding='utf-8'))
     assert man['name'] == 'POS' and man['short_name'] == 'POS', man
-    r = pg.evaluate("""()=>[document.title,(()=>{D.staff={u1:{name:'أحمد',pin:'x'}};D.meta.pw={h:'x',n:4};V.li=false;try{render(true)}catch(x){}const k=document.querySelector('.kl');return k?k.textContent:''})()]""")
+    r = pg.evaluate("""()=>[document.title,(()=>{D.staff={u1:{name:'أحمد',pin:'x'}};V.li=false;try{render(true)}catch(x){}const k=document.querySelector('.kl');return k?k.textContent:''})()]""")
     assert r[0] == 'POS', r
     assert '<meta name="apple-mobile-web-app-title" content="POS">' in HTML.read_text(encoding='utf-8')
     assert 'POS BY IYAD' not in r[1], r
@@ -554,7 +558,7 @@ def t_sale_sound(pg):
 
 @test('الإعدادات بدون الشريط القديم: صفحة الإعدادات فيها الرسائل والحالة، والأوامر من القائمة الجانبية بتفتح شاشتها')
 def t_settings_noribbon(pg):
-    r = pg.evaluate("""()=>{V.li=true;V.unlocked=true;V.admOk=true;A.tab({id:'set'});render(true);const q=s=>document.querySelector(s);const out=[];
+    r = pg.evaluate("""()=>{V.li=true;A.tab({id:'set'});render(true);const q=s=>document.querySelector(s);const out=[];
       out.push(!!q('#main .rbw,#main .rbi,#main .rbt'),!!q('#main .rbp'),typeof window.rbHead);
       q('#snv .snv-i[data-id="=sal"]').click();out.push(V.tab,V.F&&V.F.k,!!q('#main .rbw'),q('#snv .snv-i.cur').dataset.id);
       q('#snv .snv-i[data-id="@kpipg"]').click();out.push(V.tab,V.sv,q('#snv .snv-i.cur').dataset.id);
@@ -565,7 +569,7 @@ def t_settings_noribbon(pg):
 def t_snv_stay(pg):
     pg.set_viewport_size({'width': 1366, 'height': 700})
     pg.mouse.move(1250, 400)  # الماوس فوق القائمة (زي الاستعمال الحقيقي)، عشان ما تتسكّر لأنه طلع منها
-    r = pg.evaluate("""async()=>{const w=ms=>new Promise(r=>setTimeout(r,ms));V.li=true;V.unlocked=true;V.admOk=true;localStorage.setItem('snv','');A.tab({id:'home'});render(true);
+    r = pg.evaluate("""async()=>{const w=ms=>new Promise(r=>setTimeout(r,ms));V.li=true;localStorage.setItem('snv','');A.tab({id:'home'});render(true);
       const q=s=>document.querySelector(s);snSet(true,1);await w(50);const pn=q('#snv .snv-panel'),L=q('#snv .snv-list');L.scrollTop=200;const y=L.scrollTop;
       const out=[q('#snv').classList.contains('hov'),getComputedStyle(q('#snv .snv-scrim')).pointerEvents];
       for(const k of ['=sal','stock','rep','box']){q('#snv .snv-i[data-id="'+k+'"]').click();await w(30)}
@@ -589,27 +593,27 @@ def t_snv_hover(pg):
     c = pg.evaluate("()=>[document.querySelector('#snv').classList.contains('open'),localStorage.getItem('snv')]")
     assert a == [True, True, ''] and b and c == [False, ''], (a, b, c)
 
-@test('القائمة الجانبية قبل دخول الإعدادات فيها بس شاشة البيع والفواتير والإعدادات، وبعد الدخول بتبين كل الأزرار')
+@test('القائمة الجانبية حسب الدور: الكاشير بيشوف البيع والفواتير والصندوق والزبائن بس، والمدير بيشوف كل الأزرار بدون أي دخول ثاني (v314)')
 def t_snv_basic(pg):
-    r = pg.evaluate("""()=>{V.li=true;V.unlocked=true;V.admOk=false;A.tab({id:'home'});render(true);const ids=s=>[...document.querySelectorAll(s)].map(b=>b.dataset.id).join();
-      const out=[ids('#snv .snv-i[data-a=sngo]'),ids('#snv .snv-ri'),document.querySelector('#snv .snv-i[data-id=inv]').textContent.trim()];
-      V.admOk=true;render(true);const n=document.querySelectorAll('#snv .snv-i[data-a=sngo]').length;out.push(n>30,ids('#snv .snv-ri').split(',').length>8);
-      A.admout();out.push(ids('#snv .snv-i[data-a=sngo]'));return out}""")
-    assert r == ['pos,inv,set', 'pos,inv,set', 'الفواتير', True, True, 'pos,inv,set'], r
+    r = pg.evaluate("""()=>{V.li=true;D.meta.staff={on:true,u:1,list:{m:{name:'إياد',role:'manager',h:'x',n:4,active:true},c:{name:'سامي',role:'cashier',h:'y',n:4,active:true}}};
+      V.staff={id:'c',name:'سامي',role:'cashier'};A.tab({id:'home'});render(true);const ids=s=>[...document.querySelectorAll(s)].map(b=>b.dataset.id).join();
+      const out=[ids('#snv .snv-i[data-a=sngo]')];A.tab({id:'rep'});out.push(V.tab);snGo('@pgset');out.push(V.tab);
+      V.staff={id:'m',name:'إياد',role:'manager'};render(true);const n=document.querySelectorAll('#snv .snv-i[data-a=sngo]').length;out.push(n>30,ids('#snv .snv-ri').split(',').length>8);
+      A.tab({id:'rep'});out.push(V.tab);A.tab({id:'set'});out.push(V.tab,!!document.querySelector('#admu'));return out}""")
+    assert r == ['home,pos,inv,box,cl,!lang,!keys', 'home', 'home', True, True, 'rep', 'set', False], r
 
-@test('الرموز: 5 محاولات غلط = قفل، القفل بيضل بعد تحديث الصفحة، ونفس الحد لدخول الإعدادات')
+@test('الرموز: 5 محاولات غلط = قفل، القفل بيضل بعد تحديث الصفحة، وكلمة سر الإعدادات القديمة بتفتح حساب المدير')
 def t_pin_lock(pg):
     r = pg.evaluate("""async()=>{localStorage.removeItem('pinlock');const h=await pinHash('1234');const out=[];
       for(let i=0;i<4;i++)await pinTry('0000',h);out.push(!!pinLock());await pinTry('0000',h);out.push(/30 ثانية/.test(pinLock()));
       const s=JSON.parse(localStorage.getItem('pinlock'));s.u=Date.now()-1;localStorage.setItem('pinlock',JSON.stringify(s));out.push(pinLock());
       for(let i=0;i<5;i++)await pinTry('0000',h);out.push(/60 ثانية/.test(pinLock()));
-      D.meta.adm={u:'iyad',h:await pinHash('adm:secret1')};V.admOk=false;V.li=true;A.tab({id:'set'});render(true);
-      document.querySelector('#admu').value='iyad';document.querySelector('#admp').value='secret1';await A.admlogin();out.push(V.admOk,document.querySelector('#admerr').textContent!='');
+      const x={h:await pinHash('1234'),h2:await pinHash('adm:secret1')};const sv=localStorage.getItem('pinlock');out.push(await pinTry('secret1',x),await pinTry('secret9',x));localStorage.setItem('pinlock',sv);
       return out}""")
     pg.reload(); pg.wait_for_timeout(2500)
     r += pg.evaluate("""async()=>{const lk=!!pinLock();const s=JSON.parse(localStorage.getItem('pinlock'));s.u=Date.now()-1;localStorage.setItem('pinlock',JSON.stringify(s));
       const h=await pinHash('1234');const ok=await pinTry('1234',h);return [lk,ok,localStorage.getItem('pinlock')]}""")
-    assert r == [False, True, '', True, False, True, True, True, '{}'], r
+    assert r == [False, True, '', True, True, False, True, True, '{}'], r
 
 @test('الحماية: CSP موجودة وبتمنع الاتصال بمواقع غريبة، والأسماء والأرقام بتنعرض كنص مش ككود')
 def t_csp_escape(pg):
@@ -628,7 +632,7 @@ def t_csp_escape(pg):
 
 @test('التصميم: ثيمين بس (نهاري وليلي) من إعدادات الصفحة، الليموني أول لون، واللون ما بيغيّر التصميم المختار، والزجاج القديم صار نهاري')
 def t_look(pg):
-    r = pg.evaluate("""()=>{V.li=true;V.unlocked=true;V.admOk=true;A.tab({id:'set'});V.sv='page';render(true);const q=s=>document.querySelector(s);const out=[];
+    r = pg.evaluate("""()=>{V.li=true;A.tab({id:'set'});V.sv='page';render(true);const q=s=>document.querySelector(s);const out=[];
       const lum=c=>{let m=c.match(/[0-9.]+/g).map(Number);if(c.startsWith('color('))m=m.map(x=>x*255);return .299*m[0]+.587*m[1]+.114*m[2]};
       const cs=()=>[getComputedStyle(document.body).color,lum(getComputedStyle(document.documentElement).backgroundColor)>200?'light':'dark'];const ls=()=>[...document.querySelectorAll('.lkb')].map(b=>b.dataset.id+(b.classList.contains('on')?'*':'')).join();
       out.push(ls(),document.documentElement.dataset.look||'',...cs(),q('.acb').dataset.id);
@@ -724,7 +728,7 @@ EN_COL = r"""(w)=>{const AR=/[؀-ۿ]/,data=[];for(const c of Object.keys(D))for(
   document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));const m=document.getElementById('m');if(m)m.style.display='none';V.F=null;return out}"""
 
 def en_left(pg, steps):
-    pg.evaluate("()=>{saveUI({lang:'en'});I18N.sync('en');V.li=true;V.unlocked=true;V.admOk=true;const k=document.getElementById('bkbar');if(k)k.remove()}")
+    pg.evaluate("()=>{saveUI({lang:'en'});I18N.sync('en');V.li=true;const k=document.getElementById('bkbar');if(k)k.remove()}")
     out = []
     for w, js in steps:
         try:
@@ -781,17 +785,18 @@ def t_en_stock(pg):
 
 @test('الإنجليزي: كل شاشات الإعدادات (المحاسبة والفواتير، إعدادات النظام، القوائم) والتقارير والملصقات والاستيراد كلها إنجليزي')
 def t_en_settings(pg):
-    pg.evaluate("()=>{V.unlocked=true;V.admOk=true;window.claude=undefined}")
+    pg.evaluate("()=>{window.claude=undefined}")
     steps = [[t, "V.tab='%s';V.F=null;render(true)" % t] for t in pg.evaluate("()=>T.map(t=>t[0])")]
     # v287: أوامر الإعدادات صارت بالقائمة الجانبية (بدل الشريط)
     for k in pg.evaluate("()=>{render(true);return [...document.querySelectorAll('#snv .snv-i[data-a=sngo]')].map(b=>b.dataset.id).filter(k=>/^[@=#]/.test(k))}"):
         steps.append(['set ' + k, "V.tab='set';V.rbon=false;V.sv=null;V.F=null;render(true);snGo('%s')" % k])
     left = en_left(pg, steps)
-    assert len(steps) > 35 and left == [], (len(steps), left[:15])
+    # v315: انشالوا أوامر رمز الدخول ورمز الأقسام وحساب الإعدادات (3) فصار العدد 35
+    assert len(steps) >= 35 and left == [], (len(steps), left[:15])
 
 @test('الإنجليزي: رسائل المتصفح (confirm) كمان بتطلع إنجليزي')
 def t_en_confirm(pg):
-    r = pg.evaluate("""()=>{saveUI({lang:'en'});I18N.sync('en');V.li=true;V.unlocked=true;V.admOk=true;const got=[],c0=window.confirm;window.confirm=m=>{got.push(m);return false};
+    r = pg.evaluate("""()=>{saveUI({lang:'en'});I18N.sync('en');V.li=true;const got=[],c0=window.confirm;window.confirm=m=>{got.push(m);return false};
       try{V.tab='ivf';A.ivk({id:'sal'});V.F.dirty=true;A.ivk({id:'ret'})}finally{window.confirm=c0;V.F=null;saveUI({lang:'ar'});I18N.sync('ar')}return got}""")
     assert len(r) == 1 and not any('؀' <= ch <= 'ۿ' for ch in r[0]), r
 
@@ -850,7 +855,7 @@ def t_a11y(pg):
 @test('القائمة الجانبية: شريط 64px بجنب الشاشة وما بيغطي البيع، الشعار بيثبّتها 290px وبتزق الشاشة، بتتسكّر بزرها وEsc، بتضل مفتوحة لما تختار، بتتذكّر، وبتنقلب بالإنجليزي')
 def t_snv(pg):
     pg.set_viewport_size({'width': 1366, 'height': 900})
-    r = pg.evaluate("""async()=>{const w=ms=>new Promise(r=>setTimeout(r,ms));V.li=true;V.unlocked=true;V.admOk=true;localStorage.setItem('snv','');
+    r = pg.evaluate("""async()=>{const w=ms=>new Promise(r=>setTimeout(r,ms));V.li=true;localStorage.setItem('snv','');
       V.tab='pos';V.cart=[];A.add({id:'a'});render(true);await w(900);
       const q=s=>document.querySelector(s),op=()=>q('#snv').classList.contains('open'),rail=q('#snv .snv-rail').getBoundingClientRect(),main=q('#main .pos').getBoundingClientRect();
       const out=[Math.round(rail.width),Math.round(innerWidth-rail.right),main.right<=rail.left];
@@ -865,16 +870,16 @@ def t_snv(pg):
       saveUI({lang:'ar'});I18N.sync('ar');A.snc();A.tab({id:'pos'});return out}""")
     assert r == [64, 12, True, True, 290, 12, True, '1', 'none', True, False, False, 'pos', True, 'items', 'items', '1', 12, 'Groups and categories', 'Groups and categories'], r
 
-@test('القائمة الجانبية: فيها كل شاشات البرنامج وأوامره، عدّاد فواتير اليوم، مفتاح الوضع الليلي بيبدّل بين الليلي والنهاري، وأوامر الإعدادات بتطلب الدخول أول')
+@test('القائمة الجانبية: فيها كل شاشات البرنامج وأوامره، عدّاد فواتير اليوم، مفتاح الوضع الليلي بيبدّل بين الليلي والنهاري، وأوامر الإعدادات للمدير بس')
 def t_snv_items(pg):
-    r = pg.evaluate("""async()=>{V.li=true;V.unlocked=true;V.admOk=true;put('invs','b1',{no:5,ts:Date.now()-60e3,sh:'s1',lines:[{id:'a',q:1,p:15}],total:15,pay:{cash:15}});render(true);
+    r = pg.evaluate("""async()=>{V.li=true;put('invs','b1',{no:5,ts:Date.now()-60e3,sh:'s1',lines:[{id:'a',q:1,p:15}],total:15,pay:{cash:15}});render(true);
       const q=s=>document.querySelector(s),ids=[...document.querySelectorAll('#snv .snv-i[data-a=sngo]')].map(b=>b.dataset.id);
       const tabs=T.map(t=>t[0]).filter(t=>!['debt','ivf'].includes(t));
       const out=[tabs.filter(k=>!ids.includes(k)),['@kpipg','@invr','=sal','=ret','@pgset','@sbpg','@zerosales'].filter(k=>!ids.includes(k)),!!q('#snv .snv-ri[data-id=inv] .snv-dot'),q('#snv .snv-i[data-id=inv] .snv-n').textContent];
       saveUI({look:''});render(true);q('#snv .snv-nt').click();out.push(UI().look,q('#snv .snv-nt').getAttribute('aria-checked'));q('#snv .snv-nt').click();out.push(UI().look);
-      V.admOk=false;A.tab({id:'pos'});snGo('@pgset');out.push(V.tab,V.snPend,!!q('#admu'));
-      A.tab({id:'pos'});out.push(V.snPend);return out}""")
-    assert r == [[], [], True, '1', 'dk', 'true', '', 'set', '@pgset', True, None], r
+      put('meta','staff',{on:true,u:1,list:{c:{name:'سامي',role:'cashier',h:'y',n:4,active:true},m:{name:'م',role:'manager',h:'x',n:4,active:true}}});V.staff={id:'c',name:'سامي',role:'cashier'};
+      A.tab({id:'pos'});snGo('@pgset');out.push(V.tab,!!q('#admu'));V.staff={id:'m',name:'م',role:'manager'};snGo('@pgset');out.push(V.tab);return out}""")
+    assert r == [[], [], True, '1', 'dk', 'true', '', 'pos', False, 'set'], r
 
 @test('الليلي: أسماء المواد وأسعارها بنتائج البحث واضحة، وتغيير اللون بيغيّر خلفية الثيم والتوهّج والألواح (مش بس الأزرار)')
 def t_theme_color(pg):
@@ -916,14 +921,14 @@ def t_th3_once(pg):
 
 @test('الثيمات القديمة انشالت: إعدادات الصفحة وشاشة التثبيت فيها التصميم (نهاري/ليلي) واللون مرة وحدة بس، وما في ثيمات قديمة أو مظهر فاتح/داكن')
 def t_no_old_skins(pg):
-    r = pg.evaluate("""()=>{V.li=true;V.unlocked=true;V.admOk=true;A.tab({id:'set'});V.sv='page';render(true);const q=s=>document.querySelectorAll(s).length;
+    r = pg.evaluate("""()=>{V.li=true;A.tab({id:'set'});V.sv='page';render(true);const q=s=>document.querySelectorAll(s).length;
       const out=[typeof window.SKINS,typeof A.skin,typeof A.pth,q('#main .skg'),q('#main .lkg'),q('#main .acg'),q('#main [data-a=pth]'),document.documentElement.hasAttribute('data-skin')];
       A.pres();out.push(UI().pri);V.swm=true;A.setupwiz&&A.setupwiz();const m=document.getElementById('m');out.push(m.querySelectorAll('.lkg').length,m.querySelectorAll('.skg').length);m.style.display='none';V.swm=false;return out}""")
     assert r == ['undefined', 'undefined', 'undefined', 0, 1, 1, 0, False, '#c8e65a', 1, 0], r
 
 @test('اسم الشركة: إذا مش مكتوب بالإعدادات ما بيطلع ولا اسم (لا GRAND ولا غيره) بالرئيسية والقائمة والفاتورة والمشتريات وإغلاق الصندوق، وإذا انكتب بيطلع بكلهم')
 def t_company_name(pg):
-    r = pg.evaluate("""()=>{V.li=true;V.unlocked=true;V.admOk=true;const inv={no:7,ts:Date.now(),lines:[{id:'a',q:1,p:15}],total:15,pay:{cash:15}},pur={no:3,ts:Date.now(),lines:[{id:'a',q:1,p:5}],total:5};
+    r = pg.evaluate("""()=>{V.li=true;const inv={no:7,ts:Date.now(),lines:[{id:'a',q:1,p:15}],total:15,pay:{cash:15}},pur={no:3,ts:Date.now(),lines:[{id:'a',q:1,p:5}],total:5};
       const all=()=>{A.tab({id:'home'});render(true);return [document.querySelector('#main').textContent,document.querySelector('#snv .snv-co').textContent,rcHtml(inv),purHtml(pur),closeHtml(curShift()||{id:'x',ts:Date.now()},(curShift()||{}).id)].join('|')};
       const out=[];saveUI({co:''});out.push(/GRAND/.test(all()));saveUI({co:'MYSHOP'});const t=all();out.push((t.match(/MYSHOP/g)||[]).length>=5);saveUI({co:''});return out}""")
     assert r == [False, True], r
@@ -942,7 +947,7 @@ def t_bkbar_chart(pg):
 def t_lenis(pg):
     pg.set_viewport_size({'width': 1366, 'height': 700})
     pg.wait_for_function("()=>!!window.LNS", timeout=5000)
-    pg.evaluate("""()=>{V.li=true;V.unlocked=true;V.admOk=true;localStorage.setItem('snv','');for(let i=0;i<150;i++)put('items','ln'+i,{name:'مادة '+i,p:1,q:1});A.tab({id:'items'});V.it='';render(true);
+    pg.evaluate("""()=>{V.li=true;localStorage.setItem('snv','');for(let i=0;i<150;i++)put('items','ln'+i,{name:'مادة '+i,p:1,q:1});A.tab({id:'items'});V.it='';render(true);
       const d=document.createElement('div');d.id='lnpad';d.style.height='3000px';document.getElementById('main').appendChild(d);window.scrollTo(0,0);window.LNS.resize()}""")
     pg.wait_for_timeout(300)
     pg.mouse.move(700, 400); pg.mouse.wheel(0, 600); pg.wait_for_timeout(60)
@@ -964,7 +969,7 @@ def t_lenis(pg):
 
 @test('المشتريات: شريط أوامر مرتب، بدون اقتراح إعادة الطلب، الفواتير السابقة ظاهرة مع تعديل، وحفظ التعديل بيطلب تأكيد بنافذة مرتبة')
 def t_buy_screen(pg):
-    r = pg.evaluate("""async()=>{V.li=true;V.unlocked=true;V.admOk=true;put('items','b1',{name:'قميص شراء',price:10,cost:4,qty:0});
+    r = pg.evaluate("""async()=>{V.li=true;put('items','b1',{name:'قميص شراء',price:10,cost:4,qty:0});
       put('purchases','pu1',{no:1,ts:Date.now()-864e5,sup:'',lines:[{id:'b1',n:'قميص شراء',q:3,p:4}],total:12});put('items','b1',{...D.items.b1,qty:3});
       A.tab({id:'buy'});V.pn=false;V.pv=null;render(true);const q=s=>document.querySelector(s),out=[];
       out.push([...document.querySelectorAll('#main .pbar button')].map(b=>b.dataset.a).join(),/قاربت على النفاد/.test(q('#main').textContent),q('#main').classList.contains('wide'));
@@ -1040,7 +1045,7 @@ def t_sw_cache(pg):
 
 @test('إغلاق الصندوق: لما ما في مبيعات كاش (كله فيزا) الخانة بتتعبّى بالمتوقع (0) وبتقدر تغلق مباشرة، ولما في كاش لازم تدخل المبلغ')
 def t_close_nocash(pg):
-    r = pg.evaluate("""()=>{V.li=true;V.unlocked=true;V.admOk=true;for(const [k,s] of Object.entries(D.shifts))if(!s.close)put('shifts',k,{...s,close:Date.now()});
+    r = pg.evaluate("""()=>{V.li=true;for(const [k,s] of Object.entries(D.shifts))if(!s.close)put('shifts',k,{...s,close:Date.now()});
       put('shifts','sz1',{open:Date.now()-3600e3,oa:0});put('invs','vz1',{no:901,ts:Date.now()-60e3,sh:'sz1',lines:[{id:'a',q:1,p:20}],total:20,pay:{cash:0,visa:20,click:0,debt:0}});
       window.printClosing=()=>{};window.backupClose=()=>{};window.cloudBackup=()=>{};const out=[];
       A.close();const ci=document.getElementById('cnt');out.push(ci.value,document.querySelector('#dif b').textContent.trim());ci.value='';document.getElementById('ok').click();
@@ -1051,7 +1056,7 @@ def t_close_nocash(pg):
 
 @test('تعديل فاتورة مشتريات قديمة: بتظهر موادها هي بس (مش كل المواد)، والبحث بيجيب أي مادة لإضافتها، والمادة اللي انضافت أو انمسحت كميتها بتضل ظاهرة')
 def t_pur_edit_rows(pg):
-    r = pg.evaluate("""()=>{V.li=true;V.unlocked=true;V.admOk=true;for(let i=0;i<5;i++)put('items','pe'+i,{name:'مادة تعديل '+i,price:10,cost:4,qty:0,tag:900+i});
+    r = pg.evaluate("""()=>{V.li=true;for(let i=0;i<5;i++)put('items','pe'+i,{name:'مادة تعديل '+i,price:10,cost:4,qty:0,tag:900+i});
       put('purchases','pu9',{no:9,ts:Date.now()-864e5,sup:'',lines:[{id:'pe1',n:'مادة تعديل 1',q:2,p:4},{id:'pe2',n:'مادة تعديل 2',q:3,p:4}],total:20});
       A.tab({id:'buy'});V.pn=false;A.puredit({id:'pu9'});const ids=()=>[...document.querySelectorAll('#pg tr[data-id]')].map(t=>t.dataset.id).join();const out=[ids()];
       V.pq='مادة تعديل 4';document.getElementById('pg').innerHTML=pGrid();out.push(ids());const inp=document.querySelector('#pg tr[data-id=pe4] [data-f=q]');inp.value='1';inp.dispatchEvent(new Event('input',{bubbles:true}));
@@ -1062,7 +1067,7 @@ def t_pur_edit_rows(pg):
 
 @test('المشتريات: فتحت «تعديل» على فاتورة قديمة وطلعت بدون إلغاء ثم «فاتورة جديدة» ← بتنحفظ فاتورة جديدة برقم جديد والقديمة ما بتنلمس (حصلت 9/12 مع #27)')
 def t_pur_edit_leak(pg):
-    r = pg.evaluate("""()=>{V.li=true;V.unlocked=true;V.admOk=true;window.sure=(t,m,o,cb)=>cb();put('items','lk1',{name:'مادة قديمة',price:10,cost:4,qty:5});put('items','lk2',{name:'بيجامة جديدة',price:20,cost:0,qty:0});
+    r = pg.evaluate("""()=>{V.li=true;window.sure=(t,m,o,cb)=>cb();put('items','lk1',{name:'مادة قديمة',price:10,cost:4,qty:5});put('items','lk2',{name:'بيجامة جديدة',price:20,cost:0,qty:0});
       put('purchases','pl27',{no:27,ts:Date.now()-40*864e5,sup:'',lines:[{id:'lk1',n:'مادة قديمة',q:5,p:4}],total:20});const out=[];
       const newInv=()=>{A.pnewi();V.pc=[{id:'lk2',tg:0,n:'بيجامة جديدة',q:12,p:14}];V.pp={lk2:'14'};A.psave()};
       /* 1: تعديل ← طلع لشاشة ثانية ← رجع ← فاتورة جديدة */
@@ -1074,7 +1079,7 @@ def t_pur_edit_leak(pg):
 
 @test('مشتريات: زر «استرجاع هذه النسخة» بيرجّع الفاتورة كما كانت قبل التعديل (مخزون + تكلفة) وبيعرض حفظ المواد المكتوبة فوقها كفاتورة جديدة (v301)')
 def t_pur_restore(pg):
-    r = pg.evaluate("""async()=>{V.li=true;V.unlocked=true;V.admOk=true;const w=ms=>new Promise(r=>setTimeout(r,ms));window.sure=(t,m,o,cb)=>cb();
+    r = pg.evaluate("""async()=>{V.li=true;const w=ms=>new Promise(r=>setTimeout(r,ms));window.sure=(t,m,o,cb)=>cb();
       put('items','rs1',{name:'مادة قديمة',price:10,cost:4,qty:5});put('items','rs2',{name:'بيجامة',price:20,cost:0,qty:0});
       put('purchases','pr27',{no:27,ts:Date.now()-40*864e5,sup:'مورد',lines:[{id:'rs1',n:'مادة قديمة',q:5,p:4}],total:20});
       A.tab({id:'buy'});A.puredit({id:'pr27'});V.pc=[{id:'rs2',tg:0,n:'بيجامة',q:12,p:14}];V.pp={rs2:'14'};A.psave();
@@ -1086,7 +1091,7 @@ def t_pur_restore(pg):
 
 @test('المشتريات قسم واحد «فواتير المشتريات»: بالقائمة الجانبية زر واحد، والشاشة فيها الأزرار + جدول الفواتير السابقة + خانة صغيرة للمواد بدون فواتير (v303)')
 def t_pur_merged(pg):
-    r = pg.evaluate("""()=>{V.li=true;V.unlocked=true;V.admOk=true;put('items','mg1',{name:'قميص قديم',price:10,cost:4,qty:3});put('items','mg2',{name:'جاكيت جديد',tag:777,price:30,cost:0,qty:0});
+    r = pg.evaluate("""()=>{V.li=true;put('items','mg1',{name:'قميص قديم',price:10,cost:4,qty:3});put('items','mg2',{name:'جاكيت جديد',tag:777,price:30,cost:0,qty:0});
       put('purchases','mp1',{no:1,ts:Date.now()-864e5,sup:'',lines:[{id:'mg1',n:'قميص قديم',q:3,p:4}],total:12});
       A.tab({id:'buy'});V.pn=false;V.pv=null;render(true);const q=s=>document.querySelector(s),qa=s=>[...document.querySelectorAll(s)];
       const sn=qa('#snv .snv-i[data-a=sngo]').filter(b=>/مشتريات/.test(b.textContent)).map(b=>b.dataset.id+':'+b.textContent.trim());
@@ -1096,7 +1101,7 @@ def t_pur_merged(pg):
 
 @test('كل الشاشات بعرض الشاشة (مش 900px)، وشاشة الجرد أزرارها بشريط واحد مرتب (v304)')
 def t_all_wide(pg):
-    r = pg.evaluate("""()=>{V.li=true;V.unlocked=true;V.admOk=true;const narrow=[];
+    r = pg.evaluate("""()=>{V.li=true;const narrow=[];
       for(const t of ['stock','rep','acc','box','cl','stk','lbl','arv','inv','imp','items','buy','set']){A.tab({id:t});render(true);if(!document.querySelector('#main').classList.contains('wide'))narrow.push(t)}
       A.tab({id:'stock'});render(true);return [narrow,[...document.querySelectorAll('#main .pbar button')].map(b=>b.dataset.a+(b.dataset.id?':'+b.dataset.id:'')).join(),document.querySelectorAll('#main [data-a=tab][data-id=stk]').length]}""")
     assert r == [[], 'tab:stk,rcon', 1], r
@@ -1121,8 +1126,7 @@ def t_ai(pg):
         r.fulfill(status=200, content_type='application/json', body=json.dumps({'candidates': [{'content': {'role': 'model', 'parts': parts}}]}))
     pg.route('**/*', route)
     r = pg.evaluate("""async()=>{const w=ms=>new Promise(r=>setTimeout(r,ms)),q=s=>document.querySelector(s);localStorage.removeItem('aich');localStorage.removeItem('aicp');
-      V.li=true;V.unlocked=true;V.admOk=false;A.tab({id:'ai'});render(true);const out=[!!q('#main [data-a=aisend]'),!!q('#main [data-a=tab][data-id=set]')];
-      V.admOk=true;render(true);out.push(!!q('#aik'));
+      V.li=true;A.tab({id:'ai'});render(true);const out=[!!q('#aik')];
       put('items','aiz',{name:'جاكيت تجربة',tag:9191,price:30,cost:12,qty:4});put('invs','aiv1',{no:9001,ts:Date.now()-3600e3,lines:[{id:'aiz',q:2,p:30,c:12}],total:60,pay:{cash:60}});
       D.meta.ai={k:'test',m:'gemini-x'};render(true);q('#aiq').value='ملخص المبيعات';A.aisend();await w(600);
       out.push(q('#ail .aim.bot table')&&q('#ail .aim.bot table').textContent.includes('60'),!!q('#ail .aim.bot b'));
@@ -1136,10 +1140,10 @@ def t_ai(pg):
       await aiVoice(new Blob([v.buffer],{type:'audio/wav'}),'تجربة');await w(400);
       out.push(((D.meta.aimem||{}).list||[]).map(x=>x.t).join(),V.aiH.some(m=>m.parts.some(p=>p.inlineData)),aiSys().includes('الموسم الأقوى هو الشتاء'));
       return out}""")
-    assert r == [False, True, True, True, True, True, 30, 33, True, 'الموسم الأقوى هو الشتاء', False, True], r
+    assert r == [True, True, True, True, 30, 33, True, 'الموسم الأقوى هو الشتاء', False, True], r
     assert any(p.get('inlineData', {}).get('mimeType') == 'audio/wav' for c in calls for m in c['contents'] for p in m['parts']), 'no audio sent'
     assert calls[1]['contents'][1]['parts'][0].get('thoughtSignature') == 'sig1' and 'functionResponse' in calls[1]['contents'][2]['parts'][0], calls[1]['contents']
-    left = en_left(pg, [['ai', "V.tab='ai';V.aiSet=false;V.aiH=[];render(true)"], ['ai set', "V.aiSet=true;render(true)"], ['ai locked', "V.aiSet=false;V.admOk=false;render(true)"]])
+    left = en_left(pg, [['ai', "V.tab='ai';V.aiSet=false;V.aiH=[];render(true)"], ['ai set', "V.aiSet=true;render(true)"]])
     assert left == [], left[:15]
 
 @test('المساعد الذكي: إذا النموذج مشغول عند Google (503) بيجرّب نموذج ثاني لحاله وبيكمّل الجواب (v306)')
@@ -1154,7 +1158,7 @@ def t_ai_busy(pg):
             return r.fulfill(status=503, content_type='application/json', body=json.dumps({'error': {'code': 503, 'message': 'This model is currently experiencing high demand.', 'status': 'UNAVAILABLE'}}))
         r.fulfill(status=200, content_type='application/json', body=json.dumps({'candidates': [{'content': {'role': 'model', 'parts': [{'text': 'تمام'}]}}]}))
     pg.route('**/*', route)
-    pg.evaluate("()=>{localStorage.removeItem('aich');V.aiH=null;V.aiM=null;V.li=true;V.unlocked=true;V.admOk=true;D.meta.ai={k:'t',m:'gemini-busy',ms:['gemini-busy','gemini-ok']};A.tab({id:'ai'});render(true);document.querySelector('#aiq').value='مرحبا'}")
+    pg.evaluate("()=>{localStorage.removeItem('aich');V.aiH=null;V.aiM=null;V.li=true;D.meta.ai={k:'t',m:'gemini-busy',ms:['gemini-busy','gemini-ok']};A.tab({id:'ai'});render(true);document.querySelector('#aiq').value='مرحبا'}")
     pg.evaluate("()=>A.aisend()")
     pg.wait_for_timeout(2500)
     r = pg.evaluate("()=>[V.aiErr||'',V.aiH.length,V.aiH[1]&&V.aiH[1].parts[0].text,V.aiM]")
@@ -1169,14 +1173,14 @@ def t_pur_print(pg):
 
 @test('الحفظ على النت: «نموذج Excel» للمشتريات بينزل ملف فعلاً (كان يفشل لأنه الحفظ موجود بس بنسخة الوندز) (v308)')
 def t_dl_web(pg):
-    pg.evaluate("()=>{V.li=true;V.unlocked=true;V.admOk=true;A.tab({id:'buy'});V.pn=false;V.pv=null;render(true)}")
+    pg.evaluate("()=>{V.li=true;A.tab({id:'buy'});V.pn=false;V.pv=null;render(true)}")
     with pg.expect_download(timeout=8000) as d:
         pg.click('#main [data-a=ptpl]')
     assert d.value.suggested_filename == 'purchases-template.xlsx', d.value.suggested_filename
 
 @test('نموذج Excel للمشتريات فاضي (العناوين بس)، وبعد ما ينعبّى بيستورد عادي (v309)')
 def t_pur_tpl_empty(pg):
-    r = pg.evaluate("""async()=>{V.li=true;V.unlocked=true;V.admOk=true;put('items','te1',{name:'قميص نموذج',tag:5151,price:20,cost:0,qty:0});
+    r = pg.evaluate("""async()=>{V.li=true;put('items','te1',{name:'قميص نموذج',tag:5151,price:20,cost:0,qty:0});
       let got=null;const old=window.dlSave;window.dlSave=async o=>{got=o};try{await A.ptpl()}finally{window.dlSave=old}
       if(!got)return 'no file';const wb=await XLSX.read(new Uint8Array(await got.data.arrayBuffer()),{type:'array'}),rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,defval:''});
       return [got.filename,rows.length,rows[0].join('|')==IMP.pur.h.join('|')]}""")
@@ -1187,9 +1191,42 @@ def t_snv_perm(pg):
     pg.goto(URL + '?m=pos'); pg.wait_for_timeout(2500); pg.evaluate(SETUP)
     a = pg.evaluate("()=>{V.li=true;render(true);return [[...document.querySelectorAll('#snv .snv-ri')].map(b=>b.dataset.id),[...document.querySelectorAll('#snv .snv-i[data-a=sngo]')].map(b=>b.dataset.id)]}")
     pg.goto(URL); pg.wait_for_timeout(2500); pg.evaluate(SETUP)
-    b = pg.evaluate("""()=>{V.li=true;V.unlocked=true;put('meta','staff',{on:true,list:{k1:{name:'سامي',role:'cashier',active:true}}});V.staff={id:'k1',name:'سامي',role:'cashier'};render(true);
+    b = pg.evaluate("""()=>{V.li=true;put('meta','staff',{on:true,list:{k1:{name:'سامي',role:'cashier',active:true}}});V.staff={id:'k1',name:'سامي',role:'cashier'};render(true);
       const ids=[...document.querySelectorAll('#snv .snv-i[data-a=sngo]')].map(b=>b.dataset.id);return [ids.filter(k=>/^[@=#]/.test(k)||['items','buy','stk','rep','acc','set','imp','stock','lbl','arv'].includes(k)),document.querySelector('#snv .snv-me div b').textContent]}""")
     assert a == [['pos', 'inv', '!lang'], ['pos', 'inv', '!lang', '!keys']] and b == [[], 'سامي'], (a, b)
+
+@test('المستخدمون (v314): رمز الدخول القديم بيصير رمز المدير، كلمة سر الإعدادات القديمة بديل، المدير بيشوف كل اشي بدون رموز زيادة، والموظفين بيضلوا زي ما هم')
+def t_users(pg):
+    pg.evaluate("""async()=>{D.meta.lp={h:await pinHash('1234'),n:4};D.meta.adm={u:'iyad',h:await pinHash('adm:secret1'),t:1};V.li=false;V.staff=null;render(true)}""")
+    pg.wait_for_timeout(200)
+    a = pg.evaluate("""()=>{const o=(D.meta.staff||{list:{}}).list.owner||{};return [D.meta.staff&&D.meta.staff.u,o.name,o.role,o.h===D.meta.lp.h,o.h2===D.meta.adm.h,document.querySelector('#lg h3').textContent,!!document.querySelector('#lg .stb')]}""")
+    for k in '1234': pg.click(f'#lg .k[data-k="{k}"]')
+    pg.wait_for_timeout(1500)
+    b = pg.evaluate("""async()=>{let asked=0;const pv=pinVerify;pinVerify=async()=>{asked++;return true};const out=[V.li,V.staff&&V.staff.name,can('set')];
+      A.tab({id:'rep'});out.push(V.tab);A.tab({id:'items'});out.push(V.tab);A.tab({id:'set'});out.push(V.tab,!!document.querySelector('#admu'),asked);
+      let R=null;pinVerify=async(t,x)=>{R=[].concat(x).map(y=>y.name).join();return true};let del=0;cdel('حذف',()=>del++);await new Promise(r=>setTimeout(r,30));out.push(R,del);
+      pinVerify=pv;A.logout();return out}""")
+    pg.wait_for_timeout(200)
+    pg.click('#lg [data-k=txt]'); pg.fill('#kt', 'secret1'); pg.click('#lg [data-k=tok]')
+    pg.wait_for_timeout(1500)
+    c = pg.evaluate("""async()=>{const out=[V.li,V.staff&&V.staff.role];
+      const ok1=stfSave(D.meta.staff,{owner:{...D.meta.staff.list.owner,role:'cashier'}});out.push(ok1,D.meta.staff.list.owner.role);
+      stfSave(D.meta.staff,{...D.meta.staff.list,k1:{name:'سامي',role:'cashier',h:await pinHash('5555'),n:4,active:true}});A.logout();render(true);
+      out.push(document.querySelectorAll('#lg .stb').length);
+      V.staff={id:'k1',name:'سامي',role:'cashier'};V.li=true;A.tab({id:'home'});A.tab({id:'rep'});out.push(V.tab,can('set'));
+      D.meta.staff={on:true,list:{k1:{name:'سامي',role:'cashier',h:'y',n:4,active:true},k2:{name:'أبو أحمد',role:'manager',h:'z',n:4,active:true}}};usrMig();
+      out.push(Object.keys(D.meta.staff.list).sort().join(),D.meta.staff.u);
+      D.meta.staff=null;D.meta.lp=null;D.meta.adm=null;V.li=false;V.staff=null;V.lgm='';render(true);return out}""")
+    pg.wait_for_timeout(200)
+    for k in '2468': pg.click(f'#lg .k[data-k="{k}"]')
+    pg.wait_for_timeout(400)
+    for k in '2468': pg.click(f'#lg .k[data-k="{k}"]')
+    pg.wait_for_timeout(1500)
+    d = pg.evaluate("""()=>{const o=(D.meta.staff||{list:{}}).list.owner||{};return [V.li,o.role,V.staff&&V.staff.id,!!D.meta.lp]}""")
+    assert a == [1, 'iyad', 'manager', True, True, 'أدخل رمز المرور', False], a
+    assert b == [True, 'iyad', True, 'rep', 'items', 'set', False, 0, 'iyad', 1], b
+    assert c == [True, 'manager', False, 'manager', 2, 'home', False, 'k1,k2', 1], c
+    assert d == [True, 'manager', 'owner', False], d
 
 @test('سلة المبيعات: البند الجديد بيطلع بحركة ناعمة وراه اللي بعده (staggered)، البنود الظاهرة ما بتتحرك لما تزيد الكمية أو تضيف بند، الفاتورة المعلّقة لما ترجع بنودها بتطلع واحد ورا الثاني، وتقليل الحركة بيوقفها — بكل التصاميم (v310)')
 def t_cart_stagger(pg):

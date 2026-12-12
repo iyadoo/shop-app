@@ -703,8 +703,6 @@ function aiDraw() {
   if (s) s.disabled = !!V.aiBusy;
 }
 function ai() {
-  if (!V.admOk)
-    return `<div class=card><h3>المساعد الذكي</h3><p class=mut>يطّلع المساعد على الأرباح والتكاليف، لذلك يتطلب الدخول للإعدادات أولاً.</p><div class=btns><button class=pri data-a=tab data-id=set>الدخول للإعدادات</button></div></div>`;
   aiLoad();
   const c = aiCfg();
   if (!c.k || V.aiSet)

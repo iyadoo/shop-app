@@ -122,11 +122,7 @@
       toast(on ? 'تم تفعيل منع البيع تحت الصفر' : 'تم إيقاف منع البيع تحت الصفر');
       render(true);
     };
-    if (D.meta.pw && D.meta.pw.h)
-      pinVerify('رمز المدير', D.meta.pw).then(ok => {
-        if (ok) go();
-      });
-    else go();
+    mgrThen('منع البيع تحت الصفر', go);
   };
   /* الحماية مدموجة بـ A.add/addq/inc بـ js-04-pos.js (negGate) */
   /* ٤) الكرت بشاشة الصندوق */

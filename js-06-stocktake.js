@@ -1078,7 +1078,6 @@ ${
     if (!T.find(t => t[0] == 'stk')) {
       T.push(['stk', 'تصفية جردية', () => stkPage()]);
       TABP.stk = 'stk';
-      if (!LK.includes('stk')) LK.push('stk');
     }
   } catch (x) {
     console.error('stk init', x);
