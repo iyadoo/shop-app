@@ -632,13 +632,13 @@ def t_csp_escape(pg):
 
 @test('التصميم: ثيمين بس (نهاري وليلي) من إعدادات الصفحة، الليموني أول لون، واللون ما بيغيّر التصميم المختار، والزجاج القديم صار نهاري')
 def t_look(pg):
-    r = pg.evaluate("""()=>{V.li=true;A.tab({id:'set'});V.sv='page';render(true);const q=s=>document.querySelector(s);const out=[];
+    r = pg.evaluate("""async()=>{V.li=true;A.tab({id:'set'});V.sv='page';render(true);const q=s=>document.querySelector(s);const out=[],vt=()=>new Promise(r=>setTimeout(r,900));
       const lum=c=>{let m=c.match(/[0-9.]+/g).map(Number);if(c.startsWith('color('))m=m.map(x=>x*255);return .299*m[0]+.587*m[1]+.114*m[2]};
       const cs=()=>[getComputedStyle(document.body).color,lum(getComputedStyle(document.documentElement).backgroundColor)>200?'light':'dark'];const ls=()=>[...document.querySelectorAll('.lkb')].map(b=>b.dataset.id+(b.classList.contains('on')?'*':'')).join();
       out.push(ls(),document.documentElement.dataset.look||'',...cs(),q('.acb').dataset.id);
-      q('.lkb[data-id=dk]').click();render(true);out.push(UI().look,document.documentElement.dataset.look,...cs(),ls());
+      q('.lkb[data-id=dk]').click();await vt();render(true);out.push(UI().look,document.documentElement.dataset.look,...cs(),ls());
       A.acc({id:'#ff3b30'});render(true);out.push(UI().look,document.documentElement.dataset.look);
-      q('.lkb[data-id=""]').click();render(true);out.push(UI().look,document.documentElement.dataset.look||'',ls());
+      q('.lkb[data-id=""]').click();await vt();render(true);out.push(UI().look,document.documentElement.dataset.look||'',ls());
       saveUI({look:'lg'});render(true);out.push(document.documentElement.dataset.look||'');return out}""")
     assert r == ['*,dk', '', 'rgb(13, 25, 30)', 'light', '#c8e65a', 'dk', 'dk', 'rgb(238, 243, 241)', 'dark', ',dk*', 'dk', 'dk', '', '', '*,dk', ''], r
 
@@ -877,7 +877,7 @@ def t_snv_items(pg):
       const q=s=>document.querySelector(s),ids=[...document.querySelectorAll('#snv .snv-i[data-a=sngo]')].map(b=>b.dataset.id);
       const tabs=T.map(t=>t[0]).filter(t=>!['debt','ivf'].includes(t));
       const out=[tabs.filter(k=>!ids.includes(k)),['@kpipg','@invr','=sal','=ret','@pgset','@sbpg','@zerosales'].filter(k=>!ids.includes(k)),!!q('#snv .snv-ri[data-id=inv] .snv-dot'),q('#snv .snv-i[data-id=inv] .snv-n').textContent];
-      saveUI({look:''});render(true);q('#snv .snv-nt').click();out.push(UI().look,q('#snv .snv-nt').getAttribute('aria-checked'));q('#snv .snv-nt').click();out.push(UI().look);
+      const vt=()=>new Promise(r=>setTimeout(r,900));saveUI({look:''});render(true);q('#snv .snv-nt').click();await vt();out.push(UI().look,q('#snv .snv-nt').getAttribute('aria-checked'));q('#snv .snv-nt').click();await vt();out.push(UI().look);
       put('meta','staff',{on:true,u:1,list:{c:{name:'سامي',role:'cashier',h:'y',n:4,active:true},m:{name:'م',role:'manager',h:'x',n:4,active:true}}});V.staff={id:'c',name:'سامي',role:'cashier'};
       A.tab({id:'pos'});snGo('@pgset');out.push(V.tab,!!q('#admu'));V.staff={id:'m',name:'م',role:'manager'};snGo('@pgset');out.push(V.tab);return out}""")
     assert r == [[], [], True, '1', 'dk', 'true', '', 'pos', False, 'set'], r
