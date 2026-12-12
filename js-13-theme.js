@@ -1177,9 +1177,9 @@ html.ui35:not(#z):not(#y) .sbr .cst.ok{color:#34c759!important}
   const DAY = 'html.ui35:not([data-look=dk]):not(#z):not(#y):not(#x)';
   const NIGHT = 'html.ui35[data-look=dk]:not(#z):not(#y):not(#x)';
   /* الأزرار الثانوية — بدون القائمة الجانبية والبحث والألوان والتصاميم وأزرار البيع السريعة */
-  const B = 'button:not(.pri):not(.on):not(.cls):not(.co):not(.rg):not(.k):not(:is(#snv,.sb,.acg,.lkg,.qa,#lg,#bkbar) button)';
+  const B = 'button:not(.pri):not(.on):not(.cls):not(.co):not(.rg):not(:is(#snv,.sb,.acg,.lkg,.qa,#lg,.kp,#bkbar) button)';
   const PN = ':is(.card,.pr,.rbp,.ixt,.ixgw,.ixbar,.xw,.d35c,.wgw,.stat,.flist,.hmc,.kt,.mvside,.mvlay>div)';
-  const IN = ':is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not(.ixi),select,textarea):not(:is(.sb,#snv) *)';
+  const IN = ':is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not(.ixi),select,textarea):not(:is(.sb,#snv,.kf) *)';
   /* حبيبات ناعمة فوق الخلفية (زي الصور) */
   const GR = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")`;
   const css = `@media screen{
@@ -1292,19 +1292,20 @@ ${P} .kv{border-color:var(--tb)!important}
 ${P} :is(.d35ic,.d35rk){background:var(--soft)!important;color:var(--ta)!important}
 ${P} .rbph{background:color-mix(in srgb,var(--pri) 10%,transparent)!important;border-color:var(--tb)!important;color:var(--tx)}
 ${P} .rbst{border-color:var(--tb2)!important;color:var(--tm)!important}${P} .rbst b{color:var(--tx)!important}
-/* شاشة الدخول وكل شاشات رمز المرور (.kp = #lg و#pp): خلفية الثيم بتوهّجها، وأزرار مربعة زجاج */
+/* شاشة الدخول ونوافذ كلمة المرور (.kp = #lg و#pp): خلفية الثيم بتوهّجها */
 ${P} #lg,${P} .kp,${P} #lg.kp::before{background:${GR},radial-gradient(46vw 40vw at 22% 18%,var(--tg1),transparent 68%),radial-gradient(40vw 36vw at 88% 30%,var(--tg2),transparent 70%),
 radial-gradient(44vw 40vw at 60% 104%,var(--tg3),transparent 70%),var(--t0)!important;color:var(--tx)}
 ${P} :is(#lg,.kp) :is(h2,h3,b){color:var(--tx)!important}
 ${P} :is(#lg,.kp) :is(.kl,.mut,small){color:var(--tm)!important}
 ${P} #lg .box{background:var(--tp2)!important;border:1px solid var(--tb)!important;box-shadow:var(--tsh)!important;color:var(--tx);border-radius:24px!important}
-${P} .kp .k{background:var(--tf)!important;border:1px solid var(--tb2)!important;color:var(--tx)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.06)!important;border-radius:calc(var(--ks)*.26)!important}
-${P} .kp .k i{color:var(--tm)!important}
-${P} .kp .k:hover{background:var(--tf2)!important;border-color:color-mix(in srgb,var(--pri) 50%,transparent)!important}
-${P} .kp .k:active{background:color-mix(in srgb,var(--pri) 30%,var(--tf))!important}
-${P} .kp .k.ic{background:transparent!important;border-color:transparent!important}
-${P} .kp .kd i{border-color:var(--ta)!important;border-radius:5px!important}
-${P} .kp .kd i.on{background:var(--ta)!important}
+/* v316: شاشة الدخول ونوافذ كلمة المرور: بطاقة زجاج والحقول بألوان الثيم (حقول .kf برّا قاعدة الحقول العامة IN) */
+${P} .kp .kb{background:var(--tp2)!important;border-color:var(--tb)!important;box-shadow:var(--tsh)!important}
+${P} .kp .kti{background:var(--tf)!important;border:1px solid var(--tb2)!important;border-radius:16px!important;box-shadow:none!important;color:var(--tx)!important;padding:14px 46px!important}
+${P} .kp .kti:focus{background:var(--tf2)!important;border-color:color-mix(in srgb,var(--pri) 60%,transparent)!important;box-shadow:none!important}
+${P} .kp :is(.kf>svg,.keye){color:var(--tm)}
+${P} .kp :is(.kf:focus-within>svg,.keye.on,.kco){color:var(--ta)!important}
+${P} .kp .kok{background:var(--pri)!important;color:var(--on,#111)!important}
+${P} .kp .kb.ok .kok{background:#16a34a!important;color:#fff!important}
 ${P} #lg button.pri{background:var(--pri)!important;color:var(--on,#111)!important;border-radius:999px!important;border:0!important}
 /* شريط النسخ الاحتياطي (js-04-save): كان أبيض ثابت — بالليلي كان نصه ما بيبين */
 ${P} #bkbar{background:var(--tp2)!important;color:var(--tx)!important;border:1px solid var(--tb2)!important;border-radius:18px!important;box-shadow:var(--tsh),0 20px 50px -20px rgba(0,0,0,.4)!important;

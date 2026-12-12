@@ -1718,8 +1718,8 @@ function settings() {
       ],
       [
         'الأمان',
-        'المستخدمون وأدوارهم',
-        [['@staffpg', 'المستخدمون وكلمات السر', 'cust']]
+        'الحسابات: مدير أو كاشير، باسم مستخدم وكلمة مرور',
+        [['@staffpg', 'سجل الحسابات', 'cust']]
       ],
       [
         'النظام والمظهر',
@@ -2409,7 +2409,7 @@ const SN = [
   ['المبيعات', [['home', 'الرئيسية', 'home', 1], ['ai', 'المساعد الذكي', 'ai', 1], ['pos', 'شاشة البيع', 'pos', 1], ['inv', 'فواتير اليوم', 'today', 1], ['=ret', 'المرتجعات', 'ret', 'lo'], ['=sal', 'فواتير المبيعات', 'sal'], ['@invr', 'سجل الفواتير', 'log'], ['arv', 'الأرشيف', 'arch']]],
   ['المخزون', [['items', 'المجموعات والأصناف', 'items', 1], ['buy', 'فواتير المشتريات', 'buy', 1], ['stock', 'جرد المواد', 'count'], ['stk', 'التصفية الجردية', 'stk', 1], ['@rbnw', 'المواد الجديدة والباركود', 'bar'], ['lbl', 'تنسيق الملصق', 'lbl'], ['imp', 'استيراد البيانات', 'imp']]],
   ['الحسابات', [['rep', 'التقارير', 'rep', 1], ['acc', 'المحاسبة', 'acc'], ['@kpipg', 'مؤشر المبيعات', 'kpi'], ['box', 'إغلاق الصندوق', 'box', 1], ['cl', 'الزبائن', 'cl', 1]]],
-  ['النظام', [['set', 'الإعدادات', 'set', 1], ['@pgset', 'المظهر والثيمات', 'theme', 'lo'], ['@staffpg', 'المستخدمون وكلمات السر', 'users', 'lo'], ['@rbbk', 'النسخ الاحتياطي', 'bkp', 'lo'], ['@bkp', 'تنزيل نسخة احتياطية', 'dl'], ['!lang', 'اللغة', 'lang', 'lo'], ['!keys', 'اختصارات لوحة المفاتيح', 'keys']]],
+  ['النظام', [['set', 'الإعدادات', 'set', 1], ['@pgset', 'المظهر والثيمات', 'theme', 'lo'], ['@staffpg', 'سجل الحسابات', 'users', 'lo'], ['@rbbk', 'النسخ الاحتياطي', 'bkp', 'lo'], ['@bkp', 'تنزيل نسخة احتياطية', 'dl'], ['!lang', 'اللغة', 'lang', 'lo'], ['!keys', 'اختصارات لوحة المفاتيح', 'keys']]],
   ['الصيانة', [['@sbpg', 'الربط مع Supabase', 'db'], ['#fb', 'نسخة Firebase', 'fire'], ['#xs', 'المطابقة بين الخادمين', 'sync'], ['@updpg', 'التحديثات', 'upd'], ['@diag', 'فحص النظام', 'diag'], ['@setupwiz', 'شاشة التثبيت', 'setup'], ['@rbarch', 'أرشفة سنة', 'arch'], ['@zerosales', 'تصفير المبيعات', 'zero']]]
 ];
 /* مين بيشوف شو: شاشة POS = البيع وفواتير اليوم بس؛ وغير هيك حسب دور المستخدم (TABP)، وأوامر الإعدادات للمدير */
@@ -3065,7 +3065,7 @@ function navSync() {
    ٢١. الموظفين والصلاحيات
    ════════════════════════════════════════════════════════════ */
 const ROLES = {
-    cashier: { n: 'كاشير', d: 'بيع، إغلاق الصندوق، العملاء والديون فقط', p: [] },
+    cashier: { n: 'كاشير', d: 'البيع والفواتير، إغلاق الصندوق، العملاء والديون فقط', p: [] },
     supervisor: {
       n: 'مشرف',
       d: '+ خصم، مرتجع، تعديل الفواتير، المواد والمخزون والمشتريات، التقارير',
@@ -3110,7 +3110,6 @@ function usrMig() {
       name: (adm && adm.u) || 'المدير',
       role: 'manager',
       h: lp ? lp.h : '',
-      n: lp ? lp.n || 0 : 0,
       active: true,
       ...(adm ? { h2: adm.h } : {})
     };
@@ -3129,38 +3128,13 @@ const can = p => {
   return !!r && r.p.includes(p);
 };
 const noPerm = () => toast('ليس لديك صلاحية لهذا الإجراء');
-function staffPick() {
-  const el = $('#lg'),
-    S = D.meta.staff || { list: {} },
-    L = Object.entries(S.list || {}).filter(([, x]) => x.active !== false);
-  el.className = 'kp';
-  el.style.display = 'flex';
-  window.__kp = null;
-  el.innerHTML =
-    `<div class=kb><div class=kl>POS</div><h3>من يستخدم البرنامج؟</h3><div class=stp>${L.map(
-      ([id, x]) =>
-        `<button class=stb data-sid="${id}"><span class=sta>${e((x.name || '?').charAt(0))}</span><b>${e(x.name)}</b>` +
-        `<small>${ROLES[x.role] ? ROLES[x.role].n : ''}</small></button>`
-    ).join('')}</div></div>`;
-  el.onclick = async ev => {
-    const b = ev.target.closest('[data-sid]');
-    if (!b) return;
-    const id = b.dataset.sid,
-      x = S.list[id];
-    if (!x) return;
-    const ok = await pinVerify('رمز ' + x.name, x);
-    if (ok) {
-      V.staff = { id, name: x.name, role: x.role };
-      lgFin();
-    }
-  };
-}
 function staffSet() {
   const S = D.meta.staff || { list: {} },
     L = Object.entries(S.list || {});
   return (
-    `<div class=card><h3>المستخدمون وكلمات السر</h3><p class=mut style="margin:0">عند فتح البرنامج يدخل كل مستخدم رمزه، والدور يحدد الأقسام التي يراها، وتُسجَّل الفواتير باسمه.</p></div>
-<div class=card><h3>الأدوار والصلاحيات</h3>${Object.values(ROLES)
+    `<div class=card><h3>سجل الحسابات</h3><p class=mut style="margin:0">أنشئ حساباً لكل شخص يستخدم البرنامج: المدير يرى كل شيء، والكاشير البيع والفواتير فقط. عند فتح البرنامج يدخل كل واحد باسم المستخدم وكلمة المرور، وتُسجَّل الفواتير باسمه.</p></div>
+<div class=card><h3>الأدوار والصلاحيات</h3>${rOpt(L)
+      .map(([, r]) => r)
       .map(
         r =>
           `<div class=kv><b>${r.n}</b><span class=mut style="flex:1;text-align:start;margin-inline-start:12px">${r.d}` +
@@ -3168,17 +3142,33 @@ function staffSet() {
       )
       .join('')}</div>
 <div class=card>` +
-    `<div class=btns style="margin:0 0 8px"><button class=pri data-a=staffadd>＋ إضافة مستخدم</button>` +
+    `<div class=btns style="margin:0 0 8px"><button class=pri data-a=staffadd>＋ إنشاء حساب</button>` +
     `</div>${
       L.map(
         ([id, x]) =>
           `<div class=kv><span><b>${e(x.name)}</b> <small class=mut>${(ROLES[x.role] || {}).n || ''}${x.active === false ? ' — موقوف' : ''}</small>` +
-          `</span><span><button data-a=staffedit data-id=${id}>تعديل</button> <button data-a=staffpin data-id=${id}>تغيير الرمز</button> <button data-a=staffact data-id=${id}>${x.active === false ? 'تفعيل' : 'إيقاف'}` +
+          `</span><span><button data-a=staffedit data-id=${id}>تعديل</button> <button data-a=staffact data-id=${id}>${x.active === false ? 'تفعيل' : 'إيقاف'}` +
           `</button> <button class=clr data-a=staffdel data-id=${id}>حذف</button></span></div>`
-      ).join('') || '<p class=mut>لا يوجد مستخدمون — أضف أول مستخدم بدور مدير</p>'
+      ).join('') || '<p class=mut>لا توجد حسابات — أنشئ أول حساب بدور مدير</p>'
     }</div>`
   );
 }
+/* v316: الأدوار المعروضة مدير وكاشير؛ المشرف بيطلع بس إذا في مستخدم قديم عنده هالدور */
+const rOpt = L => Object.entries(ROLES).filter(([k]) => k != 'supervisor' || L.some(([, x]) => x.role == k)),
+  rSel = (L, v) => ['r', 'الدور', 'sel', v, rOpt(L).map(([k, r]) => [k, r.n + ' — ' + r.d]), null],
+  /* فحص نافذة المستخدم: الاسم لازم وما بيتكرر، وكلمة المرور 4 أحرف على الأقل ومطابقة للتأكيد (فاضية بالتعديل = بتضل) */
+  usrChk = (L, id, edit) => (o, r) =>
+    !o.n
+      ? 'اكتب اسم المستخدم'
+      : L.some(([k, x]) => k != id && usrKey(x.name) == usrKey(o.n))
+        ? 'اسم المستخدم مستخدم من قبل'
+        : edit && !r.p && !r.p2
+          ? ''
+          : r.p.length < 4
+            ? 'كلمة المرور 4 أحرف على الأقل'
+            : r.p !== r.p2
+              ? 'كلمتا المرور غير متطابقتين'
+              : '';
 const stfSave = (S, list) => {
   const n = { ...S, on: true, u: 1, list };
   if (!Object.values(list).some(x => x.role == 'manager' && x.active !== false)) {
@@ -3208,7 +3198,7 @@ function lgUpdate() {
   $('#snv').inert = true;
   $('#main').inert = true;
   if (V.mr) usrMig();
-  const mode = !V.mr ? 'load' : needSetup() ? 'setup' : usrL().length > 1 ? 'staff' : staffOn() ? 'in' : 'new';
+  const mode = !V.mr ? 'load' : needSetup() ? 'setup' : staffOn() ? 'in' : 'new';
   if (V.lgm == mode) return;
   V.lgm = mode;
   el.style.display = 'flex';
@@ -3221,199 +3211,156 @@ function lgUpdate() {
     el.className = '';
     return swDraw();
   }
-  if (mode == 'staff') return staffPick();
-  lgKp(mode);
+  lgIn(mode);
 }
-const KAB = { 2: 'ABC', 3: 'DEF', 4: 'GHI', 5: 'JKL', 6: 'MNO', 7: 'PQRS', 8: 'TUV', 9: 'WXYZ' },
-  KOK =
-    '<svg width=30 height=30 viewBox="0 0 24 24" fill=none stroke=currentColor stroke-width=2 stroke-linecap=round stroke-linejoin=round>' +
-    '<path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
-  KBS =
-    '<svg width=30 height=30 viewBox="0 0 24 24" fill=none stroke=currentColor stroke-width=1.8 stroke-linecap=round stroke-linejoin=round>' +
-    '<path d="M9 5h11a1 1 0 011 1v12a1 1 0 01-1 1H9l-6-7z"/><path d="M13 9.5l5 5M18 9.5l-5 5"/></svg>';
-function kpBuild(el, c) {
-  let pin = '',
-    busy = false,
-    txt = false;
-  const L = c.len || 4,
-    q = s => el.querySelector(s);
-  const key = k => `<button class=k data-k=${k}><b>${k}</b><i>${KAB[k] || ''}</i></button>`;
-  const msg = t => {
-    const m = q('.kmsg');
-    if (m) m.textContent = t || '';
+/* v316: شاشة الدخول ونوافذ كلمة المرور: اسم المستخدم (إذا c.user مش null) + كلمة المرور (+ تأكيدها إذا c.pw2).
+   onDone(o = {u, p, p2}) بيرجّع رسالة خطأ (هزّة)، أو دالة = نجاح: الزر بيصير ✓ والبطاقة بتطلع، وبعدين الدالة بتنفّذ.
+   c.big = شاشة الدخول الكاملة (اسم المحل، التحية، الدوائر المتحركة بالخلفية) */
+const LGI = {
+    u: '<circle cx=12 cy=8 r=4 /><path d="M4 20c1.5-4 4.5-6 8-6s6.5 2 8 6"/>',
+    p: '<rect x=5 y=11 width=14 height=9 rx=2 /><path d="M8 11V8a4 4 0 018 0v3"/>',
+    eye: '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx=12 cy=12 r=3 />',
+    ok: '<path d="M5 12.5l4.5 4.5L19 7.5" pathLength=1 />'
+  },
+  lgSvg = (k, w) =>
+    `<svg viewBox="0 0 24 24" width=${w || 20} height=${w || 20} fill=none stroke=currentColor stroke-width=${k == 'ok' ? 2.6 : 1.8} stroke-linecap=round stroke-linejoin=round aria-hidden=true>${LGI[k]}</svg>`;
+function lgForm(el, c) {
+  let busy = false;
+  const q = s => el.querySelector(s),
+    inp = (id, ph, ty, ic, v) =>
+      `<label class=kf>${lgSvg(ic)}<input id=${id} class=kti type=${ty} autocomplete=off placeholder="${ph}"${v ? ` value="${e(v)}"` : ''}>` +
+      (ty == 'password' ? `<button type=button class=keye data-k=eye tabindex=-1 aria-label="إظهار كلمة المرور">${lgSvg('eye')}</button>` : '') +
+      '</label>',
+    co = c.big && UI().co;
+  el.className = 'kp';
+  el.innerHTML =
+    (c.big ? '<i class=korb></i><i class="korb k2"></i>' : '') +
+    `<div class=kb><div class=kl>POS</div>${co ? `<div class=kco data-noi18n>${e(co)}</div>` : ''}<h3>${e(c.title)}</h3>` +
+    (c.sub ? `<p class=ksub>${e(c.sub)}</p>` : '') +
+    (c.user != null ? inp('lgu', 'اسم المستخدم', 'text', 'u', c.user) : '') +
+    inp('lgp', 'كلمة المرور', 'password', 'p') +
+    (c.pw2 ? inp('lgp2', 'تأكيد كلمة المرور', 'password', 'p') : '') +
+    `<div class=kmsg></div><button class=kok data-k=ok><span>${e(c.ok || 'دخول')}</span></button>` +
+    (c.cancel ? '<button class=kx data-k=cancel>إلغاء</button>' : '') +
+    '</div>';
+  (c.user ? q('#lgp') : q('.kti')).focus();
+  const kick = (x, k) => {
+    x.classList.remove(k);
+    void x.offsetWidth;
+    x.classList.add(k);
   };
-  const dots = () => {
-    const d = q('.kd');
-    if (!d) return;
-    while (d.children.length < pin.length) d.appendChild(document.createElement('i'));
-    for (let i = 0; i < d.children.length; i++) d.children[i].classList.toggle('on', i < pin.length);
-  };
-  function paint() {
-    txt = false;
-    pin = '';
-    el.className = 'kp';
-    el.innerHTML =
-      `<div class=kb><div class=kl>POS</div><h3>${e(c.title)}` +
-      `</h3><div class=kd>${'<i></i>'.repeat(L)}</div><div class=kmsg></div><div class=kg>${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(key).join('')}${c.len ? '<button class="k sp" tabindex=-1></button>' : `<button class="k ic" data-k=ok>${KOK}</button>`}` +
-      `${key(0)}<button class="k ic" data-k=bs>${KBS}</button></div>${c.txt ? '<button class=kx data-k=txt>استخدم كلمة مرور نصية</button>' : ''}${c.cancel ? '<button class=kx data-k=cancel>إلغاء</button>' : ''}` +
-      `</div>`;
-    if (c.msg) msg(c.msg);
-  }
-  function paintTxt() {
-    txt = true;
-    el.innerHTML =
-      `<div class=kb><div class=kl>POS</div><h3>${e(c.title)}` +
-      `</h3><input id=kt class=kti type=password autocomplete=off placeholder="كلمة المرور"><div class=kmsg>` +
-      `</div><button class=kok data-k=tok>دخول</button><button class=kx data-k=back>العودة للوحة الأرقام</button>${c.cancel ? '<button class=kx data-k=cancel>إلغاء</button>' : ''}` +
-      `</div>`;
-    const f = q('#kt');
-    if (f) f.focus();
-  }
   async function submit() {
     if (busy) return;
-    const v = txt ? (q('#kt') || {}).value || '' : pin;
-    if (!v) return;
+    const o = { u: (q('#lgu') || {}).value || '', p: q('#lgp').value, p2: (q('#lgp2') || {}).value || '' };
     busy = true;
+    q('.kok').classList.add('busy');
     let r;
     try {
-      r = await c.onDone(v);
+      r = await c.onDone(o);
     } catch (x) {
       r = 'حدث خطأ';
     }
+    const box = q('.kb');
+    if (!box) return;
+    q('.kok').classList.remove('busy');
+    if (typeof r == 'function') {
+      window.__kp = null;
+      box.classList.add('ok');
+      q('.kok').innerHTML = lgSvg('ok', 26);
+      el.classList.add('out');
+      return setTimeout(r, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 650);
+    }
     busy = false;
-    if (r === 'skip') return;
-    if (r) {
-      const d = q('.kd');
-      if (d) {
-        d.classList.remove('sh');
-        void d.offsetWidth;
-        d.classList.add('sh');
-      }
-      msg(r);
-      if (!txt) {
-        pin = '';
-        dots();
-      }
-    }
+    if (!r) return;
+    q('.kmsg').textContent = r;
+    kick(box, 'sh');
+    q('#lgp').value = '';
+    if (q('#lgp2')) q('#lgp2').value = '';
+    q('#lgp').focus();
   }
-  function press(k) {
-    if (busy) return;
-    if (k == 'bs') {
-      pin = pin.slice(0, -1);
-      dots();
-    } else if (k == 'ok' || k == 'tok') submit();
-    else if (k == 'cancel') c.cancel && c.cancel();
-    else if (k == 'txt') paintTxt();
-    else if (k == 'back') paint();
-    else {
-      if (pin.length >= (c.len || 12)) return;
-      pin += k;
-      try {
-        navigator.vibrate && navigator.vibrate(6);
-      } catch (x) {}
-      dots();
-      msg('');
-      if (c.len && pin.length == c.len) requestAnimationFrame(submit);
-    }
-  }
-  el.onpointerdown = ev => {
-    const b = ev.target.closest('[data-k]');
-    if (!b) return;
-    if (b.dataset.k == 'tok' || b.dataset.k == 'back' || b.dataset.k == 'txt') {
-      return;
-    }
-    ev.preventDefault();
-    press(b.dataset.k);
-  };
   el.onclick = ev => {
     const b = ev.target.closest('[data-k]');
-    if (b && ['tok', 'back', 'txt', 'cancel'].includes(b.dataset.k)) press(b.dataset.k);
+    if (!b) return;
+    if (b.dataset.k == 'ok') return submit();
+    if (b.dataset.k == 'eye') {
+      const i = b.parentNode.querySelector('input'),
+        on = i.type == 'password';
+      i.type = on ? 'text' : 'password';
+      b.classList.toggle('on', on);
+      return i.focus();
+    }
+    if (c.cancel) c.cancel();
+  };
+  el.oninput = ev => {
+    const f = ev.target.closest('.kf');
+    if (f) kick(f, 'ty');
+    const box = q('.kb');
+    if (box) box.classList.remove('sh');
   };
   window.__kp = ev => {
-    if (txt) {
-      if (ev.key == 'Enter') {
-        ev.preventDefault();
-        submit();
-      } else if (ev.key == 'Escape' && c.cancel) {
-        ev.preventDefault();
-        c.cancel();
-      }
-      return;
-    }
-    if (ev.repeat && ev.key != 'Backspace') {
+    if (ev.key == 'Enter') {
       ev.preventDefault();
-      return;
-    }
-    const fl = k => {};
-    if (/^\d$/.test(ev.key)) {
-      ev.preventDefault();
-      fl(ev.key);
-      press(ev.key);
-    } else if (ev.key == 'Backspace') {
-      ev.preventDefault();
-      fl('bs');
-      press('bs');
-    } else if (ev.key == 'Enter') {
-      ev.preventDefault();
-      if (!c.len) {
-        fl('ok');
-        press('ok');
-      }
+      submit();
     } else if (ev.key == 'Escape' && c.cancel) {
       ev.preventDefault();
       c.cancel();
     }
   };
-  paint();
 }
-function lgKp(mode) {
+/* اسم المستخدم بيتقارن بدون مسافات الأطراف وبدون فرق الأحرف الكبيرة والصغيرة */
+const usrKey = n => String(n || '').trim().toLowerCase(),
+  LGU = 'lgu',
+  hello = () => (h => (h >= 5 && h < 12 ? 'صباح الخير' : 'مساء الخير'))(new Date().getHours());
+function lgIn(mode) {
   const el = $('#lg');
   if (mode == 'in') {
-    const [id, x] = usrL()[0];
-    kpBuild(el, {
-      title: 'أدخل رمز المرور',
-      len: x.n || 0,
-      txt: true,
-      onDone: async p => {
-        if (p.length < 4) return 'الرمز 4 أرقام على الأقل';
+    const L = usrL();
+    return lgForm(el, {
+      big: 1,
+      title: hello(),
+      sub: 'سجّل الدخول باسم المستخدم وكلمة المرور',
+      user: localStorage.getItem(LGU) || (L.length == 1 ? L[0][1].name : ''),
+      onDone: async o => {
         if (pinLock()) return pinLock();
-        if (!(await pinTry(p, x))) return pinLock() || 'رمز المرور خاطئ';
-        V.staff = { id, name: x.name, role: x.role };
-        lgFin();
+        if (o.p.length < 4) return 'كلمة المرور 4 أحرف على الأقل';
+        const hit = usrL().find(([, x]) => usrKey(x.name) == usrKey(o.u));
+        if (!(await pinTry(o.p, hit ? hit[1] : []))) return pinLock() || 'اسم المستخدم أو كلمة المرور غير صحيحة';
+        const [id, x] = hit;
+        return () => {
+          localStorage.setItem(LGU, x.name);
+          V.staff = { id, name: x.name, role: x.role };
+          lgFin();
+        };
       }
     });
-  } else {
-    const s1 = m =>
-      kpBuild(el, {
-        title: 'أنشئ رمز المرور',
-        len: 4,
-        msg: m,
-        onDone: async a => {
-          kpBuild(el, {
-            title: 'أعد إدخال الرمز',
-            len: 4,
-            onDone: async b => {
-              if (a !== b) {
-                s1('الرمزان غير متطابقين');
-                return 'skip';
-              }
-              const x = { name: 'المدير', role: 'manager', h: await pinHash(a), n: 4, active: true };
-              stfSave(D.meta.staff || {}, { owner: x });
-              V.staff = { id: 'owner', name: x.name, role: x.role };
-              lgFin();
-            }
-          });
-          return 'skip';
-        }
-      });
-    s1();
   }
+  lgForm(el, {
+    big: 1,
+    title: 'أنشئ حساب المدير',
+    sub: 'هذا الحساب يرى كل شيء، ومنه تنشئ حسابات الكاشير',
+    user: '',
+    pw2: true,
+    ok: 'إنشاء الحساب',
+    onDone: async o => {
+      const n = o.u.trim();
+      if (!n) return 'اكتب اسم المستخدم';
+      if (o.p.length < 4) return 'كلمة المرور 4 أحرف على الأقل';
+      if (o.p !== o.p2) return 'كلمتا المرور غير متطابقتين';
+      const x = { name: n, role: 'manager', h: await pinHash(o.p), active: true };
+      return () => {
+        stfSave(D.meta.staff || {}, { owner: x });
+        localStorage.setItem(LGU, n);
+        V.staff = { id: 'owner', name: n, role: x.role };
+        lgFin();
+      };
+    }
+  });
 }
 function lgFin() {
   window.__kp = null;
   V.lgm = '';
   V.li = true;
-  V.tab = 'home';
+  V.tab = 'pos';
   render(true);
   if (!curShift()) A.open();
 }
@@ -3432,61 +3379,29 @@ function pinAsk(o) {
     o.go(pp, done);
   });
 }
-/* rec = مستخدم ({h,h2,n}) أو قائمة مستخدمين (أي واحد منهم بيقبل، مثل «رمز مدير») */
+/* rec = مستخدم ({h,h2}) أو قائمة مستخدمين (أي واحد منهم بيقبل، مثل «كلمة مرور المدير») */
 async function pinVerify(title, rec) {
-  const L = [].concat(rec || []),
-    n = L.length && L.every(x => x.n && x.n == L[0].n) ? L[0].n : 0;
+  const L = [].concat(rec || []);
   const ok = await pinAsk({
     go: (pp, done) =>
-      kpBuild(pp, {
+      lgForm(pp, {
         title,
-        len: n,
-        txt: true,
         cancel: () => done(false),
-        onDone: async p => {
-          if (p.length < 4) return 'الرمز 4 أرقام على الأقل';
+        onDone: async o => {
           if (pinLock()) return pinLock();
-          if (!(await pinTry(p, L))) return pinLock() || 'رمز المرور خاطئ';
-          done(true);
+          if (o.p.length < 4) return 'كلمة المرور 4 أحرف على الأقل';
+          if (!(await pinTry(o.p, L))) return pinLock() || 'كلمة المرور خاطئة';
+          return () => done(true);
         }
       })
   });
   return ok === true;
 }
-function pinNew(title) {
-  return pinAsk({
-    go: (pp, done) => {
-      const s1 = m =>
-        kpBuild(pp, {
-          title,
-          len: 4,
-          msg: m,
-          cancel: () => done(null),
-          onDone: async a => {
-            kpBuild(pp, {
-              title: 'أعد إدخال الرمز',
-              len: 4,
-              cancel: () => done(null),
-              onDone: async b => {
-                if (a !== b) {
-                  s1('الرمزان غير متطابقين');
-                  return 'skip';
-                }
-                done(a);
-              }
-            });
-            return 'skip';
-          }
-        });
-      s1();
-    }
-  });
-}
 
 /* ════════════════════════════════════════════════════════════
    ٢٣. نافذة تأكيد الحذف (cdel)
    ════════════════════════════════════════════════════════════ */
-/* الحذف النهائي: رمز مدير دايماً (حتى لو المدير هو الداخل) */
+/* الحذف النهائي: كلمة مرور مدير دايماً (حتى لو المدير هو الداخل) */
 function cdel(t, cb) {
   const M = mgrs();
   if (!M.length) return cb();
@@ -3522,10 +3437,10 @@ const EDMAX = 30 * 864e5,
         ? 'لا يمكن تعديل فاتورة مستوردة من البرنامج القديم — أنشئ فاتورة مرتجع بدلاً منها'
         : 'لا يمكنك تعديل فاتورة مضى عليها أكثر من شهر — أنشئ فاتورة مرتجع بدلاً منها'
     );
-/* موافقة المدير (تعديل فاتورة قديمة، البيع تحت الصفر): المدير الداخل ما بينسأل، غيره بيحتاج رمز مدير */
+/* موافقة المدير (تعديل فاتورة قديمة، البيع تحت الصفر): المدير الداخل ما بينسأل، غيره بيحتاج كلمة مرور مدير */
 function mgrThen(t, cb) {
   if (can('set')) return cb();
-  pinVerify(t + ' — رمز المدير', mgrs()).then(ok => {
+  pinVerify(t + ' — كلمة مرور المدير', mgrs()).then(ok => {
     if (ok) cb();
   });
 }
@@ -3685,53 +3600,53 @@ const A = {
     V.sv = 'staff';
     render(true);
   },
-  staffadd: () =>
+  staffadd: () => {
+    const S = D.meta.staff || { list: {} },
+      L = Object.entries(S.list || {});
     ask(
-      'موظف جديد',
+      'حساب جديد',
       [
-        ['n', 'الاسم', 'text', ''],
-        ['r', 'الدور', 'sel', 'cashier', Object.entries(ROLES).map(([k, r]) => [k, r.n + ' — ' + r.d]), null]
+        ['n', 'اسم المستخدم', 'text', ''],
+        rSel(L, 'cashier'),
+        ['p', 'كلمة المرور', 'password', ''],
+        ['p2', 'تأكيد كلمة المرور', 'password', '']
       ],
       async o => {
-        const n = (o.n || '').trim();
-        if (!n) return toast('اكتب الاسم');
-        const pin = await pinNew('رمز ' + n);
-        if (!pin) return;
-        const S = D.meta.staff || { on: false, list: {} };
-        if (
-          stfSave(S, { ...(S.list || {}), [uid()]: { name: n, role: o.r, h: await pinHash(pin), n: 4, active: true } })
-        )
-          toast('تمت إضافة الموظف');
-      }
-    ),
+        if (stfSave(S, { ...(S.list || {}), [uid()]: { name: o.n, role: o.r, h: await pinHash(o.p), active: true } }))
+          toast('تمت إضافة الحساب');
+      },
+      usrChk(L, null)
+    );
+  },
+  /* تعديل المستخدم: الاسم والدور وكلمة مرور جديدة (فاضية = بتضل القديمة). كلمة المرور الجديدة بتلغي كلمة سر الإعدادات القديمة (h2) */
   staffedit: d => {
     const S = D.meta.staff || { list: {} },
+      L = Object.entries(S.list || {}),
       x = (S.list || {})[d.id];
     if (!x) return;
     ask(
-      'تعديل موظف',
+      'تعديل حساب',
       [
-        ['n', 'الاسم', 'text', x.name],
-        ['r', 'الدور', 'sel', x.role, Object.entries(ROLES).map(([k, r]) => [k, r.n + ' — ' + r.d]), null]
+        ['n', 'اسم المستخدم', 'text', x.name],
+        rSel(L, x.role),
+        ['p', 'كلمة مرور جديدة (اتركها فاضية لتبقى كما هي)', 'password', ''],
+        ['p2', 'تأكيد كلمة المرور', 'password', '']
       ],
-      o => {
-        const n = (o.n || '').trim();
-        if (!n) return toast('اكتب الاسم');
-        if (stfSave(S, { ...S.list, [d.id]: { ...x, name: n, role: o.r } })) {
-          if (V.staff && V.staff.id == d.id) V.staff = { id: d.id, name: n, role: o.r };
+      async o => {
+        const y = { ...x, name: o.n, role: o.r };
+        if (o.p) {
+          y.h = await pinHash(o.p);
+          delete y.h2;
+          delete y.n;
+        }
+        if (stfSave(S, { ...S.list, [d.id]: y })) {
+          if (V.staff && V.staff.id == d.id) V.staff = { id: d.id, name: o.n, role: o.r };
+          if (localStorage.getItem(LGU) == x.name) localStorage.setItem(LGU, o.n);
           toast('تم الحفظ');
         }
-      }
+      },
+      usrChk(L, d.id, 1)
     );
-  },
-  staffpin: async d => {
-    const S = D.meta.staff || { list: {} },
-      x = (S.list || {})[d.id];
-    if (!x) return;
-    const pin = await pinNew('رمز جديد لـ ' + x.name);
-    if (!pin) return;
-    put('meta', 'staff', { ...S, list: { ...S.list, [d.id]: { ...x, h: await pinHash(pin), n: 4 } } });
-    toast('تم تغيير الرمز');
   },
   staffact: d => {
     const S = D.meta.staff || { list: {} },

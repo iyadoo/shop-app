@@ -685,16 +685,17 @@ def t_conn_status(pg):
     assert r == ['cnn mut|● محلي|false', 'cnn ok|● متصل|false', 'cnn bad|● غير متصل|true', 'cnn bad|● غير متصل · 1 بالانتظار|true',
                  'cnn bad|● تعذر الحفظ على السحابة · 1 بالانتظار|true', 'permission denied', 'cnn ok|● متصل|false', False], r
 
-@test('التصميم الليلي: شاشة رمز المرور غامقة، العنوان واضح، والنقاط بتبيّن لما تكتب الرمز')
+@test('التصميم الليلي: شاشة الدخول غامقة، العنوان والحقول واضحة، والبطاقة زجاج فوق دوائر متحركة (v316)')
 def t_dark_lock(pg):
-    pg.evaluate("""async()=>{saveUI({look:'dk'});D.meta.lp={h:await pinHash('1234'),n:4};V.li=false;render(true)}""")
-    pg.wait_for_timeout(300); pg.click('#lg .k[data-k="1"]'); pg.click('#lg .k[data-k="2"]'); pg.wait_for_timeout(100)
+    pg.evaluate("""async()=>{saveUI({look:'dk'});D.meta.staff={on:true,u:1,list:{o:{name:'إياد',role:'manager',h:await pinHash('1234'),active:true}}};
+      localStorage.removeItem('lgu');V.li=false;V.lgm='';render(true)}""")
+    pg.wait_for_timeout(900); pg.fill('#lgp', '12')
     r = pg.evaluate("""()=>{const q=s=>document.querySelector(s);
       const lum=c=>{let m=c.match(/[0-9.]+/g).map(Number);if(c.startsWith('color('))m=m.map(x=>x*255);return Math.round(.299*m[0]+.587*m[1]+.114*m[2])};
-      const bg=Math.max(lum(getComputedStyle(q('#lg'),'::before').backgroundColor),getComputedStyle(q('#lg')).backgroundColor=='rgba(0, 0, 0, 0)'?0:lum(getComputedStyle(q('#lg')).backgroundColor)),on=q('#lg .kd i.on'),k=q('#lg .k');
-      return [bg<40,lum(getComputedStyle(q('#lg h3')).color)>200,document.querySelectorAll('#lg .kd i.on').length,!!on&&lum(getComputedStyle(on).backgroundColor)-bg>80,
-        lum(getComputedStyle(k).backgroundColor)<60,lum(getComputedStyle(k.querySelector('b')).color)>200]}""")
-    assert r == [True, True, 2, True, True, True], r
+      const bg=Math.max(lum(getComputedStyle(q('#lg'),'::before').backgroundColor),getComputedStyle(q('#lg')).backgroundColor=='rgba(0, 0, 0, 0)'?0:lum(getComputedStyle(q('#lg')).backgroundColor)),i=q('#lgp');
+      return [bg<40,lum(getComputedStyle(q('#lg h3')).color)>200,lum(getComputedStyle(i).color)>200,lum(getComputedStyle(i).backgroundColor)<90,
+        document.querySelectorAll('#lg .korb').length,q('#lgu').value,getComputedStyle(q('#lg .kb')).borderRadius]}""")
+    assert r == [True, True, True, True, 2, 'إياد', '28px'], r
 
 @test('استجابة الكبسات: الزر بيصغر لحظة الضغط وبضل مكبوس طول ما الماوس نازل (بكل التصاميم)، والكبسة بتشتغل والتركيز بيرجع للبحث')
 def t_press(pg):
@@ -901,16 +902,37 @@ def t_pay_color(pg):
       V.ret=false;saveUI({look:''});return out}""")
     assert r == [True, True, True, True, True, True], r
 
-@test('رمز المرور: أزرار الأرقام مربعة بزوايا ناعمة بكل الشاشات (القفل ونافذة الرمز) ومن أول ما يفتح البرنامج، ووضع المرتجع زر الدفع أحمر زجاجي زي زر المرتجع')
+@test('شاشة الدخول بحركات: العناصر بتطلع ورا بعض، حلقة ضو حوالين الخانة، الغلط بيهزّ البطاقة، الصح بيقلب الزر ✓ وبيفتح البيع؛ وتقليل الحركة بيوقفها، وزر الدفع بالمرتجع أحمر زجاجي (v316)')
 def t_keypad_ret(pg):
-    r = pg.evaluate("""async()=>{const out=[];const sq=el=>{const c=getComputedStyle(el),w=el.getBoundingClientRect().width,rad=parseFloat(c.borderTopLeftRadius);return w>0&&rad>4&&rad<w*.4};
-      /* القاعدة الأصلية بـ app.css (قبل ما يتحمّل الثيم) مربعة كمان */
-      D.meta.lp={h:await pinHash('1234'),n:4};V.li=false;render(true);const ST=[...document.querySelectorAll('style')];ST.forEach(x=>x.disabled=true);out.push(sq(document.querySelector('#lg .k')));ST.forEach(x=>x.disabled=false);V.li=true;
-      for(const l of ['','dk']){saveUI({look:l});D.meta.lp={h:await pinHash('1234'),n:4};V.li=false;render(true);out.push(sq(document.querySelector('#lg .k')));V.li=true;render(true);
-        const p=pinVerify('رمز',{h:'zz',n:4});await new Promise(r=>setTimeout(r,50));out.push(sq(document.querySelector('#pp .k')));document.querySelector('#pp [data-k=cancel]').click();await p}
-      saveUI({look:'dk'});V.ret=true;A.tab({id:'pos'});A.add({id:'a'});render(true);const bg=s=>getComputedStyle(document.querySelector(s)).backgroundImage;
-      out.push(bg('.pr .co.rt')==bg('.qa button.rg.on')&&/linear-gradient/.test(bg('.pr .co.rt')));V.ret=false;saveUI({look:''});render(true);return out}""")
-    assert r == [True, True, True, True, True, True], r
+    pg.evaluate("""async()=>{D.meta.staff={on:true,u:1,list:{o:{name:'إياد',role:'manager',h:await pinHash('1234'),active:true}}};
+      localStorage.removeItem('lgu');localStorage.removeItem('pinlock');V.li=false;V.lgm='';render(true)}""")
+    pg.wait_for_timeout(100)
+    a = pg.evaluate("""()=>{const d=s=>parseFloat(getComputedStyle(document.querySelector(s)).animationDelay);
+      return [getComputedStyle(document.querySelector('#lg .kb>.kl')).animationName.split(',')[0].trim(),d('#lg .kb>:nth-child(2)')<d('#lg .kb>:nth-child(4)'),document.activeElement.id]}""")
+    pg.wait_for_timeout(800)
+    b = pg.evaluate("()=>getComputedStyle(document.querySelector('#lgp').closest('.kf'),'::after').opacity")
+    pg.type('#lgp', '99'); c = pg.evaluate("()=>document.querySelector('#lgp').closest('.kf').classList.contains('ty')")
+    pg.click('#lg [data-k=eye]'); c = [c, pg.evaluate("()=>document.querySelector('#lgp').type")]
+    pg.fill('#lgp', '9999'); pg.click('#lg [data-k=ok]'); pg.wait_for_selector('#lg .kb.sh', timeout=5000)
+    d = pg.evaluate("()=>[document.querySelector('#lg .kb').classList.contains('sh'),document.querySelector('#lg .kmsg').textContent,document.querySelector('#lgp').value,V.li]")
+    pg.fill('#lgp', '1234'); pg.click('#lg [data-k=ok]'); pg.wait_for_selector('#lg .kb.ok', timeout=5000)
+    e = pg.evaluate("()=>[document.querySelector('#lg .kb').classList.contains('ok'),document.querySelector('#lg').classList.contains('out'),!!document.querySelector('#lg .kok svg'),V.li]")
+    pg.wait_for_timeout(900)
+    e += pg.evaluate("()=>[V.li,V.tab,document.querySelector('#lg').style.display]")
+    pg.emulate_media(reduced_motion='reduce')
+    pg.evaluate("()=>{A.logout()}"); pg.wait_for_timeout(100)
+    f = [pg.evaluate("()=>getComputedStyle(document.querySelector('#lg .kb')).animationName")]
+    pg.fill('#lgp', '1234'); pg.click('#lg [data-k=ok]'); pg.wait_for_timeout(400)
+    f.append(pg.evaluate("()=>V.li"))
+    g = pg.evaluate("""()=>{saveUI({look:'dk'});V.ret=true;A.tab({id:'pos'});A.add({id:'a'});render(true);const bg=s=>getComputedStyle(document.querySelector(s)).backgroundImage;
+      const r=bg('.pr .co.rt')==bg('.qa button.rg.on')&&/linear-gradient/.test(bg('.pr .co.rt'));V.ret=false;saveUI({look:''});render(true);localStorage.removeItem('pinlock');return r}""")
+    assert a == ['kin', True, 'lgp'], a
+    assert b == '1', b
+    assert c == [True, 'text'], c
+    assert d == [True, 'اسم المستخدم أو كلمة المرور غير صحيحة', '', False], d
+    assert e == [True, True, True, False, True, 'pos', 'none'], e
+    assert f == ['none', True], f
+    assert g is True, g
 
 @test('ترحيل الثيم الجديد (th3) بينحفظ مرة وحدة بس حتى لو الشاشة انرسمت كذا مرة، والزجاج القديم بيصير نهاري')
 def t_th3_once(pg):
@@ -1195,38 +1217,63 @@ def t_snv_perm(pg):
       const ids=[...document.querySelectorAll('#snv .snv-i[data-a=sngo]')].map(b=>b.dataset.id);return [ids.filter(k=>/^[@=#]/.test(k)||['items','buy','stk','rep','acc','set','imp','stock','lbl','arv'].includes(k)),document.querySelector('#snv .snv-me div b').textContent]}""")
     assert a == [['pos', 'inv', '!lang'], ['pos', 'inv', '!lang', '!keys']] and b == [[], 'سامي'], (a, b)
 
-@test('المستخدمون (v314): رمز الدخول القديم بيصير رمز المدير، كلمة سر الإعدادات القديمة بديل، المدير بيشوف كل اشي بدون رموز زيادة، والموظفين بيضلوا زي ما هم')
+@test('الحسابات (v316): الدخول باسم مستخدم وكلمة مرور؛ رمز الدخول القديم وكلمة سر الإعدادات بيفتحوا حساب المدير؛ المدير بينشئ حسابات مدير أو كاشير من «سجل الحسابات»؛ الكاشير بيع وفواتير بس؛ والدخول بيفتح شاشة البيع')
 def t_users(pg):
-    pg.evaluate("""async()=>{D.meta.lp={h:await pinHash('1234'),n:4};D.meta.adm={u:'iyad',h:await pinHash('adm:secret1'),t:1};V.li=false;V.staff=null;render(true)}""")
-    pg.wait_for_timeout(200)
-    a = pg.evaluate("""()=>{const o=(D.meta.staff||{list:{}}).list.owner||{};return [D.meta.staff&&D.meta.staff.u,o.name,o.role,o.h===D.meta.lp.h,o.h2===D.meta.adm.h,document.querySelector('#lg h3').textContent,!!document.querySelector('#lg .stb')]}""")
-    for k in '1234': pg.click(f'#lg .k[data-k="{k}"]')
-    pg.wait_for_timeout(1500)
-    b = pg.evaluate("""async()=>{let asked=0;const pv=pinVerify;pinVerify=async()=>{asked++;return true};const out=[V.li,V.staff&&V.staff.name,can('set')];
-      A.tab({id:'rep'});out.push(V.tab);A.tab({id:'items'});out.push(V.tab);A.tab({id:'set'});out.push(V.tab,!!document.querySelector('#admu'),asked);
+    def login(u, p, wait=1500):
+        if u is not None: pg.fill('#lgu', u)
+        pg.fill('#lgp', p); pg.click('#lg [data-k=ok]'); pg.wait_for_timeout(wait)
+    pg.evaluate("""async()=>{D.meta.staff=null;D.meta.lp={h:await pinHash('1234'),n:4};D.meta.adm={u:'iyad',h:await pinHash('adm:secret1'),t:1};
+      localStorage.removeItem('lgu');localStorage.removeItem('pinlock');V.li=false;V.staff=null;V.lgm='';render(true)}""")
+    pg.wait_for_timeout(300)
+    a = pg.evaluate("""()=>{const o=(D.meta.staff||{list:{}}).list.owner||{};return [D.meta.staff&&D.meta.staff.u,o.name,o.role,o.h===D.meta.lp.h,o.h2===D.meta.adm.h,
+      document.querySelector('#lg h3').textContent==hello(),document.querySelector('#lgu').value,!!document.querySelector('#lg .k')]}""")
+    login(None, '1234')
+    b = pg.evaluate("""async()=>{let asked=0;const pv=pinVerify;pinVerify=async()=>{asked++;return true};const out=[V.li,V.staff&&V.staff.name,V.tab,can('set'),localStorage.getItem('lgu')];
+      A.tab({id:'rep'});out.push(V.tab);A.tab({id:'set'});out.push(V.tab,asked,snOk('@staffpg'));
       let R=null;pinVerify=async(t,x)=>{R=[].concat(x).map(y=>y.name).join();return true};let del=0;cdel('حذف',()=>del++);await new Promise(r=>setTimeout(r,30));out.push(R,del);
       pinVerify=pv;A.logout();return out}""")
     pg.wait_for_timeout(200)
-    pg.click('#lg [data-k=txt]'); pg.fill('#kt', 'secret1'); pg.click('#lg [data-k=tok]')
-    pg.wait_for_timeout(1500)
-    c = pg.evaluate("""async()=>{const out=[V.li,V.staff&&V.staff.role];
-      const ok1=stfSave(D.meta.staff,{owner:{...D.meta.staff.list.owner,role:'cashier'}});out.push(ok1,D.meta.staff.list.owner.role);
-      stfSave(D.meta.staff,{...D.meta.staff.list,k1:{name:'سامي',role:'cashier',h:await pinHash('5555'),n:4,active:true}});A.logout();render(true);
-      out.push(document.querySelectorAll('#lg .stb').length);
-      V.staff={id:'k1',name:'سامي',role:'cashier'};V.li=true;A.tab({id:'home'});A.tab({id:'rep'});out.push(V.tab,can('set'));
-      D.meta.staff={on:true,list:{k1:{name:'سامي',role:'cashier',h:'y',n:4,active:true},k2:{name:'أبو أحمد',role:'manager',h:'z',n:4,active:true}}};usrMig();
-      out.push(Object.keys(D.meta.staff.list).sort().join(),D.meta.staff.u);
-      D.meta.staff=null;D.meta.lp=null;D.meta.adm=null;V.li=false;V.staff=null;V.lgm='';render(true);return out}""")
+    login(' IYAD ', 'secret1')
+    c = pg.evaluate("()=>[V.li,V.staff&&V.staff.role]")
+    pg.evaluate("()=>A.logout()"); pg.wait_for_timeout(200)
+    login('nobody', '1234', 900)
+    c += pg.evaluate("()=>[V.li,document.querySelector('#lg .kmsg').textContent]")
+    login('iyad', '1234')
+    # سجل الحسابات: إنشاء كاشير
+    pg.evaluate("()=>{V.sv='staff';V.tab='set';render(true);A.staffadd()}"); pg.wait_for_timeout(100)
+    d = [pg.evaluate("()=>[...document.querySelectorAll('#m [data-k=r] option')].map(o=>o.value).join()")]
+    pg.fill('#m [data-k=n]', 'سامي'); pg.select_option('#m [data-k=r]', 'cashier'); pg.fill('#m [data-k=p]', '5555'); pg.fill('#m [data-k=p2]', '5556'); pg.click('#m #ok')
+    d.append(pg.evaluate("()=>document.querySelector('#m').style.display"))
+    pg.fill('#m [data-k=p2]', '5555'); pg.click('#m #ok'); pg.wait_for_timeout(1200)
+    d += pg.evaluate("""()=>{const L=Object.values(D.meta.staff.list);const k=L.find(x=>x.name=='سامي');return [L.length,k&&k.role,!!k&&String(k.h).startsWith('p2$'),
+      document.querySelector('#main').textContent.includes('سامي')]}""")
+    pg.evaluate("()=>A.staffadd()"); pg.wait_for_timeout(100)
+    pg.fill('#m [data-k=n]', 'سامي '); pg.fill('#m [data-k=p]', '1111'); pg.fill('#m [data-k=p2]', '1111'); pg.click('#m #ok'); pg.wait_for_timeout(300)
+    d += pg.evaluate("()=>[document.querySelector('#m').style.display,Object.keys(D.meta.staff.list).length]")
+    pg.evaluate("()=>{document.querySelector('#m #no').click();A.logout()}"); pg.wait_for_timeout(200)
+    login('سامي', '5555')
+    e = pg.evaluate("""()=>{const out=[V.li,V.staff.role,V.tab,can('set'),snOk('@staffpg')];A.tab({id:'rep'});out.push(V.tab);A.tab({id:'inv'});out.push(V.tab);A.logout();return out}""")
     pg.wait_for_timeout(200)
-    for k in '2468': pg.click(f'#lg .k[data-k="{k}"]')
-    pg.wait_for_timeout(400)
-    for k in '2468': pg.click(f'#lg .k[data-k="{k}"]')
-    pg.wait_for_timeout(1500)
-    d = pg.evaluate("""()=>{const o=(D.meta.staff||{list:{}}).list.owner||{};return [V.li,o.role,V.staff&&V.staff.id,!!D.meta.lp]}""")
-    assert a == [1, 'iyad', 'manager', True, True, 'أدخل رمز المرور', False], a
-    assert b == [True, 'iyad', True, 'rep', 'items', 'set', False, 0, 'iyad', 1], b
-    assert c == [True, 'manager', False, 'manager', 2, 'home', False, 'k1,k2', 1], c
-    assert d == [True, 'manager', 'owner', False], d
+    login('iyad', '1234')
+    # تغيير كلمة مرور المدير من «تعديل»: بتلغي كلمة سر الإعدادات القديمة
+    pg.evaluate("()=>A.staffedit({id:'owner'})"); pg.wait_for_timeout(100)
+    pg.fill('#m [data-k=p]', 'newpass'); pg.fill('#m [data-k=p2]', 'newpass'); pg.click('#m #ok'); pg.wait_for_timeout(1200)
+    f = pg.evaluate("""async()=>{const o=D.meta.staff.list.owner;return [o.name,'h2' in o,await pinTry('1234',o),await pinTry('newpass',o)]}""")
+    # حسابات قديمة (نظام الموظفين كان شغّال) بتضل زي ما هي
+    g = pg.evaluate("""()=>{D.meta.staff={on:true,list:{k1:{name:'سامي',role:'cashier',h:'y',n:4,active:true},k2:{name:'أبو أحمد',role:'manager',h:'z',n:4,active:true}}};usrMig();
+      const out=[Object.keys(D.meta.staff.list).sort().join(),D.meta.staff.u];
+      D.meta.staff=null;D.meta.lp=null;D.meta.adm=null;localStorage.removeItem('pinlock');V.li=false;V.staff=null;V.lgm='';render(true);
+      out.push(document.querySelector('#lg h3').textContent,!!document.querySelector('#lgp2'));return out}""")
+    pg.fill('#lgu', 'boss'); pg.fill('#lgp', 'abcd'); pg.fill('#lgp2', 'abcd'); pg.click('#lg [data-k=ok]'); pg.wait_for_timeout(1500)
+    h = pg.evaluate("""()=>{const o=(D.meta.staff||{list:{}}).list.owner||{};return [V.li,o.name,o.role,V.staff&&V.staff.id,V.tab,!!D.meta.lp]}""")
+    assert a == [1, 'iyad', 'manager', True, True, True, 'iyad', False], a
+    assert b == [True, 'iyad', 'pos', True, 'iyad', 'rep', 'set', 0, True, 'iyad', 1], b
+    assert c == [True, 'manager', False, 'اسم المستخدم أو كلمة المرور غير صحيحة'], c
+    assert d == ['cashier,manager', 'flex', 2, 'cashier', True, True, 'flex', 2], d
+    assert e == [True, 'cashier', 'pos', False, False, 'pos', 'inv'], e
+    assert f == ['iyad', False, False, True], f
+    assert g == ['k1,k2', 1, 'أنشئ حساب المدير', True], g
+    assert h == [True, 'boss', 'manager', 'owner', 'pos', False], h
 
 @test('سلة المبيعات: البند الجديد بيطلع بحركة ناعمة وراه اللي بعده (staggered)، البنود الظاهرة ما بتتحرك لما تزيد الكمية أو تضيف بند، الفاتورة المعلّقة لما ترجع بنودها بتطلع واحد ورا الثاني، وتقليل الحركة بيوقفها — بكل التصاميم (v310)')
 def t_cart_stagger(pg):

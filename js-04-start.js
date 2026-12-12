@@ -98,11 +98,6 @@ document.addEventListener('input', ev => {
   }
 });
 document.addEventListener('keydown', ev => {
-  if ((ev.target.id == 'lp' || ev.target.id == 'lp2') && ev.key == 'Enter') {
-    ev.preventDefault();
-    A.login();
-    return;
-  }
   if (window.__kp) {
     window.__kp(ev);
     return;
