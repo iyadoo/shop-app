@@ -991,14 +991,21 @@ Object.assign(A, {
       const oc = D.clients[o.cp] || {};
       put('clients', o.cp, { name: o.cn || oc.name || '', phone: o.cp, ts: Date.now() });
     }
-    V.cart.forEach(l => {
-      const it = D.items[l.id];
-      if (it) put('items', l.id, { ...it, qty: (it.qty || 0) - g * l.q });
-    });
-    if (p.debt > 0) {
-      let cid = Object.keys(D.custs).find(k => D.custs[k].name == o.cust) || uid();
-      const c = D.custs[cid] || { name: o.cust, bal: 0 };
-      put('custs', cid, { ...c, name: o.cust, bal: (c.bal || 0) + g * p.debt });
+    /* v313: تحديث المخزون بدون رسم الشاشة مع كل مادة (كان بيع 5 مواد = 7 رسمات)؛ الرسم مرة وحدة بالآخر */
+    const q0 = V.quiet;
+    V.quiet = true;
+    try {
+      V.cart.forEach(l => {
+        const it = D.items[l.id];
+        if (it) put('items', l.id, { ...it, qty: (it.qty || 0) - g * l.q });
+      });
+      if (p.debt > 0) {
+        let cid = Object.keys(D.custs).find(k => D.custs[k].name == o.cust) || uid();
+        const c = D.custs[cid] || { name: o.cust, bal: 0 };
+        put('custs', cid, { ...c, name: o.cust, bal: (c.bal || 0) + g * p.debt });
+      }
+    } finally {
+      V.quiet = q0;
     }
     V.last = id;
     V.cpre = null;

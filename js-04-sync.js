@@ -115,7 +115,7 @@ async function doBackup(why, late) {
   const r = await cl.from('kv').upsert({
     coll: '_backup',
     id,
-    data: { ts: Date.now(), why: (why || '') + (late ? ' (رُفعت متأخرة)' : ''), n, d: JSON.parse(JSON.stringify(D)) },
+    data: { ts: Date.now(), why: (why || '') + (late ? ' (رُفعت متأخرة)' : ''), n, d: JSON.parse(JSON.stringify(bkData())) },
     updated_at: new Date().toISOString()
   });
   if (r.error) throw r.error;
@@ -143,6 +143,32 @@ async function doBackup(why, late) {
   } catch (x) {}
   return true;
 }
+/* v313: فحص «في تعديل أحدث على السيرفر؟» قبل الرفع. قبل كان بيقارن وقت السيرفر بساعة الجهاز، فلو الساعة مأخّرة
+   كم دقيقة التعديل كان ينرمى بصمت. هلأ: العملية الجديدة (أقل من 5 دقايق بساعة نفس الجهاز) بتنرفع بدون فحص؛
+   الفحص بس للعمليات اللي ضلّت بالانتظار (بدون نت)، وإذا انرفضت ما بتختفي بصمت: تنبيه + سجل + الشاشة بتعرض نسخة السيرفر */
+const SBYOUNG = 300e3;
+async function sbStale(op, cl) {
+  if (!op.ts || Date.now() - op.ts < SBYOUNG) return null;
+  const g = await cl.from('kv').select('data,updated_at').eq('coll', op.c).eq('id', op.id).maybeSingle();
+  if (g.error) return { er: g.error };
+  return g.data && Date.parse(g.data.updated_at) > op.ts ? { srv: g.data } : null;
+}
+function sbLost(op, srv) {
+  try {
+    const L = JSON.parse(localStorage.getItem('sblost') || '[]');
+    L.push({ t: op.t, c: op.c, id: op.id, ts: op.ts, at: Date.now() });
+    localStorage.setItem('sblost', JSON.stringify(L.slice(-50)));
+  } catch (x) {}
+  try {
+    window.__errLog && window.__errLog.rec('sync conflict: ' + op.t + ' ' + op.c + '|' + op.id, 'sync', 0, 0, '');
+  } catch (x) {}
+  try {
+    window.SBR && window.SBR.applyServer && window.SBR.applyServer(op.c, op.id, srv.data);
+  } catch (x) {}
+  try {
+    toast('⚠ تعديل قديم من هالجهاز ما انرفع، لأنه في تعديل أحدث عليه من جهاز ثاني — الشاشة صارت تعرض الأحدث');
+  } catch (x) {}
+}
 async function sbRunOp(op) {
   const R = window.SBR,
     cl = R.cl;
@@ -161,11 +187,9 @@ async function sbRunOp(op) {
     }
   }
   if (op.t == 'set' && op.c == 'invs' && !window.__noRpc) {
-    if (op.ts) {
-      const g = await cl.from('kv').select('updated_at').eq('coll', op.c).eq('id', op.id).maybeSingle();
-      if (g.error) return g.error;
-      if (g.data && Date.parse(g.data.updated_at) > op.ts) return null;
-    }
+    const st = await sbStale(op, cl);
+    if (st && st.er) return st.er;
+    if (st) return sbLost(op, st.srv), null;
     const r = await cl.rpc('kv_inv_put', { p_id: op.id, p_o: op.o });
     if (r.error && !sbNet(r.error)) {
       window.__noRpc = true;
@@ -184,23 +208,34 @@ async function sbRunOp(op) {
       return null;
     }
   }
-  if (op.t == 'set') {
-    if (op.ts) {
-      const g = await cl.from('kv').select('updated_at').eq('coll', op.c).eq('id', op.id).maybeSingle();
-      if (g.error) return g.error;
-      if (g.data && Date.parse(g.data.updated_at) > op.ts) return null;
+  if (op.t == 'set' || op.t == 'del') {
+    const st = await sbStale(op, cl);
+    if (st && st.er) return st.er;
+    if (st) return sbLost(op, st.srv), null;
+    /* v313: الحفظ والمسح العادي بيمروا من kv_batch (عملية وحدة)، فوقت التعديل (updated_at) بيصير وقت السيرفر دايماً
+       مش ساعة الجهاز — عشان «التغييرات من آخر مرة» (R.delta) بالأجهزة الثانية ما تفوّتها. sk = رقم ثابت للعملية (ما بتنعاد مرتين) */
+    if (!window.__noBatch) {
+      if (!op.sk) {
+        op.sk = 's' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+        sbQsave();
+      }
+      const r = await cl.rpc('kv_batch', {
+        p_ops: [{ t: op.t, c: op.c, id: op.id, o: op.t == 'set' ? op.o : null, dq: null, k: null, ts: op.ts || Date.now() }],
+        p_op: op.sk
+      });
+      if (r.error && !sbNet(r.error)) {
+        window.__noBatch = true;
+        console.warn('batch off', r.error);
+      } else return r.error || null;
     }
+  }
+  if (op.t == 'set') {
     const r = await cl
       .from('kv')
       .upsert({ coll: op.c, id: op.id, data: op.o, updated_at: new Date(op.ts || Date.now()).toISOString() });
     return r.error || null;
   }
   if (op.t == 'del') {
-    if (op.ts) {
-      const g = await cl.from('kv').select('updated_at').eq('coll', op.c).eq('id', op.id).maybeSingle();
-      if (g.error) return g.error;
-      if (g.data && Date.parse(g.data.updated_at) > op.ts) return null;
-    }
     const r = await cl.from('kv').delete().eq('coll', op.c).eq('id', op.id);
     if (r.error) return r.error;
     if (op.ts && op.c[0] != '_') {
@@ -449,10 +484,13 @@ function sbDb(R) {
   R.reload = () => Object.keys(cbs).forEach(c => load(c));
   let dl = Date.now();
   /* from: من وين نبلّش (افتراضي آخر مرة)؛ صفحات كل 1000 بترتيب ثابت (updated_at ثم coll ثم id) — زي درس v249 */
+  /* v313: sbwm = أحدث updated_at وصلنا من السيرفر (بساعة السيرفر). «من وين نبلّش» = الأقدم بين ساعة الجهاز وهاد،
+     فلو ساعة الجهاز مقدّمة ما بتفوت تغييرات */
   R.delta = async from => {
     if (!R.cl) return 0;
-    const t0 = Date.now(),
-      since = new Date((from || dl) - 180e3).toISOString(),
+    const wm = +localStorage.getItem('sbwm') || Infinity,
+      t0 = Date.now(),
+      since = new Date(Math.min(from || dl, wm) - 180e3).toISOString(),
       rows = [];
     for (let a = 0; ; a += 1000) {
       const r = await R.cl
@@ -491,6 +529,11 @@ function sbDb(R) {
       ch.add(c);
     }
     dl = t0;
+    const mx = rows.reduce((a, x) => Math.max(a, Date.parse(x.updated_at) || 0), 0);
+    if (mx > (wm == Infinity ? 0 : wm))
+      try {
+        localStorage.setItem('sbwm', String(mx));
+      } catch (x) {}
     window.__lastSync = Date.now();
     if (ch.size) {
       saveCache();
@@ -743,8 +786,10 @@ async function sbRestore(id) {
       throw new Error('تعذر أخذ نسخة أمان قبل الاسترجاع، تم الإلغاء');
     }
     for (const c of Object.keys(D)) {
-      const want = snap[c] || {},
+      const want = { ...(snap[c] || {}) },
         have = [];
+      /* v313: النسخ ما فيها مفتاح Gemini، فالاسترجاع بيخلّي المفتاح الحالي زي ما هو */
+      if (c == 'meta' && D.meta.ai && D.meta.ai.k) want.ai = { ...(want.ai || {}), k: D.meta.ai.k };
       for (let a = 0; ; a += 1000) {
         const r = await cl
           .from('kv')
@@ -872,6 +917,8 @@ function sbModal() {
         s => {
           D[c] = {};
           s.docs.forEach(d => (D[c][d.id] = d.data()));
+          /* v313: تعديلات التلفون والأجهزة الثانية بتدخل النسخة التلقائية من هون (بدل الفحص كل دقيقة) */
+          if (window.bkDirty) bkDirty();
           if (c == 'meta') V.mr = true;
           render();
         },

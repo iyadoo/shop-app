@@ -61,6 +61,7 @@ def t_sync(pg):
     r = pg.evaluate(r"""async()=>{const server={items:{a:{name:'A',qty:10}},invs:{}};
       const chain=res=>{const p=new Proxy(function(){},{get:(t,k)=>k=='then'?(ok)=>ok(res()):(...a)=>p,apply:()=>p});return p};
       const cl={rpc:async(fn,a)=>{if(fn=='kv_item_apply'){const it=server.items[a.p_id];it.qty+=a.p_dq;const o={...a.p_o,qty:it.qty};server.items[a.p_id]=o;return{data:o,error:null}}
+        if(fn=='kv_batch'){for(const o of a.p_ops)(server[o.c]=server[o.c]||{})[o.id]=o.o;return{data:[],error:null}}
         let o=a.p_o;if(Object.values(server.invs).some(x=>x.no==o.no))o={...o,no:o.no+1};server.invs[a.p_id]=o;return{data:o,error:null}},
         from:()=>chain(()=>({data:[],error:null})),channel:()=>({on(){return this},subscribe(){return this}}),auth:{getSession:async()=>({data:{session:{}}})}};
       const R={cl,cfg:{}};window.SBR=R;sbQ.q=[];const db2=sbDb(R);let local=10;const items=db2.collection('items');
@@ -1032,10 +1033,10 @@ def t_sw_cache(pg):
         v['version'] += 1; open(vj, 'w', encoding='utf-8').write(_j.dumps(v))
         p2.evaluate("()=>{window.__upd=0;navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.t=='upd')window.__upd=e.data.v})}")
         p2.evaluate("()=>navigator.serviceWorker.controller.postMessage('chk')"); p2.wait_for_timeout(2500)
-        out += p2.evaluate("async()=>[window.__upd,(await (await fetch('app.css')).text()).includes('NEW1'),await (await caches.open('posiyad-v3')).match('./__ver').then(r=>r.text())]")
+        out += p2.evaluate("async()=>[window.__upd,(await (await fetch('app.css')).text()).includes('NEW1'),await (await caches.open('posiyad-v3')).match('./__ver').then(r=>r.text()),!!(await (await caches.open('posiyad-v3')).match('./zxing.min.js'))]")
     finally:
         ctx.close(); srv.shutdown(); shutil.rmtree(d, ignore_errors=True)
-    assert out == [True, False, 's2', v['version'], True, str(v['version'])], out
+    assert out == [True, False, 's2', v['version'], True, str(v['version']), True], out
 
 @test('إغلاق الصندوق: لما ما في مبيعات كاش (كله فيزا) الخانة بتتعبّى بالمتوقع (0) وبتقدر تغلق مباشرة، ولما في كاش لازم تدخل المبلغ')
 def t_close_nocash(pg):
@@ -1256,6 +1257,64 @@ def t_custom_blank(pg):
                  ['flex', 0, 'اكتب الوصف'],
                  ['none', 1, 'اكتب الوصف'], ['تقصير بنطلون', 0, 1, 0, True],
                  [2.5, 2, 1, False]], r
+
+@test('تعديل فاتورة صندوقها مسكّر: «المتوقع كاش» بضل طارح مصاريف الصندوق (ما بيطلع عجز وهمي)')
+def t_closed_edit_exp(pg):
+    r = pg.evaluate("""()=>{V.li=true;V.tab='pos';render(true);A.add({id:'a'});A.commit({cash:15});
+      put('expenses','bx1',{box:1,sh:'s1',amt:5,ts:Date.now(),note:'x'});const s=D.shifts.s1;
+      put('shifts','s1',{...s,close:Date.now(),sum:closeSum('s1',{}),exp:s.oa+15-5,bxe:5});const e0=D.shifts.s1.exp;
+      A.pinv();A.add({id:'a'});A.commit({cash:30});const sh=D.shifts.s1;V.pe=null;V.cart=[];return [e0,sh.sum.cash,sh.exp]}""")
+    assert r == [10, 30, 25], r
+
+@test('المزامنة وساعة الجهاز: التعديل الجديد بينرفع حتى لو ساعة الجهاز مأخّرة (ووقته من السيرفر عن طريق kv_batch)؛ التعديل القديم اللي إله تعديل أحدث ما بيختفي بصمت؛ والتغييرات بتنجاب من وقت السيرفر')
+def t_sync_clock(pg):
+    r = pg.evaluate(r"""async()=>{const w=ms=>new Promise(r=>setTimeout(r,ms));const calls=[],T=[],G=[],L=[];const ot=toast;toast=m=>T.push(m);
+      const wm0=Date.now()-3600e3;localStorage.setItem('sbwm',String(wm0));localStorage.removeItem('sblost');
+      const srv={data:{name:'srv'},updated_at:new Date(Date.now()+600e3).toISOString()};
+      const mk=()=>{const st={ops:[]};const p=new Proxy(function(){},{get:(t,k)=>k=='then'?(ok)=>{const ms=st.ops.some(o=>o[0]=='maybeSingle'),gt=st.ops.find(o=>o[0]=='gt');
+        if(ms)L.push(1);if(gt)G.push(gt[1][1]);ok({data:ms?srv:gt&&!st.ops.some(o=>o[0]=='range'&&o[1][0]>0)?[{coll:'clients',id:'c9',data:{name:'n9'},updated_at:new Date(wm0+5000).toISOString()}]:[],error:null})}:
+        (...a)=>{st.ops.push([k,a]);return p},apply:()=>p});return p};
+      const cl={rpc:async(fn,a)=>{calls.push([fn,a.p_ops.map(o=>o.t+':'+o.c+':'+o.id).join(),String(a.p_op)]);return{data:[],error:null}},
+        from:()=>mk(),channel:()=>({on(){return this},subscribe(){return this}}),auth:{getSession:async()=>({data:{session:{}}})}};
+      const R={cl,cfg:{}};window.SBR=R;sbQ.q=[];window.__noBatch=false;const db2=sbDb(R);let got=null;
+      db2.collection('clients').onSnapshot(s=>{const d=s.docs.find(x=>x.id=='c1');got=d?d.data().name:null},()=>{});await w(300);
+      sbQ.q=[{t:'set',c:'clients',id:'c1',o:{name:'new'},ts:Date.now()}];await sbFlush();
+      const young=[calls.length,calls[0]&&calls[0][0],calls[0]&&calls[0][1],calls[0]&&calls[0][2][0],L.length,sbQ.q.length];
+      sbQ.q=[{t:'del',c:'clients',id:'c1',ts:Date.now()-900e3}];await sbFlush();await w(50);
+      const old=[calls.length,L.length,JSON.parse(localStorage.getItem('sblost')||'[]').length,T.some(m=>m.includes('تعديل أحدث')),got,sbQ.q.length];
+      G.length=0;await R.delta(Date.now());const delta=[G[0]==new Date(wm0-180e3).toISOString(),+localStorage.getItem('sbwm')==wm0+5000];
+      toast=ot;window.SBR=null;localStorage.removeItem('sbwm');localStorage.removeItem('sblost');return {young,old,delta}}""")
+    assert r == {'young': [1, 'kv_batch', 'set:clients:c1', 's', 0, 0], 'old': [1, 1, 1, True, 'srv', 0],
+                 'delta': [True, True]}, r
+
+@test('مفتاح Gemini ما بيطلع بالنسخ الاحتياطية (ملف الكمبيوتر، السحابة، Firebase) وبضل بالإعدادات')
+def t_bk_nokey(pg):
+    r = pg.evaluate("""async()=>{D.meta.ai={k:'SECRET',m:'g'};const a=JSON.stringify(bkData()).includes('SECRET'),b=D.meta.ai.k;
+      window.fbMirror({t:'set',c:'meta',id:'ai',o:D.meta.ai});const q=JSON.stringify(window.__fbx.Q()).includes('SECRET');
+      let up=null;const S0=window.SBR;window.SBR={cl:{from:()=>({upsert:async r=>{up=r;return{error:null}},select:()=>({eq:async()=>({data:[],error:null})})})}};
+      await doBackup('t');window.SBR=S0;const c=JSON.stringify(up).includes('SECRET'),m=up&&up.data.d.meta.ai.m;delete D.meta.ai;return [a,b,q,c,m]}""")
+    assert r == [False, 'SECRET', False, False, 'g'], r
+
+@test('السرعة: البيع بيرسم الشاشة مرتين بس مهما كان عدد المواد (كان رسمة لكل مادة)، والمخزون بينقص صح')
+def t_sale_renders(pg):
+    r = pg.evaluate("""()=>{V.li=true;V.tab='pos';render(true);D.items.c={name:'جاكيت',qty:5,price:30,cost:20,code:'C1'};D.items.d={name:'حزام',qty:5,price:8,cost:3,code:'D1'};
+      D.items.f={name:'جرابات',qty:5,price:2,cost:1,code:'F1'};for(const x of ['a','b','c','d','f'])A.add({id:x});
+      const r0=render;let n=0;render=(...a)=>{n++;return r0(...a)};A.commit({cash:tot()});render=r0;
+      return [n,['a','b','c','d','f'].map(x=>D.items[x].qty).join(),V.quiet]}""")
+    assert r == [2, '9,0,4,4,4', False], r
+
+@test('ورقة إغلاق الصندوق المطبوعة فيها الكاش المعدود والفرق (عجز أو زيادة)، وبدون عدّ ما بيطلعوا')
+def t_close_counted(pg):
+    r = pg.evaluate(r"""()=>{const s={open:Date.now()-3600e3,close:Date.now(),oa:0,exp:10,cnt:8};const t=x=>{const d=document.createElement('div');d.innerHTML=closeHtml(x,'s1');return d.textContent};
+      const a=t(s),b=t({...s,cnt:12.5}),c=t({...s,cnt:null});
+      return [a.includes('Counted cash'),a.includes('Difference'),/Difference-2[.,]0+/.test(a.replace(/\s/g,'')),/Difference\+2[.,]50+/.test(b.replace(/\s/g,'')),c.includes('Counted cash')]}""")
+    assert r == [True, True, True, True, False], r
+
+@test('رقم الفاتورة الجاي بيشتغل مع عدد فواتير كبير كثير (150 ألف) — قبل كان يوقف')
+def t_nextno_big(pg):
+    r = pg.evaluate("""()=>{const B={};for(let i=1;i<=150000;i++)B['x'+i]={no:i,g:i,ts:i};B.r1={no:4,rs:1,ret:true,ts:1};const old=D.invs;D.invs=B;
+      let o;try{o=[nextNo(),nextG(),retNo()]}catch(x){o=String(x)}D.invs=old;return o}""")
+    assert r == [150001, 150001, 5], r
 
 def main():
     res = []

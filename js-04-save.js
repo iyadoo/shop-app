@@ -357,7 +357,7 @@ window.BK = (function () {
         o.autoBar();
         return false;
       }
-      const ds = JSON.stringify(D);
+      const ds = JSON.stringify(bkData());
       if (ds === o.ls) return true;
       const sub = await H.getDirectoryHandle('Auto', { create: true });
       for (const [n, b] of snap(ds)) {
@@ -386,10 +386,14 @@ window.BK = (function () {
       }
     }
   };
+  /* v313: النسخة بتنعمل لما المتصفح يكون فاضي (requestIdleCallback) بعد 4 ثواني هدوء، عشان ما تعلّق وأنت بتبيع */
   window.bkDirty = () => {
     if (window.LOCAL || !sup) return;
     clearTimeout(T);
-    T = setTimeout(() => o.auto(), 4000);
+    T = setTimeout(
+      () => (window.requestIdleCallback ? requestIdleCallback(() => o.auto(), { timeout: 15000 }) : o.auto()),
+      4000
+    );
   };
   document.addEventListener('visibilitychange', () => {
     if (document.hidden && T) {
@@ -432,10 +436,6 @@ window.BK = (function () {
     no.onclick = () => b.remove();
     document.body.appendChild(b);
   };
-  /* v224: كمان أي تعديل بيجي من التلفون أو جهاز ثاني (بيوصل عن طريق السحابة) بينحفظ كل دقيقة */
-  setInterval(() => {
-    if (!window.LOCAL && sup && H && !o.need) o.auto();
-  }, 60e3);
   setTimeout(async () => {
     if (window.LOCAL || !sup) return;
     await o.load();
@@ -557,7 +557,7 @@ async function backupClose(id, s) {
       const fs = [
         [
           nm + '-ShopData.json',
-          new Blob([JSON.stringify({ app: 'POS BY IYAD', at: Date.now(), data: D })], { type: 'application/json' })
+          new Blob([JSON.stringify({ app: 'POS BY IYAD', at: Date.now(), data: bkData() })], { type: 'application/json' })
         ]
       ];
       if (body.size) fs.push([nm + '-Report.xlsx', body]);

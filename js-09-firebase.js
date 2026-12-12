@@ -142,7 +142,9 @@
     if (!op || !okC(op.c) || (op.t != 'set' && op.t != 'del')) return;
     const i = Q.findIndex(x => x.c == op.c && x.id == op.id);
     if (i >= 0) Q.splice(i, 1);
-    Q.push({ t: op.t, c: op.c, id: String(op.id), o: op.t == 'set' ? op.o : undefined, ts: op.ts || Date.now() });
+    /* v313: مفتاح Gemini ما بيروح على Firebase */
+    const o = op.t == 'set' ? (op.c == 'meta' && op.id == 'ai' ? aiNoKey(op.o) : op.o) : undefined;
+    Q.push({ t: op.t, c: op.c, id: String(op.id), o, ts: op.ts || Date.now() });
     qsave();
     clearTimeout(st.tm);
     st.tm = setTimeout(fbFlush, 1500);
@@ -213,7 +215,9 @@
     try {
       const ops = [];
       for (const c of Object.keys(D))
-        if (okC(c)) for (const [id, o] of Object.entries(D[c] || {})) ops.push({ t: 'set', c, id: String(id), o });
+        if (okC(c))
+          for (const [id, o] of Object.entries(D[c] || {}))
+            ops.push({ t: 'set', c, id: String(id), o: c == 'meta' && id == 'ai' ? aiNoKey(o) : o });
       st.seedT = ops.length;
       st.seedN = 0;
       rr();

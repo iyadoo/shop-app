@@ -5,7 +5,7 @@
 
 /* ── المشتريات ── */
 const pTot = () => V.pc.reduce((t, l) => t + l.p * l.q, 0);
-const pNo = () => Math.max(0, ...Object.values(D.purchases).map(p => p.no)) + 1;
+const pNo = () => maxOf(Object.values(D.purchases), p => +p.no || 0) + 1;
 V.pc = [];
 V.pd = tdy();
 V.ps = '';

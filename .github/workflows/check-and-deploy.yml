@@ -62,6 +62,9 @@ jobs:
             mkdir -p site/staging && cp -r site/*.* site/dev site/staging/ 2>/dev/null || true
           fi
           rm -rf site/.git site/staging/.git site/.github site/staging/.github
+          # v313: ملفات التعليمات والأدوات ما بتنزل على الموقع: البرنامج بيحتاج ملفاته بس، ونسخة التجربة بتحتاج بياناتها الوهمية (dev/demo-data.json)
+          rm -rf site/*.md site/dev site/launcher site/staging/*.md site/staging/launcher
+          find site/staging/dev -mindepth 1 -maxdepth 1 ! -name demo-data.json -exec rm -rf {} + 2>/dev/null || true
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
         with: { path: site }

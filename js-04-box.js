@@ -106,7 +106,13 @@ ${tb}<tr style="font-weight:bold">` +
 ${tb}${row('Cash', Mn(u.cash))}</table>${ln}` +
     `${tb}${row('Visa', Mn(u.visa))}</table>${ln}${tb}${row('CliQ', Mn(u.click))}</table>${th}
 ${tb}<tr style="font-weight:bold;font-size:16px">` +
-    `<td>Total</td><td style="${R}">${M(tot)}</td></tr></table>${ln}${s.bxe ? `${tb}${row('Cash expenses', '-' + Mn(s.bxe))}${row('Expected cash', Mn(s.exp))}</table>${ln}` : ''}</div>`
+    `<td>Total</td><td style="${R}">${M(tot)}</td></tr></table>${ln}${s.bxe ? `${tb}${row('Cash expenses', '-' + Mn(s.bxe))}${row('Expected cash', Mn(s.exp))}</table>${ln}` : ''}` +
+    /* v313: الكاش المعدود والفرق على الورقة المطبوعة (كانوا بينحفظوا بس ما بينطبعوا) */
+    (s.cnt != null && s.exp != null
+      ? `${tb}${s.bxe ? '' : row('Expected cash', Mn(s.exp))}${row('Counted cash', Mn(s.cnt))}` +
+        `${row('Difference', (s.cnt - s.exp > 0.0005 ? '+' : '') + Mn(Math.round((s.cnt - s.exp) * 1000) / 1000))}</table>${ln}`
+      : '') +
+    `</div>`
   );
 };
 function printClosing(s, id) {

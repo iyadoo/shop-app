@@ -568,6 +568,7 @@ window.I18N = (function () {
     'بند حر': 'Custom item',
     'بند حر (غير مسجّل بالمواد)': 'Custom item (not in the item list)',
     'اكتب الوصف': 'Enter the description',
+    '⚠ تعديل قديم من هالجهاز ما انرفع، لأنه في تعديل أحدث عليه من جهاز ثاني — الشاشة صارت تعرض الأحدث': '⚠ An old change from this device was not uploaded because another device has a newer change — the screen now shows the newer one',
     'اكتب السعر (صفر أو أكثر)': 'Enter the price (zero or more)',
     'اكتب الكمية': 'Enter the quantity',
     'خروج': 'Log out',

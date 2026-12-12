@@ -5,7 +5,8 @@
    نسخة التجربة (/staging/) ما بنلمسها. المكتبات الخارجية والخطوط: من النسخة المحفوظة أولاً. طلبات Supabase وFirebase ما بنلمسها أبداً. */
 const CACHE = 'posiyad-v3';
 const LIBS = /^https:\/\/(cdn\.jsdelivr\.net|fonts\.googleapis\.com|fonts\.gstatic\.com)\//;
-const EXTRA = ['./manifest.webmanifest', './icon-192.png', './icon-512.png', './lib/supabase.min.js', './lib/lenis.min.js', './shopify-sales.mp3'];
+/* v313: مكتبة الباركود بالكاميرا (zxing) انضافت، عشان المسح بالكاميرا يشتغل بدون نت من أول مرة */
+const EXTRA = ['./manifest.webmanifest', './icon-192.png', './icon-512.png', './lib/supabase.min.js', './lib/lenis.min.js', './lib/zxing.min.js', './shopify-sales.mp3'];
 const keyOf = u => './' + new URL(u, self.location).pathname.replace(/^.*\//, '');
 const verNow = () => fetch('./version.json?' + Date.now(), { cache: 'no-store' }).then(r => r.json()).then(j => +j.version || 0);
 const verCached = () => caches.open(CACHE).then(c => c.match('./__ver')).then(r => (r ? r.text() : '0')).then(Number);

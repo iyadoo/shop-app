@@ -72,6 +72,10 @@ function loadLS() {
     Object.assign(D, JSON.parse(localStorage.getItem('shopdata') || '{}'));
   } catch (x) {}
 }
+/* v313: البيانات للنسخ الاحتياطية (ملف الكمبيوتر، السحابة، Firebase) بدون مفتاح Gemini (D.meta.ai.k).
+   المفتاح بضل بالإعدادات المتزامنة (kv) بس، فما بيطلع مع أي نسخة ولا بيرجع ينكتب فوقه عند الاسترجاع */
+const aiNoKey = a => (a && a.k ? (({ k, ...r }) => r)(a) : a);
+const bkData = () => (D.meta && D.meta.ai && D.meta.ai.k ? { ...D, meta: { ...D.meta, ai: aiNoKey(D.meta.ai) } } : D);
 function saveLS() {
   try {
     localStorage.setItem('shopdata', JSON.stringify(D));
@@ -147,17 +151,19 @@ const curShift = () => Object.entries(D.shifts).find(([, s]) => !s.close),
     const n = +(i.g || i.no);
     return isFinite(n) ? n : -1e9 + (+i.ts || 0) / 1e6;
   },
-  nextG = () => Math.max(0, ...Object.values(D.invs).map(gk)) + 1,
-  nextNo = () =>
-    Math.max(
-      0,
-      ...Object.values(D.invs)
-        .filter(i => !i.rs)
-        .map(i => +i.no || 0)
-    ) + 1,
+  /* v313: أكبر رقم بلفّة وحدة (كان Math.max(...كل الفواتير) — بيوقف تماماً بعد حوالي 120 ألف فاتورة) */
+  maxOf = (L, f, m = 0) => {
+    for (const x of L) {
+      const v = f(x);
+      if (v > m) m = v;
+    }
+    return m;
+  },
+  nextG = () => maxOf(Object.values(D.invs), gk) + 1,
+  nextNo = () => maxOf(Object.values(D.invs), i => (i.rs ? 0 : +i.no || 0)) + 1,
   retNo = () => {
     const L = Object.values(D.invs);
-    return Math.max(L.filter(i => i.ret && !i.rs).length, ...L.filter(i => i.rs).map(i => +i.no || 0)) + 1;
+    return maxOf(L, i => (i.rs ? +i.no || 0 : 0), L.filter(i => i.ret && !i.rs).length) + 1;
   },
   gross = () => V.cart.reduce((s, l) => s + l.p * l.q, 0),
   dAmt = () => {
