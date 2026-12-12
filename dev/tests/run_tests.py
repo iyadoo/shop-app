@@ -1321,7 +1321,7 @@ def t_profit_one(pg):
     r = pg.evaluate(r"""()=>{V.li=true;const R=x=>Math.round(x*1000)/1000,n=h=>{const d=document.createElement('div');d.innerHTML=h;const t=[...d.querySelectorAll('tr')].pop().querySelectorAll('th');return R(parseFloat(t[6].textContent.replace(/[^0-9.\-]/g,'')))};
       V.cart=[];A.add({id:'a'});A.add({id:'a'});V.disc={t:'v',v:3};A.commit({cash:27});                                   // خصم موزّع: 27 − 18 = 9
       put('invs','od1',{no:950,ts:Date.now()-60e3,sh:'s1',lines:[{id:'a',n:'قميص',q:1,p:15,c:9}],disc:3,total:12,pay:{cash:12}}); // خصم قديم: 12 − 9 = 3 (مش 6)
-      put('invs','nc1',{no:951,ts:Date.now()-50e3,sh:'s1',lines:[{id:'z',n:'صفر',q:1,p:5}],total:5,pay:{cash:5}});           // بدون تكلفة: 5
+      put('invs','nc1',{no:951,ts:Date.now()-50e3,sh:'s1',lines:[{id:'q9',n:'بند حر',q:1,p:5}],total:5,pay:{cash:5}});      // بدون تكلفة (مادة مش بالمواد، فما بتنعبّى تكلفتها): 5
       V.cart=[];V.disc=null;V.ret=true;A.add({id:'b'});A.commit({cash:2.334});V.ret=false;                              // مرتجع: −1.334
       const d0=new Date();d0.setHours(0,0,0,0);const f=d0.getTime(),t=f+864e5,c=accCalc(f,t),day=tdy();
       V.af=day;V.at=day;V.ac='stf';const st=n(accBody());
