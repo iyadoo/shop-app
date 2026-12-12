@@ -227,20 +227,17 @@ function dayRes() {
   );
 }
 function rep() {
-  if (!V.rf) {
-    const n = new Date();
-    V.rf = n.getFullYear() + '-' + String(n.getMonth() + 1).padStart(2, '0') + '-01';
-    V.rt = tdy();
-  }
+  const dg =
+    `<div class=drg><label>من تاريخ<input id=rf type=date value="${e(V.rf || '')}"></label>` +
+    `<label>إلى تاريخ<input id=rt type=date value="${e(V.rt || '')}"></label></div>`;
+  /* v319: الصفحة بتفتح فاضية: الفترة أول، وبعدين التقرير (حركة المادة بتفتح بدونها لأنه فيها «كل التواريخ») */
   if (!V.rv)
     return (
-      `<div class=card><h3>التقارير</h3><div class=stg>${REPS.map(([k, l, i]) => `<button class=sti data-a=rv data-id=${k}>${ICO[i]}<span>${l}</span></button>`).join('')}</div>` +
+      `<div class=card><h3>التقارير</h3>${dg}${PICKR}<div class=stg>${REPS.map(([k, l, i]) => `<button class=sti data-a=rv data-id=${k}>${ICO[i]}<span>${l}</span></button>`).join('')}</div>` +
       `</div>`
     );
   const cur = REPS.find(r => r[0] == V.rv),
-    dc =
-      `<div class=card><div class=drg><label>من تاريخ<input id=rf type=date value="${e(V.rf)}"></label>` +
-      `<label>إلى تاريخ<input id=rt type=date value="${e(V.rt)}"></label></div></div>`;
+    dc = `<div class=card>${dg}</div>`;
   return (
     `<div class=card><div class=btns style="margin:0"><button data-a=rvback>→ كل التقارير</button>` +
     `</div><h3 style="margin-bottom:0">${cur[1]}</h3></div>` +
@@ -259,8 +256,8 @@ function rep() {
                   .join('');
             return (
               `<div class=mvlay><div class="card mvside"><div class=mvsec><div class=mvh>الفترة</div><div class=mvd>` +
-              `<label><span>من</span><input id=rf type=date value="${e(V.rf)}" ${V.mall ? 'disabled' : ''}></label>` +
-              `<label><span>إلى</span><input id=rt type=date value="${e(V.rt)}" ${V.mall ? 'disabled' : ''}></label></div>` +
+              `<label><span>من</span><input id=rf type=date value="${e(V.rf || '')}" ${V.mall ? 'disabled' : ''}></label>` +
+              `<label><span>إلى</span><input id=rt type=date value="${e(V.rt || '')}" ${V.mall ? 'disabled' : ''}></label></div>` +
               `<label class=mvall><input type=checkbox data-a=mall ${V.mall ? 'checked' : ''}> كل التواريخ</label></div>` +
               `<div class=mvsec><div class=mvh>بحث عن المادة</div>${
                 V.mv && D.items[V.mv]
@@ -309,6 +306,7 @@ Object.assign(A, {
     render(true);
   },
   rv: d => {
+    if (d.id != 'mat' && (!V.rf || !V.rt)) return toast(PICKT);
     V.rv = d.id;
     render(true);
     focusMain();

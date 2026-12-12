@@ -1443,6 +1443,21 @@ def t_liquid_glass(pg):
             lx==!!document.getElementById('lgf'),lx?/url/.test(r.backdropFilter):r.backdropFilter=='none']}"""))
     assert out == [[True] * 8] * 2, out
 
+@test('التقارير (v319): التقارير والمحاسبة ومؤشر المبيعات والفواتير حسب التاريخ بتفتح فاضية، وما بيطلع شي إلا بعد ما تختار الفترة (من/إلى) وتختار التقرير أو «عرض»')
+def t_reports_pick(pg):
+    r = pg.evaluate("""()=>{V.li=true;V.cart=[];A.add({id:'a'});A.commit({cash:15});const q=s=>document.querySelector(s),day=tdy(),hint=s=>/اختر الفترة/.test(q(s).textContent),out=[];
+      V.tab='rep';render(true);out.push(V.rf||'',q('#main #rf').value,hint('#main'));
+      q('#main [data-a=rv][data-id=sum]').click();out.push(V.rv||null);
+      V.rf=day;V.rt=day;q('#main [data-a=rv][data-id=sum]').click();out.push(V.rv,!/اختر/.test(q('#rr').textContent));
+      V.tab='acc';render(true);out.push(V.af||'',hint('#acr'),!!q('#main [data-a=acct].pri'));
+      q('#main [data-a=acct][data-id=sal]').click();out.push(V.ac||null);
+      q('#main [data-a=acct][data-id=pos]').click();out.push(V.ac,/المخزون/.test(q('#acr').textContent));
+      V.af=day;V.at=day;q('#main [data-a=acct][data-id=sal]').click();out.push(V.ac,!!q('#acr table'));
+      V.tab='set';render(true);A.kpipg();out.push(hint('#kpb'),!q('#kpb .kgrid'));
+      A.kpp({id:'7'});out.push(!q('#kpb .kgrid'));A.kpgo();out.push(!!q('#kpb .kgrid'));
+      A.invr();out.push(hint('#rl'),!q('#rl .row'));V.idt=day;V.idt2=day;A.igo();out.push(!!q('#rl .row'));return out}""")
+    assert r == ['', '', True, None, 'sum', True, '', True, False, None, 'pos', True, 'sal', True, True, True, True, True, True, True, True], r
+
 def main():
     res = []
     with sync_playwright() as p:

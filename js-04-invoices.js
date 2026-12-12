@@ -27,8 +27,10 @@ function invNav() {
     .map(x => x[0]);
 }
 function invList() {
-  const q = V.rq.trim(),
-    [f, t] = invRange();
+  const q = V.rq.trim();
+  /* v319: الفواتير حسب التاريخ بتفتح فاضية لحد ما تختار الفترة وتضغط «عرض» (البحث بالرقم بيشتغل دايماً) */
+  if (V.rg && !V.ion && !q) return PICKS;
+  const [f, t] = invRange();
   if (isNaN(f) || isNaN(t)) return '<p class=mut>اختر التاريخ</p>';
   const inR = i => i.ts >= f.getTime() && i.ts < t.getTime();
   const L = Object.entries(D.invs)
@@ -188,9 +190,9 @@ function invs() {
     `<div class=card>${
       V.rg
         ? `<div class=btns style="margin:0 0 8px"><button data-a=tab data-id=set>← الإعدادات</button>` +
-          `</div><div class=btns><label style="flex:1">من تاريخ<input id=idt type=date value="${e(V.idt)}">` +
+          `</div><div class=btns><label style="flex:1">من تاريخ<input id=idt type=date value="${e(V.idt || '')}">` +
           `</label><label style="flex:1">إلى تاريخ<input id=idt2 type=date value="${e(V.idt2 || V.idt)}">` +
-          `</label></div><div class=btns><button data-a=itoday>اليوم</button></div>`
+          `</label></div><div class=btns><button class=pri data-a=igo>عرض</button><button data-a=itoday>اليوم</button></div>`
         : `<h3>فواتير اليوم</h3>`
     }<div class=sb>` +
     `<span class=sbi><svg viewBox="0 0 24 24" width="22" height="22" fill=none stroke=currentColor stroke-width=2 stroke-linecap=round stroke-linejoin=round>` +
@@ -209,8 +211,8 @@ V.rg = false;
 Object.assign(A, {
   invr: () => {
     V.rg = true;
-    V.idt = tdy();
-    V.idt2 = tdy();
+    V.ion = false;
+    V.idt = V.idt2 = '';
     V.rq = '';
     V.inv = null;
     V.ei = null;
@@ -218,6 +220,11 @@ Object.assign(A, {
     V.sa = false;
     V.pv = null;
     V.tab = 'inv';
+    render(true);
+  },
+  igo: () => {
+    if (!V.idt || !V.idt2) return toast(PICKT);
+    V.ion = true;
     render(true);
   },
   itoday: () => {

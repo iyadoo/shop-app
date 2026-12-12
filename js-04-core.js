@@ -311,9 +311,14 @@ const ACC = [
   ['itm', 'أرباح المواد'],
   ['pos', 'المخزون والذمم']
 ];
+/* v319: شاشات التقارير بتفتح فاضية — الفترة (من/إلى) بتنختار أول، وبعدين التقرير (أو «عرض») */
+const PICKR = '<p class=mut>اختر الفترة (من تاريخ وإلى تاريخ)، ثم اختر التقرير</p>',
+  PICKS = '<p class=mut>اختر الفترة (من تاريخ وإلى تاريخ)، ثم اضغط «عرض»</p>',
+  PICKT = 'اختر الفترة (من تاريخ وإلى تاريخ) أولاً';
 function accRange() {
-  const f = new Date((V.af || tdy()) + 'T00:00:00'),
-    t = new Date((V.at || V.af || tdy()) + 'T00:00:00');
+  if (!V.af || !V.at) return null;
+  const f = new Date(V.af + 'T00:00:00'),
+    t = new Date(V.at + 'T00:00:00');
   if (isNaN(f) || isNaN(t)) return null;
   if (t < f) return null;
   t.setDate(t.getDate() + 1);
@@ -407,10 +412,23 @@ const aTbl = (h, rows, ft) =>
   `<div style="overflow:auto"><table><tr>${h.map(x => '<th>' + x + '</th>').join('')}</tr>${rows.map(r => '<tr>' + r.map(x => '<td>' + x + '</td>').join('') + '</tr>').join('') || '<tr><td class=mut>لا توجد بيانات</td></tr>'}${ft ? '<tr>' + ft.map(x => '<th>' + x + '</th>').join('') + '</tr>' : ''}` +
   `</table></div>`;
 function accBody() {
+  const k = V.ac;
+  if (!k) return PICKR;
+  if (k == 'pos') {
+    const its = Object.values(D.items),
+      ic = its.reduce((s, i) => s + Math.max(0, i.qty || 0) * (i.cost || 0), 0),
+      ir = its.reduce((s, i) => s + Math.max(0, i.qty || 0) * (i.price || 0), 0),
+      neg = its.filter(i => (i.qty || 0) < 0).length,
+      deb = Object.values(D.custs).reduce((s, c) => s + (c.bal || 0), 0);
+    return (
+      `<p class=mut>الحالة الحالية (لا تتأثر بالفترة)</p>${aRow('قيمة المخزون بالتكلفة', ic)}${aRow('قيمة المخزون بسعر البيع', ir)}${aRow('الربح المتوقع من المخزون', ir - ic, 'ok')}` +
+      `${neg ? `<p class=bad>⚠ ${neg} مادة كميتها بالسالب — راجع المشتريات أو الجرد.</p>` : ''}${aRow('ذمم العملاء (الديون المستحقة لك)', deb, deb > 0 ? 'bad' : '')}<p class=mut>عدد المواد: ${its.length}` +
+      `</p>`
+    );
+  }
   const rg = accRange();
-  if (!rg) return '<p class=bad>اختر فترة صحيحة (تاريخ "إلى" بعد "من")</p>';
+  if (!rg) return V.af && V.at ? '<p class=bad>اختر فترة صحيحة (تاريخ "إلى" بعد "من")</p>' : PICKR;
   const R = accCalc(rg[0], rg[1]),
-    k = V.ac || 'sum',
     pc = (a, b) => (b ? Math.round((a / b) * 1000) / 10 + '%' : '—');
   const warn = R.noCost
     ? `<p class=bad>⚠ ${R.noCost} بند مباع بدون تكلفة مسجّلة — الأرباح تظهر أعلى من الحقيقة. سجّل تكلفة المواد (من فاتورة مشتريات أو تعديل المادة).</p>` +
@@ -608,27 +626,13 @@ function accBody() {
       )
     );
   }
-  const its = Object.values(D.items),
-    ic = its.reduce((s, i) => s + Math.max(0, i.qty || 0) * (i.cost || 0), 0),
-    ir = its.reduce((s, i) => s + Math.max(0, i.qty || 0) * (i.price || 0), 0),
-    neg = its.filter(i => (i.qty || 0) < 0).length,
-    deb = Object.values(D.custs).reduce((s, c) => s + (c.bal || 0), 0);
-  return (
-    `<p class=mut>الحالة الحالية (لا تتأثر بالفترة)</p>${aRow('قيمة المخزون بالتكلفة', ic)}${aRow('قيمة المخزون بسعر البيع', ir)}${aRow('الربح المتوقع من المخزون', ir - ic, 'ok')}` +
-    `${neg ? `<p class=bad>⚠ ${neg} مادة كميتها بالسالب — راجع المشتريات أو الجرد.</p>` : ''}${aRow('ذمم العملاء (الديون المستحقة لك)', deb, deb > 0 ? 'bad' : '')}<p class=mut>عدد المواد: ${its.length}` +
-    `</p>`
-  );
+  return '';
 }
 function acc() {
-  if (!V.af) {
-    const n = new Date();
-    V.af = n.getFullYear() + '-' + String(n.getMonth() + 1).padStart(2, '0') + '-01';
-    V.at = tdy();
-  }
   return (
     `<div class=card><div class=btns style="margin:0 0 8px"><button data-a=accx>تصدير Excel</button>` +
-    `</div><h3>المحاسبة</h3><div class=drg><label>من تاريخ<input id=af type=date value="${e(V.af)}">` +
-    `</label><label>إلى تاريخ<input id=at type=date value="${e(V.at)}"></label></div><div class=btns>${[
+    `</div><h3>المحاسبة</h3><div class=drg><label>من تاريخ<input id=af type=date value="${e(V.af || '')}">` +
+    `</label><label>إلى تاريخ<input id=at type=date value="${e(V.at || '')}"></label></div><div class=btns>${[
       ['today', 'اليوم'],
       ['month', 'هذا الشهر'],
       ['pmonth', 'الشهر الماضي'],
@@ -639,7 +643,7 @@ function acc() {
     `</div></div><div class=card><div class=btns style="margin:0 0 8px">${ACC.concat(
       Object.keys((D.meta.staff || {}).list || {}).length ? [['stf', 'تقرير الكاشير']] : []
     )
-      .map(([k, l]) => `<button class="${(V.ac || 'sum') == k ? 'pri' : ''}" data-a=acct data-id=${k}>${l}</button>`)
+      .map(([k, l]) => `<button class="${V.ac == k ? 'pri' : ''}" data-a=acct data-id=${k}>${l}</button>`)
       .join('')}</div>` +
     `<div id=acr>${accBody()}</div></div>`
   );
@@ -1743,18 +1747,12 @@ function pageSet() {
 /* ════════════════════════════════════════════════════════════
    ١٠. لوحة المؤشرات
    ════════════════════════════════════════════════════════════ */
-function kpiRange() {
-  const n = new Date(),
-    f = new Date(n);
-  f.setDate(f.getDate() - 29);
-  V.kf = dkey(f.getTime());
-  V.kt = dkey(n.getTime());
-}
 function kpiPaint() {
   const x = document.getElementById('kpb');
   if (x) x.innerHTML = kpiBody();
 }
 function kpiBody() {
+  if (!V.kon || !V.kf || !V.kt) return PICKS;
   const f0 = new Date((V.kf || '') + 'T00:00:00'),
     t0 = new Date((V.kt || '') + 'T00:00:00');
   if (isNaN(f0) || isNaN(t0) || t0 < f0) return '<p class=bad>اختر فترة صحيحة (تاريخ "إلى" بعد "من")</p>';
@@ -1891,13 +1889,12 @@ ${R.noCost ? '<p class=mut>ملاحظة: ' + R.noCost + ' بند مباع بدو
   );
 }
 function kpiSet() {
-  if (!V.kf) kpiRange();
   const gr = V.kg || 'a';
   return (
-    `<div class=card><h3>مؤشر المبيعات</h3><div class=drg><label>من تاريخ<input id=kf type=date value="${e(V.kf)}" onchange="V.kf=this.value;V.kpr=null;kpiPaint()">` +
-    `</label><label>إلى تاريخ<input id=kt type=date value="${e(V.kt)}" onchange="V.kt=this.value;V.kpr=null;kpiPaint()">` +
+    `<div class=card><h3>مؤشر المبيعات</h3><div class=drg><label>من تاريخ<input id=kf type=date value="${e(V.kf || '')}" onchange="V.kf=this.value;V.kpr=null;kpiPaint()">` +
+    `</label><label>إلى تاريخ<input id=kt type=date value="${e(V.kt || '')}" onchange="V.kt=this.value;V.kpr=null;kpiPaint()">` +
     `</label></div>
-<div class=btns>${[
+<div class=btns><button class=pri data-a=kpgo>عرض</button>${[
       ['7', 'آخر 7 أيام'],
       ['30', 'آخر 30 يوماً'],
       ['month', 'هذا الشهر'],
@@ -2515,6 +2512,7 @@ function leaveHook() {
     inv: () => {
       V.inv = null;
       V.rg = false;
+      V.ion = false;
       V.ei = null;
       V.ec = null;
       V.idt = tdy();
@@ -2560,6 +2558,7 @@ function leaveHook() {
       V.ai = null;
       V.ad = null;
       V.ay = null;
+      V.af = V.at = undefined;
       V.aerr = '';
     },
     debt: () => {},
@@ -2567,7 +2566,9 @@ function leaveHook() {
     imp: () => {},
     set: () => {
       V.sv = null;
-      V.kf = undefined;
+      V.kf = V.kt = undefined;
+      V.kon = false;
+      V.kpr = null;
       V.kg = null;
     }
   };
@@ -3648,6 +3649,7 @@ const A = {
     render(true);
   },
   acct: d => {
+    if (d.id != 'pos' && !accRange()) return toast(V.af && V.at ? 'اختر فترة صحيحة' : PICKT);
     V.ac = d.id;
     render(true);
   },
@@ -4449,7 +4451,9 @@ const A = {
   },
   kpipg: () => {
     V.sv = 'kpi';
-    V.kf = undefined;
+    V.kf = V.kt = undefined;
+    V.kon = false;
+    V.kpr = null;
     V.kg = null;
     render(true);
   },
@@ -4487,6 +4491,11 @@ const A = {
     V.kg = null;
     V.kpr = id;
     render(true);
+  },
+  kpgo: () => {
+    if (!V.kf || !V.kt) return toast(PICKT);
+    V.kon = true;
+    kpiPaint();
   },
   kpg: d => {
     V.kg = d.id == 'a' ? null : d.id;
