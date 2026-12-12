@@ -26,13 +26,14 @@ const aiCat = i => (i && D.cats[i.cat] ? D.cats[i.cat].name : '');
 const aiByItem = L => {
   const m = {};
   for (const i of L) {
-    const g = i.ret ? -1 : 1;
+    const g = i.ret ? -1 : 1,
+      f = invF(i);
     for (const l of i.lines || []) {
       const k = l.id || 'n:' + l.n,
         x = (m[k] = m[k] || { id: l.id, name: (D.items[l.id] || {}).name || l.n, q: 0, rev: 0, prof: 0, noCost: 0 });
       x.q += g * l.q;
-      x.rev += g * l.p * l.q;
-      x.prof += g * (l.p - (l.c || 0)) * l.q;
+      x.rev += g * l.p * l.q * f;
+      x.prof += g * (l.p * f - (l.c || 0)) * l.q;
       if (!(l.c > 0)) x.noCost += g * l.q;
     }
   }
@@ -59,7 +60,7 @@ const AIT = {
             } else r.invoices++;
             r.sales += g * i.total;
             for (const k in p) if (k in r) r[k] += g * p[k];
-            r.profit += g * (i.lines || []).reduce((s, l) => s + (l.p - (l.c || 0)) * l.q, 0);
+            r.profit += g * invProfit(i);
           }
           for (const k in r) r[k] = aiR3(r[k]);
           r.avg_invoice = r.invoices ? aiR3((r.sales + r.returns) / r.invoices) : 0;

@@ -254,6 +254,19 @@ function shiftTot(id) {
     }
   return r;
 }
+/* v314: الربح بينحسب هون بس، وكل الشاشات (التقارير، المحاسبة، المؤشرات، الموظفين، المساعد، Excel) بتاخد منه.
+   الربح = اللي انقبض فعلاً (إجمالي الفاتورة بعد كل الخصومات) − التكلفة. الفواتير القديمة خصمها بالحقل disc
+   والأسطر بسعرها قبل الخصم، فـ invF (الإجمالي ÷ مجموع الأسطر) بيوزّع الخصم على الأسطر عشان ربح كل مادة يجمع لنفس الرقم */
+function invCost(i) {
+  return (i.lines || []).reduce((s, l) => s + (l.c || 0) * l.q, 0);
+}
+function invProfit(i) {
+  return (+i.total || 0) - invCost(i);
+}
+function invF(i) {
+  const s = (i.lines || []).reduce((a, l) => a + l.p * l.q, 0);
+  return s ? (+i.total || 0) / s : 1;
+}
 function agg(f, t) {
   const r = { n: 0, sales: 0, profit: 0, cash: 0, visa: 0, click: 0, debt: 0, ret: 0 };
   for (const i of Object.values(D.invs)) {
@@ -264,7 +277,7 @@ function agg(f, t) {
     const p = pm(i);
     for (const k in p) r[k] += g * p[k];
     if (i.ret) r.ret += i.total;
-    r.profit += g * i.lines.reduce((s, l) => s + (l.p - (l.c || 0)) * l.q, 0);
+    r.profit += g * invProfit(i);
   }
   return r;
 }
@@ -332,7 +345,8 @@ function accCalc(f, t) {
     if (i.ts < f || i.ts >= t) continue;
     const g = i.ret ? -1 : 1,
       tt = +i.total || 0,
-      cost = (i.lines || []).reduce((s, l) => s + (l.c || 0) * l.q, 0),
+      cost = invCost(i),
+      f1 = invF(i),
       dk = dkey(+i.ts),
       d = (R.days[dk] = R.days[dk] || { n: 0, s: 0, r: 0, c: 0 });
     if (i.ret) {
@@ -365,7 +379,7 @@ function accCalc(f, t) {
       const k = l.id || l.n,
         x = (R.items[k] = R.items[k] || { tg: tgOf(l), n: l.n, q: 0, s: 0, c: 0 });
       x.q += g * l.q;
-      x.s += g * l.p * l.q;
+      x.s += g * l.p * l.q * f1;
       x.c += g * (l.c || 0) * l.q;
     }
   }
@@ -429,14 +443,13 @@ function accBody() {
     );
   if (k == 'stf') {
     const G = {},
-      g = n => (G[n] = G[n] || { n, c: 0, s: 0, rc: 0, r: 0, d: 0, pf: 0, cash: 0, visa: 0, click: 0, debt: 0 }),
-      pfl = i => i.lines.reduce((t, l) => t + (l.p - (l.c || 0)) * l.q, 0);
+      g = n => (G[n] = G[n] || { n, c: 0, s: 0, rc: 0, r: 0, d: 0, pf: 0, cash: 0, visa: 0, click: 0, debt: 0 });
     R.sInv.forEach(i => {
       const x = g(i.sn || 'بدون موظف');
       x.c++;
       x.s += i.total;
       x.d += invDisc(i);
-      x.pf += pfl(i);
+      x.pf += invProfit(i);
       const p = pm(i);
       for (const q of ['cash', 'visa', 'click', 'debt']) x[q] += p[q] || 0;
     });
@@ -444,7 +457,7 @@ function accBody() {
       const x = g(i.sn || 'بدون موظف');
       x.rc++;
       x.r += i.total;
-      x.pf -= pfl(i);
+      x.pf -= invProfit(i);
       const p = pm(i);
       for (const q of ['cash', 'visa', 'click', 'debt']) x[q] -= p[q] || 0;
     });
@@ -522,7 +535,7 @@ function accBody() {
         R.sInv
           .sort((a, b) => a.ts - b.ts)
           .map(i => {
-            const pf = i.total - i.lines.reduce((s, l) => s + (l.c || 0) * l.q, 0);
+            const pf = invProfit(i);
             return [i.no, fd(i.ts), pl(i), M(i.total), `<span class="${aSg(pf)}">${M(pf)}</span>`];
           })
       )
@@ -554,7 +567,7 @@ function accBody() {
       ['#', 'التاريخ', 'الدفع', 'القيمة', 'التكلفة المستردة'],
       R.rInv
         .sort((a, b) => a.ts - b.ts)
-        .map(i => [i.no, fd(i.ts), pl(i), M(i.total), M(i.lines.reduce((s, l) => s + (l.c || 0) * l.q, 0))]),
+        .map(i => [i.no, fd(i.ts), pl(i), M(i.total), M(invCost(i))]),
       ['المجموع', '', '', M(R.ret), M(R.cogsR)]
     );
   if (k == 'exp')
@@ -3967,7 +3980,7 @@ const A = {
             fd(i.ts),
             pl(i),
             r3(i.total),
-            r3(i.total - i.lines.reduce((s, l) => s + (l.c || 0) * l.q, 0))
+            r3(invProfit(i))
           ])
       ],
       [10, 22, 24, 12, 12]
@@ -3976,7 +3989,7 @@ const A = {
       'المردودات',
       [
         ['رقم', 'التاريخ', 'الدفع', 'القيمة', 'التكلفة'],
-        ...R.rInv.map(i => [i.no, fd(i.ts), pl(i), r3(i.total), r3(i.lines.reduce((s, l) => s + (l.c || 0) * l.q, 0))])
+        ...R.rInv.map(i => [i.no, fd(i.ts), pl(i), r3(i.total), r3(invCost(i))])
       ],
       [10, 22, 24, 12, 12]
     );

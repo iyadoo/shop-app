@@ -192,7 +192,7 @@ function dayRes() {
     const p = pm(i);
     for (const c in p) if (c in r) r[c] += g * p[c];
     if (i.ret) r.ret += i.total;
-    r.profit += g * i.lines.reduce((x, l) => x + (l.p - (l.c || 0)) * l.q, 0);
+    r.profit += g * invProfit(i);
     r.L.push([id, i]);
   }
   const ks = Object.keys(days).sort();
