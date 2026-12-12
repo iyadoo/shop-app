@@ -416,7 +416,7 @@ def t_grp_move(pg):
       Object.assign(D.purchases,{p1:{no:1,ts:t0,lines:[{id:'a',q:10,p:5},{id:'b',q:4,p:6},{id:'x',q:50,p:9}]}});
       Object.assign(D.invs,{i1:{no:1,ts:t0+60e3,lines:[{id:'a',q:4,p:10},{id:'b',q:2,p:12},{id:'x',q:3,p:20}],total:84},
               i2:{no:2,ts:t0+120e3,ret:true,lines:[{id:'a',q:1,p:10},{id:'b',q:1,p:12}],total:22}});
-      V.tab='rep';V.rv='mat';V.mv=null;V.mvg='';render(true);
+      V.tab='rep';V.rv='mat';V.mv=null;V.mvg='';V.rf=dkey(t0);V.rt=tdy();render(true);  // v319: الفترة ما عاد إلها قيمة افتراضية
       const sel=document.querySelector('.mvside #mvg'),side=document.querySelector('.mvside');
       const labels=[...side.querySelectorAll('.mvh')].map(l=>l.textContent.trim());
       const pick=v=>{const s=document.querySelector('#mvg');s.value=v;s.dispatchEvent(new Event('input',{bubbles:true}));return [...document.querySelectorAll('#mr .mvb b')].map(b=>b.textContent.trim())};
