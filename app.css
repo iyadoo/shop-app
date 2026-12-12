@@ -54,6 +54,7 @@ tr[data-nr].act td{background:color-mix(in srgb,var(--pri) 16%,transparent)}
 .lines{flex:1;overflow:auto;padding:0 10px}
 .ln{display:flex;align-items:center;gap:10px;padding:10px 6px;border-bottom:1px solid var(--bd);cursor:pointer;border-radius:8px}
 .ln:hover{background:color-mix(in srgb,var(--pri) 9%,transparent)}.ln.sel{background:color-mix(in srgb,var(--pri) 18%,transparent)}
+.lines.ck{outline:2px solid color-mix(in srgb,var(--pri) 55%,transparent);outline-offset:-2px;border-radius:12px}.lines.ck .ln.sel{background:color-mix(in srgb,var(--pri) 30%,transparent);box-shadow:inset 3px 0 0 var(--pri)}
 .ln .bg{width:34px;height:34px;flex:none;border-radius:8px;background:var(--bg);border:1px solid var(--bd);display:flex;align-items:center;justify-content:center;font-weight:700}
 .ln .nm{flex:1;min-width:0;font-weight:600}.ln .nm small{display:inline-block;font-weight:400;margin-inline-start:6px}.pbt{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;margin-top:3px;border-radius:999px;font-weight:700;font-size:13px;color:var(--pri);background:color-mix(in srgb,var(--pri) 12%,transparent);border:1.5px dashed var(--pri)}.pbt:hover{background:var(--pri);color:#fff}
 .ln .ct{display:flex;gap:4px}.ln .ct button{padding:2px 9px;font-size:15px}

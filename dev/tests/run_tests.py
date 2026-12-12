@@ -1199,6 +1199,31 @@ def t_cart_stagger(pg):
         cdp.send('Emulation.setEmulatedMedia', {'features': []})
     assert out == [[True, 'lnin', True, True, True, True, True, True]] * 3 + ['none'], out
 
+@test('سلة المبيعات بالكيبورد: الكبس على السلة بيشغّل ↑ ↓ بين البنود وDelete بيمسح البند المختار؛ الكبس برّاها أو Esc أو الكتابة بالبحث بيوقفه، والكبس على البند ما بيفتح تغيير السعر (زر السعر بيفتحه) (v311)')
+def t_cart_keys(pg):
+    o = pg.evaluate("""()=>{saveUI({look:''});V.li=true;V.tab='pos';V.cart=[];V.q='';V.sa=false;render(true);$('#m').style.display='none';
+      A.add({id:'a'});A.add({id:'b'});V.cart.push({id:null,n:'بند حر',p:1,q:1,c:0,cu:1});render(true);
+      const q=()=>document.getElementById('q'),k=x=>q().dispatchEvent(new KeyboardEvent('keydown',{key:x,bubbles:true,cancelable:true})),
+        rows=()=>[...document.querySelectorAll('#main .lines .ln')],L=()=>document.querySelector('#main .lines'),
+        st=()=>[V.cart.map(l=>l.n).join('|'),V.sel,!!V.ck,L().classList.contains('ck'),rows().findIndex(r=>r.classList.contains('sel'))],o=[];
+      V.sel=-1;render(true);k('Delete');o.push(V.cart.length);
+      rows()[1].querySelector('.nm').click();o.push(st(),$('#m').style.display=='flex');
+      k('ArrowDown');o.push(st());k('ArrowDown');o.push(V.sel);k('ArrowUp');o.push(V.sel);
+      k('Delete');o.push(st());k('Delete');o.push(st());
+      q().value='A1';q().dispatchEvent(new Event('input',{bubbles:true}));o.push(!!V.ck);k('Delete');o.push(V.cart.length);
+      q().value='';q().dispatchEvent(new Event('input',{bubbles:true}));
+      A.add({id:'b'});rows()[0].click();o.push(st());document.querySelector('#main .ph2 h3').click();o.push(st());
+      rows()[1].click();k('Escape');o.push(st());k('ArrowUp');o.push(st());
+      rows()[0].querySelector('.pbt').click();o.push($('#m').style.display=='flex');$('#npno').click();
+      rows()[0].click();k('Delete');k('Delete');o.push([V.cart.length,!!V.ck,L().classList.contains('ck')]);return o}""")
+    assert o == [3, ['قميص|بنطلون|بند حر', 1, True, True, 1], False,
+                 ['قميص|بنطلون|بند حر', 2, True, True, 2], 2, 1,
+                 ['قميص|بند حر', 1, True, True, 1], ['قميص', 0, True, True, 0],
+                 False, 1,
+                 ['قميص|بنطلون', 0, True, True, 0], ['قميص|بنطلون', 0, False, False, 0],
+                 ['قميص|بنطلون', 1, False, False, 1], ['قميص|بنطلون', 0, False, False, 0],
+                 True, [0, False, False]], o
+
 def main():
     res = []
     with sync_playwright() as p:

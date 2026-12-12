@@ -474,6 +474,7 @@ window.I18N = (function () {
     'أنشئ كلمة مرور للدخول إلى البرنامج': 'Create a password to enter the program',
     'إغلاق الصندوق وعرض تفاصيل المبيعات': 'Close the cash box and show the sales details',
     'تغيير سعر المادة المحددة بالفاتورة': 'Change the price of the selected item on the invoice',
+    'حذف المادة المحددة من الفاتورة (بعد الكبس على الفاتورة)': 'Delete the selected item from the invoice (after clicking the invoice)',
     'لا توجد حركة خلال فترة فتح الصندوق': 'No movement while the cash box was open',
     'مجموع المبيعات (بعد خصم المرتجعات)': 'Total sales (after deducting returns)',
     'نهائياً. الأصناف تبقى بدون مجموعة.': 'permanently. Categories stay without a group.',

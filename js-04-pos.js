@@ -99,6 +99,29 @@ function lnFx(l, k) {
   if (t == null) lnT.set(l, (t = now + Math.min(k.n++, LN_MAX) * LN_GAP));
   return now - t < LN_DUR ? Math.round(t - now) : null;
 }
+/* v311: تحكّم السلة من الكيبورد. الكبس على السلة (أي مكان جوّا .lines) بيشغّله، والكبس برّاها أو Esc أو الكتابة بالبحث بيوقفه.
+   وهو شغّال: ↑ ↓ بيتنقّلوا بين البنود (V.sel) وDelete بيمسح البند المختار (js-04-start). التركيز بيضل بخانة البحث،
+   فقارئ الباركود بيضل شغّال: أول حرف بيكتبه بيطفّي تحكّم السلة. */
+function ckSet(on) {
+  if (!on && !V.ck) return;
+  V.ck = on && V.cart.length > 0;
+  if (V.ck && !V.cart[V.sel]) V.sel = V.cart.length - 1;
+  lnSel();
+}
+/* بيعلّم البند المختار والسلة المفعّلة بدون إعادة رسم (عشان حركة البنود ما تنعاد). sc = مرّر لحد البند */
+function lnSel(sc) {
+  const L = document.querySelector('#main .lines');
+  if (!L) return;
+  L.classList.toggle('ck', !!V.ck);
+  L.querySelectorAll('.ln').forEach((r, i) => r.classList.toggle('sel', i == V.sel));
+  const r = sc && L.querySelector('.ln.sel');
+  if (r) r.scrollIntoView({ block: 'nearest' });
+}
+/* ↑ ↓ بالسلة */
+function lnMove(k) {
+  V.sel = k == 'ArrowDown' ? Math.min(V.sel + 1, V.cart.length - 1) : Math.max(V.sel - 1, 0);
+  lnSel(true);
+}
 function pos() {
   const sh = curShift(),
     n = V.cart.reduce((s, l) => s + l.q, 0),
@@ -132,7 +155,7 @@ function pos() {
     `<button class=dg data-a=new title="مسح الفاتورة">${AI.trash}</button></div>
 <button class=acu data-a=addcust>${V.cpre ? '👤 ' + e(V.cpre.cn || '') + ' <small dir=ltr>' + e(V.cpre.cp) + '</small>' : '+ إضافة عميل'}` +
     `</button><div class=cinfo style="padding-top:0"><small>${fd(Date.now())}</small></div>${holdsHtml()}
-<div class=lines>` +
+<div class="lines${V.ck && V.cart.length ? ' ck' : ''}">` +
     `<div class=lh><span>المادة</span><span>الكمية</span><span>إفرادي</span><span>إجمالي</span>` +
     `<span></span></div>${
       V.cart
@@ -140,7 +163,7 @@ function pos() {
           (l, i) => {
             const d = lnFx(l, lk);
             return (
-              `<div class="ln lg ${V.sel == i ? 'sel' : ''}${d == null ? '' : ' nw'}"${d == null ? '' : ` style="animation-delay:${d}ms"`} data-a=pr data-i=${i}>` +
+              `<div class="ln lg ${V.sel == i ? 'sel' : ''}${d == null ? '' : ' nw'}"${d == null ? '' : ` style="animation-delay:${d}ms"`} data-a=lsel data-i=${i}>` +
               `<span class=nm>${tgb(l)}${e(l.n)}</span><span class=qc><button data-a=dec data-i=${i}>−</button><b>${l.q}</b><button data-a=inc data-i=${i}>+</button>` +
               `</span><span class=up><button class=pbt data-a=pr data-i=${i} title="تغيير السعر"><span>${M(l.p)}</span>` +
               `</button></span><b class=lt2>${M(l.p * l.q)}</b><span class=ct><button class=rmb data-a=rm data-i=${i} title="حذف من السلة">${AI.trash}` +
@@ -447,9 +470,18 @@ Object.assign(A, {
   },
   rm: d => {
     V.cart.splice(d.i, 1);
-    V.sel = -1;
-    if (!V.cart.length) V.pe = null;
+    /* v311: المسح من الكيبورد (k) بيختار البند اللي صار بمكانه، فبتقدر تكمّل بـ Delete */
+    V.sel = d.k ? Math.min(+d.i, V.cart.length - 1) : -1;
+    if (!V.cart.length) {
+      V.pe = null;
+      V.ck = false;
+    }
     render(true);
+  },
+  /* v311: الكبس على بند بالسلة بيختاره (تغيير السعر من زر السعر أو Tab) */
+  lsel: d => {
+    V.sel = +d.i;
+    lnSel();
   },
   pr: d => {
     V.sel = +d.i;

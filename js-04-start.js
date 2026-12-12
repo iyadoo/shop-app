@@ -25,12 +25,15 @@ const T = [
 
 /* ── أحداث الصفحة (كبس، كتابة، لوحة المفاتيح) وأول رسم ── */
 document.addEventListener('click', ev => {
+  /* v311: الكبس على السلة بيشغّل تحكّم الكيبورد فيها (↑ ↓ وDelete)، والكبس برّاها بيوقفه (النوافذ زي تغيير السعر ما بتأثر) */
+  if (V.tab == 'pos' && !ev.target.closest('#m')) ckSet(!!ev.target.closest('#main .lines'));
   const b = ev.target.closest('[data-a]');
   if (b && A[b.dataset.a]) A[b.dataset.a](b.dataset);
 });
 document.addEventListener('input', ev => {
   const t = ev.target;
   if (t.id == 'q') {
+    if (t.value) ckSet(false);
     V.q = t.value;
     const qq = t.value.trim().toLowerCase();
     V.si = (R => {
@@ -172,6 +175,7 @@ document.addEventListener('keydown', ev => {
     V.pv = null;
     V.inv = null;
     V.stm = null;
+    V.ck = false;
     V.sa = true;
     V.bg = null;
     V.bc = '';
@@ -215,6 +219,23 @@ document.addEventListener('keydown', ev => {
     mo = $('#m').style.display == 'flex',
     fld = /^(INPUT|TEXTAREA|SELECT)$/.test(ev.target.tagName);
   if (mo || V.tab != 'pos' || (fld && !inq)) return;
+  /* v311: بعد الكبس على السلة: الأسهم بتتنقّل بين بنودها وDelete بيمسح البند المختار، حتى لو البحث مفتوح. Esc بيوقف التحكّم */
+  if (V.ck && V.cart.length) {
+    if (k == 'ArrowDown' || k == 'ArrowUp') {
+      ev.preventDefault();
+      lnMove(k);
+      return;
+    }
+    if (k == 'Delete') {
+      ev.preventDefault();
+      if (V.cart[V.sel]) A.rm({ i: V.sel, k: 1 });
+      return;
+    }
+    if (k == 'Escape') {
+      ckSet(false);
+      return;
+    }
+  }
   if (inq && k == 'Escape' && V.sa && V.bg != null) {
     A.spgb();
     return;
@@ -258,10 +279,7 @@ document.addEventListener('keydown', ev => {
   if (k == 'ArrowDown' || k == 'ArrowUp') {
     if (!V.cart.length) return;
     ev.preventDefault();
-    V.sel = k == 'ArrowDown' ? Math.min(V.sel + 1, V.cart.length - 1) : Math.max(V.sel - 1, 0);
-    document.querySelectorAll('#main tr[data-a=pr]').forEach((r, i) => r.classList.toggle('sel', i == V.sel));
-    const r = document.querySelector('#main tr.sel');
-    if (r) r.scrollIntoView({ block: 'nearest' });
+    lnMove(k);
     return;
   }
   if (k == 'Tab' && !ev.shiftKey && V.cart[V.sel]) {
