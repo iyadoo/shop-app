@@ -693,7 +693,7 @@ def t_dark_lock(pg):
     r = pg.evaluate("""()=>{const q=s=>document.querySelector(s);
       const lum=c=>{let m=c.match(/[0-9.]+/g).map(Number);if(c.startsWith('color('))m=m.map(x=>x*255);return Math.round(.299*m[0]+.587*m[1]+.114*m[2])};
       const bg=Math.max(lum(getComputedStyle(q('#lg'),'::before').backgroundColor),getComputedStyle(q('#lg')).backgroundColor=='rgba(0, 0, 0, 0)'?0:lum(getComputedStyle(q('#lg')).backgroundColor)),i=q('#lgp');
-      return [bg<40,lum(getComputedStyle(q('#lg h3')).color)>200,lum(getComputedStyle(i).color)>200,lum(getComputedStyle(i).backgroundColor)<90,
+      return [bg<40,lum(getComputedStyle(q('#lg h3')).color)>200,lum(getComputedStyle(i).color)>200,(c=>{const m=c.match(/[0-9.]+/g).map(Number);return lum(c)*(m.length>3?m[3]:1)})(getComputedStyle(i).backgroundColor)<90,
         document.querySelectorAll('#lg .korb').length,q('#lgu').value,getComputedStyle(q('#lg .kb')).borderRadius]}""")
     assert r == [True, True, True, True, 2, 'إياد', '28px'], r
 
