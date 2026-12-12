@@ -250,7 +250,7 @@ html:not(#z):not(#y):not(#x) .acg .acb,html:not(#z):not(#y):not(#x) .acg .acb:is
     if (!/^#[0-9a-f]{6}$/.test(c)) return;
     saveUI({ pri: c });
   };
-  A.look = d => saveUI({ look: LOOKS.includes(d.id) ? d.id : '' });
+  A.look = d => lookSet(d.id, `[data-a=look][data-id="${d.id || ''}"]`);
 })();
 
 /* ===== كتلة 37 ===== */

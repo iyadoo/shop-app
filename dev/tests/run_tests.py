@@ -1458,6 +1458,20 @@ def t_reports_pick(pg):
       A.invr();out.push(hint('#rl'),!q('#rl .row'));V.idt=day;V.idt2=day;A.igo();out.push(!!q('#rl .row'));return out}""")
     assert r == ['', '', True, None, 'sum', True, '', True, False, None, 'pos', True, 'sal', True, True, True, True, True, True, True, True], r
 
+@test('تبديل الثيم (v320): زر الليلي/النهاري جنب زر اللغة بالرئيسية؛ الكبسة بتبدّل الثيم بدايرة بتكبر من الزر (View Transitions)، ومع تقليل الحركة بيتبدّل فوراً، والاختيار بينحفظ')
+def t_theme_circle(pg):
+    r = pg.evaluate("""()=>{V.li=true;V.tab='home';render(true);const q=s=>document.querySelector(s),l=q('#main [data-a=lang]'),t=q('#main [data-a=thsw]');
+      window.__vt=0;window.__vtA=[];const o=document.startViewTransition.bind(document);document.startViewTransition=f=>{__vt++;return o(f)};
+      const oa=Element.prototype.animate;Element.prototype.animate=function(k,op){if(op&&op.pseudoElement)__vtA.push(op.pseudoElement+' '+(k.clipPath||[]).join('|'));return oa.call(this,k,op)};
+      const out=[!!l,!!t,!!l&&l.nextElementSibling==t,t&&t.getAttribute('aria-checked'),!!(t&&t.querySelector('svg'))];
+      t.click();out.push(__vt,document.documentElement.classList.contains('thx'));return out}""")
+    pg.wait_for_timeout(1200)
+    r2 = pg.evaluate("""()=>{const t=document.querySelector('#main [data-a=thsw]');return [UI().look,document.documentElement.dataset.look||'',localStorage.getItem('look'),t.getAttribute('aria-checked'),t.title,
+      __vtA.length==1&&/view-transition-new\\(root\\) circle\\(0% at .*\\|circle\\(150% at /.test(__vtA[0]),document.documentElement.classList.contains('thx')]}""")
+    pg.emulate_media(reduced_motion='reduce')
+    r3 = pg.evaluate("""()=>{document.querySelector('#main [data-a=thsw]').click();const a=[UI().look,__vt];A.snnight();a.push(UI().look,__vt);return a}""")
+    assert (r, r2, r3) == ([True, True, True, 'false', True, 1, True], ['dk', 'dk', 'dk', 'true', 'الوضع النهاري', True, False], ['', 1, 'dk', 1]), (r, r2, r3)
+
 def main():
     res = []
     with sync_playwright() as p:

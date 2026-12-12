@@ -767,7 +767,7 @@ html.ui35 .d35w .wgs{margin:0}
     d.innerHTML = orig;
     const tiles = [...d.querySelectorAll('.hmc')].map(x => x.outerHTML).join(''),
       wx = d.querySelector('.wgs'),
-      lg = d.querySelector('.lgb'),
+      lg = d.querySelector('.hmtl'),
       wb = d.querySelector('.wgb');
     const ch = s.yh > 0 ? Math.round(((s.net - s.yh) / s.yh) * 100) : null,
       mx = Math.max(1, ...s.days.map(x => Math.abs(x.net)));

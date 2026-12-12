@@ -1294,6 +1294,36 @@ function applyUI() {
   else delete r.dataset.look;
   r.style.setProperty('--is', String(Math.min(1.6, Math.max(0.6, +u.is || 1))));
 }
+/* v320: تغيير الثيم (نهاري/ليلي) زي Telegram: صورة للشاشة بالثيم القديم، والجديد بينكشف تحتها بدايرة بتكبر من الزر (sel).
+   View Transitions: saveUI ← render ← applyUI بيغيّر data-look جوّا الـ callback. بدون دعم بالمتصفح أو مع تقليل الحركة = تبديل فوري. */
+function lookSet(lk, sel) {
+  const go = () => saveUI({ look: LOOKS.includes(lk) ? lk : '' }),
+    r = document.documentElement;
+  if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) return go();
+  const b = sel && document.querySelector(sel),
+    q = b && b.getBoundingClientRect(),
+    pc = (v, w) => Math.round(Math.min(100, Math.max(0, (v / (w || 1)) * 100)) * 10) / 10,
+    x = q && q.width ? pc(q.left + q.width / 2, innerWidth) : 50,
+    y = q && q.height ? pc(q.top + q.height / 2, innerHeight) : 50;
+  let t;
+  r.classList.add('thx');
+  try {
+    t = document.startViewTransition(go);
+  } catch (z) {
+    r.classList.remove('thx');
+    return go();
+  }
+  /* 150% = أكبر من قطر الشاشة، فالدايرة بتغطيها من أي زاوية */
+  t.ready
+    .then(() =>
+      r.animate(
+        { clipPath: [`circle(0% at ${x}% ${y}%)`, `circle(150% at ${x}% ${y}%)`] },
+        { duration: 650, easing: 'cubic-bezier(.4,0,.2,1)', pseudoElement: '::view-transition-new(root)' }
+      )
+    )
+    .catch(() => {});
+  t.finished.catch(() => {}).then(() => r.classList.remove('thx'));
+}
 const IC = p =>
     `<svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${p}` +
     `</svg>`,
@@ -1662,10 +1692,12 @@ setInterval(() => {
 function home() {
   const u = UI(),
     h = new Date().getHours(),
-    g = h < 12 ? 'صباح الخير' : h < 18 ? 'مساء الخير' : 'مساء الخير';
+    g = h < 12 ? 'صباح الخير' : h < 18 ? 'مساء الخير' : 'مساء الخير',
+    dk = u.look == 'dk';
+  /* v320: زر الليلي/النهاري جنب زر اللغة (.hmtl) — التبديل بدايرة من الزر (lookSet) */
   return (
-    `<div class=hm><button class=lgb data-a=lang title="Language">${GLB}<span>${UI().lang == 'en' ? 'عربي' : 'EN'}</span>` +
-    `</button><div class=hmt><div class=hmb>${e(u.co || '')}</div><div class=hmg>${g} — ${dt(Date.now())}</div>` +
+    `<div class=hm><div class=hmtl><button class=lgb data-a=lang title="Language">${GLB}<span>${UI().lang == 'en' ? 'عربي' : 'EN'}</span>` +
+    `</button><button class="lgb thb" data-a=thsw role=switch aria-checked=${dk} title="${dk ? 'الوضع النهاري' : 'الوضع الليلي'}" aria-label="${dk ? 'الوضع النهاري' : 'الوضع الليلي'}">${snIc(dk ? 'sun' : 'moon', 18)}</button></div><div class=hmt><div class=hmb>${e(u.co || '')}</div><div class=hmg>${g} — ${dt(Date.now())}</div>` +
     `</div>${wgBox()}<div class=hmg2>${[
       ['pos', 'بيع', 'شاشة المبيعات وإنشاء الفواتير'],
       ['inv', 'الفواتير', 'مراجعة الفواتير السابقة'],
@@ -2336,6 +2368,7 @@ const SNI = {
   setup: 'M4 4h16v12H4zM8 20h8M12 16v4',
   zero: 'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6',
   moon: 'M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z',
+  sun: 'M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4',
   out: 'M9 21H5V3h4M16 17l5-5-5-5M21 12H9',
   find: 'M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-4-4',
   menu: 'M4 7h16M4 12h16M4 17h16',
@@ -4262,9 +4295,8 @@ const A = {
   snt: () => snSet(!snPin()),
   snc: () => snSet(false),
   sngo: d => snGo(d.id),
-  snnight: () => {
-    saveUI({ look: UI().look == 'dk' ? '' : 'dk' });
-  },
+  snnight: () => lookSet(UI().look == 'dk' ? '' : 'dk', '[data-a=snnight]'),
+  thsw: () => lookSet(UI().look == 'dk' ? '' : 'dk', '[data-a=thsw]'),
   jrun: async () => {
     if (V.jb) return;
     const rows = jParse(V.jt);

@@ -1655,6 +1655,7 @@ window.I18N = (function () {
     'ابحث في القائمة': 'Search the menu',
     'نظام نقاط البيع': 'Point of sale',
     'الوضع الليلي': 'Dark mode',
+    'الوضع النهاري': 'Light mode',
     'تسجيل الخروج': 'Log out',
     'المدير': 'Manager',
     'النظام': 'System',
