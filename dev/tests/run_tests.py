@@ -1420,7 +1420,7 @@ def t_liquid_glass(pg):
     out = []
     for look in ['', 'dk']:
         pg.evaluate("""l=>{saveUI({look:l});V.li=true;V.ret=false;A.tab({id:'pos'});A.add({id:'a'});render(true);
-          const b=document.createElement('button');b.id='lgt';b.textContent='x';document.getElementById('main').appendChild(b)}""", look)
+          const b=document.createElement('button');b.id='lgt';b.textContent='x';b.style.cssText='position:fixed;top:220px;left:50%;z-index:99999';document.getElementById('main').appendChild(b)}""", look)
         pg.wait_for_timeout(300)
         bx = pg.query_selector('#lgt').bounding_box()
         pg.mouse.move(bx['x'] + 5, bx['y'] + 5); pg.wait_for_timeout(150)
