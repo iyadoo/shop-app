@@ -1168,7 +1168,6 @@ function leaveHook() {
     set: () => {
       V.sv = null;
       V.kf = V.kt = undefined;
-      V.kon = false;
       V.kpr = null;
       V.kg = null;
     }

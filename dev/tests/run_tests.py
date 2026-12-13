@@ -1214,6 +1214,13 @@ def t_theme_layers(pg):
       return [document.querySelectorAll('#ui35css').length,n<=180,n]}""")
     assert r[:2] == [1, True], r
 
+@test('مؤشر المبيعات: بيطلع لحاله بعد اختيار الفترة، والرسم ما بيطوّل عن 300 بكسل (v323)')
+def t_kpi_size(pg):
+    pg.set_viewport_size({'width': 1366, 'height': 900})
+    r = pg.evaluate("""()=>{V.li=true;V.unlocked=true;V.admOk=true;A.tab({id:'set'});render(true);A.kpipg();A.kpp({id:'30'});
+      const c=document.querySelector('#kpb .kchart');return [!!c,c?c.getBoundingClientRect().height<=301:false]}""")
+    assert r == [True, True], r
+
 @test('القائمة الجانبية: شاشة POS للموظفين فيها بس البيع وفواتير اليوم، والموظف بيشوف بس المسموح إله')
 def t_snv_perm(pg):
     pg.goto(URL + '?m=pos'); pg.wait_for_timeout(2500); pg.evaluate(SETUP)
@@ -1460,7 +1467,7 @@ def t_reports_pick(pg):
       q('#main [data-a=acct][data-id=pos]').click();out.push(V.ac,/المخزون/.test(q('#acr').textContent));
       V.af=day;V.at=day;q('#main [data-a=acct][data-id=sal]').click();out.push(V.ac,!!q('#acr table'));
       V.tab='set';render(true);A.kpipg();out.push(hint('#kpb'),!q('#kpb .kgrid'));
-      A.kpp({id:'7'});out.push(!q('#kpb .kgrid'));A.kpgo();out.push(!!q('#kpb .kgrid'));
+      /* v323: الفترة السريعة بتعرض المؤشر فوراً */ A.kpp({id:'7'});out.push(!!q('#kpb .kgrid'));A.kpgo();out.push(!!q('#kpb .kgrid'));
       A.invr();out.push(hint('#rl'),!q('#rl .row'));V.idt=day;V.idt2=day;A.igo();out.push(!!q('#rl .row'));return out}""")
     assert r == ['', '', True, None, 'sum', True, '', True, False, None, 'pos', True, 'sal', True, True, True, True, True, True, True, True], r
 

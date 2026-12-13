@@ -326,7 +326,8 @@ function kpiPaint() {
   if (x) x.innerHTML = kpiBody();
 }
 function kpiBody() {
-  if (!V.kon || !V.kf || !V.kt) return PICKS;
+  /* v323: المؤشر بيطلع لحاله أول ما تكتمل الفترة (زر فترة سريعة أو التاريخين) — كان يستنى «عرض» فإياد ما كان يشوفه */
+  if (!V.kf || !V.kt) return PICKS;
   const f0 = new Date((V.kf || '') + 'T00:00:00'),
     t0 = new Date((V.kt || '') + 'T00:00:00');
   if (isNaN(f0) || isNaN(t0) || t0 < f0) return '<p class=bad>اختر فترة صحيحة (تاريخ "إلى" بعد "من")</p>';
@@ -537,7 +538,6 @@ wxcity: () =>
 kpipg: () => {
     V.sv = 'kpi';
     V.kf = V.kt = undefined;
-    V.kon = false;
     V.kpr = null;
     V.kg = null;
     render(true);
@@ -579,7 +579,6 @@ kpp: d => {
   },
 kpgo: () => {
     if (!V.kf || !V.kt) return toast(PICKT);
-    V.kon = true;
     kpiPaint();
   },
 kpg: d => {
