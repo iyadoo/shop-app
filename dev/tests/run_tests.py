@@ -1208,6 +1208,12 @@ def t_pur_tpl_empty(pg):
       return [got.filename,rows.length,rows[0].join('|')==IMP.pur.h.join('|')]}""")
     assert r == ['purchases-template.xlsx', 1, True], r
 
+@test('طبقات التصميم القديمة نظيفة: #ui35css موجود مرة وحدة، وقواعد الطبقات ٣–٨ قلّت (الميتة انشالت) (v322)')
+def t_theme_layers(pg):
+    r = pg.evaluate("""()=>{let n=0;const c=l=>{for(const x of l){if(x.type==4)c(x.cssRules);else n++}};for(const id of ['ui35css','ui35b','ui35c','ui35d','ui35e','ui35f'])c(document.getElementById(id).sheet.cssRules);
+      return [document.querySelectorAll('#ui35css').length,n<=180,n]}""")
+    assert r[:2] == [1, True], r
+
 @test('القائمة الجانبية: شاشة POS للموظفين فيها بس البيع وفواتير اليوم، والموظف بيشوف بس المسموح إله')
 def t_snv_perm(pg):
     pg.goto(URL + '?m=pos'); pg.wait_for_timeout(2500); pg.evaluate(SETUP)
