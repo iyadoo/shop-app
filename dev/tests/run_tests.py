@@ -892,12 +892,12 @@ def t_theme_color(pg):
       out.push(a[0]!=b[0],a[2]!=b[2],c[0]!=d[0]);saveUI({look:''});return out}""")
     assert r == [True, True, True, True, True, True], r
 
-@test('شاشة البيع: زر الدفع زجاج بلون الثيم المختار (بالثيمين)، وزر المرتجع بيضل أحمر (إغلاق الصندوق صار بطاقة برتقالية من v324، بيفحصها t_tiles)')
+@test('شاشة البيع: زر الدفع وإغلاق الصندوق زجاج بلون الثيم المختار (بالثيمين)، وزر المرتجع بيضل أحمر')
 def t_pay_color(pg):
     r = pg.evaluate("""()=>{V.li=true;V.ret=false;A.tab({id:'pos'});A.add({id:'a'});const out=[];
       const bg=s=>getComputedStyle(document.querySelector(s)).backgroundImage;
       for(const l of ['','dk'])for(const c of ['#c8e65a','#ff3b30']){saveUI({look:l,pri:c});render(true);
-        const m=c=='#ff3b30'?'srgb 1 0.231373 0.188235':'srgb 0.784314 0.901961 0.352941';out.push(bg('.pr .co').includes(m))}
+        const m=c=='#ff3b30'?'srgb 1 0.231373 0.188235':'srgb 0.784314 0.901961 0.352941';out.push(bg('.pr .co').includes(m)&&bg('.qa button.cls').includes(m))}
       V.ret=true;saveUI({pri:'#c8e65a'});render(true);const co=document.querySelector('.pr .co');out.push(co.classList.contains('rt'),!bg('.pr .co').includes('srgb 0.784314 0.901961 0.352941'));
       V.ret=false;saveUI({look:''});return out}""")
     assert r == [True, True, True, True, True, True], r
@@ -1484,27 +1484,6 @@ def t_theme_circle(pg):
     pg.emulate_media(reduced_motion='reduce')
     r3 = pg.evaluate("""()=>{document.querySelector('#main [data-a=thsw]').click();const a=[UI().look,__vt];A.snnight();a.push(UI().look,__vt);return a}""")
     assert (r, r2, r3) == ([True, True, True, 'false', True, 1, True], ['dk', 'dk', 'dk', 'true', 'الوضع النهاري', True, False], ['', 1, 'dk', 1]), (r, r2, r3)
-
-@test('بطاقات ملونة (v324): أيقونات الإعدادات وبطاقات الرئيسية وأزرار البيع السريعة وشريط القائمة بطاقات بلون حسب المعنى وتوهّج بالنص، والنص واضح عليها (تباين 4 أو أكثر) بالنهاري والليلي؛ أيقونات القائمة المفتوحة مربعات ملونة، وزر المرتجع وهو شغّال بيضل أحمر زي الدفع')
-def t_tiles(pg):
-    out = []
-    for look in ['', 'dk']:
-        out.append(pg.evaluate("""l=>{saveUI({look:l});V.li=true;V.ret=false;const q=s=>document.querySelector(s);
-          const hx=s=>{s=s.trim();return s[0]=='#'?[1,3,5].map(i=>parseInt(s.slice(i,i+2),16)):s.match(/[0-9.]+/g).slice(0,3).map(Number)};
-          const L=a=>{const c=a.map(x=>{x/=255;return x<=.03928?x/12.92:((x+.055)/1.055)**2.4});return .2126*c[0]+.7152*c[1]+.0722*c[2]};
-          const cr=(a,b)=>{const x=L(hx(a)),y=L(hx(b));return (Math.max(x,y)+.05)/(Math.min(x,y)+.05)};
-          const ti=s=>{const e=q(s),c=getComputedStyle(e),k=c.getPropertyValue('--c').trim();return {s,n:(c.backgroundImage.match(/radial-gradient/g)||[]).length,k,ok:cr(k,c.color)>=4,bd:c.backdropFilter}};
-          const T=[];V.tab='home';render(true);for(const k of ['pos','inv','set'])T.push(ti('#main .hmc[data-id='+k+']'));
-          A.tab({id:'set'});render(true);for(const k of ['pos','rep','items','cl','"@bkp"','"@pgset"'])T.push(ti('#main .sngg [data-id='+k+']'));
-          T.push(ti('#snv .snv-ri[data-id=pos]'));
-          A.tab({id:'pos'});render(true);for(const a of ['custom','pinv','ret','prt','close','refresh'])T.push(ti('#main .qa [data-a='+a+']'));
-          const sv=getComputedStyle(q('#snv .snv-i[data-id=rep] svg'));
-          V.ret=true;render(true);const rg=getComputedStyle(q('#main .qa button.rg.on')).backgroundImage==getComputedStyle(q('#main .pr .co.rt')).backgroundImage;V.ret=false;render(true);
-          const bad=T.filter(t=>t.n!=2||!t.ok||t.bd!='none').map(t=>t.s);
-          return [bad,new Set(T.slice(0,3).map(t=>t.k)).size,new Set(T.slice(3,9).map(t=>t.k)).size,new Set(T.slice(10).map(t=>t.k)).size,
-            T[0].k==T[3].k&&T[3].k==T[9].k,/radial-gradient/.test(sv.backgroundImage),rg]}""", look))
-    pg.evaluate("()=>saveUI({look:''})")
-    assert out == [[[], 3, 6, 6, True, True, True]] * 2, out
 
 def main():
     res = []
