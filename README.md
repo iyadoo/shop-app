@@ -1,6 +1,6 @@
 # shop-app — POS
-برنامج البيع والمخزون والمحاسبة. البرنامج الحقيقي: فرع `main` ← https://iyadoo.github.io/shop-app/
-نسخة التجربة (بيانات وهمية، معزولة عن السحابة): فرع `staging` ← https://iyadoo.github.io/shop-app/staging/sales.html
+برنامج البيع والمخزون والمحاسبة. البرنامج الحقيقي: فرع `main` ← https://usesellio.com/
+نسخة التجربة (بيانات وهمية، معزولة عن السحابة): فرع `staging` ← https://usesellio.com/staging/sales.html
 
 `version.json`: رقم آخر نسخة + SHA-256 تبع `sales.html` (نسخة الوندز بتفحصه لما تفتح).
 
