@@ -1283,6 +1283,18 @@ def t_root_index(pg):
     finally:
         ctx.close()
 
+@test('الموبايل: شاشة التثبيت ما بتطلع أطول من المساحة الظاهرة (شريط المتصفح كان يخبّي آخرها وما تقدر تنزل)')
+def t_setup_fit(pg):
+    pg.set_viewport_size({'width': 390, 'height': 700})
+    try:
+        pg.goto(URL); pg.wait_for_timeout(2500)
+        r = pg.evaluate("""()=>{const lg=document.getElementById('lg'),sw=document.getElementById('sw');if(!lg||!sw)return 'no-setup';
+          lg.style.bottom='120px';sw.scrollTop=1e5;const a=lg.getBoundingClientRect(),b=sw.getBoundingClientRect();
+          return [b.top>=a.top-1,b.bottom<=a.bottom+1,sw.scrollHeight>sw.clientHeight]}""")
+        assert r == [True, True, True], r
+    finally:
+        pg.set_viewport_size({'width': 1366, 'height': 800})
+
 @test('القائمة الجانبية: شاشة POS للموظفين فيها بس البيع وفواتير اليوم، والموظف بيشوف بس المسموح إله')
 def t_snv_perm(pg):
     pg.goto(URL + '?m=pos'); pg.wait_for_timeout(2500); pg.evaluate(SETUP)

@@ -753,7 +753,7 @@ function swDraw() {
     return p.slice(a, b);
   })().replace('<label class=mut style="display:block;margin-top:12px">العملة</label>', '');
   el.innerHTML =
-    `<div class="box wide" id=sw style="width:min(680px,96vw);max-height:92vh;overflow:auto;text-align:start">` +
+    `<div class="box wide" id=sw style="width:min(680px,96vw);max-height:92%;overflow:auto;text-align:start">` +
     `<h2>مرحباً بك — شاشة التثبيت</h2><p class=mut>جهّز البرنامج حسب متجرك. يمكنك تغيير أي شيء لاحقاً من الإعدادات.</p>
 <label class=mut>١. اسم الشركة</label>` +
     `<input id=swco value="${e(V.swc)}" placeholder="مثال: GRAND" autocomplete=off oninput="V.swc=this.value">

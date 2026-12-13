@@ -840,7 +840,7 @@ function sbModal() {
   const c = sbCfg() || {},
     m = $('#m');
   m.innerHTML =
-    `<div class="box wide" style="width:min(560px,96vw);max-height:92vh;overflow:auto;text-align:start">` +
+    `<div class="box wide" style="width:min(560px,96vw);max-height:92%;overflow:auto;text-align:start">` +
     `<h3>الربط مع Supabase (قاعدة بيانات سحابية)</h3><p class=mut>الحالة: <b class="${window.SBON ? 'ok' : ''}">${window.SBON ? 'متصل — البيانات محفوظة بالسحابة' : 'غير مفعّل — البيانات محلية'}` +
     `</b></p><p class=mut>أنشئ مشروع Supabase، شغّل ملف supabase-setup.sql، وأضف مستخدماً (Authentication ← Users)، ثم عبّئ البيانات التالية (على كل جهاز مرة واحدة).</p>
 <label class=mut>Project URL</label>` +
