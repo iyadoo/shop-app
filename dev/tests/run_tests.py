@@ -1341,16 +1341,15 @@ def t_no_frame(pg):
     finally:
         ctx.close()
 
-@test('التجربة: زر «جرّب البرنامج» بشاشة التثبيت بيسجّل الاسم والرقم وبيفتح بيانات وهمية بدون ما يلمس تخزين الجهاز')
+@test('التجربة: الدخول التجريبي بشاشة التثبيت بـ user / user بس (بدون إنشاء حساب)، بيانات وهمية، وما في اتصال بالسحابة')
 def t_demo_try(pg):
-    import os, mimetypes, json as J
+    import os, mimetypes
     src = os.path.dirname(os.path.abspath(URL.replace('file://', '')))
-    posts = []
+    cloud = []
     def serve(r):
         u = r.request.url.split('#')[0].split('?')[0]
-        if u.startswith('https://kvydljyaxcfcdlsdaijt.supabase.co/rest/v1/demo_visits'):
-            posts.append((r.request.method, r.request.headers.get('apikey'), r.request.post_data))
-            return r.fulfill(status=201, body='', headers={'Access-Control-Allow-Origin': '*'})
+        if 'supabase.co' in u:
+            cloud.append(u); return r.abort()
         if u.startswith('https://usesellio.com/'):
             f = os.path.join(src, u[len('https://usesellio.com/'):] or 'index.html')
             if os.path.isfile(f):
@@ -1360,20 +1359,20 @@ def t_demo_try(pg):
     ctx = pg.context.browser.new_context(service_workers='block'); ctx.route('**/*', serve); p2 = ctx.new_page()
     try:
         p2.goto('https://usesellio.com/sales.html'); p2.wait_for_selector('#sw .swdemo button', timeout=10000)
-        p2.click('#sw .swdemo button'); p2.wait_for_timeout(500)
-        a = [p2.evaluate("()=>!!window.DEMO"), len(posts)]
-        p2.fill('#dmn', 'سامي'); p2.fill('#dmp', '0791234567')
+        p2.fill('#dmu', 'user'); p2.fill('#dmw', 'wrong'); p2.click('#sw .swdemo button'); p2.wait_for_timeout(600)
+        a = p2.evaluate("()=>!!window.DEMO")
+        p2.fill('#dmw', 'user')
         with p2.expect_navigation(timeout=10000):
             p2.click('#sw .swdemo button')
-        p2.wait_for_timeout(2500)
-        b = p2.evaluate("()=>[!!window.DEMO,!!window.STAGING,Object.keys(D.items).length>50,!!document.getElementById('stgbar'),document.querySelector('#sw .swdemo')===null]")
-        body = J.loads(posts[0][2]) if posts else {}
+        p2.wait_for_timeout(3000)
+        b = p2.evaluate("()=>[!!window.DEMO,V.li,V.staff&&V.staff.name,Object.keys(D.items).length>50,!!document.getElementById('stgbar'),Object.keys(D.meta.staff.list).length]")
+        p2.reload(); p2.wait_for_timeout(3000)
+        c = p2.evaluate("()=>[!!window.DEMO,V.lgm,!!document.getElementById('lgp')]")
         p3 = ctx.new_page(); p3.goto('https://usesellio.com/sales.html'); p3.wait_for_timeout(2000)
-        c = p3.evaluate("()=>[!!window.DEMO,localStorage.getItem('shopdata')===null||!JSON.parse(localStorage.getItem('shopdata')).items||Object.keys(JSON.parse(localStorage.getItem('shopdata')).items).length==0]")
+        d = p3.evaluate("()=>[!!window.DEMO,!!document.querySelector('#sw .swdemo')]")
         p2.click('#stgbar button'); p2.wait_for_timeout(2500)
-        d = p2.evaluate("()=>!!window.DEMO")
-        assert a == [False, 0] and b == [True, True, True, True, True] and len(posts) == 1 and posts[0][0] == 'POST' and posts[0][1] and posts[0][1] != 'ANONKEY' \
-            and (body.get('name'), body.get('phone')) == ('سامي', '0791234567') and c == [False, True] and d is False, (a, b, posts, c, d)
+        e = p2.evaluate("()=>!!window.DEMO")
+        assert a is False and b == [True, True, 'user', True, True, 1] and c == [True, 'in', True] and d == [False, True] and e is False and not cloud, (a, b, c, d, e, cloud)
     finally:
         ctx.close()
 

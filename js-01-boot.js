@@ -8,7 +8,7 @@
   } catch (x) {}
 })();
 /* v238: نسخة التجربة (رابط فيه /staging/): معزولة تماماً عن بيانات المحل — تخزين بالذاكرة، بيانات وهمية، وما في اتصال بالسحابة.
-   v332: نفس العزل لزر «جرّب البرنامج» بشاشة التثبيت (sessionStorage demo = لهاي الصفحة بس، بينمسح لما تتسكّر) */
+   v335: نفس العزل للدخول التجريبي (user / user) بشاشة التثبيت (sessionStorage demo = لهاي الصفحة بس، بينمسح لما تتسكّر) */
 (function () {
   let demo = false;
   try {
@@ -103,10 +103,7 @@
    والجديد بياخدها بس إذا: الجهاز فاضي، وجاي من البرنامج القديم نفسه، ورابط Supabase هو مشروع المحل. كلمة السر ما بتنتقل أبداً. */
 const MVH = 'https://usesellio.com/',
   MVK = ['sbcfg', 'lblcfg', 'look', 'pri', 'shoplang', 'snv', 'lgu', 'aitts', 'wxc', 'wxl'],
-  MVSB = 'https://kvydljyaxcfcdlsdaijt.supabase.co',
-  /* v332: المفتاح العام (anon) لمشروع المحل — مصمّم يكون عام، وبالحماية (RLS) ما بيقدر غير يضيف سطر لسجل الزوار demo_visits */
-  DEMOK =
-    'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imt2eWRsanlheGNmY2Rsc2RhaWp0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU1MDM4ODUsImV4cCI6MjExMTA3OTg4NX0.tlBKaxvJOpG3LhfUdESfOI1V23_LxErZmvBCPU8ZmPA';
+  MVSB = 'https://kvydljyaxcfcdlsdaijt.supabase.co';
 (function () {
   if (window.STAGING || !/^#mv=/.test(location.hash)) return;
   const h = location.hash.slice(4);
