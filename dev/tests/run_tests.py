@@ -1221,6 +1221,19 @@ def t_kpi_size(pg):
       const c=document.querySelector('#kpb .kchart');return [!!c,c?c.getBoundingClientRect().height<=301:false]}""")
     assert r == [True, True], r
 
+@test('المحاسبة ← المبيعات: جدول «ملخص المبيعات حسب طريقة الدفع» بآخر الصفحة (المبيعات، المردودات، المجموع؛ بدون آجل) (v324)')
+def t_acc_paysum(pg):
+    r = pg.evaluate("""()=>{V.li=true;V.unlocked=true;V.admOk=true;const t=Date.now();
+      put('invs','ps1',{no:8001,ts:t,lines:[{n:'أ',q:1,p:30,c:10}],total:30,pay:{cash:30}});
+      put('invs','ps2',{no:8002,ts:t,lines:[{n:'ب',q:1,p:50,c:20}],total:50,pay:{visa:50}});
+      put('invs','ps3',{no:1,ret:true,ts:t,lines:[{n:'أ',q:1,p:30,c:10}],total:30,pay:{cash:30}});
+      A.tab({id:'acc'});V.af=V.at=dkey(t);render(true);A.acct({id:'sal'});
+      const h=[...document.querySelectorAll('#acr h4')].pop();if(!h||!/طريقة الدفع/.test(h.textContent))return 'no table';
+      return [...h.nextElementSibling.querySelectorAll('tr')].map(r=>[...r.children].map(c=>c.textContent.replace(/[^\d.\u0600-\u06FFA-Za-z ]/g,'').trim()))}""")
+    assert r[0] == ['البند', 'الإجمالي', 'كاش', 'فيزا', 'CliQ', 'عدد الفواتير'], r
+    assert r[1][1:] == ['80.000JD', '30.000JD', '50.000JD', '0.000JD', '2'] and r[2][1:] == ['30.000JD', '30.000JD', '0.000JD', '0.000JD', '1'], r
+    assert r[3][1:] == ['50.000JD', '0.000JD', '50.000JD', '0.000JD', '3'], r
+
 @test('القائمة الجانبية: شاشة POS للموظفين فيها بس البيع وفواتير اليوم، والموظف بيشوف بس المسموح إله')
 def t_snv_perm(pg):
     pg.goto(URL + '?m=pos'); pg.wait_for_timeout(2500); pg.evaluate(SETUP)

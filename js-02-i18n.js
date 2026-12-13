@@ -1740,7 +1740,10 @@ window.I18N = (function () {
     'لا يوجد صوت عربي مثبّت في الجهاز — أضِفه من إعدادات ويندوز (الوقت واللغة ← الكلام)': 'No Arabic voice is installed — add one in Windows settings (Time & language → Speech)',
     'الملف كبير — الحد 25 ميغابايت': 'File too large — the limit is 25 MB',
     /* v306 */
-    'خوادم Google مشغولة حالياً — حاول بعد دقائق.': 'Google servers are busy right now — try again in a few minutes.'
+    'خوادم Google مشغولة حالياً — حاول بعد دقائق.': 'Google servers are busy right now — try again in a few minutes.',
+    /* v324 */
+    'ملخص المبيعات حسب طريقة الدفع': 'Sales summary by payment method',
+    'مردودات المبيعات': 'Sales returns'
   };
   const keys = Object.keys(EN).sort((a, b) => b.length - a.length),
     esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'),

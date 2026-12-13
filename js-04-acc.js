@@ -36,6 +36,9 @@ function accCalc(f, t) {
     cogs: 0,
     cogsR: 0,
     pay: { cash: 0, visa: 0, click: 0, debt: 0 },
+    /* v324: الدفع للمبيعات والمرتجعات كل وحدة لحالها (جدول «ملخص المبيعات حسب طريقة الدفع») */
+    payS: { cash: 0, visa: 0, click: 0 },
+    payR: { cash: 0, visa: 0, click: 0 },
     days: {},
     items: {},
     sInv: [],
@@ -76,6 +79,8 @@ function accCalc(f, t) {
     }
     const p = pm(i);
     for (const k in p) if (k in R.pay) R.pay[k] += g * p[k];
+    const P = i.ret ? R.payR : R.payS;
+    for (const k in p) if (k in P) P[k] += p[k];
     for (const l of i.lines || []) {
       if (!(l.c > 0) && !l.nc) {
         R.noCost++;
@@ -259,6 +264,23 @@ function accBody() {
             const pf = invProfit(i);
             return [i.no, fd(i.ts), pl(i), M(i.total), `<span class="${aSg(pf)}">${M(pf)}</span>`];
           })
+      ) +
+      /* v324: ملخص بنفس شكل تقرير البرنامج القديم (بدون عمود الآجل): المبيعات والمردودات والمجموع حسب طريقة الدفع */
+      `<h4>ملخص المبيعات حسب طريقة الدفع</h4>` +
+      aTbl(
+        ['البند', 'الإجمالي', 'كاش', 'فيزا', 'CliQ', 'عدد الفواتير'],
+        [
+          ['المبيعات', M(R.gross), M(R.payS.cash), M(R.payS.visa), M(R.payS.click), N(R.n)],
+          ['مردودات المبيعات', M(R.ret), M(R.payR.cash), M(R.payR.visa), M(R.payR.click), N(R.nr)]
+        ],
+        [
+          'المجموع',
+          M(R.net),
+          M(R.payS.cash - R.payR.cash),
+          M(R.payS.visa - R.payR.visa),
+          M(R.payS.click - R.payR.click),
+          N(R.n + R.nr)
+        ]
       )
     );
   }
