@@ -192,7 +192,7 @@ def t_modules(pg):
       const fn=n=>{try{return typeof eval(n)=='function'}catch(x){return false}};
       const need={'js-04-core.js':['render','home','items','buy'],'js-04-save.js':['put','del','fixMoney','auditPut'],'js-04-pos.js':['pos','posList','saveInv','negGate'],
         'js-04-invoices.js':['invs','invEdit','arv'],'js-04-box.js':['box','shiftDet','printClosing'],'js-04-items.js':['items','stock','itemForm','xDo'],
-        'js-04-buy.js':['buy','savePur','fixCosts'],'js-04-reports.js':['rep','repRes','dayRes'],'js-04-ai.js':['ai','aiAsk'],
+        'js-04-buy.js':['buy','savePur','fixCosts'],'js-04-reports.js':['rep','repRes','dayRes'],'js-04-ai.js':['ai','aiAsk'],'js-04-acc.js':['accCalc','accRange'],'js-04-import.js':['impDo','xtDo'],'js-04-clients.js':['cl','debt'],'js-04-home.js':['home'],'js-04-users.js':['lgForm','pinHash','cdel'],'js-04-print.js':['rcHtml'],
         'js-04-sync.js':['sbRestore','sbFlush','doBackup']};
       const miss=[];for(const f in need)for(const n of need[f])if(!fn(n))miss.push(f+':'+n);
       for(const k of ['add','addq','inc','commit','wait','resume','ptype','scan','pinv','refresh','iedit','esave','arch','open','close','additem','xup','psave','pedit','rv','mvinv'])if(typeof A[k]!='function')miss.push('A.'+k);

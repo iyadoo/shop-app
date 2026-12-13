@@ -1,0 +1,526 @@
+/* ════════════════════════════════════════════════════════════
+   js-04-users.js — الحسابات والدخول
+   الموظفين والصلاحيات، شاشة الدخول ولوحة الأرقام، نافذة تأكيد الحذف، وتشفير كلمات المرور.
+   ════════════════════════════════════════════════════════════ */
+
+
+/* ── الموظفين والصلاحيات ── */
+const ROLES = {
+    cashier: { n: 'كاشير', d: 'البيع والفواتير، إغلاق الصندوق، العملاء والديون فقط', p: [] },
+    supervisor: {
+      n: 'مشرف',
+      d: '+ خصم، مرتجع، تعديل الفواتير، المواد والمخزون والمشتريات، التقارير',
+      p: ['disc', 'ret', 'edit', 'stk', 'rep']
+    },
+    manager: {
+      n: 'مدير',
+      d: 'كل الصلاحيات بما فيها الإعدادات والموظفين',
+      p: ['disc', 'ret', 'edit', 'stk', 'rep', 'set']
+    }
+  },
+  TABP = {
+    ai: 'set',
+    items: 'stk',
+    stock: 'stk',
+    buy: 'stk',
+    imp: 'stk',
+    rep: 'rep',
+    acc: 'rep',
+    arv: 'rep',
+    ivf: 'edit',
+    set: 'set'
+  };
+const usrL = () => Object.entries((D.meta.staff || {}).list || {}).filter(([, x]) => x && x.active !== false);
+const staffOn = () => {
+  const S = D.meta.staff;
+  return !!(S && S.on && usrL().length);
+};
+const mgrs = () => usrL().filter(([, x]) => x.role == 'manager').map(([, x]) => x);
+function usrMig() {
+  const S = D.meta.staff || {},
+    lp = D.meta.lp && D.meta.lp.h ? D.meta.lp : null,
+    adm = D.meta.adm && D.meta.adm.h ? D.meta.adm : null;
+  if (S.u || (!S.on && !lp && !adm)) return;
+  const list = S.on ? { ...(S.list || {}) } : {};
+  if (!S.on)
+    list.owner = {
+      name: (adm && adm.u) || 'المدير',
+      role: 'manager',
+      h: lp ? lp.h : '',
+      active: true,
+      ...(adm ? { h2: adm.h } : {})
+    };
+  const q = V.quiet;
+  V.quiet = true;
+  try {
+    put('meta', 'staff', { ...S, on: true, u: 1, list });
+  } finally {
+    V.quiet = q;
+  }
+}
+const can = p => {
+  if (!staffOn()) return true;
+  if (!V.staff) return false;
+  const r = ROLES[V.staff.role];
+  return !!r && r.p.includes(p);
+};
+const noPerm = () => toast('ليس لديك صلاحية لهذا الإجراء');
+function staffSet() {
+  const S = D.meta.staff || { list: {} },
+    L = Object.entries(S.list || {});
+  return (
+    `<div class=card><h3>سجل الحسابات</h3><p class=mut style="margin:0">أنشئ حساباً لكل شخص يستخدم البرنامج: المدير يرى كل شيء، والكاشير البيع والفواتير فقط. عند فتح البرنامج يدخل كل واحد باسم المستخدم وكلمة المرور، وتُسجَّل الفواتير باسمه.</p></div>
+<div class=card><h3>الأدوار والصلاحيات</h3>${rOpt(L)
+      .map(([, r]) => r)
+      .map(
+        r =>
+          `<div class=kv><b>${r.n}</b><span class=mut style="flex:1;text-align:start;margin-inline-start:12px">${r.d}` +
+          `</span></div>`
+      )
+      .join('')}</div>
+<div class=card>` +
+    `<div class=btns style="margin:0 0 8px"><button class=pri data-a=staffadd>＋ إنشاء حساب</button>` +
+    `</div>${
+      L.map(
+        ([id, x]) =>
+          `<div class=kv><span><b>${e(x.name)}</b> <small class=mut>${(ROLES[x.role] || {}).n || ''}${x.active === false ? ' — موقوف' : ''}</small>` +
+          `</span><span><button data-a=staffedit data-id=${id}>تعديل</button> <button data-a=staffact data-id=${id}>${x.active === false ? 'تفعيل' : 'إيقاف'}` +
+          `</button> <button class=clr data-a=staffdel data-id=${id}>حذف</button></span></div>`
+      ).join('') || '<p class=mut>لا توجد حسابات — أنشئ أول حساب بدور مدير</p>'
+    }</div>`
+  );
+}
+/* v316: الأدوار المعروضة مدير وكاشير؛ المشرف بيطلع بس إذا في مستخدم قديم عنده هالدور */
+const rOpt = L => Object.entries(ROLES).filter(([k]) => k != 'supervisor' || L.some(([, x]) => x.role == k)),
+  rSel = (L, v) => ['r', 'الدور', 'sel', v, rOpt(L).map(([k, r]) => [k, r.n + ' — ' + r.d]), null],
+  /* فحص نافذة المستخدم: الاسم لازم وما بيتكرر، وكلمة المرور 4 أحرف على الأقل ومطابقة للتأكيد (فاضية بالتعديل = بتضل) */
+  usrChk = (L, id, edit) => (o, r) =>
+    !o.n
+      ? 'اكتب اسم المستخدم'
+      : L.some(([k, x]) => k != id && usrKey(x.name) == usrKey(o.n))
+        ? 'اسم المستخدم مستخدم من قبل'
+        : edit && !r.p && !r.p2
+          ? ''
+          : r.p.length < 4
+            ? 'كلمة المرور 4 أحرف على الأقل'
+            : r.p !== r.p2
+              ? 'كلمتا المرور غير متطابقتين'
+              : '';
+const stfSave = (S, list) => {
+  const n = { ...S, on: true, u: 1, list };
+  if (!Object.values(list).some(x => x.role == 'manager' && x.active !== false)) {
+    toast('يجب أن يبقى مدير فعّال واحد على الأقل');
+    return false;
+  }
+  put('meta', 'staff', n);
+  return true;
+};
+
+/* ── تسجيل الدخول ولوحة الأرقام والرموز ── */
+function lgUpdate() {
+  const el = $('#lg');
+  if (V.li) {
+    if (el.style.display != 'none') {
+      el.style.display = 'none';
+      el.innerHTML = '';
+      V.lgm = '';
+      window.__kp = null;
+    }
+    $('#snv').inert = false;
+    $('#main').inert = false;
+    return;
+  }
+  $('#snv').inert = true;
+  $('#main').inert = true;
+  if (V.mr) usrMig();
+  const mode = !V.mr ? 'load' : needSetup() ? 'setup' : staffOn() ? 'in' : 'new';
+  if (V.lgm == mode) return;
+  V.lgm = mode;
+  el.style.display = 'flex';
+  if (mode == 'load') {
+    el.className = '';
+    el.innerHTML = '<div class=box><h2>POS</h2><p class=mut>جاري التحميل...</p></div>';
+    return;
+  }
+  if (mode == 'setup') {
+    el.className = '';
+    return swDraw();
+  }
+  lgIn(mode);
+}
+const LGI = {
+    u: '<circle cx=12 cy=8 r=4 /><path d="M4 20c1.5-4 4.5-6 8-6s6.5 2 8 6"/>',
+    p: '<rect x=5 y=11 width=14 height=9 rx=2 /><path d="M8 11V8a4 4 0 018 0v3"/>',
+    eye: '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx=12 cy=12 r=3 />',
+    ok: '<path d="M5 12.5l4.5 4.5L19 7.5" pathLength=1 />'
+  },
+  lgSvg = (k, w) =>
+    `<svg viewBox="0 0 24 24" width=${w || 20} height=${w || 20} fill=none stroke=currentColor stroke-width=${k == 'ok' ? 2.6 : 1.8} stroke-linecap=round stroke-linejoin=round aria-hidden=true>${LGI[k]}</svg>`;
+function lgForm(el, c) {
+  let busy = false;
+  const q = s => el.querySelector(s),
+    inp = (id, ph, ty, ic, v) =>
+      `<label class=kf>${lgSvg(ic)}<input id=${id} class=kti type=${ty} autocomplete=off placeholder="${ph}"${v ? ` value="${e(v)}"` : ''}>` +
+      (ty == 'password' ? `<button type=button class=keye data-k=eye tabindex=-1 aria-label="إظهار كلمة المرور">${lgSvg('eye')}</button>` : '') +
+      '</label>',
+    co = c.big && UI().co;
+  el.className = 'kp';
+  el.innerHTML =
+    (c.big ? '<i class=korb></i><i class="korb k2"></i>' : '') +
+    `<div class=kb><div class=kl>POS</div>${co ? `<div class=kco data-noi18n>${e(co)}</div>` : ''}<h3>${e(c.title)}</h3>` +
+    (c.sub ? `<p class=ksub>${e(c.sub)}</p>` : '') +
+    (c.user != null ? inp('lgu', 'اسم المستخدم', 'text', 'u', c.user) : '') +
+    inp('lgp', 'كلمة المرور', 'password', 'p') +
+    (c.pw2 ? inp('lgp2', 'تأكيد كلمة المرور', 'password', 'p') : '') +
+    `<div class=kmsg></div><button class=kok data-k=ok><span>${e(c.ok || 'دخول')}</span></button>` +
+    (c.cancel ? '<button class=kx data-k=cancel>إلغاء</button>' : '') +
+    '</div>';
+  (c.user ? q('#lgp') : q('.kti')).focus();
+  const kick = (x, k) => {
+    x.classList.remove(k);
+    void x.offsetWidth;
+    x.classList.add(k);
+  };
+  async function submit() {
+    if (busy) return;
+    const o = { u: (q('#lgu') || {}).value || '', p: q('#lgp').value, p2: (q('#lgp2') || {}).value || '' };
+    busy = true;
+    q('.kok').classList.add('busy');
+    let r;
+    try {
+      r = await c.onDone(o);
+    } catch (x) {
+      r = 'حدث خطأ';
+    }
+    const box = q('.kb');
+    if (!box) return;
+    q('.kok').classList.remove('busy');
+    if (typeof r == 'function') {
+      window.__kp = null;
+      box.classList.add('ok');
+      q('.kok').innerHTML = lgSvg('ok', 26);
+      el.classList.add('out');
+      return setTimeout(r, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 650);
+    }
+    busy = false;
+    if (!r) return;
+    q('.kmsg').textContent = r;
+    kick(box, 'sh');
+    q('#lgp').value = '';
+    if (q('#lgp2')) q('#lgp2').value = '';
+    q('#lgp').focus();
+  }
+  el.onclick = ev => {
+    const b = ev.target.closest('[data-k]');
+    if (!b) return;
+    if (b.dataset.k == 'ok') return submit();
+    if (b.dataset.k == 'eye') {
+      const i = b.parentNode.querySelector('input'),
+        on = i.type == 'password';
+      i.type = on ? 'text' : 'password';
+      b.classList.toggle('on', on);
+      return i.focus();
+    }
+    if (c.cancel) c.cancel();
+  };
+  el.oninput = ev => {
+    const f = ev.target.closest('.kf');
+    if (f) kick(f, 'ty');
+    const box = q('.kb');
+    if (box) box.classList.remove('sh');
+  };
+  window.__kp = ev => {
+    if (ev.key == 'Enter') {
+      ev.preventDefault();
+      submit();
+    } else if (ev.key == 'Escape' && c.cancel) {
+      ev.preventDefault();
+      c.cancel();
+    }
+  };
+}
+/* اسم المستخدم بيتقارن بدون مسافات الأطراف وبدون فرق الأحرف الكبيرة والصغيرة */
+const usrKey = n => String(n || '').trim().toLowerCase(),
+  LGU = 'lgu',
+  hello = () => (h => (h >= 5 && h < 12 ? 'صباح الخير' : 'مساء الخير'))(new Date().getHours());
+function lgIn(mode) {
+  const el = $('#lg');
+  if (mode == 'in') {
+    const L = usrL();
+    return lgForm(el, {
+      big: 1,
+      title: hello(),
+      sub: 'سجّل الدخول باسم المستخدم وكلمة المرور',
+      user: localStorage.getItem(LGU) || (L.length == 1 ? L[0][1].name : ''),
+      onDone: async o => {
+        if (pinLock()) return pinLock();
+        if (o.p.length < 4) return 'كلمة المرور 4 أحرف على الأقل';
+        const hit = usrL().find(([, x]) => usrKey(x.name) == usrKey(o.u));
+        if (!(await pinTry(o.p, hit ? hit[1] : []))) return pinLock() || 'اسم المستخدم أو كلمة المرور غير صحيحة';
+        const [id, x] = hit;
+        return () => {
+          localStorage.setItem(LGU, x.name);
+          V.staff = { id, name: x.name, role: x.role };
+          lgFin();
+        };
+      }
+    });
+  }
+  lgForm(el, {
+    big: 1,
+    title: 'أنشئ حساب المدير',
+    sub: 'هذا الحساب يرى كل شيء، ومنه تنشئ حسابات الكاشير',
+    user: '',
+    pw2: true,
+    ok: 'إنشاء الحساب',
+    onDone: async o => {
+      const n = o.u.trim();
+      if (!n) return 'اكتب اسم المستخدم';
+      if (o.p.length < 4) return 'كلمة المرور 4 أحرف على الأقل';
+      if (o.p !== o.p2) return 'كلمتا المرور غير متطابقتين';
+      const x = { name: n, role: 'manager', h: await pinHash(o.p), active: true };
+      return () => {
+        stfSave(D.meta.staff || {}, { owner: x });
+        localStorage.setItem(LGU, n);
+        V.staff = { id: 'owner', name: n, role: x.role };
+        lgFin();
+      };
+    }
+  });
+}
+function lgFin() {
+  window.__kp = null;
+  V.lgm = '';
+  V.li = true;
+  V.tab = 'pos';
+  render(true);
+  if (!curShift()) A.open();
+}
+function pinAsk(o) {
+  return new Promise(res => {
+    const pp = $('#pp');
+    pp.style.display = 'flex';
+    const done = v => {
+      pp.style.display = 'none';
+      pp.innerHTML = '';
+      window.__kp = null;
+      res(v);
+    };
+    o.cancel = () => done(null);
+    o.done = done;
+    o.go(pp, done);
+  });
+}
+/* rec = مستخدم ({h,h2}) أو قائمة مستخدمين (أي واحد منهم بيقبل، مثل «كلمة مرور المدير») */
+async function pinVerify(title, rec) {
+  const L = [].concat(rec || []);
+  const ok = await pinAsk({
+    go: (pp, done) =>
+      lgForm(pp, {
+        title,
+        cancel: () => done(false),
+        onDone: async o => {
+          if (pinLock()) return pinLock();
+          if (o.p.length < 4) return 'كلمة المرور 4 أحرف على الأقل';
+          if (!(await pinTry(o.p, L))) return pinLock() || 'كلمة المرور خاطئة';
+          return () => done(true);
+        }
+      })
+  });
+  return ok === true;
+}
+
+/* ── نافذة تأكيد الحذف (cdel) ── */
+/* الحذف النهائي: كلمة مرور مدير دايماً (حتى لو المدير هو الداخل) */
+function cdel(t, cb) {
+  const M = mgrs();
+  if (!M.length) return cb();
+  pinVerify(t, M).then(ok => {
+    if (ok) cb();
+  });
+}
+
+/* ── تشفير الرموز وقفل الشاشات ── */
+/* v226: تشفير الرموز بـPBKDF2 بملح عشوائي (الرموز القديمة بتنقبل وبتتحوّل لحالها) */
+const PBK_IT = 150000,
+  hx = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
+async function pbk(p, salt, it) {
+  const k = await crypto.subtle.importKey('raw', new TextEncoder().encode('shop:' + p), 'PBKDF2', false, [
+    'deriveBits'
+  ]);
+  return hx(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt, iterations: it }, k, 256));
+}
+async function pinHash(p) {
+  if (!(window.crypto && crypto.subtle)) return sha(p);
+  const salt = crypto.getRandomValues(new Uint8Array(16));
+  return 'p2$' + PBK_IT + '$' + btoa(String.fromCharCode(...salt)) + '$' + (await pbk(p, salt, PBK_IT));
+}
+function pinUpg(oldH, newH) {
+  try {
+    const q = V.quiet;
+    V.quiet = true;
+    try {
+      const S = D.meta.staff;
+      if (S && S.list) {
+        let ch = 0;
+        const L = { ...S.list };
+        for (const id in L)
+          for (const f of ['h', 'h2'])
+            if (L[id] && L[id][f] === oldH) {
+              L[id] = { ...L[id], [f]: newH };
+              ch = 1;
+            }
+        if (ch) put('meta', 'staff', { ...S, list: L });
+      }
+    } finally {
+      V.quiet = q;
+    }
+  } catch (x) {
+    console.warn('pinUpg', x);
+  }
+}
+async function pinOk(p, h) {
+  if (!h || p == null) return false;
+  h = String(h);
+  if (h.startsWith('p2$')) {
+    const [, it, sb, dg] = h.split('$');
+    try {
+      const salt = Uint8Array.from(atob(sb), c => c.charCodeAt(0));
+      const v = await pbk(p, salt, +it || PBK_IT);
+      let d = v.length ^ dg.length;
+      for (let i = 0; i < v.length; i++) d |= v.charCodeAt(i) ^ (dg.charCodeAt(i) || 0);
+      return d === 0;
+    } catch (x) {
+      return false;
+    }
+  }
+  const ok = (await sha(p)) === h;
+  if (ok && window.crypto && crypto.subtle) {
+    pinHash(p)
+      .then(n => pinUpg(h, n))
+      .catch(() => {});
+  }
+  return ok;
+}
+const PINLK = 'pinlock';
+function pinLkGet() {
+  try {
+    return JSON.parse(localStorage.getItem(PINLK) || 'null') || {};
+  } catch (x) {
+    return {};
+  }
+}
+function pinLock() {
+  const w = (pinLkGet().u || 0) - Date.now();
+  if (!(w > 0)) return '';
+  return 'محاولات خاطئة كثيرة — انتظر ' + (w > 9e4 ? Math.ceil(w / 6e4) + ' دقيقة' : Math.ceil(w / 1e3) + ' ثانية');
+}
+/* R = تشفير رمز، أو مستخدم/قائمة مستخدمين ({h, h2}: h2 = كلمة سر الإعدادات القديمة، كانت بتتشفّر مع 'adm:') */
+async function pinTry(p, R) {
+  let ok = false;
+  for (const x of typeof R == 'string' ? [{ h: R }] : [].concat(R || []))
+    if ((await pinOk(p, x.h)) || (x.h2 && (await pinOk('adm:' + p, x.h2)))) {
+      ok = true;
+      break;
+    }
+  const s = ok ? {} : pinLkGet();
+  if (!ok) {
+    s.f = (s.f || 0) + 1;
+    if (s.f % 5 == 0) s.u = Date.now() + Math.min(3e4 * 2 ** (s.f / 5 - 1), 9e5);
+  }
+  try {
+    localStorage.setItem(PINLK, JSON.stringify(s));
+  } catch (x) {}
+  return ok;
+}
+window.pinOk = pinOk;
+window.pinHash = pinHash;
+window.pinTry = pinTry;
+window.pinLock = pinLock;
+async function sha(s) {
+  if (!(window.crypto && crypto.subtle)) return btoa(unescape(encodeURIComponent('shop:' + s)));
+  const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('shop:' + s));
+  return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
+}
+
+/* ── الأوامر (أزرار data-a=…) ── */
+Object.assign(A, {
+staffpg: () => {
+    V.sv = 'staff';
+    render(true);
+  },
+staffadd: () => {
+    const S = D.meta.staff || { list: {} },
+      L = Object.entries(S.list || {});
+    ask(
+      'حساب جديد',
+      [
+        ['n', 'اسم المستخدم', 'text', ''],
+        rSel(L, 'cashier'),
+        ['p', 'كلمة المرور', 'password', ''],
+        ['p2', 'تأكيد كلمة المرور', 'password', '']
+      ],
+      async o => {
+        if (stfSave(S, { ...(S.list || {}), [uid()]: { name: o.n, role: o.r, h: await pinHash(o.p), active: true } }))
+          toast('تمت إضافة الحساب');
+      },
+      usrChk(L, null)
+    );
+  },
+staffedit: d => {
+    const S = D.meta.staff || { list: {} },
+      L = Object.entries(S.list || {}),
+      x = (S.list || {})[d.id];
+    if (!x) return;
+    ask(
+      'تعديل حساب',
+      [
+        ['n', 'اسم المستخدم', 'text', x.name],
+        rSel(L, x.role),
+        ['p', 'كلمة مرور جديدة (اتركها فاضية لتبقى كما هي)', 'password', ''],
+        ['p2', 'تأكيد كلمة المرور', 'password', '']
+      ],
+      async o => {
+        const y = { ...x, name: o.n, role: o.r };
+        if (o.p) {
+          y.h = await pinHash(o.p);
+          delete y.h2;
+          delete y.n;
+        }
+        if (stfSave(S, { ...S.list, [d.id]: y })) {
+          if (V.staff && V.staff.id == d.id) V.staff = { id: d.id, name: o.n, role: o.r };
+          if (localStorage.getItem(LGU) == x.name) localStorage.setItem(LGU, o.n);
+          toast('تم الحفظ');
+        }
+      },
+      usrChk(L, d.id, 1)
+    );
+  },
+staffact: d => {
+    const S = D.meta.staff || { list: {} },
+      x = (S.list || {})[d.id];
+    if (!x) return;
+    if (stfSave(S, { ...S.list, [d.id]: { ...x, active: x.active === false } })) render(true);
+  },
+staffdel: d => {
+    const S = D.meta.staff || { list: {} },
+      x = (S.list || {})[d.id];
+    if (!x) return;
+    ask('حذف الموظف «' + x.name + '»؟ (فواتيره السابقة تبقى باسمه)', [], () => {
+      const l = { ...S.list };
+      delete l[d.id];
+      if (stfSave(S, l)) render(true);
+    });
+  },
+logout: () => {
+    V.hist = [];
+    V.staff = null;
+    const m = $('#m');
+    if (m) m.style.display = 'none';
+    V.pt = false;
+    V.li = false;
+    V.lgm = '';
+    V.tab = 'home';
+    render(true);
+  },
+});
