@@ -1499,12 +1499,12 @@ def t_tiles(pg):
           T.push(ti('#snv .snv-ri[data-id=pos]'));
           A.tab({id:'pos'});render(true);for(const a of ['custom','pinv','ret','prt','close','refresh'])T.push(ti('#main .qa [data-a='+a+']'));
           const sv=getComputedStyle(q('#snv .snv-i[data-id=rep] svg'));
-          V.ret=true;render(true);const rg=getComputedStyle(q('#main .qa button.rg.on'));V.ret=false;render(true);
+          V.ret=true;render(true);const rg=getComputedStyle(q('#main .qa button.rg.on')).backgroundImage==getComputedStyle(q('#main .pr .co.rt')).backgroundImage;V.ret=false;render(true);
           const bad=T.filter(t=>t.n!=2||!t.ok||t.bd!='none').map(t=>t.s);
           return [bad,new Set(T.slice(0,3).map(t=>t.k)).size,new Set(T.slice(3,9).map(t=>t.k)).size,new Set(T.slice(10).map(t=>t.k)).size,
-            T[0].k==T[3].k&&T[3].k==T[9].k,/radial-gradient/.test(sv.backgroundImage),(rg.backgroundImage.match(/radial-gradient/g)||[]).length]}""", look))
+            T[0].k==T[3].k&&T[3].k==T[9].k,/radial-gradient/.test(sv.backgroundImage),rg]}""", look))
     pg.evaluate("()=>saveUI({look:''})")
-    assert out == [[[], 3, 6, 6, True, True, 1]] * 2, out
+    assert out == [[[], 3, 6, 6, True, True, True]] * 2, out
 
 def main():
     res = []
