@@ -1283,6 +1283,26 @@ def t_root_index(pg):
     finally:
         ctx.close()
 
+@test('الدومين: على usesellio.com البرنامج بيفحص رقم النسخة (زي github.io) عشان زر «توجد نسخة جديدة» يطلع (v330)')
+def t_domain_updchk(pg):
+    import os, mimetypes
+    src = os.path.dirname(os.path.abspath(URL.replace('file://', '')))
+    def serve(r):
+        u = r.request.url.split('#')[0].split('?')[0]
+        if u.startswith('https://usesellio.com/'):
+            f = os.path.join(src, u[len('https://usesellio.com/'):] or 'sales.html')
+            if os.path.isfile(f):
+                return r.fulfill(status=200, body=open(f, 'rb').read(), content_type=mimetypes.guess_type(f)[0] or 'application/octet-stream')
+            return r.fulfill(status=404, body='')
+        return r.abort()
+    ctx = pg.context.browser.new_context(service_workers='block'); ctx.route('**/*', serve); p2 = ctx.new_page()
+    try:
+        p2.goto('https://usesellio.com/sales.html'); p2.wait_for_timeout(7000)
+        v = json.load(open(os.path.join(src, 'version.json'), encoding='utf-8'))['version']
+        assert p2.evaluate("()=>window.__appVer||0") == v, 'no version check on usesellio.com'
+    finally:
+        ctx.close()
+
 @test('الموبايل: شاشة التثبيت ما بتطلع أطول من المساحة الظاهرة (شريط المتصفح كان يخبّي آخرها وما تقدر تنزل)')
 def t_setup_fit(pg):
     pg.set_viewport_size({'width': 390, 'height': 700})
