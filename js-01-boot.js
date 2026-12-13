@@ -67,6 +67,56 @@
   };
   bar();
 })();
+/* v327: الانتقال للدومين الخاص usesellio.com. إعدادات الجهاز (رابط ومفتاح Supabase العام، الإيميل، الملصق، الثيم…)
+   محفوظة بالمتصفح لكل عنوان لحاله، فبتنتقل مرة وحدة: البرنامج القديم (iyadoo.github.io) بيبعتها بالرابط بعد # (ما بيوصل لأي سيرفر)
+   والجديد بياخدها بس إذا: الجهاز فاضي، وجاي من البرنامج القديم نفسه، ورابط Supabase هو مشروع المحل. كلمة السر ما بتنتقل أبداً. */
+const MVH = 'https://usesellio.com/',
+  MVK = ['sbcfg', 'lblcfg', 'look', 'pri', 'shoplang', 'snv', 'lgu', 'aitts', 'wxc', 'wxl'],
+  MVSB = 'https://kvydljyaxcfcdlsdaijt.supabase.co';
+(function () {
+  if (window.STAGING || !/^#mv=/.test(location.hash)) return;
+  const h = location.hash.slice(4);
+  history.replaceState(null, '', location.pathname + location.search);
+  try {
+    if (localStorage.getItem('sbcfg') || !/^https:\/\/iyadoo\.github\.io\//.test(document.referrer)) return;
+    const o = JSON.parse(decodeURIComponent(escape(atob(h.replace(/-/g, '+').replace(/_/g, '/')))));
+    const c = JSON.parse(o.sbcfg || 'null');
+    if (!c || c.url.replace(/\/+$/, '') !== MVSB || c.pw) return;
+    MVK.forEach(k => typeof o[k] == 'string' && localStorage.setItem(k, o[k]));
+  } catch (x) {}
+})();
+/* v327: بالبرنامج القديم — أول ما يصير الدومين الجديد شغّال، شريط تحت بيدعو للانتقال (زر واحد) */
+window.addEventListener('load', () => {
+  if (window.STAGING || location.hostname !== 'iyadoo.github.io') return;
+  fetch(MVH + 'version.json', { cache: 'no-store' })
+    .then(r => r.ok && r.json())
+    .then(v => {
+      if (!v || !v.version || document.getElementById('mvbar')) return;
+      const b = document.createElement('div');
+      b.id = 'mvbar';
+      b.innerHTML =
+        '<span>🎉 البرنامج انتقل لعنوانه الجديد <b dir=ltr>usesellio.com</b> — انقل هذا الجهاز بكبسة واحدة (البيانات كلها بالسحابة).</span><button class=pri id=mvgo>الانتقال الآن</button>';
+      document.body.appendChild(b);
+      b.querySelector('#mvgo').onclick = () => {
+        let c = null;
+        try {
+          c = JSON.parse(localStorage.getItem('sbcfg') || 'null');
+        } catch (x) {}
+        if (!c || !c.url) return (window.toast || alert)('هذا الجهاز غير مربوط بالسحابة — اربطه أولاً من الإعدادات حتى لا تضيع البيانات.');
+        if (window.sbQ && sbQ.q.length) return (window.toast || alert)('في عمليات لسا ما انرفعت للسحابة — انتظر شوي (تأكد من الإنترنت) وجرّب مرة ثانية.');
+        delete c.pw;
+        const o = {};
+        MVK.forEach(k => {
+          const v = localStorage.getItem(k);
+          if (v != null) o[k] = v;
+        });
+        o.sbcfg = JSON.stringify(c);
+        const enc = btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+        location.href = MVH + 'sales.html#mv=' + enc;
+      };
+    })
+    .catch(() => {});
+});
 
 /* v276: بدون رمشة عند فتح البرنامج: التصميم المختار آخر مرة (look) بيتطبق فوراً، والشاشة مخفية (html:not(.rdy))
    لحد ما كل الملفات تتحمّل وترسم بأيقوناتها النهائية — js-20 (آخر ملف) بيحط rdy.

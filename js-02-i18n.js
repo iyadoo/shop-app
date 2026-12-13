@@ -1743,7 +1743,11 @@ window.I18N = (function () {
     'خوادم Google مشغولة حالياً — حاول بعد دقائق.': 'Google servers are busy right now — try again in a few minutes.',
     /* v324 */
     'ملخص المبيعات حسب طريقة الدفع': 'Sales summary by payment method',
-    'مردودات المبيعات': 'Sales returns'
+    'مردودات المبيعات': 'Sales returns',
+    /* v327 */
+    '🎉 البرنامج انتقل لعنوانه الجديد ': '🎉 The app has moved to its new address ',
+    '— انقل هذا الجهاز بكبسة واحدة (البيانات كلها بالسحابة).': '— move this device with one click (all data is in the cloud).',
+    'الانتقال الآن': 'Move now'
   };
   const keys = Object.keys(EN).sort((a, b) => b.length - a.length),
     esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'),

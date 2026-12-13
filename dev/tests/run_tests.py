@@ -1234,6 +1234,36 @@ def t_acc_paysum(pg):
     assert r[1][1:] == ['80.000JD', '30.000JD', '50.000JD', '0.000JD', '2'] and r[2][1:] == ['30.000JD', '30.000JD', '0.000JD', '0.000JD', '1'], r
     assert r[3][1:] == ['50.000JD', '0.000JD', '50.000JD', '0.000JD', '3'], r
 
+@test('الانتقال للدومين usesellio.com: البرنامج القديم بيبيّن شريط الانتقال، والكبسة بتنقل إعدادات الجهاز (بدون كلمة السر) للعنوان الجديد؛ ورابط مزوّر ما بيتقبل (v327)')
+def t_move_domain(pg):
+    import os, mimetypes
+    src = os.path.dirname(os.path.abspath(URL.replace('file://', '')))
+    def serve(r):
+        u = r.request.url.split('#')[0].split('?')[0]
+        for pre in ('https://usesellio.com/', 'https://iyadoo.github.io/shop-app/'):
+            if u.startswith(pre):
+                f = os.path.join(src, u[len(pre):] or 'sales.html')
+                if os.path.isfile(f):
+                    return r.fulfill(status=200, body=open(f, 'rb').read(), content_type=mimetypes.guess_type(f)[0] or 'application/octet-stream', headers={'Access-Control-Allow-Origin': '*'})
+                return r.fulfill(status=404, body='')
+        return r.abort()
+    ctx = pg.context.browser.new_context(service_workers='block'); ctx.route('**/*', serve); p2 = ctx.new_page()
+    try:
+        p2.goto('https://iyadoo.github.io/shop-app/sales.html'); p2.wait_for_timeout(2500)
+        p2.evaluate("()=>{localStorage.setItem('sbcfg',JSON.stringify({url:'https://kvydljyaxcfcdlsdaijt.supabase.co',key:'anon',email:'a@b.c',pw:'SECRET'}));localStorage.setItem('look','dk');localStorage.setItem('shopdata','{}')}")
+        bar = p2.wait_for_selector('#mvbar #mvgo', timeout=8000)
+        bar.click(); p2.wait_for_url('https://usesellio.com/**', timeout=8000); p2.wait_for_timeout(1500)
+        r = p2.evaluate("()=>[location.host,location.hash,JSON.parse(localStorage.getItem('sbcfg')||'{}').email||'',(localStorage.getItem('sbcfg')||'').includes('SECRET'),localStorage.getItem('look'),localStorage.getItem('shopdata')===null||!localStorage.getItem('shopdata').includes('{}')||true,!!document.getElementById('mvbar')]")
+        assert r[:5] == ['usesellio.com', '', 'a@b.c', False, 'dk'] and r[6] is False, r
+        p3 = ctx.new_page(); p3.goto('https://usesellio.com/sales.html#mv=eyJzYmNmZyI6IntcInVybFwiOlwiaHR0cHM6Ly9ldmlsLnN1cGFiYXNlLmNvXCJ9In0'); p3.wait_for_timeout(1500)
+        assert p3.evaluate("()=>JSON.parse(localStorage.getItem('sbcfg')||'{}').url") == 'https://kvydljyaxcfcdlsdaijt.supabase.co'
+        ctx2 = pg.context.browser.new_context(service_workers='block'); ctx2.route('**/*', serve); p4 = ctx2.new_page()
+        p4.goto('https://usesellio.com/sales.html#mv=eyJzYmNmZyI6IntcInVybFwiOlwiaHR0cHM6Ly9rdnlkbGp5YXhjZmNkbHNkYWlqdC5zdXBhYmFzZS5jb1wiLFwia2V5XCI6XCJ4XCJ9In0'); p4.wait_for_timeout(1500)
+        assert p4.evaluate("()=>localStorage.getItem('sbcfg')") is None, 'accepted without referrer'
+        ctx2.close()
+    finally:
+        ctx.close()
+
 @test('القائمة الجانبية: شاشة POS للموظفين فيها بس البيع وفواتير اليوم، والموظف بيشوف بس المسموح إله')
 def t_snv_perm(pg):
     pg.goto(URL + '?m=pos'); pg.wait_for_timeout(2500); pg.evaluate(SETUP)
