@@ -1377,6 +1377,22 @@ def t_demo_try(pg):
     finally:
         ctx.close()
 
+@test('الدخول عبر المتصفحات: كلمة سر رقمية بتشتغل سواء انكتبت أرقام إنجليزية أو عربية (سفاري على الآيفون كان يرفضها)')
+def t_pin_digits(pg):
+    pg.goto(URL); pg.wait_for_timeout(2500)
+    r = pg.evaluate("""async()=>{
+      const h = await pinHash('1234');
+      const a = await pinOk('1234', h);
+      const b = await pinOk('\u0661\u0662\u0663\u0664', h);
+      const c = await pinOk('\u06f1\u06f2\u06f3\u06f4', h);
+      const d = await pinOk('1235', h);
+      const h2 = await pinHash('abc9');
+      const e = await pinOk('abc\u0669', h2);
+      V.li=true;try{lgIn&&lgIn('new')}catch(x){}
+      const el=document.getElementById('lgp');const lgp=el?el.getAttribute('autocapitalize'):null;
+      return [a,b,c,d,e,lgp]}""")
+    assert r == [True, True, True, False, True, 'off'], r
+
 @test('القائمة الجانبية: شاشة POS للموظفين فيها بس البيع وفواتير اليوم، والموظف بيشوف بس المسموح إله')
 def t_snv_perm(pg):
     pg.goto(URL + '?m=pos'); pg.wait_for_timeout(2500); pg.evaluate(SETUP)
