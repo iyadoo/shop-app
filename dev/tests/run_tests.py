@@ -1264,6 +1264,25 @@ def t_move_domain(pg):
     finally:
         ctx.close()
 
+@test('الدومين: usesellio.com/ (بدون sales.html) بيفتح البرنامج بدل صفحة 404، والرابط بعد # بيضل')
+def t_root_index(pg):
+    import os, mimetypes
+    src = os.path.dirname(os.path.abspath(URL.replace('file://', '')))
+    def serve(r):
+        u = r.request.url.split('#')[0].split('?')[0]
+        if u.startswith('https://usesellio.com/'):
+            f = os.path.join(src, u[len('https://usesellio.com/'):] or 'index.html')
+            if os.path.isfile(f):
+                return r.fulfill(status=200, body=open(f, 'rb').read(), content_type=mimetypes.guess_type(f)[0] or 'application/octet-stream')
+            return r.fulfill(status=404, body='File not found')
+        return r.abort()
+    ctx = pg.context.browser.new_context(service_workers='block'); ctx.route('**/*', serve); p2 = ctx.new_page()
+    try:
+        p2.goto('https://usesellio.com/#x=1'); p2.wait_for_url('https://usesellio.com/sales.html**', timeout=8000)
+        assert p2.evaluate("()=>location.pathname+location.hash") == '/sales.html#x=1'
+    finally:
+        ctx.close()
+
 @test('القائمة الجانبية: شاشة POS للموظفين فيها بس البيع وفواتير اليوم، والموظف بيشوف بس المسموح إله')
 def t_snv_perm(pg):
     pg.goto(URL + '?m=pos'); pg.wait_for_timeout(2500); pg.evaluate(SETUP)

@@ -4,7 +4,7 @@
 **احكي معه بالعربي، باللهجة الأردنية.** شرح بسيط ومختصر، بدون مصطلحات تقنية إلا إذا لزم.
 
 ## الفروع والروابط
-- `main` = البرنامج الحقيقي ← https://usesellio.com/ (من 13/12/2026؛ الرابط القديم iyadoo.github.io/shop-app بيحوّل لحاله)
+- `main` = البرنامج الحقيقي ← https://usesellio.com/ (`index.html` بيحوّل لـ `sales.html`، v328) (من 13/12/2026؛ الرابط القديم iyadoo.github.io/shop-app بيحوّل لحاله)
 - `staging` = نسخة التجربة (بيانات وهمية من `dev/demo-data.json`، معزولة عن السحابة) ← https://usesellio.com/staging/sales.html
 - خريطة الملفات والفحوصات: `README.md`. دليل الطوارئ لإياد: `دليل-الطوارئ.md` (حدّثه إذا تغيّرت طريقة النسخ أو الاسترجاع). خريطة الكود (Graphify): `dev/graph/graph.html` و`GRAPH_REPORT.md`.
 
