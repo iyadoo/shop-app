@@ -153,7 +153,8 @@
   setInterval(() => {
     if (!document.hidden) run(false);
   }, 30e3);
-  const web = /github\.io$/.test(location.hostname);
+  /* v330: الدومين usesellio.com كمان (كان بس github.io، فما كان يطلع زر «توجد نسخة جديدة» على العنوان الجديد) */
+  const web = /github\.io$|^(www\.)?usesellio\.com$/.test(location.hostname);
   let v0 = null,
     shown = false,
     lastChk = 0;
