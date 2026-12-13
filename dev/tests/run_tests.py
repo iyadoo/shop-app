@@ -1485,6 +1485,18 @@ def t_theme_circle(pg):
     r3 = pg.evaluate("""()=>{document.querySelector('#main [data-a=thsw]').click();const a=[UI().look,__vt];A.snnight();a.push(UI().look,__vt);return a}""")
     assert (r, r2, r3) == ([True, True, True, 'false', True, 1, True], ['dk', 'dk', 'dk', 'true', 'الوضع النهاري', True, False], ['', 1, 'dk', 1]), (r, r2, r3)
 
+@test('أيقونة البرنامج (v326): صندوق كاش بزجاج سائل أخضر — أيقونة المتصفح خضرا 64×64، وأيقونات التثبيت (المانيفست) بالمقاسات الصح')
+def t_app_icon(pg):
+    r = pg.evaluate("""async()=>{const l=document.querySelector('link[rel=icon]'),im=new Image();im.src=l.href;await im.decode();
+      const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d');x.drawImage(im,0,0);const d=x.getImageData(0,0,64,64).data;let g=0,n=0;
+      for(let i=0;i<d.length;i+=4){if(d[i+3]<200)continue;n++;if(d[i+1]>d[i]+20&&d[i+1]>d[i+2])g++}
+      const sz=await Promise.all(['icon-192.png','icon-512.png','icon-maskable-512.png'].map(s=>{const m=new Image();m.src=s;return m.decode().then(()=>m.naturalWidth+'x'+m.naturalHeight,()=>'-')}));
+      return [l.type,im.naturalWidth+'x'+im.naturalHeight,g/n>0.6,document.querySelector('link[rel=apple-touch-icon]').getAttribute('href'),sz]}""")
+    man = json.loads((HTML.parent / 'manifest.webmanifest').read_text(encoding='utf-8'))
+    icons = [(i['src'], i['sizes'], i.get('purpose', '')) for i in man['icons']]
+    assert (r, icons) == (['image/png', '64x64', True, 'icon-192.png', ['192x192', '512x512', '512x512']],
+                          [('icon-192.png', '192x192', ''), ('icon-512.png', '512x512', ''), ('icon-maskable-512.png', '512x512', 'maskable')]), (r, icons)
+
 def main():
     res = []
     with sync_playwright() as p:
