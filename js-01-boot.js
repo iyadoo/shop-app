@@ -7,10 +7,16 @@
     top.location.replace(location.href);
   } catch (x) {}
 })();
-/* v238: نسخة التجربة (رابط فيه /staging/): معزولة تماماً عن بيانات المحل — تخزين بالذاكرة، بيانات وهمية، وما في اتصال بالسحابة */
+/* v238: نسخة التجربة (رابط فيه /staging/): معزولة تماماً عن بيانات المحل — تخزين بالذاكرة، بيانات وهمية، وما في اتصال بالسحابة.
+   v332: نفس العزل لزر «جرّب البرنامج» بشاشة التثبيت (sessionStorage demo = لهاي الصفحة بس، بينمسح لما تتسكّر) */
 (function () {
-  if (!/\/staging\//.test(location.pathname)) return;
+  let demo = false;
+  try {
+    demo = sessionStorage.getItem('demo') == '1';
+  } catch (x) {}
+  if (!demo && !/\/staging\//.test(location.pathname)) return;
   window.STAGING = true;
+  window.DEMO = demo;
   const mem = {};
   const mk = () => ({
     getItem: k => (Object.prototype.hasOwnProperty.call(mem, k) ? mem[k] : null),
@@ -69,9 +75,25 @@
   const bar = () => {
     if (!document.body) return setTimeout(bar, 50);
     const b = document.createElement('div');
-    b.textContent = '🧪 نسخة تجربة — بيانات وهمية، ولا يُحفظ أي شيء على بيانات المحل';
+    b.id = 'stgbar';
+    b.textContent = demo
+      ? '🧪 نسخة تجريبية — بيانات وهمية، وتُمسح كل التغييرات عند إغلاق الصفحة'
+      : '🧪 نسخة تجربة — بيانات وهمية، ولا يُحفظ أي شيء على بيانات المحل';
     b.style.cssText =
-      'position:fixed;bottom:0;left:0;right:0;z-index:99999;background:#dc2626;color:#fff;text-align:center;font:bold 14px sans-serif;padding:6px;pointer-events:none';
+      'position:fixed;bottom:0;left:0;right:0;z-index:99999;background:#dc2626;color:#fff;text-align:center;font:bold 14px sans-serif;padding:6px;' +
+      (demo ? '' : 'pointer-events:none');
+    if (demo) {
+      const x = document.createElement('button');
+      x.textContent = 'خروج من التجربة';
+      x.style.cssText = 'margin-inline-start:10px;border:0;border-radius:8px;padding:3px 10px;font:bold 13px sans-serif;cursor:pointer';
+      x.onclick = () => {
+        try {
+          sessionStorage.removeItem('demo');
+        } catch (y) {}
+        location.reload();
+      };
+      b.appendChild(x);
+    }
     document.body.appendChild(b);
   };
   bar();
@@ -81,7 +103,10 @@
    والجديد بياخدها بس إذا: الجهاز فاضي، وجاي من البرنامج القديم نفسه، ورابط Supabase هو مشروع المحل. كلمة السر ما بتنتقل أبداً. */
 const MVH = 'https://usesellio.com/',
   MVK = ['sbcfg', 'lblcfg', 'look', 'pri', 'shoplang', 'snv', 'lgu', 'aitts', 'wxc', 'wxl'],
-  MVSB = 'https://kvydljyaxcfcdlsdaijt.supabase.co';
+  MVSB = 'https://kvydljyaxcfcdlsdaijt.supabase.co',
+  /* v332: المفتاح العام (anon) لمشروع المحل — مصمّم يكون عام، وبالحماية (RLS) ما بيقدر غير يضيف سطر لسجل الزوار demo_visits */
+  DEMOK =
+    'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imt2eWRsanlheGNmY2Rsc2RhaWp0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU1MDM4ODUsImV4cCI6MjExMTA3OTg4NX0.tlBKaxvJOpG3LhfUdESfOI1V23_LxErZmvBCPU8ZmPA';
 (function () {
   if (window.STAGING || !/^#mv=/.test(location.hash)) return;
   const h = location.hash.slice(4);

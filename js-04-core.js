@@ -754,8 +754,14 @@ function swDraw() {
   })().replace('<label class=mut style="display:block;margin-top:12px">العملة</label>', '');
   el.innerHTML =
     `<div class="box wide" id=sw style="width:min(680px,96vw);max-height:92%;overflow:auto;text-align:start">` +
-    `<h2>مرحباً بك — شاشة التثبيت</h2><p class=mut>جهّز البرنامج حسب متجرك. يمكنك تغيير أي شيء لاحقاً من الإعدادات.</p>
-<label class=mut>١. اسم الشركة</label>` +
+    `<h2>مرحباً بك — شاشة التثبيت</h2><p class=mut>جهّز البرنامج حسب متجرك. يمكنك تغيير أي شيء لاحقاً من الإعدادات.</p>` +
+    (V.swm || window.STAGING
+      ? ''
+      : `<div class=swdemo><b>هل تريد تجربة البرنامج فقط؟</b><p class=mut>ادخل إلى نسخة تجريبية ببيانات وهمية — لا يُحفظ شيء، وتُمسح كل التغييرات عند إغلاق الصفحة.</p>` +
+        `<input id=dmn value="${e(V.dmn || '')}" placeholder="الاسم" maxlength=60 autocomplete=name oninput="V.dmn=this.value">` +
+        `<input id=dmp value="${e(V.dmp || '')}" placeholder="رقم الهاتف (اختياري)" maxlength=20 inputmode=tel autocomplete=tel oninput="V.dmp=this.value">` +
+        `<button class=pri data-a=demogo>جرّب البرنامج</button></div>`) +
+    `<label class=mut>١. اسم الشركة</label>` +
     `<input id=swco value="${e(V.swc)}" placeholder="مثال: GRAND" autocomplete=off oninput="V.swc=this.value">
 <label class=mut style="display:block;margin-top:12px">٢. العملة</label>${curBox('curw')}
 <label class=mut style="display:block;margin-top:12px">٣. لغة البرنامج</label>` +
@@ -1964,6 +1970,32 @@ const A = {
     swDraw();
   },
   swlang: d => saveUI({ lang: d.id }),
+  /* v332: «جرّب البرنامج» بشاشة التثبيت: الاسم والرقم بينحفظوا بسجل الزوار (جدول demo_visits بـ Supabase، الإضافة بس)
+     وبعدها الصفحة بتفتح بوضع التجربة (js-01-boot) — بيانات وهمية بالذاكرة وما في اتصال بالسحابة */
+  demogo: () => {
+    const n = String(V.dmn || '').trim(),
+      ph = String(V.dmp || '').trim();
+    if (!n) return toast('اكتب اسمك أولاً');
+    if (ph && !/^\+?[0-9 ]{6,20}$/.test(ph)) return toast('رقم الهاتف غير صحيح');
+    let done = false;
+    const go = () => {
+      if (done) return;
+      done = true;
+      try {
+        sessionStorage.setItem('demo', '1');
+      } catch (x) {}
+      location.reload();
+    };
+    setTimeout(go, 3000);
+    fetch(MVSB + '/rest/v1/demo_visits', {
+      method: 'POST',
+      keepalive: true,
+      headers: { apikey: DEMOK, Authorization: 'Bearer ' + DEMOK, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
+      body: JSON.stringify({ name: n, phone: ph || null, ua: navigator.userAgent.slice(0, 300) })
+    })
+      .catch(() => {})
+      .then(go);
+  },
   swdone: () => {
     const co = String(V.swc === undefined ? UI().co || '' : V.swc).trim();
     saveUI({ co, setup: true });

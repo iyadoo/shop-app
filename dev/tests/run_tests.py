@@ -1341,6 +1341,42 @@ def t_no_frame(pg):
     finally:
         ctx.close()
 
+@test('التجربة: زر «جرّب البرنامج» بشاشة التثبيت بيسجّل الاسم والرقم وبيفتح بيانات وهمية بدون ما يلمس تخزين الجهاز')
+def t_demo_try(pg):
+    import os, mimetypes, json as J
+    src = os.path.dirname(os.path.abspath(URL.replace('file://', '')))
+    posts = []
+    def serve(r):
+        u = r.request.url.split('#')[0].split('?')[0]
+        if u.startswith('https://kvydljyaxcfcdlsdaijt.supabase.co/rest/v1/demo_visits'):
+            posts.append((r.request.method, r.request.headers.get('apikey'), r.request.post_data))
+            return r.fulfill(status=201, body='', headers={'Access-Control-Allow-Origin': '*'})
+        if u.startswith('https://usesellio.com/'):
+            f = os.path.join(src, u[len('https://usesellio.com/'):] or 'index.html')
+            if os.path.isfile(f):
+                return r.fulfill(status=200, body=open(f, 'rb').read(), content_type=mimetypes.guess_type(f)[0] or 'application/octet-stream')
+            return r.fulfill(status=404, body='')
+        return r.abort()
+    ctx = pg.context.browser.new_context(service_workers='block'); ctx.route('**/*', serve); p2 = ctx.new_page()
+    try:
+        p2.goto('https://usesellio.com/sales.html'); p2.wait_for_selector('#sw .swdemo button', timeout=10000)
+        p2.click('#sw .swdemo button'); p2.wait_for_timeout(500)
+        a = [p2.evaluate("()=>!!window.DEMO"), len(posts)]
+        p2.fill('#dmn', 'سامي'); p2.fill('#dmp', '0791234567')
+        with p2.expect_navigation(timeout=10000):
+            p2.click('#sw .swdemo button')
+        p2.wait_for_timeout(2500)
+        b = p2.evaluate("()=>[!!window.DEMO,!!window.STAGING,Object.keys(D.items).length>50,!!document.getElementById('stgbar'),document.querySelector('#sw .swdemo')===null]")
+        body = J.loads(posts[0][2]) if posts else {}
+        p3 = ctx.new_page(); p3.goto('https://usesellio.com/sales.html'); p3.wait_for_timeout(2000)
+        c = p3.evaluate("()=>[!!window.DEMO,localStorage.getItem('shopdata')===null||!JSON.parse(localStorage.getItem('shopdata')).items||Object.keys(JSON.parse(localStorage.getItem('shopdata')).items).length==0]")
+        p2.click('#stgbar button'); p2.wait_for_timeout(2500)
+        d = p2.evaluate("()=>!!window.DEMO")
+        assert a == [False, 0] and b == [True, True, True, True, True] and len(posts) == 1 and posts[0][0] == 'POST' and posts[0][1] and posts[0][1] != 'ANONKEY' \
+            and (body.get('name'), body.get('phone')) == ('سامي', '0791234567') and c == [False, True] and d is False, (a, b, posts, c, d)
+    finally:
+        ctx.close()
+
 @test('القائمة الجانبية: شاشة POS للموظفين فيها بس البيع وفواتير اليوم، والموظف بيشوف بس المسموح إله')
 def t_snv_perm(pg):
     pg.goto(URL + '?m=pos'); pg.wait_for_timeout(2500); pg.evaluate(SETUP)
