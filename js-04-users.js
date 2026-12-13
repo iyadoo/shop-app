@@ -160,7 +160,7 @@ function lgForm(el, c) {
   let busy = false;
   const q = s => el.querySelector(s),
     inp = (id, ph, ty, ic, v) =>
-      `<label class=kf>${lgSvg(ic)}<input id=${id} class=kti type=${ty} autocomplete=off autocapitalize=off autocorrect=off spellcheck=false placeholder="${ph}"${v ? ` value="${e(v)}"` : ''}>` +
+      `<label class=kf>${lgSvg(ic)}<input id=${id} class=kti type=${ty} autocomplete=off placeholder="${ph}"${v ? ` value="${e(v)}"` : ''}>` +
       (ty == 'password' ? `<button type=button class=keye data-k=eye tabindex=-1 aria-label="إظهار كلمة المرور">${lgSvg('eye')}</button>` : '') +
       '</label>',
     co = c.big && UI().co;
@@ -379,21 +379,9 @@ function pinUpg(oldH, newH) {
     console.warn('pinUpg', x);
   }
 }
-/* v333: الأرقام العربية-الهندية (٠-٩) والفارسية بتنتبدل لـ 0-9 عشان كلمة السر تشتغل حتى لو انكتبت
-   بكيبورد عربي (سفاري على الآيفون بيحط ١٢٣ بدل 123) */
-const digNorm = s =>
-  String(s == null ? '' : s).replace(/[\u0660-\u0669\u06F0-\u06F9]/g, d => {
-    const c = d.charCodeAt(0);
-    return String(c >= 0x06f0 ? c - 0x06f0 : c - 0x0660);
-  });
-const b64h = s => {
-  try {
-    return btoa(unescape(encodeURIComponent('shop:' + s)));
-  } catch (x) {
-    return '';
-  }
-};
-async function pinVer1(p, h) {
+async function pinOk(p, h) {
+  if (!h || p == null) return false;
+  h = String(h);
   if (h.startsWith('p2$')) {
     const [, it, sb, dg] = h.split('$');
     try {
@@ -406,23 +394,13 @@ async function pinVer1(p, h) {
       return false;
     }
   }
-  return (await sha(p)) === h || b64h(p) === h;
-}
-async function pinOk(p, h) {
-  if (!h || p == null) return false;
-  h = String(h);
-  const cands = [String(p)],
-    pn = digNorm(p);
-  if (pn !== cands[0]) cands.push(pn);
-  for (const pp of cands)
-    if (await pinVer1(pp, h)) {
-      if (!h.startsWith('p2$') && window.crypto && crypto.subtle)
-        pinHash(pp)
-          .then(n => pinUpg(h, n))
-          .catch(() => {});
-      return true;
-    }
-  return false;
+  const ok = (await sha(p)) === h;
+  if (ok && window.crypto && crypto.subtle) {
+    pinHash(p)
+      .then(n => pinUpg(h, n))
+      .catch(() => {});
+  }
+  return ok;
 }
 const PINLK = 'pinlock';
 function pinLkGet() {
