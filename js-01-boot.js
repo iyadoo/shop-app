@@ -1,3 +1,12 @@
+/* v331: منع حط البرنامج جوّا موقع ثاني (خداع الكبس): على العنوان الحقيقي، إذا انفتح جوّا إطار بيختفي وبيحاول يفتح نفسه بالصفحة كاملة */
+(function () {
+  if (top === self || !/^(usesellio\.com|www\.usesellio\.com|iyadoo\.github\.io)$/.test(location.hostname)) return;
+  if (/\/staging\//.test(location.pathname)) return;
+  document.documentElement.style.setProperty('display', 'none', 'important');
+  try {
+    top.location.replace(location.href);
+  } catch (x) {}
+})();
 /* v238: نسخة التجربة (رابط فيه /staging/): معزولة تماماً عن بيانات المحل — تخزين بالذاكرة، بيانات وهمية، وما في اتصال بالسحابة */
 (function () {
   if (!/\/staging\//.test(location.pathname)) return;

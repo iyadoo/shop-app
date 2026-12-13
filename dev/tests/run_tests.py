@@ -1315,6 +1315,32 @@ def t_setup_fit(pg):
     finally:
         pg.set_viewport_size({'width': 1366, 'height': 800})
 
+@test('الحماية: البرنامج على usesellio.com ما بينعرض جوّا موقع ثاني (بيختفي)، ونسخة التجربة والبرنامج العادي ما بيتأثروا')
+def t_no_frame(pg):
+    import os, mimetypes
+    src = os.path.dirname(os.path.abspath(URL.replace('file://', '')))
+    def serve(r):
+        u = r.request.url.split('#')[0].split('?')[0]
+        if u == 'https://evil.example/':
+            return r.fulfill(status=200, content_type='text/html', body='<iframe id=f sandbox="allow-scripts allow-same-origin" src="https://usesellio.com/sales.html" width=800 height=600></iframe><iframe id=g sandbox="allow-scripts allow-same-origin" src="https://usesellio.com/staging/sales.html" width=800 height=600></iframe>')
+        if u.startswith('https://usesellio.com/'):
+            f = os.path.join(src, u[len('https://usesellio.com/'):].replace('staging/', '', 1) or 'index.html')
+            if os.path.isfile(f):
+                return r.fulfill(status=200, body=open(f, 'rb').read(), content_type=mimetypes.guess_type(f)[0] or 'application/octet-stream')
+            return r.fulfill(status=404, body='')
+        return r.abort()
+    ctx = pg.context.browser.new_context(service_workers='block'); ctx.route('**/*', serve); p2 = ctx.new_page()
+    try:
+        p2.goto('https://evil.example/'); p2.wait_for_timeout(3000)
+        fr = {f.url.split('usesellio.com')[-1]: f for f in p2.frames if 'usesellio' in f.url}
+        a = fr['/sales.html'].evaluate("()=>getComputedStyle(document.documentElement).display")
+        b = fr['/staging/sales.html'].evaluate("()=>getComputedStyle(document.documentElement).display")
+        p3 = ctx.new_page(); p3.goto('https://usesellio.com/sales.html'); p3.wait_for_timeout(1500)
+        c = p3.evaluate("()=>getComputedStyle(document.documentElement).display")
+        assert (a, b, c) == ('none', 'block', 'block'), (a, b, c)
+    finally:
+        ctx.close()
+
 @test('القائمة الجانبية: شاشة POS للموظفين فيها بس البيع وفواتير اليوم، والموظف بيشوف بس المسموح إله')
 def t_snv_perm(pg):
     pg.goto(URL + '?m=pos'); pg.wait_for_timeout(2500); pg.evaluate(SETUP)
