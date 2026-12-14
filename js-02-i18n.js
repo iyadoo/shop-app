@@ -1748,13 +1748,8 @@ window.I18N = (function () {
     '🎉 البرنامج انتقل لعنوانه الجديد ': '🎉 The app has moved to its new address ',
     '— انقل هذا الجهاز بكبسة واحدة (البيانات كلها بالسحابة).': '— move this device with one click (all data is in the cloud).',
     'الانتقال الآن': 'Move now',
-    /* v332: تجربة البرنامج */
-    'ادخل إلى نسخة تجريبية ببيانات وهمية — لا يُحفظ شيء، وتُمسح كل التغييرات عند إغلاق الصفحة.': 'Enter a demo version with sample data — nothing is saved, and all changes are cleared when you close the page.',
+    /* v336: شريط رابط التجربة */
     '🧪 نسخة تجريبية — بيانات وهمية، وتُمسح كل التغييرات عند إغلاق الصفحة': '🧪 Demo version — sample data, all changes are cleared when you close the page',
-    'خروج من التجربة': 'Exit demo',
-    /* v335: الدخول التجريبي */
-    'عندك دخول تجريبي؟': 'Have a demo login?',
-    'دخول التجربة': 'Enter demo'
   };
   const keys = Object.keys(EN).sort((a, b) => b.length - a.length),
     esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'),

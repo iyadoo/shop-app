@@ -247,15 +247,6 @@ function lgIn(mode) {
   const el = $('#lg');
   if (mode == 'in') {
     const L = usrL();
-    /* v335: بعد بوابة الدخول التجريبي (user / user) ما بينسأل مرة ثانية؛ بعد تحديث الصفحة أو تسجيل الخروج بيرجع يسأل */
-    if (window.DEMO && sessionStorage.getItem('demoin')) {
-      sessionStorage.removeItem('demoin');
-      const hit = L.find(([, x]) => usrKey(x.name) == 'user');
-      if (hit) {
-        V.staff = { id: hit[0], name: hit[1].name, role: hit[1].role };
-        return setTimeout(lgFin);
-      }
-    }
     return lgForm(el, {
       big: 1,
       title: hello(),

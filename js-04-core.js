@@ -754,14 +754,8 @@ function swDraw() {
   })().replace('<label class=mut style="display:block;margin-top:12px">العملة</label>', '');
   el.innerHTML =
     `<div class="box wide" id=sw style="width:min(680px,96vw);max-height:92%;overflow:auto;text-align:start">` +
-    `<h2>مرحباً بك — شاشة التثبيت</h2><p class=mut>جهّز البرنامج حسب متجرك. يمكنك تغيير أي شيء لاحقاً من الإعدادات.</p>` +
-    (V.swm || window.STAGING
-      ? ''
-      : `<div class=swdemo><b>عندك دخول تجريبي؟</b><p class=mut>ادخل إلى نسخة تجريبية ببيانات وهمية — لا يُحفظ شيء، وتُمسح كل التغييرات عند إغلاق الصفحة.</p>` +
-        `<input id=dmu value="${e(V.dmu || '')}" placeholder="اسم المستخدم" maxlength=40 autocomplete=off oninput="V.dmu=this.value">` +
-        `<input id=dmw type=password placeholder="كلمة المرور" maxlength=40 autocomplete=off oninput="V.dmw=this.value">` +
-        `<button class=pri data-a=demogo>دخول التجربة</button></div>`) +
-    `<label class=mut>١. اسم الشركة</label>` +
+    `<h2>مرحباً بك — شاشة التثبيت</h2><p class=mut>جهّز البرنامج حسب متجرك. يمكنك تغيير أي شيء لاحقاً من الإعدادات.</p>
+<label class=mut>١. اسم الشركة</label>` +
     `<input id=swco value="${e(V.swc)}" placeholder="مثال: GRAND" autocomplete=off oninput="V.swc=this.value">
 <label class=mut style="display:block;margin-top:12px">٢. العملة</label>${curBox('curw')}
 <label class=mut style="display:block;margin-top:12px">٣. لغة البرنامج</label>` +
@@ -1970,16 +1964,6 @@ const A = {
     swDraw();
   },
   swlang: d => saveUI({ lang: d.id }),
-  /* v335: الدخول التجريبي بشاشة التثبيت: اسم مستخدم وكلمة مرور ثابتين (user / user)، وما حدا بينشئ حساب.
-     الصفحة بتفتح بوضع التجربة (js-01-boot): بيانات وهمية بالذاكرة وما في اتصال بالسحابة، وبتدخل على حساب user لحالها (lgIn) */
-  demogo: () => {
-    if (usrKey(V.dmu) != 'user' || V.dmw !== 'user') return toast('اسم المستخدم أو كلمة المرور غير صحيحة');
-    try {
-      sessionStorage.setItem('demo', '1');
-      sessionStorage.setItem('demoin', '1');
-    } catch (x) {}
-    location.reload();
-  },
   swdone: () => {
     const co = String(V.swc === undefined ? UI().co || '' : V.swc).trim();
     saveUI({ co, setup: true });

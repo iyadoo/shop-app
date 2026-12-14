@@ -8,17 +8,11 @@
   } catch (x) {}
 })();
 /* v238: نسخة التجربة (رابط فيه /staging/): معزولة تماماً عن بيانات المحل — تخزين بالذاكرة، بيانات وهمية، وما في اتصال بالسحابة.
-   v335: نفس العزل للدخول التجريبي (user / user) بشاشة التثبيت (sessionStorage demo = لهاي الصفحة بس، بينمسح لما تتسكّر)
-   v336: ورابط التجربة للناس usesellio.com/test/ (نسخة من البرنامج الحقيقي، الدخول user / user) */
+   v336: ورابط التجربة للناس usesellio.com/test/ (نسخة من البرنامج الحقيقي، الدخول user / user). v337: انشال صندوق التجربة من شاشة التثبيت */
 (function () {
-  let demo = false;
-  try {
-    demo = sessionStorage.getItem('demo') == '1';
-  } catch (x) {}
   const tst = /\/test\//.test(location.pathname);
-  if (!demo && !tst && !/\/staging\//.test(location.pathname)) return;
+  if (!tst && !/\/staging\//.test(location.pathname)) return;
   window.STAGING = true;
-  window.DEMO = demo;
   const mem = {};
   const mk = () => ({
     getItem: k => (Object.prototype.hasOwnProperty.call(mem, k) ? mem[k] : null),
@@ -87,24 +81,11 @@
     if (!document.body) return setTimeout(bar, 50);
     const b = document.createElement('div');
     b.id = 'stgbar';
-    b.textContent = demo || tst
+    b.textContent = tst
       ? '🧪 نسخة تجريبية — بيانات وهمية، وتُمسح كل التغييرات عند إغلاق الصفحة'
       : '🧪 نسخة تجربة — بيانات وهمية، ولا يُحفظ أي شيء على بيانات المحل';
     b.style.cssText =
-      'position:fixed;bottom:0;left:0;right:0;z-index:99999;background:#dc2626;color:#fff;text-align:center;font:bold 14px sans-serif;padding:6px;' +
-      (demo ? '' : 'pointer-events:none');
-    if (demo) {
-      const x = document.createElement('button');
-      x.textContent = 'خروج من التجربة';
-      x.style.cssText = 'margin-inline-start:10px;border:0;border-radius:8px;padding:3px 10px;font:bold 13px sans-serif;cursor:pointer';
-      x.onclick = () => {
-        try {
-          sessionStorage.removeItem('demo');
-        } catch (y) {}
-        location.reload();
-      };
-      b.appendChild(x);
-    }
+      'position:fixed;bottom:0;left:0;right:0;z-index:99999;background:#dc2626;color:#fff;text-align:center;font:bold 14px sans-serif;padding:6px;pointer-events:none';
     document.body.appendChild(b);
   };
   bar();

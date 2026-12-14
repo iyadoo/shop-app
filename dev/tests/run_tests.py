@@ -1341,42 +1341,7 @@ def t_no_frame(pg):
     finally:
         ctx.close()
 
-@test('التجربة: الدخول التجريبي بشاشة التثبيت بـ user / user بس (بدون إنشاء حساب)، بيانات وهمية، وما في اتصال بالسحابة')
-def t_demo_try(pg):
-    import os, mimetypes
-    src = os.path.dirname(os.path.abspath(URL.replace('file://', '')))
-    cloud = []
-    def serve(r):
-        u = r.request.url.split('#')[0].split('?')[0]
-        if 'supabase.co' in u:
-            cloud.append(u); return r.abort()
-        if u.startswith('https://usesellio.com/'):
-            f = os.path.join(src, u[len('https://usesellio.com/'):] or 'index.html')
-            if os.path.isfile(f):
-                return r.fulfill(status=200, body=open(f, 'rb').read(), content_type=mimetypes.guess_type(f)[0] or 'application/octet-stream')
-            return r.fulfill(status=404, body='')
-        return r.abort()
-    ctx = pg.context.browser.new_context(service_workers='block'); ctx.route('**/*', serve); p2 = ctx.new_page()
-    try:
-        p2.goto('https://usesellio.com/sales.html'); p2.wait_for_selector('#sw .swdemo button', timeout=10000)
-        p2.fill('#dmu', 'user'); p2.fill('#dmw', 'wrong'); p2.click('#sw .swdemo button'); p2.wait_for_timeout(600)
-        a = p2.evaluate("()=>!!window.DEMO")
-        p2.fill('#dmw', 'user')
-        with p2.expect_navigation(timeout=10000):
-            p2.click('#sw .swdemo button')
-        p2.wait_for_timeout(3000)
-        b = p2.evaluate("()=>[!!window.DEMO,V.li,V.staff&&V.staff.name,Object.keys(D.items).length>50,!!document.getElementById('stgbar'),Object.keys(D.meta.staff.list).length]")
-        p2.reload(); p2.wait_for_timeout(3000)
-        c = p2.evaluate("()=>[!!window.DEMO,V.lgm,!!document.getElementById('lgp')]")
-        p3 = ctx.new_page(); p3.goto('https://usesellio.com/sales.html'); p3.wait_for_timeout(2000)
-        d = p3.evaluate("()=>[!!window.DEMO,!!document.querySelector('#sw .swdemo')]")
-        p2.click('#stgbar button'); p2.wait_for_timeout(2500)
-        e = p2.evaluate("()=>!!window.DEMO")
-        assert a is False and b == [True, True, 'user', True, True, 1] and c == [True, 'in', True] and d == [False, True] and e is False and not cloud, (a, b, c, d, e, cloud)
-    finally:
-        ctx.close()
-
-@test('رابط التجربة: usesellio.com/test/ بيفتح على شاشة الدخول ببيانات وهمية، والدخول user / user بس، وما في اتصال بالسحابة')
+@test('رابط التجربة: usesellio.com/test/ بيفتح على شاشة الدخول ببيانات وهمية، والدخول user / user بس، وما في اتصال بالسحابة؛ والبرنامج الحقيقي ما فيه صندوق تجربة')
 def t_test_link(pg):
     import os, mimetypes
     src = os.path.dirname(os.path.abspath(URL.replace('file://', '')))
@@ -1401,9 +1366,10 @@ def t_test_link(pg):
         p2.fill('#lgp', 'user'); p2.click('.kok'); p2.wait_for_timeout(2500)
         c = p2.evaluate("()=>[!!V.li,V.staff&&V.staff.name,Object.keys(D.items).length>50,UI().look||'',UI().pri,document.documentElement.dataset.look||'',getComputedStyle(document.documentElement).getPropertyValue('--on').trim()]")
         p3 = ctx.new_page(); p3.goto('https://usesellio.com/sales.html'); p3.wait_for_timeout(2000)
-        d = p3.evaluate("()=>!!window.STAGING")
+        p3.wait_for_selector('#sw', timeout=10000)
+        d = p3.evaluate("()=>[!!window.STAGING,!!document.querySelector('#sw .swdemo,[data-a=demogo]')]")
         sw = open(os.path.join(src, 'sw.js'), encoding='utf-8').read()
-        assert a == [True, 'in', True, True] and b is False and c == [True, 'user', True, '', '#2f3437', '', '#fff'] and d is False and 'staging|test' in sw and not cloud, (a, b, c, d, cloud)
+        assert a == [True, 'in', True, True] and b is False and c == [True, 'user', True, '', '#2f3437', '', '#fff'] and d == [False, False] and 'staging|test' in sw and not cloud, (a, b, c, d, cloud)
     finally:
         ctx.close()
 
