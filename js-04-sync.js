@@ -35,7 +35,7 @@ async function sbClient(c) {
   /* v339: وضع الحسابات: ما في كلمة مرور مشتركة — بدون جلسة الموظف لازم يدخل من شاشة الدخول */
   if (c.users) {
     if (!(g.data && g.data.session)) throw new Error('login');
-    ACC.uid = g.data.session.user.id;
+    STF.uid = g.data.session.user.id;
     return cl;
   }
   if (!(g.data && g.data.session)) {
@@ -200,7 +200,7 @@ async function sbRun2(op, R, cl) {
     op.sk = 's' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
     sbQsave();
   }
-  const r = await cl.rpc('kv_batch2', { p_ops: L.map(sbOp2), p_op: op.k || op.sk, p_ver: ACCP, p_dev: ACC.dev() });
+  const r = await cl.rpc('kv_batch2', { p_ops: L.map(sbOp2), p_op: op.k || op.sk, p_ver: ACCP, p_dev: STF.dev() });
   if (r.error) return r.error;
   const d = r.data || {};
   if (d.ok) {
@@ -218,7 +218,7 @@ async function sbRun2(op, R, cl) {
     return null;
   }
   if (SBREJT[d.code]) {
-    ACC.rej(op, d);
+    STF.rej(op, d);
     for (const x of L)
       try {
         const g = await cl.from('kv').select('data').eq('coll', x.c).eq('id', x.id).maybeSingle();
@@ -388,7 +388,7 @@ async function sbFlush() {
     while (sbQ.q.length) {
       const op = sbQ.q[0];
       /* v339: عمليات موظف ثاني (دخل بدون نت) بتستنى لحد ما يدخل هو بالنت — ما بتنرفع باسم غيره */
-      if (R.cfg.users && op.u && op.u !== ACC.uid) {
+      if (R.cfg.users && op.u && op.u !== STF.uid) {
         sbQ.had = true;
         break;
       }

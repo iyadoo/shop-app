@@ -1668,24 +1668,24 @@ def t_fb_oneway(pg):
 @test('حساب لكل موظف: الدخول والصلاحيات والرفع عبر kv_batch2 (v339)')
 def t_staff_cloud(pg):
     r = pg.evaluate(r"""async()=>{const out={};const ot=toast;let msg=[];toast=m=>msg.push(m);
-      out.off=[ACC.on(),staffOn()];
+      out.off=[STF.on(),staffOn()];
       localStorage.setItem('sbcfg',JSON.stringify({url:'https://x.supabase.co',key:'k',users:1}));
-      out.on=[ACC.on(),staffOn(),ROLES.cashier.p.includes('ret')];
-      out.em=[await ACC.emailOf('  Iyad   ALHOTARI '),await ACC.emailOf('iyad alhotari')];
+      out.on=[STF.on(),staffOn(),ROLES.cashier.p.includes('ret')];
+      out.em=[await STF.emailOf('  Iyad   ALHOTARI '),await STF.emailOf('iyad alhotari')];
       V.staff={id:'u1',name:'س',role:'cashier',perms:['sale','ret']};out.can=[can('ret'),can('sale'),can('set'),can('del')];
       let cb=0;cdel('حذف',()=>cb++);out.cdel=cb;
       /* الدخول بالنت */
       let si=null,mode='ok';
-      ACC._c={auth:{signInWithPassword:async a=>{si=a;if(mode=='net')throw new TypeError('Failed to fetch');return mode=='bad'?{error:{message:'Invalid login credentials',code:'invalid_credentials'}}:{data:{user:{id:'u1'}},error:null}},signOut:async()=>({})},
+      STF._c={auth:{signInWithPassword:async a=>{si=a;if(mode=='net')throw new TypeError('Failed to fetch');return mode=='bad'?{error:{message:'Invalid login credentials',code:'invalid_credentials'}}:{data:{user:{id:'u1'}},error:null}},signOut:async()=>({})},
         rpc:async n=>({data:['sale','ret','_active'],error:null}),
         from:()=>({select:()=>({eq:()=>({maybeSingle:async()=>({data:{display_name:'سامي',role:'cashier',active:true},error:null})})})})};
       window.SBR=null;
-      const s1=await ACC.login('Sami ','pass1234');out.l1=[s1.id,s1.name,s1.role,s1.perms.join(),!!s1.off,si.email==await ACC.emailOf('sami'),ACC.uid];
-      const v=ACC.vGet().sami;out.v=[!!v,String(v.h).startsWith('p2$'),v.exp-Date.now()>71.9*3600e3,!JSON.stringify(ACC.vGet()).includes('pass1234')];
-      mode='bad';out.bad=await ACC.login('sami','wrong');
+      const s1=await STF.login('Sami ','pass1234');out.l1=[s1.id,s1.name,s1.role,s1.perms.join(),!!s1.off,si.email==await STF.emailOf('sami'),STF.uid];
+      const v=STF.vGet().sami;out.v=[!!v,String(v.h).startsWith('p2$'),v.exp-Date.now()>71.9*3600e3,!JSON.stringify(STF.vGet()).includes('pass1234')];
+      mode='bad';out.bad=await STF.login('sami','wrong');
       /* بدون نت: البصمة بتشتغل 72 ساعة */
-      mode='net';const s2=await ACC.login('sami','pass1234');out.net=[s2.id,!!s2.off,await ACC.login('sami','nope'),typeof await ACC.login('ghost','pass1234')];
-      const L=ACC.vGet();L.sami.exp=Date.now()-1;ACC.vSet(L);out.exp=/72/.test(await ACC.login('sami','pass1234'));
+      mode='net';const s2=await STF.login('sami','pass1234');out.net=[s2.id,!!s2.off,await STF.login('sami','nope'),typeof await STF.login('ghost','pass1234')];
+      const L=STF.vGet();L.sami.exp=Date.now()-1;STF.vSet(L);out.exp=/72/.test(await STF.login('sami','pass1234'));
       /* الرفع: kv_batch2 */
       const calls=[],ap=[];let res={ok:true,res:[{c:'invs',id:'i1',data:{no:5}}]};
       const R={cfg:{users:1},applyServer:(c,id,d)=>ap.push([c,id,d&&d.no]),cl:{rpc:async(n,a)=>{calls.push([n,a]);return{data:res,error:null}},
@@ -1702,11 +1702,11 @@ def t_staff_cloud(pg):
       res={ok:false,code:'auth',reason:'user inactive'};const ea=await sbRunOp({t:'set',c:'clients',id:'c2',o:{}});out.auth=!!ea&&ea.code;
       res={ok:true,res:[]};calls.length=0;await sbRunOp({t:'bk',why:'w'});out.bk=calls[0][0];
       /* الطابور: عمليات موظف ثاني بتستنى */
-      sbQ.q=[{t:'set',c:'clients',id:'z',o:{},u:'other',sk:'s1'}];ACC.uid='me';calls.length=0;sbQ.run=false;await sbFlush();out.hold=[sbQ.q.length,calls.length];
-      ACC.uid='other';await sbFlush();out.go=[sbQ.q.length,calls.length&&calls[0][0]];
+      sbQ.q=[{t:'set',c:'clients',id:'z',o:{},u:'other',sk:'s1'}];STF.uid='me';calls.length=0;sbQ.run=false;await sbFlush();out.hold=[sbQ.q.length,calls.length];
+      STF.uid='other';await sbFlush();out.go=[sbQ.q.length,calls.length&&calls[0][0]];
       /* sbClient بدون جلسة ما بيستعمل كلمة مرور مشتركة */
       const sb0=window.supabase;let sess=null;window.supabase={createClient:()=>({auth:{getSession:async()=>({data:{session:sess}}),signInWithPassword:async()=>{throw new Error('shared pw used')}}})};
-      let er='';try{await sbClient(sbCfg())}catch(x){er=x.message}sess={user:{id:'u9'}};await sbClient(sbCfg());out.cl=[er,ACC.uid];window.supabase=sb0;
+      let er='';try{await sbClient(sbCfg())}catch(x){er=x.message}sess={user:{id:'u9'}};await sbClient(sbCfg());out.cl=[er,STF.uid];window.supabase=sb0;
       toast=ot;window.SBR=null;return out}""")
     assert r['off'] == [False, False], r
     assert r['on'] == [True, True, True], r
@@ -1732,13 +1732,13 @@ def t_staff_cloud_login(pg):
       const q=s=>document.querySelector(s),o=[q('#lg h3').textContent==hello(),!!q('#lg [data-k=alt]'),!q('#lgp2')];
       q('#lg [data-k=alt]').click();await new Promise(r=>setTimeout(r,50));
       o.push(q('#lg h3').textContent,!!q('#lgp2'));
-      let boot=null,lg=null;const b0=ACC.bootstrap,l0=ACC.login;ACC.bootstrap=async(u,p)=>{boot=[u,p];return null};
-      ACC.login=async(u,p)=>{lg=[u,p];return{id:'o1',name:'إياد',role:'owner',perms:['set','users','del']}};
+      let boot=null,lg=null;const b0=STF.bootstrap,l0=STF.login;STF.bootstrap=async(u,p)=>{boot=[u,p];return null};
+      STF.login=async(u,p)=>{lg=[u,p];return{id:'o1',name:'إياد',role:'owner',perms:['set','users','del']}};
       q('#lgu').value='iyad';q('#lgp').value='short';q('#lgp2').value='short';q('#lg [data-k=ok]').click();await new Promise(r=>setTimeout(r,80));
       o.push(q('#lg .kmsg').textContent,boot);
       q('#lgp').value='longpass1';q('#lgp2').value='longpass1';q('#lg [data-k=ok]').click();await new Promise(r=>setTimeout(r,900));
       o.push(JSON.stringify(boot),JSON.stringify(lg),V.li,V.staff&&V.staff.id,can('users'),D.meta.staff==null||!D.meta.staff.list||!Object.values(D.meta.staff.list).some(x=>x.name=='iyad'));
-      ACC.bootstrap=b0;ACC.login=l0;return o}""")
+      STF.bootstrap=b0;STF.login=l0;return o}""")
     assert r[:3] == [True, True, True], r
     assert r[3] == 'أنشئ حساب المالك' and r[4] is True, r
     assert '8' in r[5] and r[6] is None, r

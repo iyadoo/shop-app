@@ -22,7 +22,7 @@ const ACCP = 339,
     'not found': 'الحساب مش موجود',
     owner: 'حساب المالك ما بيتعدّل من هون'
   };
-const ACC = {
+const STF = {
   on: () => {
     const c = sbCfg();
     return !!(c && c.users);
@@ -35,7 +35,7 @@ const ACC = {
       .replace(/\s+/g, ' '),
   /* الإيميل الداخلي (ما بيستقبل بريد): u-<أول 12 بايت من sha256> — نفس الحساب بالسيرفر */
   emailOf: async u => {
-    const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('sellio-user:' + ACC.norm(u)));
+    const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('sellio-user:' + STF.norm(u)));
     return (
       'u-' +
       [...new Uint8Array(b)]
@@ -58,13 +58,13 @@ const ACC = {
   /* عميل Supabase وحيد للصفحة (نفس التخزين)؛ لو المزامنة شغّالة بنستعمل عميلها */
   cl: async () => {
     if (window.SBR && window.SBR.cl) return window.SBR.cl;
-    if (ACC._c) return ACC._c;
+    if (STF._c) return STF._c;
     const c = sbCfg();
     await sbLib();
-    ACC._c = window.supabase.createClient(c.url.replace(/\/+$/, ''), c.key, {
+    STF._c = window.supabase.createClient(c.url.replace(/\/+$/, ''), c.key, {
       auth: { persistSession: true, autoRefreshToken: true, storage: window.localStorage }
     });
-    return ACC._c;
+    return STF._c;
   },
   vGet: () => {
     try {
@@ -80,12 +80,12 @@ const ACC = {
   },
   /* بعد كل دخول ناجح بالنت: بصمة كلمة المرور + الصلاحيات، صالحة ACCH ساعة */
   vSave: async (u, p, s) => {
-    const L = ACC.vGet();
-    L[ACC.norm(u)] = { h: await pinHash(p), uid: s.id, name: s.name, role: s.role, perms: s.perms, exp: Date.now() + ACCH * 3600e3 };
-    ACC.vSet(L);
+    const L = STF.vGet();
+    L[STF.norm(u)] = { h: await pinHash(p), uid: s.id, name: s.name, role: s.role, perms: s.perms, exp: Date.now() + ACCH * 3600e3 };
+    STF.vSet(L);
   },
   offline: async (u, p) => {
-    const x = ACC.vGet()[ACC.norm(u)];
+    const x = STF.vGet()[STF.norm(u)];
     if (!x) return 'ما في دخول سابق بالإنترنت لهالحساب على هالجهاز — لازم إنترنت لأول دخول';
     if (!(await pinOk(p, x.h))) return '';
     if (Date.now() > (x.exp || 0)) return 'انتهت مدة الدخول بدون إنترنت (' + ACCH + ' ساعة) — لازم إنترنت';
@@ -93,20 +93,20 @@ const ACC = {
   },
   /* بيرجّع {id,name,role,perms} أو نص الخطأ ('' = اسم أو كلمة مرور غلط) */
   login: async (u, p) => {
-    const em = await ACC.emailOf(u);
+    const em = await STF.emailOf(u);
     let cl = null;
     try {
-      cl = await ACC.cl();
+      cl = await STF.cl();
     } catch (x) {}
-    if (!cl || !navigator.onLine) return ACC.offline(u, p);
+    if (!cl || !navigator.onLine) return STF.offline(u, p);
     let r;
     try {
       r = await cl.auth.signInWithPassword({ email: em, password: p });
     } catch (x) {
-      return ACC.offline(u, p);
+      return STF.offline(u, p);
     }
     if (r.error) {
-      if (sbNet(r.error) || /fetch|network/i.test(r.error.message || '')) return ACC.offline(u, p);
+      if (sbNet(r.error) || /fetch|network/i.test(r.error.message || '')) return STF.offline(u, p);
       if (/banned/i.test(r.error.message || '')) return 'هالحساب موقوف — احكي مع المالك';
       return '';
     }
@@ -123,9 +123,9 @@ const ACC = {
       return 'هالحساب موقوف أو مش مفعّل — احكي مع المالك';
     }
     const s = { id, name: ur.data.display_name || u, role: ur.data.role, perms };
-    await ACC.vSave(u, p, s);
-    ACC.uid = id;
-    await ACC.attach(cl);
+    await STF.vSave(u, p, s);
+    STF.uid = id;
+    await STF.attach(cl);
     return s;
   },
   /* أول مرة: ربط المزامنة بالعميل المسجّل، وتحميل البيانات قبل ما تنفتح الشاشة */
@@ -144,12 +144,12 @@ const ACC = {
   },
   /* المالك أول مرة (بيشتغل بس إذا المشروع ما فيه مالك) */
   bootstrap: async (u, p) => {
-    const r = await ACC.fn('bootstrap', { username: u, password: p, display_name: String(u).trim() });
+    const r = await STF.fn('bootstrap', { username: u, password: p, display_name: String(u).trim() });
     return r.ok ? null : r.error || 'تعذر إنشاء الحساب';
   },
   fn: async (action, body) => {
     try {
-      const cl = await ACC.cl();
+      const cl = await STF.cl();
       const r = await cl.functions.invoke('admin-users', { body: { action, ...(body || {}) } });
       if (r.error) {
         let m = r.error.message || 'خطأ';
@@ -169,7 +169,7 @@ const ACC = {
   /* تأكيد كلمة مرور الموظف الداخل (للحذف) — من بصمة آخر دخول على هالجهاز */
   check: async p => {
     if (!V.staff) return false;
-    const x = Object.values(ACC.vGet()).find(y => y.uid == V.staff.id);
+    const x = Object.values(STF.vGet()).find(y => y.uid == V.staff.id);
     return !!(x && (await pinOk(p, x.h)));
   },
   /* العمليات المرفوضة من السيرفر ما بتضيع: بتنحفظ هون (آخر 50) */
@@ -181,4 +181,4 @@ const ACC = {
     } catch (x) {}
   }
 };
-window.ACC = ACC;
+window.STF = STF;

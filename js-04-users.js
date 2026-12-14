@@ -34,11 +34,11 @@ const ROLES = {
 const usrL = () => Object.entries((D.meta.staff || {}).list || {}).filter(([, x]) => x && x.active !== false);
 const staffOn = () => {
   /* v339: وضع حسابات السيرفر = الدخول دايماً مطلوب */
-  if (window.ACC && ACC.on()) return true;
+  if (window.STF && STF.on()) return true;
   const S = D.meta.staff;
   return !!(S && S.on && usrL().length);
 };
-const mgrs = () => (window.ACC && ACC.on() ? [] : usrL()).filter(([, x]) => x.role == 'manager').map(([, x]) => x);
+const mgrs = () => (window.STF && STF.on() ? [] : usrL()).filter(([, x]) => x.role == 'manager').map(([, x]) => x);
 function usrMig() {
   const S = D.meta.staff || {},
     lp = D.meta.lp && D.meta.lp.h ? D.meta.lp : null,
@@ -77,7 +77,7 @@ function accSet() {
     return '<div class=card><h3>سجل الحسابات</h3><p class=mut style="margin:0">إدارة الحسابات للمالك بس.</p></div>';
   if (!V.accL) {
     V.accL = 'load';
-    ACC.fn('list').then(r => {
+    STF.fn('list').then(r => {
       V.accL = r.ok ? r.users || [] : r.error;
       render(true);
     });
@@ -104,7 +104,7 @@ function accSet() {
 }
 const accOne = id => (Array.isArray(V.accL) ? V.accL : []).find(x => x.user_id == id),
   accDo = async (act, b, ok) => {
-    const r = await ACC.fn(act, b);
+    const r = await STF.fn(act, b);
     if (!r.ok) return toast(r.error);
     toast(ok);
     V.accL = null;
@@ -113,7 +113,7 @@ const accOne = id => (Array.isArray(V.accL) ? V.accL : []).find(x => x.user_id =
   accRole = v => ['r', 'الدور', 'sel', v, [['cashier', 'كاشير — البيع والفواتير والمرتجع'], ['manager', 'مدير — كل شي إلا الحسابات والاسترجاع']], null],
   accPwChk = (o, r) => (r.p.length < 8 ? 'كلمة المرور 8 أحرف على الأقل' : r.p !== r.p2 ? 'كلمتا المرور غير متطابقتين' : '');
 function staffSet() {
-  if (window.ACC && ACC.on()) return accSet();
+  if (window.STF && STF.on()) return accSet();
   const S = D.meta.staff || { list: {} },
     L = Object.entries(S.list || {});
   return (
@@ -180,7 +180,7 @@ function lgUpdate() {
   }
   $('#snv').inert = true;
   $('#main').inert = true;
-  if (V.mr && !(window.ACC && ACC.on())) usrMig();
+  if (V.mr && !(window.STF && STF.on())) usrMig();
   const mode = !V.mr ? 'load' : needSetup() ? 'setup' : staffOn() ? 'in' : 'new';
   if (V.lgm == mode) return;
   V.lgm = mode;
@@ -295,7 +295,7 @@ const usrKey = n => String(n || '').trim().toLowerCase(),
   hello = () => (h => (h >= 5 && h < 12 ? 'صباح الخير' : 'مساء الخير'))(new Date().getHours());
 function lgIn(mode) {
   const el = $('#lg');
-  if (mode == 'in' && window.ACC && ACC.on()) return lgAcc(el);
+  if (mode == 'in' && window.STF && STF.on()) return lgAcc(el);
   if (mode == 'in') {
     const L = usrL();
     return lgForm(el, {
@@ -356,10 +356,10 @@ function lgAcc(el, boot) {
       if (boot) {
         if (o.p.length < 8) return 'كلمة المرور 8 أحرف على الأقل';
         if (o.p !== o.p2) return 'كلمتا المرور غير متطابقتين';
-        const er = await ACC.bootstrap(n, o.p);
+        const er = await STF.bootstrap(n, o.p);
         if (er) return er;
       }
-      const s = await ACC.login(n, o.p);
+      const s = await STF.login(n, o.p);
       if (typeof s == 'string') {
         if (s) return s;
         pinTry('', []);
@@ -421,7 +421,7 @@ async function pinVerify(title, rec) {
 /* الحذف النهائي: كلمة مرور مدير دايماً (حتى لو المدير هو الداخل) */
 function cdel(t, cb) {
   /* v339: بوضع الحسابات الحذف لصاحب صلاحية الحذف، بكلمة مروره هو */
-  if (window.ACC && ACC.on()) {
+  if (window.STF && STF.on()) {
     if (!can('del') && !can('set')) return noPerm();
     return pinAsk({
       go: (pp, done) =>
@@ -430,7 +430,7 @@ function cdel(t, cb) {
           cancel: () => done(false),
           onDone: async o => {
             if (pinLock()) return pinLock();
-            if (!(await ACC.check(o.p))) return (pinTry('', []), pinLock() || 'كلمة المرور خاطئة');
+            if (!(await STF.check(o.p))) return (pinTry('', []), pinLock() || 'كلمة المرور خاطئة');
             return () => done(true);
           }
         })
