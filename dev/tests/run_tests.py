@@ -1706,7 +1706,7 @@ def t_staff_cloud(pg):
       STF.uid='other';await sbFlush();out.go=[sbQ.q.length,calls.length&&calls[0][0]];
       /* sbClient بدون جلسة ما بيستعمل كلمة مرور مشتركة */
       const sb0=window.supabase;let sess=null;window.supabase={createClient:()=>({auth:{getSession:async()=>({data:{session:sess}}),signInWithPassword:async()=>{throw new Error('shared pw used')}}})};
-      let er='';try{await sbClient(sbCfg())}catch(x){er=x.message}sess={user:{id:'u9'}};await sbClient(sbCfg());out.cl=[er,STF.uid];window.supabase=sb0;
+      let er='';try{await sbClient(sbCfg())}catch(x){er=x.message}sess={user:{id:'u8',email:'shop@gmail.com'}};let er2='';try{await sbClient(sbCfg())}catch(x){er2=x.message}sess={user:{id:'u9',email:'u-ab@staff.usesellio.com'}};await sbClient(sbCfg());out.cl=[er,er2,STF.uid];window.supabase=sb0;
       toast=ot;window.SBR=null;return out}""")
     assert r['off'] == [False, False], r
     assert r['on'] == [True, True, True], r
@@ -1723,7 +1723,7 @@ def t_staff_cloud(pg):
     assert r['perm'] == [None, '[["items","n1",null]]', 1, True] and r['quiet'] == 0, r
     assert r['auth'] == 'auth' and r['bk'] == 'backup_take', r
     assert r['hold'] == [1, 0] and r['go'] == [0, 'kv_batch2'], r
-    assert r['cl'] == ['login', 'u9'], r
+    assert r['cl'] == ['login', 'login', 'u9'], r
 
 @test('حساب لكل موظف: شاشة الدخول وحساب المالك أول مرة (v339)')
 def t_staff_cloud_login(pg):
@@ -1744,6 +1744,34 @@ def t_staff_cloud_login(pg):
     assert '8' in r[5] and r[6] is None, r
     assert r[7] == '["iyad","longpass1"]' and r[8] == '["iyad","longpass1"]', r
     assert r[9:] == [True, 'o1', True, True], r
+
+
+@test('تفعيل حسابات الموظفين على الجهاز والرجوع للحساب المشترك (v340)')
+def t_staff_switch(pg):
+    r = pg.evaluate(r"""async()=>{const o={};const st=window.setTimeout,ot=toast;let msg=[];toast=m=>msg.push(m);
+      window.setTimeout=(f,t,...a)=>t==700?0:st(f,t,...a);const w=t=>new Promise(r=>st(r,t)),q=s=>document.querySelector(s);
+      localStorage.setItem('sbcfg',JSON.stringify({url:'https://x.supabase.co',key:'k',email:'shop@gmail.com',pw:'sharedpw'}));
+      window.SBON=true;window.SBOFF=false;sbQ.q=[];const f0=sbFlush;let fl=0;sbFlush=async()=>{fl++};
+      sbModal();o.btn=[!!q('#m [data-a=sbusers]'),!q('#m [data-a=sbusersoff]')];
+      /* بدون نت ما بيتحوّل */
+      window.SBOFF=true;A.sbusers();q('#m #ok').click();await w(50);o.off=[JSON.parse(localStorage.getItem('sbcfg')).users||0,msg.some(m=>/إنترنت/.test(m))];
+      window.SBOFF=false;A.sbusers();q('#m #ok').click();await w(80);
+      const c1=JSON.parse(localStorage.getItem('sbcfg'));o.on=[c1.users,'pw' in c1,c1.url,c1.email,STF.on()];
+      sbModal();o.box=[!!q('#m [data-a=sbusersoff]'),!q('#m [data-a=sbsave]'),!q('#m #sbp')];
+      /* شاشة الدخول فيها رجوع */
+      V.li=false;V.staff=null;V.lgm='';render(true);await w(50);o.alt2=!!q('#lg [data-k=alt2]');
+      let so=0;STF._c={auth:{signOut:async a=>{so++;return{}}}};window.SBR=null;
+      q('#lg [data-k=alt2]').click();await w(30);o.z=q('#m').style.zIndex;q('#m #ok').click();await w(80);
+      const c2=JSON.parse(localStorage.getItem('sbcfg'));o.back=[c2.users||0,c2.url,c2.email,'pw' in c2,so,STF.on()];
+      o.msg=ACCE['legacy session needed'].includes('الحساب المشترك');
+      sbFlush=f0;window.setTimeout=st;toast=ot;STF._c=null;return o}""")
+    assert r['btn'] == [True, True], r
+    assert r['off'] == [0, True], r
+    assert r['on'] == [1, False, 'https://x.supabase.co', 'shop@gmail.com', True], r
+    assert r['box'] == [True, True, True], r
+    assert r['alt2'] is True and r['z'] == '50', r
+    assert r['back'] == [0, 'https://x.supabase.co', 'shop@gmail.com', False, 1, False], r
+    assert r['msg'] is True, r
 
 def main():
     res = []

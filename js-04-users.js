@@ -223,6 +223,7 @@ function lgForm(el, c) {
     `<div class=kmsg></div><button class=kok data-k=ok><span>${e(c.ok || 'دخول')}</span></button>` +
     (c.cancel ? '<button class=kx data-k=cancel>إلغاء</button>' : '') +
     (c.alt ? `<button class=kx data-k=alt>${e(c.alt[0])}</button>` : '') +
+    (c.alt2 ? `<button class=kx data-k=alt2>${e(c.alt2[0])}</button>` : '') +
     '</div>';
   (c.user ? q('#lgp') : q('.kti')).focus();
   const kick = (x, k) => {
@@ -271,6 +272,7 @@ function lgForm(el, c) {
       return i.focus();
     }
     if (b.dataset.k == 'alt') return c.alt[1]();
+    if (b.dataset.k == 'alt2') return c.alt2[1]();
     if (c.cancel) c.cancel();
   };
   el.oninput = ev => {
@@ -348,7 +350,7 @@ function lgAcc(el, boot) {
     user: boot ? '' : localStorage.getItem(LGU) || '',
     ...(boot
       ? { pw2: true, ok: 'إنشاء الحساب', cancel: () => lgAcc(el) }
-      : { alt: ['أول مرة؟ أنشئ حساب المالك', () => lgAcc(el, 1)] }),
+      : { alt: ['أول مرة؟ أنشئ حساب المالك', () => lgAcc(el, 1)], alt2: ['رجوع للحساب المشترك', () => (($('#m').style.zIndex = 50), A.sbusersoff())] }),
     onDone: async o => {
       if (pinLock()) return pinLock();
       const n = o.u.trim();

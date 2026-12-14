@@ -2061,6 +2061,49 @@ const A = {
     } catch (x) {}
     location.reload();
   },
+  /* v340: تحويل هالجهاز لحسابات الموظفين — العمليات المعلّقة لازم تنرفع أول بالحساب القديم */
+  sbusers: () =>
+    sure(
+      'تفعيل حسابات الموظفين على هالجهاز؟',
+      'بعد التفعيل البرنامج بيفتح على شاشة دخول: إذا هاد أول جهاز اكبس «أول مرة؟ أنشئ حساب المالك»، غير هيك ادخل باسمك. بتقدر ترجع للحساب المشترك من نفس المكان.',
+      'تفعيل',
+      async () => {
+        const c = sbCfg();
+        if (!c || !c.url) return toast('الجهاز مش مربوط بـ Supabase');
+        if (!navigator.onLine || window.SBOFF) return toast('لازم إنترنت عشان تفعّل الحسابات');
+        toast('جاري رفع العمليات المعلّقة…');
+        for (let i = 0; i < 30 && sbQ.q.length; i++) {
+          await sbFlush();
+          if (sbQ.q.length) await new Promise(r => setTimeout(r, 500));
+        }
+        if (sbQ.q.length) return toast('في ' + sbQ.q.length + ' عمليات لسا ما انرفعت — استنى شوي وجرّب كمان مرة');
+        try {
+          localStorage.setItem('sbcfg', JSON.stringify({ url: c.url, key: c.key, email: c.email, users: 1 }));
+        } catch (x) {}
+        window.__sbpw = '';
+        toast('تم — جاري إعادة التشغيل');
+        setTimeout(() => location.reload(), 700);
+      }
+    ),
+  sbusersoff: () =>
+    sure(
+      'رجوع للحساب المشترك على هالجهاز؟',
+      'البرنامج بيرجع زي قبل: بيطلب كلمة مرور حساب Supabase المشترك، والدخول بأرقام الموظفين القديمة. البيانات ما بتتأثر.',
+      'رجوع',
+      async () => {
+        const c = sbCfg() || {};
+        try {
+          const cl = await STF.cl();
+          await cl.auth.signOut({ scope: 'local' });
+        } catch (x) {}
+        try {
+          const n = { url: c.url, key: c.key, email: c.email };
+          localStorage.setItem('sbcfg', JSON.stringify(n));
+        } catch (x) {}
+        toast('تم — جاري إعادة التشغيل');
+        setTimeout(() => location.reload(), 700);
+      }
+    ),
   sbsave: async () => {
     const g = i => ($('#' + i).value || '').trim(),
       msg = t => {

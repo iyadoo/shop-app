@@ -34,8 +34,10 @@ async function sbClient(c) {
   const g = await cl.auth.getSession();
   /* v339: وضع الحسابات: ما في كلمة مرور مشتركة — بدون جلسة الموظف لازم يدخل من شاشة الدخول */
   if (c.users) {
-    if (!(g.data && g.data.session)) throw new Error('login');
-    STF.uid = g.data.session.user.id;
+    const s = g.data && g.data.session;
+    /* v340: جلسة الحساب المشترك القديم بتضل محفوظة (السيرفر بيطلبها لإنشاء المالك أول مرة) بس ما بتنحسب دخول موظف */
+    if (!s || !STF.staffMail(s.user && s.user.email)) throw new Error('login');
+    STF.uid = s.user.id;
     return cl;
   }
   if (!(g.data && g.data.session)) {
@@ -906,9 +908,36 @@ async function sbRestore(id) {
   }
 }
 const SBON_CLOUD = n => (n || 0) > 0;
+/* v340: تحويل الجهاز لحسابات الموظفين (أو الرجوع للحساب المشترك) من شاشة الربط */
+function sbUsersBox(c) {
+  if (c.users)
+    return (
+      '<h4>حسابات الموظفين</h4><p class=mut>هالجهاز شغّال بحسابات الموظفين: كل واحد بيدخل باسمه وكلمة مروره، والسيرفر بيحدد صلاحياته.</p>' +
+      '<div class=btns><button data-a=sbusersoff>رجوع للحساب المشترك على هالجهاز</button></div>'
+    );
+  if (!c.url || !window.SBON) return '';
+  return (
+    '<h4>حسابات الموظفين</h4><p class=mut>بدل الحساب المشترك: كل موظف إله اسم مستخدم وكلمة مرور، والسيرفر بيمنع اللي مش من صلاحيته. ' +
+    'أول جهاز بتفعّله بتنشئ عليه حساب المالك، وبعدين من «الحسابات» بتنشئ حسابات الكاشير، وبتفعّل باقي الأجهزة واحد واحد.</p>' +
+    '<div class=btns><button class=pri data-a=sbusers>تفعيل حسابات الموظفين على هالجهاز</button></div>'
+  );
+}
 function sbModal() {
   const c = sbCfg() || {},
     m = $('#m');
+  if (c.users) {
+    m.innerHTML =
+      `<div class="box wide" style="width:min(560px,96vw);max-height:92%;overflow:auto;text-align:start">` +
+      `<h3>الربط مع Supabase (قاعدة بيانات سحابية)</h3><p class=mut>الحالة: <b class="${window.SBON && !window.SBOFF ? 'ok' : ''}">${window.SBON && !window.SBOFF ? 'متصل — البيانات محفوظة بالسحابة' : 'غير متصل حالياً'}</b></p>` +
+      sbUsersBox(c) +
+      (window.SBON && !window.SBOFF
+        ? '<h4>النسخ الاحتياطية السحابية</h4><div class=btns><button data-a=sbnow>نسخة احتياطية الآن</button></div><div id=sbl></div>'
+        : '') +
+      '<div class=btns><button data-a=mclose>إغلاق</button></div></div>';
+    m.style.display = 'flex';
+    if (window.SBON && !window.SBOFF) sbList();
+    return;
+  }
   m.innerHTML =
     `<div class="box wide" style="width:min(560px,96vw);max-height:92%;overflow:auto;text-align:start">` +
     `<h3>الربط مع Supabase (قاعدة بيانات سحابية)</h3><p class=mut>الحالة: <b class="${window.SBON ? 'ok' : ''}">${window.SBON ? 'متصل — البيانات محفوظة بالسحابة' : 'غير مفعّل — البيانات محلية'}` +
@@ -927,7 +956,7 @@ function sbModal() {
         ? '<h4>النسخ الاحتياطية السحابية</h4><div class=btns><button data-a=sbnow>نسخة احتياطية الآن</button>' +
           '</div><div id=sbl></div>'
         : ''
-    }<div class=btns>` +
+    }${sbUsersBox(c)}<div class=btns>` +
     `<button class=pri data-a=sbsave>حفظ وربط ونقل البيانات الحالية</button>${c.url ? '<button data-a=sboff>فصل الربط</button>' : ''}<button data-a=mclose>إغلاق</button>` +
     `</div></div>`;
   m.style.display = 'flex';
