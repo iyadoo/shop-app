@@ -1786,38 +1786,6 @@ def t_live_cfg(pg):
     assert r['local'] is None and r['gh'] is None and r['stg'] is None, r
     assert r['anon'] == 'anon', r
 
-@test('الدخول صار أسرع: نفس الحساب بيجيب اللي تغيّر بس بدل تنزيل كل الفواتير، حساب ثاني بينزّل الكل، بصمة الدخول ما بتأخر، والشاشة اللي ورا الدخول ما بتنرسم (v342)')
-def t_login_fast(pg):
-    r = pg.evaluate(r"""async()=>{const w=ms=>new Promise(r=>setTimeout(r,ms));const now=Date.now();const o={};
-      const mk=(log)=>{const q=(sel)=>{const st={sel,ops:[]};const p=new Proxy(function(){},{get:(t,k)=>k=='then'?(ok)=>{log.push(st.sel);ok(st.sel=='id,data'?{data:[],error:null}:
-          {data:st.ops.some(o=>o[0]=='range'&&o[1][0]>0)?[]:[{coll:'invs',id:'b',data:{no:2,total:5},updated_at:new Date().toISOString()}],error:null})}:(...args)=>{st.ops.push([k,args]);return p},apply:()=>p});return p};
-        return {from:()=>({select:s=>q(s)}),rpc:async()=>({data:null,error:null}),channel:()=>({on(){return this},subscribe(){return this}}),auth:{getSession:async()=>({data:{session:{}}})}}};
-      window.__idbOK=false;const run=async(owner,uid,fullAgo)=>{localStorage.setItem('sbcache',JSON.stringify({invs:{a:{no:1,total:3}},items:{x:{name:'X'}},__ts:now-3600e3}));window.__idbC=null;
-        localStorage.setItem('sbfull',String(now-fullAgo));localStorage.setItem('sbfulluid',owner);
-        const R={cl:null,cfg:{}};window.SBR=R;sbQ.q=[];const db2=sbDb(R);let got={};
-        for(const c of ['invs','items'])db2.collection(c).onSnapshot(s=>{got[c]=s.docs.map(d=>d.id).sort().join()},()=>{});await w(100);
-        const log=[];R.cl=mk(log);STF.uid=uid;await R.sync(uid);const n1=log[0];await w(600);
-        return [n1,log.filter(x=>/updated_at/.test(x)).length,log.filter(x=>x=='id,data').length,got.invs,localStorage.getItem('sbfulluid')]};
-      o.same=await run('o1','o1',3600e3);o.other=await run('o1','c2',3600e3);o.due=await run('o1','o1',2*864e5);
-      const R0=window.SBR;let sy=null;R0.sync=async u=>{sy=u};STF.uid='o9';await STF.attach(R0.cl);o.att=sy;
-      const c0=STF.cl,v0=STF.vSave;let vs=0;STF.vSave=()=>{vs++;return new Promise(()=>{})};const a0=STF.attach;STF.attach=async()=>{};
-      STF.cl=async()=>({auth:{signInWithPassword:async()=>({data:{user:{id:'o1'}},error:null})},rpc:async()=>({data:['_active','set'],error:null}),
-        from:()=>({select:()=>({eq:()=>({maybeSingle:async()=>({data:{display_name:'إياد',role:'owner',active:true},error:null})})})})});
-      const lr=await Promise.race([STF.login('iyad','pw123456'),w(1500).then(()=>'stuck')]);o.login=[lr&&lr.id,vs];
-      STF.cl=c0;STF.vSave=v0;STF.attach=a0;
-      localStorage.setItem('sbcfg',JSON.stringify({url:'https://x.supabase.co',key:'k',users:1}));V.li=false;V.staff=null;V.lgm='';render(true);await w(50);const m=document.querySelector('#main');m.innerHTML='<i id=zz></i>';render(true);
-      o.main=[!!document.querySelector('#main #zz'),getComputedStyle(document.querySelector('#lg')).display];
-      const u=document.querySelector('#lgu')||document.querySelector('#lgp');const f=u.closest('.kf');u.value='a';u.dispatchEvent(new Event('input',{bubbles:true}));o.ty=f.classList.contains('ty');
-      localStorage.removeItem('sbcache');localStorage.removeItem('sbfull');localStorage.removeItem('sbfulluid');return o}""")
-    assert 'updated_at' in r['same'][0] and r['same'][1] >= 1 and r['same'][2] == 0 and 'b' in r['same'][3], r
-    assert r['other'][0] == 'id,data' and r['other'][1] == 0 and r['other'][2] == 2 and r['other'][4] == 'c2', r
-    assert 'updated_at' in r['due'][0] and r['due'][1] >= 1 and r['due'][2] == 2, r
-    assert r['att'] == 'o9', r
-    assert r['login'] == ['o1', 1], r
-    assert r['main'] == [True, 'flex'], r
-    assert r['ty'] is False, r
-
-
 @test('الجوال: شريط تنقل تحت حسب الصلاحية، شاشة بيع مضغوطة وزر الدفع ثابت فوق الشريط، والكمبيوتر زي ما هو (v343)')
 def t_phone_layout(pg):
     r = pg.evaluate(r"""async()=>{const q=s=>document.querySelector(s),cs=s=>getComputedStyle(q(s)),w=t=>new Promise(r=>setTimeout(r,t));
@@ -1859,6 +1827,38 @@ def t_desk_on_phone(pg):
       const o=[];set(true,390,980);o.push(deskOnPhone());set(true,390,390);o.push(deskOnPhone());set(false,1366,1366);o.push(deskOnPhone());set(true,800,1280);o.push(deskOnPhone());
       window.matchMedia=mm;delete window.screen;delete window.innerWidth;if(sc)Object.defineProperty(window,'screen',sc);if(iw)Object.defineProperty(window,'innerWidth',iw);return o}""")
     assert r == [True, False, False, False], r
+
+
+@test('الدخول صار أسرع: نفس الحساب بيجيب اللي تغيّر بس بدل تنزيل كل الفواتير، حساب ثاني بينزّل الكل، بصمة الدخول ما بتأخر، والشاشة اللي ورا الدخول ما بتنرسم (v342)')
+def t_login_fast(pg):
+    r = pg.evaluate(r"""async()=>{const w=ms=>new Promise(r=>setTimeout(r,ms));const now=Date.now();const o={};
+      const mk=(log)=>{const q=(sel)=>{const st={sel,ops:[]};const p=new Proxy(function(){},{get:(t,k)=>k=='then'?(ok)=>{log.push(st.sel);ok(st.sel=='id,data'?{data:[],error:null}:
+          {data:st.ops.some(o=>o[0]=='range'&&o[1][0]>0)?[]:[{coll:'invs',id:'b',data:{no:2,total:5},updated_at:new Date().toISOString()}],error:null})}:(...args)=>{st.ops.push([k,args]);return p},apply:()=>p});return p};
+        return {from:()=>({select:s=>q(s)}),rpc:async()=>({data:null,error:null}),channel:()=>({on(){return this},subscribe(){return this}}),auth:{getSession:async()=>({data:{session:{}}})}}};
+      window.__idbOK=false;const run=async(owner,uid,fullAgo)=>{localStorage.setItem('sbcache',JSON.stringify({invs:{a:{no:1,total:3}},items:{x:{name:'X'}},__ts:now-3600e3}));window.__idbC=null;
+        localStorage.setItem('sbfull',String(now-fullAgo));localStorage.setItem('sbfulluid',owner);
+        const R={cl:null,cfg:{}};window.SBR=R;sbQ.q=[];const db2=sbDb(R);let got={};
+        for(const c of ['invs','items'])db2.collection(c).onSnapshot(s=>{got[c]=s.docs.map(d=>d.id).sort().join()},()=>{});await w(100);
+        const log=[];R.cl=mk(log);STF.uid=uid;await R.sync(uid);const n1=log[0];await w(600);
+        return [n1,log.filter(x=>/updated_at/.test(x)).length,log.filter(x=>x=='id,data').length,got.invs,localStorage.getItem('sbfulluid')]};
+      o.same=await run('o1','o1',3600e3);o.other=await run('o1','c2',3600e3);o.due=await run('o1','o1',2*864e5);
+      const R0=window.SBR;let sy=null;R0.sync=async u=>{sy=u};STF.uid='o9';await STF.attach(R0.cl);o.att=sy;
+      const c0=STF.cl,v0=STF.vSave;let vs=0;STF.vSave=()=>{vs++;return new Promise(()=>{})};const a0=STF.attach;STF.attach=async()=>{};
+      STF.cl=async()=>({auth:{signInWithPassword:async()=>({data:{user:{id:'o1'}},error:null})},rpc:async()=>({data:['_active','set'],error:null}),
+        from:()=>({select:()=>({eq:()=>({maybeSingle:async()=>({data:{display_name:'إياد',role:'owner',active:true},error:null})})})})});
+      const lr=await Promise.race([STF.login('iyad','pw123456'),w(1500).then(()=>'stuck')]);o.login=[lr&&lr.id,vs];
+      STF.cl=c0;STF.vSave=v0;STF.attach=a0;
+      localStorage.setItem('sbcfg',JSON.stringify({url:'https://x.supabase.co',key:'k',users:1}));V.li=false;V.staff=null;V.lgm='';render(true);await w(50);const m=document.querySelector('#main');m.innerHTML='<i id=zz></i>';render(true);
+      o.main=[!!document.querySelector('#main #zz'),getComputedStyle(document.querySelector('#lg')).display];
+      const u=document.querySelector('#lgu')||document.querySelector('#lgp');const f=u.closest('.kf');u.value='a';u.dispatchEvent(new Event('input',{bubbles:true}));o.ty=f.classList.contains('ty');
+      localStorage.removeItem('sbcache');localStorage.removeItem('sbfull');localStorage.removeItem('sbfulluid');return o}""")
+    assert 'updated_at' in r['same'][0] and r['same'][1] >= 1 and r['same'][2] == 0 and 'b' in r['same'][3], r
+    assert r['other'][0] == 'id,data' and r['other'][1] == 0 and r['other'][2] == 2 and r['other'][4] == 'c2', r
+    assert 'updated_at' in r['due'][0] and r['due'][1] >= 1 and r['due'][2] == 2, r
+    assert r['att'] == 'o9', r
+    assert r['login'] == ['o1', 1], r
+    assert r['main'] == [True, 'flex'], r
+    assert r['ty'] is False, r
 
 
 def main():
