@@ -1763,7 +1763,7 @@ def t_staff_switch(pg):
       let so=0;STF._c={auth:{signOut:async a=>{so++;return{}}}};window.SBR=null;
       q('#lg [data-k=alt2]').click();await w(30);o.z=q('#m').style.zIndex;q('#m #ok').click();await w(80);
       const c2=JSON.parse(localStorage.getItem('sbcfg'));o.back=[c2.users||0,c2.url,c2.email,'pw' in c2,so,STF.on()];
-      o.msg=ACCE['legacy session needed'].includes('الحساب المشترك');
+      o.msg=ACCE['legacy session needed'].includes('رجوع للحساب المشترك');
       sbFlush=f0;window.setTimeout=st;toast=ot;STF._c=null;return o}""")
     assert r['btn'] == [True, True], r
     assert r['off'] == [0, True], r
