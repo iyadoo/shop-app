@@ -1684,6 +1684,10 @@ window.I18N = (function () {
     'الصيانة': 'Maintenance',
     'اللغة': 'Language',
     'فتح القائمة': 'Open menu',
+    'التنقل السريع': 'Quick navigation',
+    'البرنامج بوضع الكمبيوتر': 'The app is in desktop mode',
+    'فتح المتصفح البرنامج بوضع «موقع للكمبيوتر»، لذلك يظهر كشاشة كمبيوتر. ألغِ خيار «موقع للكمبيوتر» من قائمة المتصفح (⋮) ليظهر بشكل الهاتف.':
+      'The browser opened the app in "Desktop site" mode, so it looks like a computer screen. Turn off "Desktop site" in the browser menu (⋮) to get the phone layout.',
     'إغلاق القائمة': 'Close menu',
     'القائمة الرئيسية': 'Main menu',
     'القائمة الكاملة': 'Full menu',
@@ -1795,7 +1799,7 @@ window.I18N = (function () {
   const ot = new WeakMap(),
     AT = ['placeholder', 'title', 'aria-label'];
   /* v283: كلمات قصيرة بتترجم بس لما تكون النص كامل (مثل خانة جدول) — لأنها بتيجي جوّا أسماء مواد (مثل «حجم صغير»، «كرو عريض») */
-  const EXACT = { حجم: 'Size', عريض: 'Bold', صنف: 'Category', نهاري: 'Day', ليلي: 'Night', ليموني: 'Lime', 'اسم الشركة': 'Company name' };
+  const EXACT = { البيع: 'Sales', حجم: 'Size', عريض: 'Bold', صنف: 'Category', نهاري: 'Day', ليلي: 'Night', ليموني: 'Lime', 'اسم الشركة': 'Company name' };
   const tr = s => {
     const x = s.trim();
     if (EXACT[x]) return s.replace(x, EXACT[x]);

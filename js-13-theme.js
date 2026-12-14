@@ -151,6 +151,10 @@ html.ui35 .x35d{width:8px;height:8px;border-radius:50%;background:#34c759;box-sh
 @media(max-width:620px){
 html.ui35 .x35c.x35k{display:none}
 html.ui35 .x35t b{font-size:20px}
+html.ui35 .x35h .gbk{padding:6px 12px!important;font-size:13px}
+html.ui35 .x35c{padding:6px 10px;font-size:12px}
+html.ui35 .pos .qa button{min-height:44px!important;border-radius:999px!important}
+html.ui35 .pos .qa button svg{padding:5px;width:16px;height:16px}
 }
 html.ui35 button{border-radius:999px;border:0;background:rgba(255,255,255,.85);color:var(--fg);font-weight:500;box-shadow:var(--shs);transition:transform .2s cubic-bezier(.2,.8,.2,1),box-shadow .2s,background .2s}
 html.ui35 button:not(:disabled):hover{background:#fff;transform:translateY(-1px);box-shadow:0 2px 4px rgba(0,0,0,.04),0 10px 24px -8px rgba(30,40,70,.18)}
@@ -186,6 +190,9 @@ html.ui35 #main.x35in>*{animation:x35up .45s cubic-bezier(.2,.8,.2,1) both}
 html.ui35 #main.x35in>*:nth-child(2){animation-delay:.05s}
 html.ui35 #main.x35in>*:nth-child(3){animation-delay:.1s}
 html.ui35 #main.x35in>*:nth-child(n+4){animation-delay:.15s}
+/* v343: على الجوال زر الدفع ثابت تحت (position:fixed جوّا .pos)، وحركة الدخول (transform) كانت تخلّيه يبين بنص الشاشة لحد ما تخلص.
+   وزرّي اللغة والثيم بالرئيسية بسطر الأدوات نفسه (كانوا فوق الصفحة بمكان زر القائمة اللي انشال) */
+@media(max-width:820px){html.ui35 #main.x35in>.pos{animation-name:x35op}html.ui35 .d35tools .hmtl{position:static}}
 @keyframes x35up{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 html.ui35 ::-webkit-scrollbar{width:8px;height:8px}
 html.ui35 ::-webkit-scrollbar-track{background:transparent}
