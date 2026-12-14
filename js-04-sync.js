@@ -26,11 +26,58 @@ const sbLib = () =>
       ).catch(() => {
         throw new Error('تعذر تحميل مكتبة Supabase (تحقق من الإنترنت)');
       });
+/* v346: قفل جلسة Supabase بمهلة. مكتبة Supabase بتستنى قفل المتصفح للأبد (-1)؛ بسفاري الآيفون صفحة البرنامج الثانية
+   اللي بالخلفية بتتجمّد وهي ماسكة القفل، فالصفحة الجديدة بتضل على «جاري التحميل...» وما بتبعث ولا طلب.
+   هلق: لو القفل محجوز أكثر من 3 ثواني بنكمل بدونه */
+const sbLock = async (name, t, fn) => {
+  const L = navigator.locks;
+  if (!L || !L.request) return fn();
+  if (t === 0)
+    return L.request(name, { mode: 'exclusive', ifAvailable: true }, async k => {
+      if (!k) {
+        const e = new Error('lock busy');
+        e.isAcquireTimeout = true;
+        throw e;
+      }
+      return fn();
+    });
+  const ac = new AbortController(),
+    tm = setTimeout(() => ac.abort(), t > 0 ? Math.min(t, 3000) : 3000);
+  let got = false;
+  try {
+    return await L.request(name, { mode: 'exclusive', signal: ac.signal }, async () => {
+      got = true;
+      clearTimeout(tm);
+      return fn();
+    });
+  } catch (x) {
+    if (!got && ac.signal.aborted) return fn();
+    throw x;
+  } finally {
+    clearTimeout(tm);
+  }
+};
+const sbAuthOpt = () => ({ persistSession: true, autoRefreshToken: true, storage: window.localStorage, lock: sbLock });
+/* v346: لو البرنامج لسا على «جاري التحميل» بعد 7 ثواني بنكتب المرحلة؛ بعد 20 ثانية بنفتح شاشة الدخول مهما صار */
+function sbBootWatch() {
+  const nm = { lib: 'مكتبة السحابة', session: 'جلسة الدخول', idb: 'النسخة المحلية', data: 'البيانات' };
+  setTimeout(() => {
+    const el = document.querySelector('#lg .box .mut');
+    if (!V.mr && V.lgm == 'load' && el) el.textContent = 'جاري التحميل... (' + (nm[window.__bst] || window.__bst || '؟') + ')';
+  }, 7000);
+  setTimeout(() => {
+    if (V.mr) return;
+    V.mr = true;
+    try {
+      lgUpdate();
+      render();
+    } catch (x) {}
+  }, 20000);
+}
 async function sbClient(c) {
   await sbLib();
-  const cl = window.supabase.createClient(c.url.replace(/\/+$/, ''), c.key, {
-    auth: { persistSession: true, autoRefreshToken: true, storage: window.localStorage }
-  });
+  window.__bst = 'session';
+  const cl = window.supabase.createClient(c.url.replace(/\/+$/, ''), c.key, { auth: sbAuthOpt() });
   const g = await cl.auth.getSession();
   /* v339: وضع الحسابات: ما في كلمة مرور مشتركة — بدون جلسة الموظف لازم يدخل من شاشة الدخول */
   if (c.users) {
@@ -432,7 +479,9 @@ async function sbFlush() {
     }
     if (R.stale && R.cl) {
       R.stale = false;
-      R.reload && R.reload();
+      /* v345: بعد ما ترجع النت أو بعد الدخول: التغييرات بس لو نفس الحساب (R.sync)، مش تنزيل كل شي من جديد */
+      if (R.sync) R.sync(STF.uid).catch(() => {});
+      else R.reload && R.reload();
     }
   } finally {
     sbQ.run = false;
@@ -493,7 +542,22 @@ function sbDb(R) {
       const m = cache[c] || new Map();
       f[0]({ docs: [...m].map(([id, d]) => ({ id, data: () => d })) });
     },
-    load = async c => {
+    uidNow = () => String((window.STF && STF.uid) || ''),
+    /* v346: تنزيل كامل لمجموعة وحدة بيصير مرة وحدة بنفس الوقت لنفس الحساب (كان ينزل مرتين أو ثلاث بالتلفون:
+       مرة بفتح البرنامج، ومرة بعد الدخول، ومرة بعد رفع العمليات) */
+    fl = {},
+    okBy = {},
+    load = c => {
+      const by = uidNow(),
+        x = fl[c];
+      if (x && x.by === by) return x.p;
+      const p = load0(c, by).finally(() => {
+        if (fl[c] && fl[c].p === p) delete fl[c];
+      });
+      fl[c] = { p, by };
+      return p;
+    },
+    load0 = async (c, by) => {
       try {
         if (!R.cl) throw { message: 'offline' };
         const m = new Map();
@@ -508,7 +572,10 @@ function sbDb(R) {
           r.data.forEach(x => m.set(x.id, x.data));
           if (r.data.length < 1000) break;
         }
+        /* v346: لو دخل حساب ثاني وهاد التنزيل شغّال، نتيجته ما بتنحط (ممكن تكون بيانات مش مسموحة للحساب الجديد) */
+        if (by !== uidNow()) return false;
         cache[c] = m;
+        okBy[c] = by;
         overlay(c);
         saveCache();
         window.__lastSync = Date.now();
@@ -556,12 +623,23 @@ function sbDb(R) {
     try {
       same = localStorage.getItem('sbfulluid') === String(uid || '');
     } catch (x) {}
+    /* v346: لو تنزيل كامل لنفس الحساب صار أو شغّال بهالفتحة (مثلاً بفتح البرنامج) ← ما بنعيده، بس التغييرات */
+    const u = String(uid || ''),
+      ks = Object.keys(cbs);
+    if (ks.length && ks.every(c => okBy[c] === u || (fl[c] && fl[c].by === u))) {
+      try {
+        await R.delta();
+      } catch (x) {}
+      R.stale = false;
+      return true;
+    }
     if (!(same && lc && lc.__ts && Date.now() - lc.__ts < 7 * 864e5)) return R.reload();
     try {
       await R.delta(lc.__ts - 600e3);
     } catch (x) {
       return R.reload();
     }
+    R.stale = false;
     if (sbFullDue()) R.reload().catch(() => {});
     return true;
   };
@@ -995,15 +1073,29 @@ function sbModal() {
     if (c) {
       let cl = null,
         er = null;
+      /* v346: ولا خطوة بالفتح بتستنى للأبد: بعد 8 ثواني بنكمل بدون اتصال (وبوضع الحسابات بتفتح شاشة الدخول)،
+         وبعد 7 ثواني بتبيّن المرحلة العالقة تحت «جاري التحميل» عشان نعرف السبب من صورة الشاشة */
+      sbBootWatch();
       try {
-        cl = await sbClient(c);
+        window.__bst = 'lib';
+        cl = await Promise.race([
+          sbClient(c),
+          new Promise((_, no) => setTimeout(() => no(new Error('timeout')), 8000))
+        ]);
       } catch (x) {
         er = x;
       }
+      window.__bst = 'idb';
       if (er && /invalid login|credentials/i.test(String(er.message || er))) throw er;
+      /* v346: نستنى النسخة المحلية من IndexedDB (4 ثواني أكثر إشي) قبل المزامنة — بالتلفون كانت تتأخر،
+         فالبرنامج يفكر ما في نسخة محلية وينزّل كل الفواتير مع كل فتحة */
+      try {
+        await window.__idbP;
+      } catch (x) {}
       window.SBR = { cl, cfg: c };
       /* v339: وضع الحسابات بدون جلسة: الشاشة بتفتح على الدخول، والبيانات بتنزل بعد ما الموظف يدخل */
-      const lg = c.users && er && er.message == 'login';
+      const lg = c.users && er && (er.message == 'login' || er.message == 'timeout');
+      window.__bst = 'data';
       if (lg) window.__nct = 1;
       db = sbDb(window.SBR);
       window.SBON = true;

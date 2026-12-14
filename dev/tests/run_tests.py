@@ -1885,6 +1885,55 @@ def t_desk_safari(pg):
     assert '⋮' in r[1] and 'سفاري' not in r[1], r
 
 
+@test('التلفون: التنزيل الكامل ما بيتكرر بنفس الوقت لنفس الحساب، حساب ثاني ما بياخد بيانات الأول، وبعد رفع العمليات بيجيب التغييرات بس (v346)')
+def t_login_dedupe(pg):
+    r = pg.evaluate(r"""async()=>{const w=ms=>new Promise(r=>setTimeout(r,ms));const o={};window.__idbOK=false;window.__idbC=null;
+      localStorage.removeItem('sbcache');localStorage.removeItem('sbfull');localStorage.removeItem('sbfulluid');
+      let who='o1';
+      const mk=(log,dly)=>{const q=(sel)=>{const st={sel,ops:[]};const p=new Proxy(function(){},{get:(t,k)=>k=='then'?(ok)=>{log.push(st.sel);const me=who;
+          setTimeout(()=>ok(st.sel=='id,data'?{data:(st.ops.find(o=>o[0]=='eq')||[0,[0,'']])[1][1]=='invs'?[{id:me+'-inv',data:{no:1}}]:[],error:null}:{data:[],error:null}),dly)}:(...args)=>{st.ops.push([k,args]);return p},apply:()=>p});return p};
+        return {from:()=>({select:s=>q(s)}),rpc:async()=>({data:null,error:null}),channel:()=>({on(){return this},subscribe(){return this}}),auth:{getSession:async()=>({data:{session:{}}})}}};
+      const start=async(dly)=>{const log=[];const R={cl:mk(log,dly),cfg:{}};window.SBR=R;sbQ.q=[];const db2=sbDb(R);let got={};
+        for(const c of ['invs','items'])db2.collection(c).onSnapshot(s=>{got[c]=s.docs.map(d=>d.id).sort().join()},()=>{});return {R,log,got}};
+      /* نفس الحساب: فتح البرنامج بلّش تنزيل كامل، والدخول ما بيعيده */
+      STF.uid='o1';who='o1';let a=await start(80);await a.R.sync('o1');await w(300);
+      o.same=[a.log.filter(x=>x=='id,data').length,a.got.invs];
+      /* حساب ثاني دخل والتنزيل الأول لسا شغّال: نتيجة الأول بتنرمى */
+      STF.uid='o1';who='o1';let b=await start(150);await w(20);STF.uid='c2';who='c2';await b.R.sync('c2');await w(400);
+      o.other=[b.log.filter(x=>x=='id,data').length,b.got.invs,localStorage.getItem('sbfulluid')];
+      /* بعد رفع العمليات (كانت النسخة قديمة): R.sync مش R.reload */
+      let n={s:0,r:0};const R=b.R;const s0=R.sync,r0=R.reload;R.sync=async()=>{n.s++};R.reload=async()=>{n.r++};R.stale=true;sbQ.q=[];sbQ.run=false;await sbFlush();o.flush=[n.s,n.r,R.stale];
+      R.sync=s0;R.reload=r0;STF.uid=undefined;localStorage.removeItem('sbcache');localStorage.removeItem('sbfull');localStorage.removeItem('sbfulluid');return o}""")
+    assert r['same'] == [2, 'o1-inv'], r
+    assert r['other'][0] == 4 and r['other'][1] == 'c2-inv' and r['other'][2] == 'c2', r
+    assert r['flush'] == [1, 0, False], r
+
+
+@test('سفاري: قفل جلسة محجوز من صفحة ثانية ما بيعلّق البرنامج')
+def t_safari_lock(pg):
+    """v346: صفحة ثانية (مجمّدة بالخلفية بسفاري) ماسكة قفل جلسة Supabase ← الصفحة الجديدة ما بتعلق على «جاري التحميل»"""
+    pg.add_script_tag(path=str(HTML.parent / 'lib' / 'supabase.min.js'))  # من file: ما بيتحمّل بالبصمة (crossorigin)
+    r = pg.evaluate(r"""async()=>{const o={};const nm='lock:sb-x-auth-token';
+      navigator.locks.request(nm,{mode:'exclusive'},()=>new Promise(()=>{}));await new Promise(r=>setTimeout(r,50));
+      await sbLib();
+      /* المكتبة لحالها (زي v345): بتستنى للأبد */
+      const old=window.supabase.createClient('https://x.supabase.co','k',{auth:{persistSession:true,autoRefreshToken:false,storage:window.localStorage}});
+      o.old=await Promise.race([old.auth.getSession().then(()=>'ok'),new Promise(r=>setTimeout(()=>r('hang'),5000))]);
+      const t=Date.now();let m='';
+      try{await sbClient({url:'https://x.supabase.co',key:'k',users:1})}catch(e){m=String(e.message||e)}
+      o.now=[m,Date.now()-t<6000];
+      /* حارس الفتح: بعد 7 ثواني بيكتب المرحلة، وبعد 20 بيفتح شاشة الدخول (الوقت مسرّع هون) */
+      const li=V.li,mr=V.mr,st=window.setTimeout;V.li=null;V.mr=false;V.lgm='';lgUpdate();window.__bst='session';
+      window.setTimeout=(f,ms)=>st(f,(ms||0)/100);sbBootWatch();window.setTimeout=st;
+      await new Promise(r=>st(r,120));o.stage=(document.querySelector('#lg .box .mut')||{}).textContent;
+      await new Promise(r=>st(r,250));o.after=[V.mr,V.lgm!='load'];
+      V.li=li;V.mr=mr;lgUpdate();return o}""")
+    assert r['old'] == 'hang', r
+    assert r['now'] == ['login', True], r
+    assert r['stage'] == 'جاري التحميل... (جلسة الدخول)', r
+    assert r['after'] == [True, True], r
+
+
 def main():
     res = []
     with sync_playwright() as p:

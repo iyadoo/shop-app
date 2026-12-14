@@ -70,9 +70,7 @@ const STF = {
     if (STF._c) return STF._c;
     const c = sbCfg();
     await sbLib();
-    STF._c = window.supabase.createClient(c.url.replace(/\/+$/, ''), c.key, {
-      auth: { persistSession: true, autoRefreshToken: true, storage: window.localStorage }
-    });
+    STF._c = window.supabase.createClient(c.url.replace(/\/+$/, ''), c.key, { auth: sbAuthOpt() });
     return STF._c;
   },
   vGet: () => {
@@ -106,12 +104,16 @@ const STF = {
     const em = await STF.emailOf(u);
     let cl = null;
     try {
-      cl = await STF.cl();
+      /* v346: لو المكتبة أو الجلسة علقت (سفاري) بنكمل بالدخول بدون نت بدل ما يضل الزر يلف */
+      cl = await Promise.race([STF.cl(), new Promise(r => setTimeout(() => r(null), 8000))]);
     } catch (x) {}
     if (!cl || !navigator.onLine) return STF.offline(u, p);
     let r;
     try {
-      r = await cl.auth.signInWithPassword({ email: em, password: p });
+      r = await Promise.race([
+        cl.auth.signInWithPassword({ email: em, password: p }),
+        new Promise((_, no) => setTimeout(() => no(new Error('timeout')), 15000))
+      ]);
     } catch (x) {
       return STF.offline(u, p);
     }
