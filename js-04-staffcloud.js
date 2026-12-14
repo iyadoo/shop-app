@@ -23,9 +23,14 @@ const ACCP = 339,
     owner: 'حساب المالك ما بيتعدّل من هون'
   };
 const STF = {
+  /* بيقرأ sbcfg مباشرة (sbCfg بـ js-04-sync بيتحمّل بعد هالملف، وon بتنسأل من أول رسمة) */
   on: () => {
-    const c = sbCfg();
-    return !!(c && c.users);
+    try {
+      const c = JSON.parse(localStorage.getItem('sbcfg') || 'null');
+      return !!(c && c.url && c.key && c.users);
+    } catch (x) {
+      return false;
+    }
   },
   /* نفس تطبيع السيرفر (admin-users): بدون مسافات الأطراف، أحرف صغيرة، مسافة وحدة بين الكلمات */
   norm: u =>
