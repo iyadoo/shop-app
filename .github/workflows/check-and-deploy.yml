@@ -66,6 +66,10 @@ jobs:
           # v332: البرنامج الحقيقي كمان بيحتاج dev/demo-data.json لزر «جرّب البرنامج» بشاشة التثبيت
           rm -rf site/*.md site/launcher site/staging/*.md site/staging/launcher
           find site/dev site/staging/dev -mindepth 1 -maxdepth 1 ! -name demo-data.json -exec rm -rf {} + 2>/dev/null || true
+      - name: رابط التجربة للناس تحت /test/ (نسخة من البرنامج الحقيقي، بيانات وهمية، الدخول user / user)
+        run: |
+          mkdir -p site/test
+          for f in site/*; do case "$f" in site/staging|site/test) ;; *) cp -r "$f" site/test/ ;; esac; done
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
         with: { path: site }

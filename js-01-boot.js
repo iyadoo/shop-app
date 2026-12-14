@@ -8,13 +8,15 @@
   } catch (x) {}
 })();
 /* v238: نسخة التجربة (رابط فيه /staging/): معزولة تماماً عن بيانات المحل — تخزين بالذاكرة، بيانات وهمية، وما في اتصال بالسحابة.
-   v335: نفس العزل للدخول التجريبي (user / user) بشاشة التثبيت (sessionStorage demo = لهاي الصفحة بس، بينمسح لما تتسكّر) */
+   v335: نفس العزل للدخول التجريبي (user / user) بشاشة التثبيت (sessionStorage demo = لهاي الصفحة بس، بينمسح لما تتسكّر)
+   v336: ورابط التجربة للناس usesellio.com/test/ (نسخة من البرنامج الحقيقي، الدخول user / user) */
 (function () {
   let demo = false;
   try {
     demo = sessionStorage.getItem('demo') == '1';
   } catch (x) {}
-  if (!demo && !/\/staging\//.test(location.pathname)) return;
+  const tst = /\/test\//.test(location.pathname);
+  if (!demo && !tst && !/\/staging\//.test(location.pathname)) return;
   window.STAGING = true;
   window.DEMO = demo;
   const mem = {};
@@ -71,12 +73,21 @@
     x.open('GET', 'dev/demo-data.json', false);
     x.send();
     if (x.status == 200) mem.shopdata = x.responseText;
+    /* v336: رابط التجربة للناس بيفتح نهاري وأزراره سكني غامق (طلب إياد) */
+    if (tst && mem.shopdata) {
+      const d = JSON.parse(mem.shopdata);
+      d.meta = d.meta || {};
+      d.meta.ui = Object.assign({}, d.meta.ui, { look: '', pri: '#2f3437', th3: 1 });
+      mem.shopdata = JSON.stringify(d);
+      mem.look = '';
+      mem.pri = '#2f3437';
+    }
   } catch (x) {}
   const bar = () => {
     if (!document.body) return setTimeout(bar, 50);
     const b = document.createElement('div');
     b.id = 'stgbar';
-    b.textContent = demo
+    b.textContent = demo || tst
       ? '🧪 نسخة تجريبية — بيانات وهمية، وتُمسح كل التغييرات عند إغلاق الصفحة'
       : '🧪 نسخة تجربة — بيانات وهمية، ولا يُحفظ أي شيء على بيانات المحل';
     b.style.cssText =

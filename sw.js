@@ -2,7 +2,7 @@
    v298: ملفات البرنامج من النسخة المحفوظة أولاً (فتح فوري، بدون ما ينزل ~1MB كل مرة). مع كل فتحة بنفحص version.json بالخلفية:
    إذا في نسخة جديدة بننزّل كل ملفاتها مع بعض (?v=رقم النسخة عشان ما نوخذ ملف قديم من الـ CDN)، وبس لما كلهم يوصلوا سليمين
    بنحطهم مكان القديمة دفعة وحدة (ما في خلط نسخ)، وبنبلّغ البرنامج (رسالة upd) فبيطلع زر «توجد نسخة جديدة».
-   نسخة التجربة (/staging/) ما بنلمسها. المكتبات الخارجية والخطوط: من النسخة المحفوظة أولاً. طلبات Supabase وFirebase ما بنلمسها أبداً. */
+   نسخة التجربة (/staging/) ورابط التجربة للناس (/test/) ما بنلمسهم. المكتبات الخارجية والخطوط: من النسخة المحفوظة أولاً. طلبات Supabase وFirebase ما بنلمسها أبداً. */
 const CACHE = 'posiyad-v3';
 const LIBS = /^https:\/\/(cdn\.jsdelivr\.net|fonts\.googleapis\.com|fonts\.gstatic\.com)\//;
 /* v313: مكتبة الباركود بالكاميرا (zxing) انضافت، عشان المسح بالكاميرا يشتغل بدون نت من أول مرة */
@@ -53,7 +53,7 @@ self.addEventListener('fetch', e => {
   const nav = req.mode === 'navigate' && /(\/|sales\.html)$/.test(url.pathname);
   if (same && req.mode === 'navigate' && !nav) return; // صفحات ثانية (مثل dev/) من النت
   /* من النت دايماً: فحص النسخة، نسخة التجربة، وأي طلب فيه ?… (غير فتح البرنامج نفسه مثل ?m=pos) */
-  if (same && (/version\.json$/.test(url.pathname) || /\/staging\//.test(url.pathname) || (url.search && !nav))) return;
+  if (same && (/version\.json$/.test(url.pathname) || /\/(staging|test)\//.test(url.pathname) || (url.search && !nav))) return;
   if (same) {
     const key = nav ? './sales.html' : keyOf(req.url);
     if (nav) e.waitUntil(check());

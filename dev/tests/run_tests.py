@@ -1376,6 +1376,37 @@ def t_demo_try(pg):
     finally:
         ctx.close()
 
+@test('رابط التجربة: usesellio.com/test/ بيفتح على شاشة الدخول ببيانات وهمية، والدخول user / user بس، وما في اتصال بالسحابة')
+def t_test_link(pg):
+    import os, mimetypes
+    src = os.path.dirname(os.path.abspath(URL.replace('file://', '')))
+    cloud = []
+    def serve(r):
+        u = r.request.url.split('#')[0].split('?')[0]
+        if any(h in u for h in ('supabase.co', 'firestore.googleapis', 'identitytoolkit', 'securetoken')):
+            cloud.append(u); return r.abort()
+        for pre in ('https://usesellio.com/test/', 'https://usesellio.com/'):
+            if u.startswith(pre):
+                f = os.path.join(src, u[len(pre):] or 'index.html')
+                if os.path.isfile(f):
+                    return r.fulfill(status=200, body=open(f, 'rb').read(), content_type=mimetypes.guess_type(f)[0] or 'application/octet-stream')
+                return r.fulfill(status=404, body='')
+        return r.abort()
+    ctx = pg.context.browser.new_context(service_workers='block'); ctx.route('**/*', serve); p2 = ctx.new_page()
+    try:
+        p2.goto('https://usesellio.com/test/'); p2.wait_for_url('**/test/sales.html', timeout=8000); p2.wait_for_selector('#lgp', timeout=10000)
+        a = p2.evaluate("()=>[!!window.STAGING,V.lgm,!!document.getElementById('stgbar'),!document.querySelector('#stgbar button')]")
+        p2.fill('#lgu', 'user'); p2.fill('#lgp', 'wrong1'); p2.click('.kok'); p2.wait_for_timeout(1500)
+        b = p2.evaluate("()=>!!V.li")
+        p2.fill('#lgp', 'user'); p2.click('.kok'); p2.wait_for_timeout(2500)
+        c = p2.evaluate("()=>[!!V.li,V.staff&&V.staff.name,Object.keys(D.items).length>50,UI().look||'',UI().pri,document.documentElement.dataset.look||'',getComputedStyle(document.documentElement).getPropertyValue('--on').trim()]")
+        p3 = ctx.new_page(); p3.goto('https://usesellio.com/sales.html'); p3.wait_for_timeout(2000)
+        d = p3.evaluate("()=>!!window.STAGING")
+        sw = open(os.path.join(src, 'sw.js'), encoding='utf-8').read()
+        assert a == [True, 'in', True, True] and b is False and c == [True, 'user', True, '', '#2f3437', '', '#fff'] and d is False and 'staging|test' in sw and not cloud, (a, b, c, d, cloud)
+    finally:
+        ctx.close()
+
 @test('القائمة الجانبية: شاشة POS للموظفين فيها بس البيع وفواتير اليوم، والموظف بيشوف بس المسموح إله')
 def t_snv_perm(pg):
     pg.goto(URL + '?m=pos'); pg.wait_for_timeout(2500); pg.evaluate(SETUP)
