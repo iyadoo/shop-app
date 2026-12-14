@@ -229,7 +229,6 @@ tr[data-nr].act td{background:color-mix(in srgb,var(--pri) 16%,transparent)}
 .kp .kf:focus-within{transform:translateY(-2px)}
 .kp .kf:focus-within::after{opacity:1;transform:none}
 .kp .kf:focus-within>svg{color:var(--pri);transform:scale(1.12)}
-.kp .kf.ty{animation:kty .2s ease-out}
 .kp .keye{position:absolute;inset-inline-end:8px;top:50%;margin-top:-17px;width:34px;height:34px;border:0;background:none;color:var(--mut);cursor:pointer;display:flex;align-items:center;justify-content:center;border-radius:10px;padding:0}
 .kp .keye.on{color:var(--pri)}
 .kp .kok{position:relative;overflow:hidden;width:100%;max-width:300px;height:52px;margin:0 auto;padding:0 12px;border-radius:16px;border:0;background:var(--pri);color:var(--on);font-size:17px;font-weight:700;font-family:inherit;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:max-width .4s cubic-bezier(.2,.8,.2,1),border-radius .4s,background .3s,transform .12s}
@@ -248,8 +247,8 @@ tr[data-nr].act td{background:color-mix(in srgb,var(--pri) 16%,transparent)}
 .kp .kb.ok .kok{max-width:52px;border-radius:50%;background:#16a34a;color:#fff}
 .kp .kb.ok .kok::before{display:none}
 .kp .kok path{stroke-dasharray:1;stroke-dashoffset:1;animation:kdraw .3s .15s forwards}
-.kp .kb.ok{animation:kout .35s .4s cubic-bezier(.5,0,.75,0) forwards}
-.kp.out{animation:kfade .3s .45s forwards}
+.kp .kb.ok{animation:kout .3s .15s cubic-bezier(.5,0,.75,0) forwards}
+.kp.out{animation:kfade .25s .2s forwards}
 #lg{overflow:hidden}
 .korb{position:absolute;width:46vmax;height:46vmax;border-radius:50%;pointer-events:none;filter:blur(50px);opacity:.5;top:-18vmax;inset-inline-end:-14vmax;background:radial-gradient(circle,color-mix(in srgb,var(--pri) 70%,transparent),transparent 65%);animation:korb 14s ease-in-out infinite alternate}
 .korb.k2{top:auto;bottom:-20vmax;inset-inline-end:auto;inset-inline-start:-16vmax;background:radial-gradient(circle,rgba(125,211,252,.5),transparent 65%);animation-duration:18s;animation-direction:alternate-reverse}
@@ -257,7 +256,6 @@ tr[data-nr].act td{background:color-mix(in srgb,var(--pri) 16%,transparent)}
 @keyframes kup{from{opacity:0;transform:translateY(24px) scale(.97)}}
 @keyframes klsh{0%{background-position:100% 0}55%,100%{background-position:0 0}}
 @keyframes kshk{10%,90%{transform:translateX(-2px)}20%,80%{transform:translateX(4px)}30%,50%,70%{transform:translateX(-8px)}40%,60%{transform:translateX(8px)}}
-@keyframes kty{50%{transform:translateY(-3px) scale(1.012)}}
 @keyframes kbs{0%{transform:translateX(-120%)}40%,100%{transform:translateX(120%)}}
 @keyframes kbz{to{opacity:.45}}
 @keyframes kdraw{to{stroke-dashoffset:0}}

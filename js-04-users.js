@@ -250,7 +250,7 @@ function lgForm(el, c) {
       box.classList.add('ok');
       q('.kok').innerHTML = lgSvg('ok', 26);
       el.classList.add('out');
-      return setTimeout(r, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 650);
+      return setTimeout(r, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 420);
     }
     busy = false;
     if (!r) return;
@@ -275,9 +275,8 @@ function lgForm(el, c) {
     if (b.dataset.k == 'alt2') return c.alt2[1]();
     if (c.cancel) c.cancel();
   };
-  el.oninput = ev => {
-    const f = ev.target.closest('.kf');
-    if (f) kick(f, 'ty');
+  /* v342: ما عاد في حركة مع كل حرف (كانت بتجبر المتصفح يعيد حساب الصفحة كلها مع كل كبسة) */
+  el.oninput = () => {
     const box = q('.kb');
     if (box) box.classList.remove('sh');
   };

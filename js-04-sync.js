@@ -517,6 +517,8 @@ function sbDb(R) {
         if (Object.keys(cbs).every(k => fullOk.has(k)))
           try {
             localStorage.setItem('sbfull', String(Date.now()));
+            /* v342: مين كان داخل وقت آخر تنزيل كامل — الدخول السريع (R.sync) بس لنفس الحساب */
+            localStorage.setItem('sbfulluid', String((window.STF && STF.uid) || ''));
           } catch (x) {}
         return true;
       } catch (x) {
@@ -546,6 +548,23 @@ function sbDb(R) {
       }
     };
   R.reload = () => Promise.all(Object.keys(cbs).map(c => load(c)));
+  /* v342: بعد الدخول: لو في نسخة محلية عمرها أقل من أسبوع ونزلت كاملة لنفس الحساب ← بنجيب اللي تغيّر بس (طلب واحد)
+     بدل ما ننزّل كل الفواتير من جديد (~10 طلبات متتالية لكوريا). التنزيل الكامل اليومي بيكمّل بالخلفية.
+     حساب ثاني (مثلاً كاشير بعد المالك) ← تنزيل كامل زي قبل، عشان ما يضل عنده شي مش مسموحله يشوفه */
+  R.sync = async uid => {
+    let same = false;
+    try {
+      same = localStorage.getItem('sbfulluid') === String(uid || '');
+    } catch (x) {}
+    if (!(same && lc && lc.__ts && Date.now() - lc.__ts < 7 * 864e5)) return R.reload();
+    try {
+      await R.delta(lc.__ts - 600e3);
+    } catch (x) {
+      return R.reload();
+    }
+    if (sbFullDue()) R.reload().catch(() => {});
+    return true;
+  };
   let dl = Date.now();
   /* from: من وين نبلّش (افتراضي آخر مرة)؛ صفحات كل 1000 بترتيب ثابت (updated_at ثم coll ثم id) — زي درس v249 */
   /* v313: sbwm = أحدث updated_at وصلنا من السيرفر (بساعة السيرفر). «من وين نبلّش» = الأقدم بين ساعة الجهاز وهاد،
