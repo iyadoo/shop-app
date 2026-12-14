@@ -846,9 +846,15 @@ function updAuto() {
 async function updModal() {
   const m = $('#m');
   if (!window.LOCAL) {
+    /* v345: على الموقع (كمان الآيفون): النسخة الشغّالة وآخر نسخة، وزر «تحديث الآن» بدل Ctrl+F5 */
+    const run = window.__appVer,
+      net = window.__appNet;
     m.innerHTML =
-      '<div class=box><h3>التحديثات</h3><p class=mut>التحديث التلقائي متوفر في نسخة الويندوز فقط. النسخة المنشورة بالرابط تتحدّث تلقائياً عند فتح الصفحة (Ctrl+F5).</p>' +
-      '<div class=btns><button data-a=mclose>إغلاق</button></div></div>';
+      '<div class=box><h3>التحديثات</h3><p class=mut id=updm>' +
+      (run
+        ? 'النسخة الحالية: ' + run + ' — أحدث نسخة: ' + (net || run) + (net > run ? ' — يوجد تحديث' : ' — أنت على آخر إصدار')
+        : 'اضغط «تحديث الآن» لتنزيل آخر نسخة من البرنامج.') +
+      '</p><div class=btns><button class=pri data-a=updweb>تحديث الآن</button><button data-a=mclose>إغلاق</button></div></div>';
     m.style.display = 'flex';
     return;
   }
@@ -2015,6 +2021,7 @@ const A = {
       () => sbRestore(d.id)
     ),
   updpg: () => updModal(),
+  updweb: () => window.updNow(),
   updgo: () => {
     const m = $('#m');
     m.style.display = 'none';

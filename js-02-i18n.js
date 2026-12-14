@@ -1180,7 +1180,12 @@ window.I18N = (function () {
     'متابعة بدون تحديث': 'Continue without updating',
     'فشل': 'Failed',
     'تم — جاري إعادة التحميل': 'Done — reloading',
-    'التحديث التلقائي متوفر في نسخة الويندوز فقط. النسخة المنشورة بالرابط تتحدّث تلقائياً عند فتح الصفحة (Ctrl+F5).': 'Automatic updates are available in the Windows version only. The version published at the link updates automatically when the page opens (Ctrl+F5).',
+    'اضغط «تحديث الآن» لتنزيل آخر نسخة من البرنامج.': 'Press «Update now» to download the latest version of the app.',
+    'جاري تنزيل النسخة الجديدة…': 'Downloading the new version…',
+    'النسخة الحالية:': 'Current version:',
+    'أحدث نسخة:': 'Latest version:',
+    'أنت على آخر إصدار': 'you are on the latest version',
+    'يوجد تحديث': 'an update is available',
     'جاري الفحص…': 'Checking…',
     'الرجوع للنسخة السابقة': 'Go back to the previous version',
     'تعذر الفحص:': 'Could not check:',
@@ -1686,6 +1691,8 @@ window.I18N = (function () {
     'فتح القائمة': 'Open menu',
     'التنقل السريع': 'Quick navigation',
     'البرنامج بوضع الكمبيوتر': 'The app is in desktop mode',
+    'فتح سفاري البرنامج بوضع «موقع سطح المكتب»، لذلك يظهر كشاشة كمبيوتر. اضغط زر إعدادات الصفحة بجانب العنوان (aA) واختر «طلب موقع الهاتف» ليظهر بشكل الهاتف.':
+      'Safari opened the app as a «desktop website», so it looks like a computer screen. Tap the page settings button next to the address (aA) and choose «Request Mobile Website» to get the phone layout.',
     'فتح المتصفح البرنامج بوضع «موقع للكمبيوتر»، لذلك يظهر كشاشة كمبيوتر. ألغِ خيار «موقع للكمبيوتر» من قائمة المتصفح (⋮) ليظهر بشكل الهاتف.':
       'The browser opened the app in "Desktop site" mode, so it looks like a computer screen. Turn off "Desktop site" in the browser menu (⋮) to get the phone layout.',
     'إغلاق القائمة': 'Close menu',

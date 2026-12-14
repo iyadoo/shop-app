@@ -164,8 +164,9 @@
     shown = true;
     const b = document.createElement('button');
     b.textContent = '⬆ توجد نسخة جديدة من البرنامج — اضغط هنا للتحديث';
+    /* v345: تحت الكاميرا/الجزيرة بالآيفون (safe-area)، وبيلتف على الشاشة الضيقة بدل ما يطلع برا */
     b.style.cssText =
-      'position:fixed;left:50%;transform:translateX(-50%);top:10px;z-index:9999;background:#16a34a;color:#fff;border:0;border-radius:999px;padding:10px 18px;font-size:14px;font-weight:bold;box-shadow:0 2px 10px #0006;cursor:pointer';
+      'position:fixed;left:50%;transform:translateX(-50%);top:calc(10px + env(safe-area-inset-top,0px));z-index:9999;background:#16a34a;color:#fff;border:0;border-radius:999px;padding:10px 18px;font-size:14px;font-weight:bold;box-shadow:0 2px 10px #0006;cursor:pointer;max-width:calc(100vw - 24px);width:max-content';
     b.onclick = () => {
       try {
         if (
@@ -182,6 +183,24 @@
   }
   if (web && navigator.serviceWorker)
     navigator.serviceWorker.addEventListener('message', ev => ev.data && ev.data.t == 'upd' && updBtn());
+  /* v345: run = النسخة اللي شغّالة، net = آخر نسخة على النت، cached = اللي نزّلها الـ service worker، sw = في service worker.
+     'btn' = الملفات جاهزة (أو ما في service worker) فبيطلع الزر، 'chk' = بنطلب من الـ service worker ينزّلها وهو بيبعت upd */
+  window.updDecide = (run, net, cached, sw) => (!(net > run) ? 'none' : !sw || cached >= net ? 'btn' : 'chk');
+  /* v345: «تحديث الآن» (من صفحة التحديثات): بنطلب النسخة الجديدة من الـ service worker ومنعيد الفتح أول ما توصل.
+     لو ما وصلت خلال 20 ثانية (أو ما في service worker) بنمسح النسخة المحفوظة ومنفتح من النت */
+  window.updNow = async () => {
+    const sw = navigator.serviceWorker && navigator.serviceWorker.controller;
+    const hard = () =>
+      (window.caches ? caches.keys().then(ks => Promise.all(ks.map(k => caches.delete(k)))) : Promise.resolve())
+        .catch(() => {})
+        .then(() => location.reload());
+    if (!sw) return hard();
+    if ((await cacheVer()) > (window.__appVer || 0)) return location.reload();
+    toast('جاري تنزيل النسخة الجديدة…');
+    navigator.serviceWorker.addEventListener('message', ev => ev.data && ev.data.t == 'upd' && location.reload());
+    sw.postMessage('chk');
+    setTimeout(hard, 20e3);
+  };
   async function chk() {
     if (!web || shown || Date.now() - lastChk < 60e3) return;
     lastChk = Date.now();
@@ -189,18 +208,17 @@
       const j = await fetch('version.json?' + Date.now(), { cache: 'no-store' }).then(r => r.json());
       const v = +j.version || 0;
       if (v0 == null) {
-        v0 = v;
-        window.__appVer = v;
-        window.__appName = j.name || String(v); /* v270: اسم النسخة (10.1) بشاشة الإعدادات */
-        return;
+        v0 = (await window.__runVer) || v; /* v345: النسخة الشغّالة فعلاً، مش أول رقم من النت */
+        window.__appVer = v0;
+        window.__appName = v0 == v ? j.name || String(v) : String(v0); /* v270: اسم النسخة (10.1) بشاشة الإعدادات */
       }
+      window.__appNet = v;
       /* v298: البرنامج بيفتح من النسخة المحفوظة؛ النسخة الجديدة بينزّلها الـ service worker كاملة وبعدين بيبعت upd (تحت).
          بدونه (نسخة الوندز أو التجربة) الزر بيطلع مباشرة زي قبل */
-      if (v > v0) {
-        const sw = navigator.serviceWorker && navigator.serviceWorker.controller;
-        if (sw) sw.postMessage('chk');
-        else updBtn();
-      }
+      const sw = navigator.serviceWorker && navigator.serviceWorker.controller;
+      const d = updDecide(v0, v, sw ? await cacheVer() : 0, !!sw);
+      if (d == 'btn') updBtn();
+      else if (d == 'chk') sw.postMessage('chk');
     } catch (x) {}
   }
   if (web) {

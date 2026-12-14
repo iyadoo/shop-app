@@ -1861,6 +1861,30 @@ def t_login_fast(pg):
     assert r['ty'] is False, r
 
 
+@test('التحديث على التلفون: بيعرف النسخة اللي شغّالة فعلاً، و«التحديثات» فيها النسختين وزر «تحديث الآن» (v345)')
+def t_web_update(pg):
+    r = pg.evaluate(r"""async()=>{const w=t=>new Promise(r=>setTimeout(r,t));const o={};
+      o.dec=[updDecide(343,345,0,true),updDecide(343,345,345,true),updDecide(345,345,345,true),updDecide(343,345,0,false),updDecide(0,345,0,false)];
+      o.run=[window.__runVer instanceof Promise,await window.__runVer,await cacheVer()];
+      const L=window.LOCAL;window.LOCAL=false;window.__appVer=343;window.__appNet=345;await updModal();await w(30);
+      const m=document.querySelector('#m');o.txt=m.querySelector('#updm').textContent;o.btn=!!m.querySelector('[data-a=updweb]');
+      o.up=typeof window.updNow;m.style.display='none';m.innerHTML='';window.LOCAL=L;delete window.__appVer;delete window.__appNet;return o}""")
+    assert r['dec'] == ['chk', 'btn', 'none', 'btn', 'btn'], r
+    assert r['run'] == [True, 0, 0], r
+    assert '343' in r['txt'] and '345' in r['txt'] and 'يوجد تحديث' in r['txt'], r
+    assert r['btn'] is True and r['up'] == 'function', r
+
+
+@test('سفاري الآيفون بوضع «موقع سطح المكتب»: التنبيه بيشرح طريقة سفاري (aA)، وكروم (⋮) زي ما هو (v345)')
+def t_desk_safari(pg):
+    r = pg.evaluate(r"""()=>{const d=Object.getOwnPropertyDescriptor(Navigator.prototype,'userAgent');const set=u=>Object.defineProperty(navigator,'userAgent',{value:u,configurable:true});
+      set('Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Safari/605.1.15');const a=deskTip();
+      set('Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36');const b=deskTip();
+      delete navigator.userAgent;return [a,b]}""")
+    assert 'aA' in r[0] and 'سفاري' in r[0], r
+    assert '⋮' in r[1] and 'سفاري' not in r[1], r
+
+
 def main():
     res = []
     with sync_playwright() as p:

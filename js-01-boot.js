@@ -7,6 +7,18 @@
     top.location.replace(location.href);
   } catch (x) {}
 })();
+/* v345: رقم النسخة اللي نزّلها الـ service worker (cacheVer)، و«النسخة اللي شغّالة فعلاً» (__runVer) بنقراها بأول لحظة قبل ما يلحق ينزّل أحدث.
+   قبل كان فحص التحديث يعتبر أول رقم بيجي من النت هو النسخة الشغّالة، فالتلفون اللي فاتح نسخة قديمة (خصوصاً الآيفون) ما كان يعرف إنه في أحدث */
+window.cacheVer = () =>
+  window.caches
+    ? caches
+        .open('posiyad-v3')
+        .then(c => c.match('./__ver'))
+        .then(r => (r ? r.text() : ''))
+        .then(t => +t || 0)
+        .catch(() => 0)
+    : Promise.resolve(0);
+window.__runVer = navigator.serviceWorker && navigator.serviceWorker.controller ? cacheVer() : Promise.resolve(0);
 /* v238: نسخة التجربة (رابط فيه /staging/): معزولة تماماً عن بيانات المحل — تخزين بالذاكرة، بيانات وهمية، وما في اتصال بالسحابة.
    v336: ورابط التجربة للناس usesellio.com/test/ (نسخة من البرنامج الحقيقي، الدخول user / user). v337: انشال صندوق التجربة من شاشة التثبيت
    v339: «تجربة الحسابات» على staging بس (الرابط بآخره #cloud): مربوطة بمشروع Supabase التجريبي (مش مشروع المحل)، التخزين بـ sessionStorage
