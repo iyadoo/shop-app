@@ -44,7 +44,10 @@
     const cf = (typeof sbCfg == 'function' && sbCfg()) || {};
     return !!(fbAuth() || (cf.email && (cf.pw || window.__sbpw)));
   };
+  /* نسخة التجربة (staging و /test/) بياناتها وهمية: الدخول بينفع للتجربة بس، وما بينبعت منها ولا إشي على Firebase الحقيقي */
+  const fbOn = () => !window.STAGING && fbCan();
   window.fbCan = fbCan;
+  window.fbOn = fbOn;
   async function signIn(email, pw) {
     const r = await fetch('https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=' + K, {
       method: 'POST',
@@ -155,7 +158,7 @@
   }
   window.fbMirror = op => {
     /* v348: جهاز ما إله دخول Firebase (الكاشير) ما بيجمّع طابور؛ المطابقة من جهاز المدير بتكمّل الناقص */
-    if (!op || !okC(op.c) || (op.t != 'set' && op.t != 'del') || !fbCan()) return;
+    if (!op || !okC(op.c) || (op.t != 'set' && op.t != 'del') || !fbOn()) return;
     const i = Q.findIndex(x => x.c == op.c && x.id == op.id);
     if (i >= 0) Q.splice(i, 1);
     /* v313: مفتاح Gemini ما بيروح على Firebase */
@@ -166,7 +169,7 @@
     st.tm = setTimeout(fbFlush, 1500);
   };
   async function fbFlush() {
-    if (st.run || !Q.length || !navigator.onLine || !fbCan()) return;
+    if (st.run || !Q.length || !navigator.onLine || !fbOn()) return;
     st.run = true;
     try {
       while (Q.length) {
@@ -272,7 +275,7 @@
   };
   async function boot() {
     try {
-      if (!(window.SBR && window.SBR.cl) || window.SBOFF || !V.mr || !navigator.onLine || !fbCan()) return setTimeout(boot, 20000);
+      if (!(window.SBR && window.SBR.cl) || window.SBOFF || !V.mr || !navigator.onLine || !fbOn()) return setTimeout(boot, 20000);
       if (!localStorage.getItem(SK)) {
         const s = await seedDone();
         if (s > 0) localStorage.setItem(SK, String(s));
@@ -344,6 +347,9 @@
         : Q.length
           ? `↻ ${Q.length} عملية بالانتظار`
           : '✓ محدّث';
+    if (window.STAGING)
+      return `<div class=card><h3 style="margin:0 0 6px">نسخة Firebase الاحتياطية</h3><p class=mut style="margin:0 0 8px">✓ تم الدخول على Firebase. هذه نسخة التجربة، فلا يُرسل منها شيء إلى Firebase.</p>
+<div class=btns><button data-a=fblogout>خروج من Firebase</button></div></div>`;
     return `<div class=card><h3 style="margin:0 0 6px">نسخة Firebase الاحتياطية</h3><p class=mut style="margin:0 0 8px">كل عملية بيع أو تعديل تُحفظ على Supabase وفي الوقت نفسه تُرسل نسخة منه إلى Firebase. إذا توقف Supabase، يعمل البرنامج من النسخة المحفوظة على الجهاز.</p>
 <div class=kv><span>الحالة</span><b>${e(stat)}</b></div><div class=kv><span>آخر مزامنة</span><b dir=ltr>${e(f(st.last))}</b></div><div class=kv><span>النسخة الكاملة</span><b dir=ltr>${e(f(sd))}</b></div>${st.err ? `<p class=bad style="margin:6px 2px">${e(st.err)}</p>` : ''}
 <div class=btns><button data-a=fbsync>مزامنة الآن</button><button data-a=fbseed>رفع نسخة كاملة من جديد</button>${fbAuth() ? '<button data-a=fblogout>خروج من Firebase</button>' : ''}</div></div>`;
@@ -444,7 +450,7 @@
   async function xsync(manual) {
     const x = window.__fbx,
       R = window.SBR;
-    if (st.run || !x || !R || !R.cl || window.SBOFF || !navigator.onLine || !localStorage.getItem('fbseed') || !window.fbCan())
+    if (st.run || !x || !R || !R.cl || window.SBOFF || !navigator.onLine || !localStorage.getItem('fbseed') || !window.fbOn())
       return manual && toast('تحتاج المطابقة إلى أن يعمل الخادمان وأن يتوفر الإنترنت');
     st.run = true;
     st.err = '';

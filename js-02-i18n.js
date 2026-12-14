@@ -1543,6 +1543,7 @@ window.I18N = (function () {
     'هذا الجهاز غير مسجّل الدخول على Firebase، فلا تُرسل منه نسخة إلى Firebase ولا تتم منه المطابقة. سجّل الدخول بحساب Firebase مرة واحدة على جهاز المدير. لا تُحفظ كلمة المرور على الجهاز.': 'This device is not signed in to Firebase, so it sends no copy to Firebase and runs no matching. Sign in with the Firebase account once on the manager\'s device. The password is not saved on the device.',
     'البريد الإلكتروني': 'Email',
     'دخول Firebase': 'Sign in to Firebase',
+    '✓ تم الدخول على Firebase. هذه نسخة التجربة، فلا يُرسل منها شيء إلى Firebase.': '✓ Signed in to Firebase. This is the test version, so nothing is sent from it to Firebase.',
     'خروج من Firebase': 'Sign out of Firebase',
     'تم رفع كل البيانات على Firebase (': 'All data uploaded to Firebase (',
     'سجل)': 'records)',

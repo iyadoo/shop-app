@@ -1668,7 +1668,7 @@ def t_fb_oneway(pg):
       return [sw.length,fw,xsInfo().newer,typeof window.fbLoad,/أحدث/.test(msg)]}""")
     assert r == [0, ['R/items/c'], 2, 'undefined', True], r
 
-@test('دخول Firebase لحاله (v348): بدون دخول ما في طابور ولا كلمة سر محفوظة؛ الدخول بيحفظ الجلسة بس، والجلسة الخربانة بتنمسح')
+@test('دخول Firebase لحاله (v348): بدون دخول ما في طابور ولا كلمة سر محفوظة؛ الدخول بيحفظ الجلسة بس، نسخة التجربة ما بتبعت إشي، والجلسة الخربانة بتنمسح')
 def t_fb_login(pg):
     r = pg.evaluate(r"""async()=>{const out={},sc=localStorage.getItem('sbcfg'),f0=window.fetch,ot=toast;let msg=[];toast=m=>msg.push(m);
       localStorage.removeItem('fbauth2');localStorage.setItem('sbcfg',JSON.stringify({url:'https://x.supabase.co',key:'k',users:1}));
@@ -1684,6 +1684,7 @@ def t_fb_login(pg):
       mode='bad';await A.fblogin();out.bad=[fbCan(),localStorage.getItem('fbauth2')];
       mode='ok';await A.fblogin();const a=JSON.parse(localStorage.getItem('fbauth2'));
       out.ok=[fbCan(),a.rt,JSON.stringify(localStorage).includes('secret99'),JSON.parse(calls[1][1]).email,msg.some(m=>/تم الدخول/.test(m))];
+      window.STAGING=true;fbMirror({t:'set',c:'items',id:'zz3',o:{name:'s'}});out.stg=[fbCan(),fbOn(),__fbx.Q().some(o=>o.id=='zz3')];delete window.STAGING;
       fbMirror({t:'set',c:'items',id:'zz2',o:{name:'y'}});out.q=__fbx.Q().some(o=>o.id=='zz2');
       /* الجلسة خربت: بتنمسح والكرت بيرجع يطلب الدخول */
       a.exp=0;localStorage.setItem('fbauth2',JSON.stringify(a));let er2='';try{await __fbx.req(__fbx.ROOT+'/_sys/seed',{method:'GET'})}catch(x){er2=x.message}
@@ -1694,6 +1695,7 @@ def t_fb_login(pg):
     assert r['er'] is True, r
     assert r['bad'] == [False, None], r
     assert r['ok'] == [True, 'RT1', False, 'shop@x.com', True], r
+    assert r['stg'] == [True, False, False], r
     assert r['q'] is True, r
     assert r['exp'] == [None, False, True], r
 
