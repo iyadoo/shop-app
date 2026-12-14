@@ -32,6 +32,12 @@ async function sbClient(c) {
     auth: { persistSession: true, autoRefreshToken: true, storage: window.localStorage }
   });
   const g = await cl.auth.getSession();
+  /* v339: وضع الحسابات: ما في كلمة مرور مشتركة — بدون جلسة الموظف لازم يدخل من شاشة الدخول */
+  if (c.users) {
+    if (!(g.data && g.data.session)) throw new Error('login');
+    ACC.uid = g.data.session.user.id;
+    return cl;
+  }
   if (!(g.data && g.data.session)) {
     const pw = c.pw || window.__sbpw || (await (window.sbAskPw ? sbAskPw(c.email) : Promise.resolve('')));
     if (!pw) throw new Error('يلزم إدخال كلمة مرور حساب Supabase');
@@ -169,10 +175,73 @@ function sbLost(op, srv) {
     toast('⚠ تعديل قديم من هالجهاز ما انرفع، لأنه في تعديل أحدث عليه من جهاز ثاني — الشاشة صارت تعرض الأحدث');
   } catch (x) {}
 }
+/* v339: وضع الحسابات — كل العمليات بتروح عبر kv_batch2، والسيرفر بيفحص الصلاحية والتعارض والتكرار (op.k / op.sk ثابت للعملية).
+   المرفوض (ما في صلاحية / تعارض / بيانات غلط) ما بيضيع: بينحفظ بـ sbrej، والشاشة بترجع لنسخة السيرفر */
+const sbOp2 = x => {
+  const o = { t: x.t, c: x.c, id: x.id };
+  if (x.t == 'set') o.o = x.o;
+  if (x.dq != null) o.dq = x.dq;
+  /* العملية اللي ضلّت بالانتظار (أقدم من 5 دقايق) بتنبعت بوقتها، فإذا في تعديل أحدث بالسيرفر بترجع «تعارض» (زي sbStale) */
+  if (x.ts && Date.now() - x.ts >= SBYOUNG) o.ts = x.ts;
+  return o;
+};
+const SBREJT = {
+  perm: '⛔ ما عندك صلاحية لهالعملية — الشاشة رجعت لنسخة السيرفر',
+  conflict: '⚠ تعديل قديم من هالجهاز ما انرفع، لأنه في تعديل أحدث عليه من جهاز ثاني — الشاشة صارت تعرض الأحدث',
+  invalid: '⚠ السيرفر رفض عملية فيها بيانات غير صحيحة — انحفظت بسجل العمليات المرفوضة'
+};
+async function sbRun2(op, R, cl) {
+  if (op.t == 'bk') {
+    const r = await cl.rpc('backup_take', { p_why: (op.why || '') + (op.late ? ' (رُفعت متأخرة)' : '') });
+    return r.error || null;
+  }
+  const L = op.t == 'batch' ? op.ops : [op];
+  if (!op.k && !op.sk) {
+    op.sk = 's' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+    sbQsave();
+  }
+  const r = await cl.rpc('kv_batch2', { p_ops: L.map(sbOp2), p_op: op.k || op.sk, p_ver: ACCP, p_dev: ACC.dev() });
+  if (r.error) return r.error;
+  const d = r.data || {};
+  if (d.ok) {
+    for (const y of d.res || []) {
+      if (!y.data) continue;
+      try {
+        R.applyServer && R.applyServer(y.c, y.id, y.data);
+      } catch (x) {}
+      const src = L.find(z => z.c == y.c && z.id == y.id);
+      if (y.c == 'invs' && src && src.o && String(y.data.no) !== String(src.o.no))
+        try {
+          toast('⚠ رقم الفاتورة ' + src.o.no + ' كان مستخدماً من جهاز آخر — أصبح رقمها ' + y.data.no);
+        } catch (x) {}
+    }
+    return null;
+  }
+  if (SBREJT[d.code]) {
+    ACC.rej(op, d);
+    for (const x of L)
+      try {
+        const g = await cl.from('kv').select('data').eq('coll', x.c).eq('id', x.id).maybeSingle();
+        if (!g.error) R.applyServer && R.applyServer(x.c, x.id, g.data ? g.data.data : null);
+      } catch (y) {}
+    /* تغيير المظهر من الكاشير (meta/ui) بيرجع بهدوء */
+    if (!L.every(x => x.c == 'meta' && x.id == 'ui'))
+      try {
+        toast(SBREJT[d.code]);
+      } catch (x) {}
+    return null;
+  }
+  if (d.code == 'old' && !window.__sbOld) {
+    window.__sbOld = 1;
+    toast('⚠ نسخة البرنامج قديمة والسيرفر ما بيقبل منها — حدّث البرنامج، والعمليات محفوظة لحد ما تتحدّث');
+  }
+  return { message: (d.code || 'error') + ': ' + (d.reason || ''), code: d.code || 'x' };
+}
 async function sbRunOp(op) {
   const R = window.SBR,
     cl = R.cl;
   if (!cl) return { message: 'offline' };
+  if (R.cfg && R.cfg.users) return sbRun2(op, R, cl);
   if (op.t == 'set' && op.c == 'items' && op.dq != null && op.k && !window.__noRpc) {
     const r = await cl.rpc('kv_item_apply', { p_id: op.id, p_o: op.o, p_dq: op.dq, p_op: op.k });
     if (r.error && !sbNet(r.error)) {
@@ -318,6 +387,11 @@ async function sbFlush() {
     }
     while (sbQ.q.length) {
       const op = sbQ.q[0];
+      /* v339: عمليات موظف ثاني (دخل بدون نت) بتستنى لحد ما يدخل هو بالنت — ما بتنرفع باسم غيره */
+      if (R.cfg.users && op.u && op.u !== ACC.uid) {
+        sbQ.had = true;
+        break;
+      }
       let er = null;
       try {
         er = await sbRunOp(op);
@@ -469,7 +543,7 @@ function sbDb(R) {
         return false;
       }
     };
-  R.reload = () => Object.keys(cbs).forEach(c => load(c));
+  R.reload = () => Promise.all(Object.keys(cbs).map(c => load(c)));
   let dl = Date.now();
   /* from: من وين نبلّش (افتراضي آخر مرة)؛ صفحات كل 1000 بترتيب ثابت (updated_at ثم coll ثم id) — زي درس v249 */
   /* v313: sbwm = أحدث updated_at وصلنا من السيرفر (بساعة السيرفر). «من وين نبلّش» = الأقدم بين ساعة الجهاز وهاد،
@@ -591,13 +665,15 @@ function sbDb(R) {
     BB.push(op);
   };
   const enq1 = op => {
+    /* v339: كل عملية معلّمة باسم الموظف اللي عملها (وضع الحسابات) */
+    if (R.cfg && R.cfg.users && V.staff && !op.u) op.u = V.staff.id;
     if (op.t == 'batch') {
       sbQ.q.push(op);
       sbQsave();
       sbFlush();
       return;
     }
-    const i = sbQ.q.findIndex((x, j) => x.t != 'bk' && x.c == op.c && x.id == op.id && !(sbQ.run && j == 0));
+    const i = sbQ.q.findIndex((x, j) => x.t != 'bk' && x.c == op.c && x.id == op.id && x.u == op.u && !(sbQ.run && j == 0));
     if (i >= 0) {
       const old = sbQ.q[i];
       if (op.dq != null) {
@@ -649,8 +725,9 @@ function sbDb(R) {
           .catch(() => R.reload());
     }
   });
+  /* d = null: السجل مش موجود بالسيرفر (عملية إنشاء انرفضت) ← بينشال من الشاشة */
   R.applyServer = (c, id, d) => {
-    if (!d || typeof d != 'object' || !cache[c]) return;
+    if ((d !== null && (!d || typeof d != 'object')) || !cache[c]) return;
     id = String(id);
     if (
       sbFlat(sbQ.q.slice(1))
@@ -670,8 +747,13 @@ function sbDb(R) {
             '}'
         : JSON.stringify(v);
     const o = cache[c].get(id);
-    if (o && cn(o) === cn(d)) return;
-    cache[c].set(id, d);
+    if (d === null) {
+      if (!cache[c].has(id)) return;
+      cache[c].delete(id);
+    } else {
+      if (o && cn(o) === cn(d)) return;
+      cache[c].set(id, d);
+    }
     saveCache();
     emit(c);
     try {
@@ -875,9 +957,16 @@ function sbModal() {
       }
       if (er && /invalid login|credentials/i.test(String(er.message || er))) throw er;
       window.SBR = { cl, cfg: c };
+      /* v339: وضع الحسابات بدون جلسة: الشاشة بتفتح على الدخول، والبيانات بتنزل بعد ما الموظف يدخل */
+      const lg = c.users && er && er.message == 'login';
+      if (lg) window.__nct = 1;
       db = sbDb(window.SBR);
       window.SBON = true;
-      if (!cl) {
+      if (lg) {
+        window.SBOFF = true;
+        V.mr = true;
+        sbStatus();
+      } else if (!cl) {
         window.SBOFF = true;
         sbStatus();
         setTimeout(

@@ -1,0 +1,184 @@
+/* ════════════════════════════════════════════════════════════
+   js-04-staffcloud.js — حساب لكل موظف على Supabase (v339)
+   بيشتغل بس لما sbcfg فيه users (وضع الحسابات). كل موظف بيدخل باسم المستخدم وكلمة المرور تبعه،
+   والسيرفر هو اللي بيقرر شو مسموحله (الصلاحيات من جدول app_users). ما في كلمة مرور مشتركة بالمتصفح.
+   بدون إنترنت: الدخول بيشتغل لمدة max_offline_hours (72 ساعة) من آخر دخول ناجح بالنت على نفس الجهاز،
+   عن طريق بصمة PBKDF2 لكلمة المرور (accv) — مش كلمة المرور نفسها.
+   ════════════════════════════════════════════════════════════ */
+
+/* ACCP = نسخة طريقة الحفظ مع السيرفر (kv_batch2). السيرفر بيرفض أي جهاز أقدم من min_app_version */
+const ACCP = 339,
+  ACCV = 'accv',
+  ACCREJ = 'sbrej',
+  ACCH = 72,
+  /* رسائل السيرفر (admin-users) بالعربي */
+  ACCE = {
+    'bootstrap off': 'إنشاء حساب المالك مسكّر — في مالك من قبل، سجّل دخول فيه',
+    'owner exists': 'إنشاء حساب المالك مسكّر — في مالك من قبل، سجّل دخول فيه',
+    'bad username': 'اسم المستخدم غير صالح (من 2 لـ 40 حرف)',
+    'weak password': 'كلمة المرور 8 أحرف على الأقل',
+    'username taken': 'اسم المستخدم مستخدم من قبل',
+    forbidden: 'إدارة الحسابات للمالك بس',
+    'not found': 'الحساب مش موجود',
+    owner: 'حساب المالك ما بيتعدّل من هون'
+  };
+const ACC = {
+  on: () => {
+    const c = sbCfg();
+    return !!(c && c.users);
+  },
+  /* نفس تطبيع السيرفر (admin-users): بدون مسافات الأطراف، أحرف صغيرة، مسافة وحدة بين الكلمات */
+  norm: u =>
+    String(u == null ? '' : u)
+      .trim()
+      .toLowerCase()
+      .replace(/\s+/g, ' '),
+  /* الإيميل الداخلي (ما بيستقبل بريد): u-<أول 12 بايت من sha256> — نفس الحساب بالسيرفر */
+  emailOf: async u => {
+    const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('sellio-user:' + ACC.norm(u)));
+    return (
+      'u-' +
+      [...new Uint8Array(b)]
+        .slice(0, 12)
+        .map(x => x.toString(16).padStart(2, '0'))
+        .join('') +
+      '@staff.usesellio.com'
+    );
+  },
+  dev: () => {
+    let d = localStorage.getItem('devid');
+    if (!d) {
+      d = 'd-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+      localStorage.setItem('devid', d);
+    }
+    return d;
+  },
+  uid: null,
+  _c: null,
+  /* عميل Supabase وحيد للصفحة (نفس التخزين)؛ لو المزامنة شغّالة بنستعمل عميلها */
+  cl: async () => {
+    if (window.SBR && window.SBR.cl) return window.SBR.cl;
+    if (ACC._c) return ACC._c;
+    const c = sbCfg();
+    await sbLib();
+    ACC._c = window.supabase.createClient(c.url.replace(/\/+$/, ''), c.key, {
+      auth: { persistSession: true, autoRefreshToken: true, storage: window.localStorage }
+    });
+    return ACC._c;
+  },
+  vGet: () => {
+    try {
+      return JSON.parse(localStorage.getItem(ACCV) || '{}') || {};
+    } catch (x) {
+      return {};
+    }
+  },
+  vSet: L => {
+    try {
+      localStorage.setItem(ACCV, JSON.stringify(L));
+    } catch (x) {}
+  },
+  /* بعد كل دخول ناجح بالنت: بصمة كلمة المرور + الصلاحيات، صالحة ACCH ساعة */
+  vSave: async (u, p, s) => {
+    const L = ACC.vGet();
+    L[ACC.norm(u)] = { h: await pinHash(p), uid: s.id, name: s.name, role: s.role, perms: s.perms, exp: Date.now() + ACCH * 3600e3 };
+    ACC.vSet(L);
+  },
+  offline: async (u, p) => {
+    const x = ACC.vGet()[ACC.norm(u)];
+    if (!x) return 'ما في دخول سابق بالإنترنت لهالحساب على هالجهاز — لازم إنترنت لأول دخول';
+    if (!(await pinOk(p, x.h))) return '';
+    if (Date.now() > (x.exp || 0)) return 'انتهت مدة الدخول بدون إنترنت (' + ACCH + ' ساعة) — لازم إنترنت';
+    return { id: x.uid, name: x.name, role: x.role, perms: x.perms || [], off: 1 };
+  },
+  /* بيرجّع {id,name,role,perms} أو نص الخطأ ('' = اسم أو كلمة مرور غلط) */
+  login: async (u, p) => {
+    const em = await ACC.emailOf(u);
+    let cl = null;
+    try {
+      cl = await ACC.cl();
+    } catch (x) {}
+    if (!cl || !navigator.onLine) return ACC.offline(u, p);
+    let r;
+    try {
+      r = await cl.auth.signInWithPassword({ email: em, password: p });
+    } catch (x) {
+      return ACC.offline(u, p);
+    }
+    if (r.error) {
+      if (sbNet(r.error) || /fetch|network/i.test(r.error.message || '')) return ACC.offline(u, p);
+      if (/banned/i.test(r.error.message || '')) return 'هالحساب موقوف — احكي مع المالك';
+      return '';
+    }
+    const id = r.data.user.id;
+    const [pr, ur] = await Promise.all([
+      cl.rpc('my_perms'),
+      cl.from('app_users').select('display_name,role,active').eq('user_id', id).maybeSingle()
+    ]);
+    const perms = (pr.data || []).filter(x => x != '_active');
+    if (pr.error || ur.error || !ur.data || !ur.data.active || !(pr.data || []).includes('_active')) {
+      try {
+        await cl.auth.signOut({ scope: 'local' });
+      } catch (x) {}
+      return 'هالحساب موقوف أو مش مفعّل — احكي مع المالك';
+    }
+    const s = { id, name: ur.data.display_name || u, role: ur.data.role, perms };
+    await ACC.vSave(u, p, s);
+    ACC.uid = id;
+    await ACC.attach(cl);
+    return s;
+  },
+  /* أول مرة: ربط المزامنة بالعميل المسجّل، وتحميل البيانات قبل ما تنفتح الشاشة */
+  attach: async cl => {
+    const R = window.SBR;
+    if (!R) return;
+    const was = R.cl;
+    R.cl = cl;
+    window.SBOFF = false;
+    R.attach && R.attach();
+    if (R.reload)
+      try {
+        await Promise.race([R.reload(), new Promise(r => setTimeout(r, was ? 1500 : 20e3))]);
+      } catch (x) {}
+    sbFlush();
+  },
+  /* المالك أول مرة (بيشتغل بس إذا المشروع ما فيه مالك) */
+  bootstrap: async (u, p) => {
+    const r = await ACC.fn('bootstrap', { username: u, password: p, display_name: String(u).trim() });
+    return r.ok ? null : r.error || 'تعذر إنشاء الحساب';
+  },
+  fn: async (action, body) => {
+    try {
+      const cl = await ACC.cl();
+      const r = await cl.functions.invoke('admin-users', { body: { action, ...(body || {}) } });
+      if (r.error) {
+        let m = r.error.message || 'خطأ';
+        try {
+          const j = await r.error.context.json();
+          if (j && j.error) m = j.error;
+        } catch (x) {}
+        return { ok: false, error: ACCE[m] || m };
+      }
+      const d = r.data || { ok: false, error: 'رد فاضي' };
+      if (d.error) d.error = ACCE[d.error] || d.error;
+      return d;
+    } catch (x) {
+      return { ok: false, error: 'تعذر الاتصال: ' + (x.message || x) };
+    }
+  },
+  /* تأكيد كلمة مرور الموظف الداخل (للحذف) — من بصمة آخر دخول على هالجهاز */
+  check: async p => {
+    if (!V.staff) return false;
+    const x = Object.values(ACC.vGet()).find(y => y.uid == V.staff.id);
+    return !!(x && (await pinOk(p, x.h)));
+  },
+  /* العمليات المرفوضة من السيرفر ما بتضيع: بتنحفظ هون (آخر 50) */
+  rej: (op, d) => {
+    try {
+      const L = JSON.parse(localStorage.getItem(ACCREJ) || '[]');
+      L.push({ at: Date.now(), code: d.code, why: String(d.reason || '').slice(0, 200), op });
+      localStorage.setItem(ACCREJ, JSON.stringify(L.slice(-50)));
+    } catch (x) {}
+  }
+};
+window.ACC = ACC;

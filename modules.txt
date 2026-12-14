@@ -19,6 +19,7 @@ js-04-buy.js
 js-04-reports.js
 js-04-ai.js
 js-04-start.js
+js-04-staffcloud.js
 js-04-sync.js
 js-05-input.js
 js-06-stocktake.js

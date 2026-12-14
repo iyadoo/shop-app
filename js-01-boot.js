@@ -8,11 +8,29 @@
   } catch (x) {}
 })();
 /* v238: نسخة التجربة (رابط فيه /staging/): معزولة تماماً عن بيانات المحل — تخزين بالذاكرة، بيانات وهمية، وما في اتصال بالسحابة.
-   v336: ورابط التجربة للناس usesellio.com/test/ (نسخة من البرنامج الحقيقي، الدخول user / user). v337: انشال صندوق التجربة من شاشة التثبيت */
+   v336: ورابط التجربة للناس usesellio.com/test/ (نسخة من البرنامج الحقيقي، الدخول user / user). v337: انشال صندوق التجربة من شاشة التثبيت
+   v339: «تجربة الحسابات» على staging بس (الرابط بآخره #cloud): مربوطة بمشروع Supabase التجريبي (مش مشروع المحل)، التخزين بـ sessionStorage
+   (بيضل مع التحديث، وبينمسح لما يتسكّر التبويب)، وما في بيانات وهمية. المفتاح هون مفتاح عام (publishable) لمشروع التجربة */
+const STGSB = 'https://jcdthftijmfkgnksgrdu.supabase.co',
+  STGKEY =
+    'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImpjZHRoZnRpam1ma2dua3NncmR1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcyMzU0OTEsImV4cCI6MjExMjgxMTQ5MX0.RupiVSx4N51j_RnexIUzSPfHEEocR7wxLUxRWC9BJaU';
 (function () {
   const tst = /\/test\//.test(location.pathname);
   if (!tst && !/\/staging\//.test(location.pathname)) return;
   window.STAGING = true;
+  let cloud = false;
+  try {
+    cloud = !tst && (location.hash == '#cloud' || sessionStorage.getItem('sbtest') == '1');
+    if (cloud) {
+      sessionStorage.setItem('sbtest', '1');
+      if (location.hash == '#cloud') history.replaceState(null, '', location.pathname + location.search);
+      if (!sessionStorage.getItem('sbcfg'))
+        sessionStorage.setItem('sbcfg', JSON.stringify({ url: STGSB, key: STGKEY, users: 1 }));
+    }
+  } catch (x) {
+    cloud = false;
+  }
+  window.STGCLOUD = cloud;
   const mem = {};
   const mk = () => ({
     getItem: k => (Object.prototype.hasOwnProperty.call(mem, k) ? mem[k] : null),
@@ -31,7 +49,7 @@
     }
   });
   try {
-    Object.defineProperty(window, 'localStorage', { value: mk(), configurable: true });
+    Object.defineProperty(window, 'localStorage', { value: cloud ? window.sessionStorage : mk(), configurable: true });
   } catch (x) {
     document.write('<h2 style="color:red">لم تعمل نسخة التجربة في هذا المتصفح</h2>');
     throw x;
@@ -40,16 +58,19 @@
   try {
     Object.defineProperty(window, 'indexedDB', {
       value: {
-        open: (n, v) => real.open('staging_' + n, v),
-        deleteDatabase: n => real.deleteDatabase('staging_' + n),
+        open: (n, v) => real.open((cloud ? 'stgcloud_' : 'staging_') + n, v),
+        deleteDatabase: n => real.deleteDatabase((cloud ? 'stgcloud_' : 'staging_') + n),
         cmp: (a, b) => real.cmp(a, b),
         databases: () => Promise.resolve([])
       },
       configurable: true
     });
   } catch (x) {}
-  const block = u =>
-    /supabase\.co|firebase|googleapis\.com\/identitytoolkit|securetoken/.test(String((u && u.url) || u));
+  const block = u => {
+    const s = String((u && u.url) || u);
+    if (cloud && (s.startsWith(STGSB + '/') || s.startsWith(STGSB.replace('https', 'wss') + '/'))) return false;
+    return /supabase\.co|firebase|googleapis\.com\/identitytoolkit|securetoken/.test(s);
+  };
   const f0 = window.fetch;
   window.fetch = (u, o) => (block(u) ? Promise.reject(new Error('staging: no cloud')) : f0(u, o));
   const X0 = XMLHttpRequest.prototype.open;
@@ -63,6 +84,7 @@
     return new W0(u, p);
   };
   try {
+    if (cloud) throw 0;
     const x = new XMLHttpRequest();
     x.open('GET', 'dev/demo-data.json', false);
     x.send();
@@ -83,7 +105,9 @@
     b.id = 'stgbar';
     b.textContent = tst
       ? '🧪 نسخة تجريبية — بيانات وهمية، وتُمسح كل التغييرات عند إغلاق الصفحة'
-      : '🧪 نسخة تجربة — بيانات وهمية، ولا يُحفظ أي شيء على بيانات المحل';
+      : cloud
+        ? '🧪 تجربة الحسابات — مربوطة بمشروع التجربة على السحابة، مش ببيانات المحل'
+        : '🧪 نسخة تجربة — بيانات وهمية، ولا يُحفظ أي شيء على بيانات المحل';
     b.style.cssText =
       'position:fixed;bottom:0;left:0;right:0;z-index:99999;background:#dc2626;color:#fff;text-align:center;font:bold 14px sans-serif;padding:6px;pointer-events:none';
     document.body.appendChild(b);

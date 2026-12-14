@@ -6,7 +6,8 @@
 
 /* ── الموظفين والصلاحيات ── */
 const ROLES = {
-    cashier: { n: 'كاشير', d: 'البيع والفواتير، إغلاق الصندوق، العملاء والديون فقط', p: [] },
+    /* v339: الكاشير بيعمل مرتجع (طلب إياد) */
+    cashier: { n: 'كاشير', d: 'البيع والفواتير والمرتجع، إغلاق الصندوق، العملاء والديون فقط', p: ['ret'] },
     supervisor: {
       n: 'مشرف',
       d: '+ خصم، مرتجع، تعديل الفواتير، المواد والمخزون والمشتريات، التقارير',
@@ -32,10 +33,12 @@ const ROLES = {
   };
 const usrL = () => Object.entries((D.meta.staff || {}).list || {}).filter(([, x]) => x && x.active !== false);
 const staffOn = () => {
+  /* v339: وضع حسابات السيرفر = الدخول دايماً مطلوب */
+  if (window.ACC && ACC.on()) return true;
   const S = D.meta.staff;
   return !!(S && S.on && usrL().length);
 };
-const mgrs = () => usrL().filter(([, x]) => x.role == 'manager').map(([, x]) => x);
+const mgrs = () => (window.ACC && ACC.on() ? [] : usrL()).filter(([, x]) => x.role == 'manager').map(([, x]) => x);
 function usrMig() {
   const S = D.meta.staff || {},
     lp = D.meta.lp && D.meta.lp.h ? D.meta.lp : null,
@@ -61,11 +64,56 @@ function usrMig() {
 const can = p => {
   if (!staffOn()) return true;
   if (!V.staff) return false;
+  /* v339: بوضع الحسابات الصلاحيات من السيرفر (my_perms) */
+  if (V.staff.perms) return V.staff.perms.includes(p);
   const r = ROLES[V.staff.role];
   return !!r && r.p.includes(p);
 };
 const noPerm = () => toast('ليس لديك صلاحية لهذا الإجراء');
+/* v339: بوضع حسابات السيرفر القائمة من السيرفر (admin-users)، وإدارتها للمالك بس */
+const ACCR = { manager: 'مدير', cashier: 'كاشير', supervisor: 'مشرف', owner: 'المالك' };
+function accSet() {
+  if (!can('users'))
+    return '<div class=card><h3>سجل الحسابات</h3><p class=mut style="margin:0">إدارة الحسابات للمالك بس.</p></div>';
+  if (!V.accL) {
+    V.accL = 'load';
+    ACC.fn('list').then(r => {
+      V.accL = r.ok ? r.users || [] : r.error;
+      render(true);
+    });
+  }
+  const L = V.accL;
+  return (
+    `<div class=card><h3>سجل الحسابات</h3><p class=mut style="margin:0">كل موظف إله حساب على السيرفر باسم مستخدم وكلمة مرور. السيرفر هو اللي بيحدد شو بيقدر يعمل: الكاشير البيع والفواتير والمرتجع وإغلاق الصندوق، والمدير كل شي إلا إدارة الحسابات واسترجاع النسخ.</p></div>` +
+    `<div class=card><div class=btns style="margin:0 0 8px"><button class=pri data-a=accadd>＋ إنشاء حساب</button></div>` +
+    (L == 'load'
+      ? '<p class=mut>جاري التحميل...</p>'
+      : typeof L == 'string'
+        ? `<p class=bad>${e(L)}</p>`
+        : L.map(
+            x =>
+              `<div class=kv><span><b>${e(x.display_name || x.username)}</b> <small class=mut data-noi18n>${e(x.username)}</small> <small class=mut>${ACCR[x.role] || x.role}${x.active ? '' : ' — موقوف'}</small></span>` +
+              `<span><button data-a=accpw data-id=${e(x.user_id)}>كلمة المرور</button>` +
+              (x.role == 'owner'
+                ? ''
+                : ` <button data-a=accedit data-id=${e(x.user_id)}>تعديل</button> <button data-a=accact data-id=${e(x.user_id)}>${x.active ? 'إيقاف' : 'تفعيل'}</button>`) +
+              '</span></div>'
+          ).join('')) +
+    '</div>'
+  );
+}
+const accOne = id => (Array.isArray(V.accL) ? V.accL : []).find(x => x.user_id == id),
+  accDo = async (act, b, ok) => {
+    const r = await ACC.fn(act, b);
+    if (!r.ok) return toast(r.error);
+    toast(ok);
+    V.accL = null;
+    render(true);
+  },
+  accRole = v => ['r', 'الدور', 'sel', v, [['cashier', 'كاشير — البيع والفواتير والمرتجع'], ['manager', 'مدير — كل شي إلا الحسابات والاسترجاع']], null],
+  accPwChk = (o, r) => (r.p.length < 8 ? 'كلمة المرور 8 أحرف على الأقل' : r.p !== r.p2 ? 'كلمتا المرور غير متطابقتين' : '');
 function staffSet() {
+  if (window.ACC && ACC.on()) return accSet();
   const S = D.meta.staff || { list: {} },
     L = Object.entries(S.list || {});
   return (
@@ -132,7 +180,7 @@ function lgUpdate() {
   }
   $('#snv').inert = true;
   $('#main').inert = true;
-  if (V.mr) usrMig();
+  if (V.mr && !(window.ACC && ACC.on())) usrMig();
   const mode = !V.mr ? 'load' : needSetup() ? 'setup' : staffOn() ? 'in' : 'new';
   if (V.lgm == mode) return;
   V.lgm = mode;
@@ -174,6 +222,7 @@ function lgForm(el, c) {
     (c.pw2 ? inp('lgp2', 'تأكيد كلمة المرور', 'password', 'p') : '') +
     `<div class=kmsg></div><button class=kok data-k=ok><span>${e(c.ok || 'دخول')}</span></button>` +
     (c.cancel ? '<button class=kx data-k=cancel>إلغاء</button>' : '') +
+    (c.alt ? `<button class=kx data-k=alt>${e(c.alt[0])}</button>` : '') +
     '</div>';
   (c.user ? q('#lgp') : q('.kti')).focus();
   const kick = (x, k) => {
@@ -221,6 +270,7 @@ function lgForm(el, c) {
       b.classList.toggle('on', on);
       return i.focus();
     }
+    if (b.dataset.k == 'alt') return c.alt[1]();
     if (c.cancel) c.cancel();
   };
   el.oninput = ev => {
@@ -245,6 +295,7 @@ const usrKey = n => String(n || '').trim().toLowerCase(),
   hello = () => (h => (h >= 5 && h < 12 ? 'صباح الخير' : 'مساء الخير'))(new Date().getHours());
 function lgIn(mode) {
   const el = $('#lg');
+  if (mode == 'in' && window.ACC && ACC.on()) return lgAcc(el);
   if (mode == 'in') {
     const L = usrL();
     return lgForm(el, {
@@ -284,6 +335,42 @@ function lgIn(mode) {
         localStorage.setItem(LGU, n);
         V.staff = { id: 'owner', name: n, role: x.role };
         lgFin();
+      };
+    }
+  });
+}
+/* v339: الدخول بحسابات السيرفر (كل موظف حسابه)؛ boot = أول مرة، إنشاء حساب المالك */
+function lgAcc(el, boot) {
+  lgForm(el, {
+    big: 1,
+    title: boot ? 'أنشئ حساب المالك' : hello(),
+    sub: boot ? 'أول حساب على السيرفر: بيشوف كل شي، ومنه بتنشئ حسابات الموظفين' : 'سجّل الدخول باسم المستخدم وكلمة المرور',
+    user: boot ? '' : localStorage.getItem(LGU) || '',
+    ...(boot
+      ? { pw2: true, ok: 'إنشاء الحساب', cancel: () => lgAcc(el) }
+      : { alt: ['أول مرة؟ أنشئ حساب المالك', () => lgAcc(el, 1)] }),
+    onDone: async o => {
+      if (pinLock()) return pinLock();
+      const n = o.u.trim();
+      if (!n) return 'اكتب اسم المستخدم';
+      if (boot) {
+        if (o.p.length < 8) return 'كلمة المرور 8 أحرف على الأقل';
+        if (o.p !== o.p2) return 'كلمتا المرور غير متطابقتين';
+        const er = await ACC.bootstrap(n, o.p);
+        if (er) return er;
+      }
+      const s = await ACC.login(n, o.p);
+      if (typeof s == 'string') {
+        if (s) return s;
+        pinTry('', []);
+        return pinLock() || 'اسم المستخدم أو كلمة المرور غير صحيحة';
+      }
+      return () => {
+        localStorage.setItem(PINLK, '{}');
+        localStorage.setItem(LGU, n);
+        V.staff = s;
+        lgFin();
+        if (s.off) toast('دخلت بدون إنترنت — العمليات بتنرفع لما يرجع النت');
       };
     }
   });
@@ -333,6 +420,22 @@ async function pinVerify(title, rec) {
 /* ── نافذة تأكيد الحذف (cdel) ── */
 /* الحذف النهائي: كلمة مرور مدير دايماً (حتى لو المدير هو الداخل) */
 function cdel(t, cb) {
+  /* v339: بوضع الحسابات الحذف لصاحب صلاحية الحذف، بكلمة مروره هو */
+  if (window.ACC && ACC.on()) {
+    if (!can('del') && !can('set')) return noPerm();
+    return pinAsk({
+      go: (pp, done) =>
+        lgForm(pp, {
+          title: t,
+          cancel: () => done(false),
+          onDone: async o => {
+            if (pinLock()) return pinLock();
+            if (!(await ACC.check(o.p))) return (pinTry('', []), pinLock() || 'كلمة المرور خاطئة');
+            return () => done(true);
+          }
+        })
+    }).then(ok => ok === true && cb());
+  }
   const M = mgrs();
   if (!M.length) return cb();
   pinVerify(t, M).then(ok => {
@@ -511,6 +614,42 @@ staffdel: d => {
       delete l[d.id];
       if (stfSave(S, l)) render(true);
     });
+  },
+accadd: () =>
+    ask(
+      'حساب جديد',
+      [
+        ['n', 'اسم المستخدم', 'text', ''],
+        accRole('cashier'),
+        ['p', 'كلمة المرور', 'password', ''],
+        ['p2', 'تأكيد كلمة المرور', 'password', '']
+      ],
+      o => accDo('create', { username: o.n, display_name: o.n, role: o.r, password: o.p }, 'تمت إضافة الحساب'),
+      (o, r) => (!o.n ? 'اكتب اسم المستخدم' : accPwChk(o, r))
+    ),
+accedit: d => {
+    const x = accOne(d.id);
+    if (!x) return;
+    ask('تعديل حساب', [['n', 'الاسم الظاهر', 'text', x.display_name || x.username], accRole(x.role)], o =>
+      accDo('update', { user_id: d.id, display_name: o.n, role: o.r }, 'تم الحفظ')
+    );
+  },
+accpw: d => {
+    const x = accOne(d.id);
+    if (!x) return;
+    ask(
+      'كلمة مرور جديدة — ' + (x.display_name || x.username),
+      [
+        ['p', 'كلمة المرور', 'password', ''],
+        ['p2', 'تأكيد كلمة المرور', 'password', '']
+      ],
+      o => accDo('password', { user_id: d.id, password: o.p }, 'تم تغيير كلمة المرور'),
+      accPwChk
+    );
+  },
+accact: d => {
+    const x = accOne(d.id);
+    if (x) accDo('update', { user_id: d.id, active: !x.active }, x.active ? 'تم إيقاف الحساب' : 'تم تفعيل الحساب');
   },
 logout: () => {
     V.hist = [];
