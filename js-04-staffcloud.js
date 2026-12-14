@@ -132,7 +132,8 @@ const STF = {
       return 'هالحساب موقوف أو مش مفعّل — احكي مع المالك';
     }
     const s = { id, name: ur.data.display_name || u, role: ur.data.role, perms };
-    await STF.vSave(u, p, s);
+    /* v342: بصمة الدخول بدون نت (PBKDF2) بتنحسب بالخلفية — ما بتأخر فتح البرنامج */
+    STF.vSave(u, p, s).catch(() => {});
     STF.uid = id;
     await STF.attach(cl);
     return s;
@@ -145,9 +146,10 @@ const STF = {
     R.cl = cl;
     window.SBOFF = false;
     R.attach && R.attach();
-    if (R.reload)
+    const job = R.sync ? R.sync(STF.uid) : R.reload ? R.reload() : null;
+    if (job)
       try {
-        await Promise.race([R.reload(), new Promise(r => setTimeout(r, was ? 1500 : 20e3))]);
+        await Promise.race([job, new Promise(r => setTimeout(r, was ? 1500 : 20e3))]);
       } catch (x) {}
     sbFlush();
   },

@@ -1340,6 +1340,13 @@ function renderBase(f) {
   }
   if (V.lgm == 'setup' || V.swm) swDraw();
   if (!V.cart.length) V.disc = null;
+  /* v342: وشاشة الدخول ظاهرة ما بنرسم الشاشة اللي وراها (مخفية) — كانت تنرسم مع كل بيانات بتوصل وتبطّئ الكتابة.
+     lgFin بيرسم كل شي أول ما يدخل */
+  if (!V.li && V.lgm != 'setup' && !V.swm) {
+    applyUI();
+    lgUpdate();
+    return;
+  }
   autoTag();
   autoCost();
   leaveHook();
