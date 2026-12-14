@@ -444,19 +444,7 @@ function sbDb(R) {
           } catch (x) {}
         return true;
       } catch (x) {
-        if (window.fbLoad)
-          window
-            .fbLoad(c)
-            .then(fm => {
-              if (fm && R.stale) {
-                cache[c] = fm;
-                overlay(c);
-                saveCache();
-                emit(c);
-                if (c != 'meta') render();
-              }
-            })
-            .catch(() => {});
+        /* v338: ما عاد في قراءة من Firebase لما Supabase يوقف — البرنامج بيشتغل من النسخة المحلية (Firebase نسخة احتياطية بس) */
         try {
           const ic = await window.__idbP;
           if (ic && (!lc || (ic.__ts || 0) >= (lc.__ts || 0))) {

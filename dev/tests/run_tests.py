@@ -1649,6 +1649,22 @@ def t_app_icon(pg):
     assert (r, icons) == (['image/png', '64x64', True, 'icon-192.png', ['192x192', '512x512', '512x512']],
                           [('icon-192.png', '192x192', ''), ('icon-512.png', '512x512', ''), ('icon-maskable-512.png', '512x512', 'maskable')]), (r, icons)
 
+@test('Firebase باتجاه واحد (v338): المطابقة ما بتكتب ولا بتمسح على Supabase أبداً، والأحدث بـ Firebase بينعد بس، وما في قراءة من Firebase')
+def t_fb_oneway(pg):
+    r = pg.evaluate(r"""async()=>{const now=Date.now(),sw=[],fw=[];
+      const srows=[{coll:'items',id:'a',data:{name:'old'},updated_at:new Date(now-120e3).toISOString()},{coll:'items',id:'c',data:{name:'onlyS'},updated_at:new Date(now-60e3).toISOString()}];
+      const chain=()=>{const p=new Proxy(function(){},{get:(t,k)=>k=='then'?(ok)=>ok({data:srows,error:null}):k=='upsert'||k=='delete'?(...a)=>{sw.push(k);return p}:(...a)=>p,apply:()=>p});return p};
+      const doc=(c,id,o,u)=>({document:{name:'R/'+c+'/'+id,fields:{d:{stringValue:JSON.stringify(o)},u:{integerValue:String(u)}}}});
+      const F={items:[doc('items','a',{name:'newF'},now-30e3),doc('items','b',{name:'onlyF'},now-20e3)]};
+      const x0=window.__fbx,S0=window.SBR,ls=localStorage.getItem('fbseed');localStorage.setItem('fbseed','1');localStorage.setItem('xsync',String(now-600e3));
+      window.__fbx={ROOT:'R',enc:encodeURIComponent,Q:()=>[],req:async(path,opt)=>{const b=JSON.parse(opt.body);
+        if(/:commit$/.test(path)){fw.push(...b.writes.map(w=>w.update?w.update.name:'del:'+w.delete));return{}}
+        return F[b.structuredQuery.from[0].collectionId]||[]}};
+      window.SBR={cl:{from:()=>chain()}};sbQ.q=[];window.SBOFF=false;const ot=toast;let msg='';toast=m=>msg=m;
+      await window.xsync(true);toast=ot;window.__fbx=x0;window.SBR=S0;if(ls==null)localStorage.removeItem('fbseed');
+      return [sw.length,fw,xsInfo().newer,typeof window.fbLoad,/أحدث/.test(msg)]}""")
+    assert r == [0, ['R/items/c'], 2, 'undefined', True], r
+
 def main():
     res = []
     with sync_playwright() as p:

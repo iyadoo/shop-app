@@ -254,36 +254,6 @@
   const rr = () => {
     if (V.tab == 'set' && can('set')) render(true);
   };
-  let sdP = null;
-  window.fbLoad = async c => {
-    if (!okC(c) || !navigator.onLine) return null;
-    if (!sdP) sdP = seedDone();
-    const s = await sdP;
-    if (s <= 0) {
-      sdP = null;
-      return null;
-    }
-    const m = new Map();
-    let pt = '';
-    for (let g = 0; g < 200; g++) {
-      const r = await req(
-        ROOT + '/' + c + '?pageSize=300&mask.fieldPaths=d' + (pt ? '&pageToken=' + encodeURIComponent(pt) : ''),
-        { method: 'GET', signal: tmo(20000) }
-      );
-      (r.documents || []).forEach(d => {
-        try {
-          m.set(decodeURIComponent(d.name.split('/').pop()), JSON.parse(d.fields.d.stringValue));
-        } catch (x) {}
-      });
-      if (!r.nextPageToken) break;
-      pt = r.nextPageToken;
-    }
-    if (!window.__fbw) {
-      window.__fbw = 1;
-      setTimeout(() => toast('⚠ Supabase لا يستجيب — البرنامج يعمل من نسخة Firebase'), 900);
-    }
-    return m;
-  };
   async function boot() {
     try {
       if (!(window.SBR && window.SBR.cl) || window.SBOFF || !V.mr || !navigator.onLine) return setTimeout(boot, 20000);
@@ -330,7 +300,7 @@
         : Q.length
           ? `↻ ${Q.length} عملية بالانتظار`
           : '✓ محدّث';
-    return `<div class=card><h3 style="margin:0 0 6px">نسخة Firebase الاحتياطية</h3><p class=mut style="margin:0 0 8px">كل عملية بيع أو تعديل تُحفظ على Supabase وفي الوقت نفسه تُرسل نسخة منه إلى Firebase. إذا توقف Supabase، يقرأ البرنامج من Firebase تلقائياً.</p>
+    return `<div class=card><h3 style="margin:0 0 6px">نسخة Firebase الاحتياطية</h3><p class=mut style="margin:0 0 8px">كل عملية بيع أو تعديل تُحفظ على Supabase وفي الوقت نفسه تُرسل نسخة منه إلى Firebase. إذا توقف Supabase، يعمل البرنامج من النسخة المحفوظة على الجهاز.</p>
 <div class=kv><span>الحالة</span><b>${e(stat)}</b></div><div class=kv><span>آخر مزامنة</span><b dir=ltr>${e(f(st.last))}</b></div><div class=kv><span>النسخة الكاملة</span><b dir=ltr>${e(f(sd))}</b></div>${st.err ? `<p class=bad style="margin:6px 2px">${e(st.err)}</p>` : ''}
 <div class=btns><button data-a=fbsync>مزامنة الآن</button><button data-a=fbseed>رفع نسخة كاملة من جديد</button></div></div>`;
   }
@@ -362,6 +332,7 @@
     last: +(localStorage.getItem(OK) || 0),
     fixed: +(localStorage.getItem(FK) || 0),
     lastN: 0,
+    newer: 0,
     err: ''
   };
   window.xsInfo = () => st;
@@ -473,8 +444,9 @@
         }
       }
       const pend = new Set([...sbFlat(sbQ.q), ...x.Q()].filter(o => o && o.c).map(o => o.c + '|' + o.id));
-      const toF = [],
-        toS = [];
+      /* v338: المطابقة باتجاه واحد: Supabase ← Firebase. السجل اللي بـ Firebase أحدث أو مش موجود بـ Supabase بينعد بس (st.newer) وما بينكتب على Supabase ولا بينكتب فوقه */
+      const toF = [];
+      let newer = 0;
       for (const k of new Set([...S.keys(), ...F.keys()])) {
         if (pend.has(k)) continue;
         const s = S.get(k),
@@ -482,10 +454,10 @@
         if (s && f) {
           if (s.del && f.del) continue;
           if (!s.del && !f.del && canon(s.data) == canon(f.data)) continue;
-          if (f.ts > s.ts) toS.push(f);
+          if (f.ts > s.ts) newer++;
           else toF.push(s);
         } else if (s) toF.push(s);
-        else toS.push(f);
+        else newer++;
       }
       for (let i = 0; i < toF.length; i += 200) {
         const w = [];
@@ -515,29 +487,20 @@
         await x.req(x.ROOT + ':commit', { method: 'POST', body: JSON.stringify({ writes: w }) });
         fixed += Math.min(200, toF.length - i);
       }
-      for (const o of toS) {
-        const iso = new Date(o.ts).toISOString();
-        let r;
-        if (o.del) {
-          r = await R.cl.from('kv').delete().eq('coll', o.c).eq('id', o.id);
-          if (!r.error)
-            r = await R.cl
-              .from('kv')
-              .upsert({ coll: '_del', id: o.c + '|' + o.id, data: { c: o.c, id: o.id, ts: o.ts }, updated_at: iso });
-        } else r = await R.cl.from('kv').upsert({ coll: o.c, id: o.id, data: o.data, updated_at: iso });
-        if (r.error) throw r.error;
-        fixed++;
-      }
       localStorage.setItem(XK, String(t0));
       st.last = Date.now();
       localStorage.setItem(OK, String(st.last));
       st.lastN = fixed;
+      st.newer = newer;
       if (fixed) {
         st.fixed += fixed;
         localStorage.setItem(FK, String(st.fixed));
       }
-      if (manual || toS.length)
-        toast(fixed ? 'تمت المطابقة بين الخادمين — رُحِّل ' + fixed + ' سجل' : 'الخادمان متطابقان ✓');
+      if (manual)
+        toast(
+          (fixed ? 'تم تحديث Firebase من Supabase — ' + fixed + ' سجل' : 'Firebase مطابق لـ Supabase ✓') +
+            (newer ? ' — ' + newer + ' سجل في Firebase أحدث ولم يُنسخ' : '')
+        );
     } catch (e) {
       st.err = e.message || String(e);
       if (manual) toast('تعذرت المطابقة: ' + st.err);
@@ -555,8 +518,8 @@
   A.xsync = () => xsync(true);
   function card() {
     const f = t => (t ? new Date(t).toLocaleString('en-GB', { dateStyle: 'short', timeStyle: 'short' }) : '—');
-    return `<div class=card><h3 style="margin:0 0 6px">المطابقة بين الخادمين</h3><p class=mut style="margin:0 0 8px">كل 10 دقائق، يقارن أي جهاز يعمل عليه البرنامج Supabase و Firebase، وأي سجل ناقص أو أقدم في أحد الخادمين يُنسخ من الآخر. وبذلك ما أُنجز على جهاز أثناء توقف أحد الخادمين يصل إلى الخادم الآخر حتى لو كان ذلك الجهاز مغلقاً.</p>
-<div class=kv><span>آخر مطابقة</span><b dir=ltr>${e(f(st.last))}</b></div><div class=kv><span>سجلات رُحِّلت (آخر مرة / المجموع)</span><b>${st.lastN} / ${st.fixed}</b></div>${st.err ? `<p class=bad style="margin:6px 2px">${e(st.err)}</p>` : ''}
+    return `<div class=card><h3 style="margin:0 0 6px">المطابقة بين الخادمين</h3><p class=mut style="margin:0 0 8px">كل 10 دقائق، يقارن البرنامج Firebase مع Supabase، وأي سجل ناقص أو أقدم في Firebase يُنسخ من Supabase. لا يُنسخ شيء من Firebase إلى Supabase أبداً.</p>
+<div class=kv><span>آخر مطابقة</span><b dir=ltr>${e(f(st.last))}</b></div><div class=kv><span>سجلات رُحِّلت (آخر مرة / المجموع)</span><b>${st.lastN} / ${st.fixed}</b></div>${st.newer ? `<div class=kv><span>سجلات في Firebase أحدث ولم تُنسخ</span><b>${st.newer}</b></div>` : ''}${st.err ? `<p class=bad style="margin:6px 2px">${e(st.err)}</p>` : ''}
 <div class=btns><button data-a=xsync>${st.run ? '⏳ جاري المطابقة…' : 'طابق الآن'}</button></div></div>`;
   }
   try {
