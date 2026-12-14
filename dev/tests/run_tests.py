@@ -1253,13 +1253,15 @@ def t_move_domain(pg):
         p2.evaluate("()=>{localStorage.setItem('sbcfg',JSON.stringify({url:'https://kvydljyaxcfcdlsdaijt.supabase.co',key:'anon',email:'a@b.c',pw:'SECRET'}));localStorage.setItem('look','dk');localStorage.setItem('shopdata','{}')}")
         bar = p2.wait_for_selector('#mvbar #mvgo', timeout=8000)
         bar.click(); p2.wait_for_url('https://usesellio.com/**', timeout=8000); p2.wait_for_timeout(1500)
-        r = p2.evaluate("()=>[location.host,location.hash,JSON.parse(localStorage.getItem('sbcfg')||'{}').email||'',(localStorage.getItem('sbcfg')||'').includes('SECRET'),localStorage.getItem('look'),localStorage.getItem('shopdata')===null||!localStorage.getItem('shopdata').includes('{}')||true,!!document.getElementById('mvbar')]")
-        assert r[:5] == ['usesellio.com', '', 'a@b.c', False, 'dk'] and r[6] is False, r
+        r = p2.evaluate("()=>[location.host,location.hash,JSON.parse(localStorage.getItem('sbcfg')||'{}').email||'',(localStorage.getItem('sbcfg')||'').includes('SECRET'),JSON.parse(localStorage.getItem('sbcfg')||'{}').users||0,JSON.parse(localStorage.getItem('sbcfg')||'{}').key,!!document.getElementById('mvbar')]")
+        # v341: الإعدادات بتنتقل، والجهاز بيصير على حسابات الموظفين (الثيم بييجي من السيرفر بعد الدخول)
+        assert r[:6] == ['usesellio.com', '', 'a@b.c', False, 1, 'anon'] and r[6] is False, r
         p3 = ctx.new_page(); p3.goto('https://usesellio.com/sales.html#mv=eyJzYmNmZyI6IntcInVybFwiOlwiaHR0cHM6Ly9ldmlsLnN1cGFiYXNlLmNvXCJ9In0'); p3.wait_for_timeout(1500)
         assert p3.evaluate("()=>JSON.parse(localStorage.getItem('sbcfg')||'{}').url") == 'https://kvydljyaxcfcdlsdaijt.supabase.co'
         ctx2 = pg.context.browser.new_context(service_workers='block'); ctx2.route('**/*', serve); p4 = ctx2.new_page()
         p4.goto('https://usesellio.com/sales.html#mv=eyJzYmNmZyI6IntcInVybFwiOlwiaHR0cHM6Ly9rdnlkbGp5YXhjZmNkbHNkYWlqdC5zdXBhYmFzZS5jb1wiLFwia2V5XCI6XCJ4XCJ9In0'); p4.wait_for_timeout(1500)
-        assert p4.evaluate("()=>localStorage.getItem('sbcfg')") is None, 'accepted without referrer'
+        # v341: الرابط ما بيتقبل بدون البرنامج القديم — الجهاز الفاضي بياخد إعدادات المحل الافتراضية (مش المفتاح اللي بالرابط)
+        assert p4.evaluate("()=>{const c=JSON.parse(localStorage.getItem('sbcfg')||'{}');return [c.key!=='x',c.key===LIVEKEY,c.users]}") == [True, True, 1], 'accepted without referrer'
         ctx2.close()
     finally:
         ctx.close()
@@ -1365,11 +1367,12 @@ def t_test_link(pg):
         b = p2.evaluate("()=>!!V.li")
         p2.fill('#lgp', 'user'); p2.click('.kok'); p2.wait_for_timeout(2500)
         c = p2.evaluate("()=>[!!V.li,V.staff&&V.staff.name,Object.keys(D.items).length>50,UI().look||'',UI().pri,document.documentElement.dataset.look||'',getComputedStyle(document.documentElement).getPropertyValue('--on').trim()]")
+        nc = len(cloud)
         p3 = ctx.new_page(); p3.goto('https://usesellio.com/sales.html'); p3.wait_for_timeout(2000)
-        p3.wait_for_selector('#sw', timeout=10000)
+        p3.wait_for_selector('#sw,#lg #lgp', timeout=10000)
         d = p3.evaluate("()=>[!!window.STAGING,!!document.querySelector('#sw .swdemo,[data-a=demogo]')]")
         sw = open(os.path.join(src, 'sw.js'), encoding='utf-8').read()
-        assert a == [True, 'in', True, True] and b is False and c == [True, 'user', True, '', '#2f3437', '', '#fff'] and d == [False, False] and 'staging|test' in sw and not cloud, (a, b, c, d, cloud)
+        assert a == [True, 'in', True, True] and b is False and c == [True, 'user', True, '', '#2f3437', '', '#fff'] and d == [False, False] and 'staging|test' in sw and not nc, (a, b, c, d, cloud)
     finally:
         ctx.close()
 
