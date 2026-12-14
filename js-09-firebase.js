@@ -30,6 +30,36 @@
     setTimeout(() => a.abort(), ms);
     return a.signal;
   };
+  /* v348: دخول Firebase لحاله. من v341 (حساب لكل موظف) الجهاز ما بيحفظ كلمة السر المشتركة، فـ Firebase كان يوقف على أي جهاز
+     ما فيه دخول قديم محفوظ. هلأ المدير بيدخل Firebase مرة من كرت Firebase بالإعدادات، وبينحفظ الدخول (fbauth2) بس، مش كلمة السر */
+  const fbAuth = () => {
+    try {
+      const a = JSON.parse(localStorage.getItem(AK) || 'null');
+      return a && a.rt ? a : null;
+    } catch (x) {
+      return null;
+    }
+  };
+  const fbCan = () => {
+    const cf = (typeof sbCfg == 'function' && sbCfg()) || {};
+    return !!(fbAuth() || (cf.email && (cf.pw || window.__sbpw)));
+  };
+  window.fbCan = fbCan;
+  async function signIn(email, pw) {
+    const r = await fetch('https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=' + K, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, password: pw, returnSecureToken: true }),
+      signal: tmo(15000)
+    }).then(x => x.json());
+    /* v262: إنشاء الحسابات بـ Firebase مسكّر من لوحة التحكم، فما في محاولة إنشاء حساب من البرنامج */
+    if (r && r.error && /EMAIL_NOT_FOUND|INVALID_LOGIN_CREDENTIALS|INVALID_PASSWORD|INVALID_EMAIL/.test(r.error.message || ''))
+      throw new Error('Firebase: البريد الإلكتروني أو كلمة المرور غير صحيحة');
+    if (!r || !r.idToken) throw new Error((r && r.error && r.error.message) || 'fb auth');
+    const a = { id: r.idToken, rt: r.refreshToken, exp: Date.now() + (+r.expiresIn || 3600) * 1000 };
+    localStorage.setItem(AK, JSON.stringify(a));
+    return a.id;
+  }
   async function tok(force) {
     let a = null;
     try {
@@ -50,27 +80,12 @@
         return a.id;
       }
     }
+    /* الدخول المحفوظ ما عاد ينفع (كلمة السر تغيّرت أو الحساب انطفى): بنمسحه عشان الكرت يرجع يطلب الدخول */
+    if (a && a.rt && r && r.error) localStorage.removeItem(AK);
     const cf = { ...((typeof sbCfg == 'function' && sbCfg()) || {}) };
     if (!cf.pw && window.__sbpw) cf.pw = window.__sbpw;
-    if (!cf.email || !cf.pw) throw new Error('Firebase: يجب أن يكون البرنامج مربوطاً بحساب Supabase');
-    const bd = JSON.stringify({ email: cf.email, password: cf.pw, returnSecureToken: true }),
-      IT = 'https://identitytoolkit.googleapis.com/v1/accounts:';
-    r = await fetch(IT + 'signInWithPassword?key=' + K, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: bd,
-      signal: tmo(15000)
-    }).then(x => x.json());
-    /* v262: إنشاء الحسابات بـ Firebase مسكّر من لوحة التحكم، فما في محاولة إنشاء حساب من البرنامج */ if (
-      r &&
-      r.error &&
-      /EMAIL_NOT_FOUND|INVALID_LOGIN_CREDENTIALS|INVALID_PASSWORD/.test(r.error.message || '')
-    )
-      throw new Error('Firebase: البريد الإلكتروني أو كلمة المرور غير مطابقين لحساب Firebase (يجب أن يكونا نفس حساب Supabase)');
-    if (!r || !r.idToken) throw new Error((r && r.error && r.error.message) || 'fb auth');
-    a = { id: r.idToken, rt: r.refreshToken, exp: Date.now() + (+r.expiresIn || 3600) * 1000 };
-    localStorage.setItem(AK, JSON.stringify(a));
-    return a.id;
+    if (!cf.email || !cf.pw) throw new Error('Firebase: سجّل الدخول من بطاقة Firebase في الإعدادات');
+    return signIn(cf.email, cf.pw);
   }
   async function req(path, opt, retry) {
     const t = await tok(retry);
@@ -139,7 +154,8 @@
     return B;
   }
   window.fbMirror = op => {
-    if (!op || !okC(op.c) || (op.t != 'set' && op.t != 'del')) return;
+    /* v348: جهاز ما إله دخول Firebase (الكاشير) ما بيجمّع طابور؛ المطابقة من جهاز المدير بتكمّل الناقص */
+    if (!op || !okC(op.c) || (op.t != 'set' && op.t != 'del') || !fbCan()) return;
     const i = Q.findIndex(x => x.c == op.c && x.id == op.id);
     if (i >= 0) Q.splice(i, 1);
     /* v313: مفتاح Gemini ما بيروح على Firebase */
@@ -150,7 +166,7 @@
     st.tm = setTimeout(fbFlush, 1500);
   };
   async function fbFlush() {
-    if (st.run || !Q.length || !navigator.onLine) return;
+    if (st.run || !Q.length || !navigator.onLine || !fbCan()) return;
     st.run = true;
     try {
       while (Q.length) {
@@ -256,7 +272,7 @@
   };
   async function boot() {
     try {
-      if (!(window.SBR && window.SBR.cl) || window.SBOFF || !V.mr || !navigator.onLine) return setTimeout(boot, 20000);
+      if (!(window.SBR && window.SBR.cl) || window.SBOFF || !V.mr || !navigator.onLine || !fbCan()) return setTimeout(boot, 20000);
       if (!localStorage.getItem(SK)) {
         const s = await seedDone();
         if (s > 0) localStorage.setItem(SK, String(s));
@@ -290,7 +306,35 @@
       rr();
     });
   };
+  A.fblogin = async () => {
+    const em = ($('#fbem') || {}).value || '',
+      pw = ($('#fbpw') || {}).value || '';
+    if (!em.trim() || !pw) return toast('اكتب البريد الإلكتروني وكلمة المرور');
+    st.err = '';
+    try {
+      await signIn(em.trim(), pw);
+      toast('تم الدخول على Firebase ✓');
+      st.err = '';
+      boot();
+      fbFlush();
+      if (window.xsync) setTimeout(() => window.xsync(false), 3000);
+    } catch (x) {
+      st.err = x.message || String(x);
+    }
+    rr();
+  };
+  A.fblogout = () => {
+    if (!confirm(I18N.tr('الخروج من Firebase على هذا الجهاز؟ (تبقى النسخة على Firebase كما هي)'))) return;
+    localStorage.removeItem(AK);
+    Q = [];
+    qsave();
+    rr();
+  };
   function card() {
+    if (!fbCan())
+      return `<div class=card><h3 style="margin:0 0 6px">نسخة Firebase الاحتياطية</h3><p class=mut style="margin:0 0 8px">هذا الجهاز غير مسجّل الدخول على Firebase، فلا تُرسل منه نسخة إلى Firebase ولا تتم منه المطابقة. سجّل الدخول بحساب Firebase مرة واحدة على جهاز المدير. لا تُحفظ كلمة المرور على الجهاز.</p>${st.err ? `<p class=bad style="margin:6px 2px">${e(st.err)}</p>` : ''}
+<div class=kv><span>البريد الإلكتروني</span><input id=fbem type=email dir=ltr autocomplete=username></div><div class=kv><span>كلمة المرور</span><input id=fbpw type=password dir=ltr autocomplete=current-password></div>
+<div class=btns><button data-a=fblogin>دخول Firebase</button></div></div>`;
     const sd = +(localStorage.getItem(SK) || 0),
       f = t => (t ? new Date(t).toLocaleString('en-GB', { dateStyle: 'short', timeStyle: 'short' }) : '—');
     const stat = st.seeding
@@ -302,7 +346,7 @@
           : '✓ محدّث';
     return `<div class=card><h3 style="margin:0 0 6px">نسخة Firebase الاحتياطية</h3><p class=mut style="margin:0 0 8px">كل عملية بيع أو تعديل تُحفظ على Supabase وفي الوقت نفسه تُرسل نسخة منه إلى Firebase. إذا توقف Supabase، يعمل البرنامج من النسخة المحفوظة على الجهاز.</p>
 <div class=kv><span>الحالة</span><b>${e(stat)}</b></div><div class=kv><span>آخر مزامنة</span><b dir=ltr>${e(f(st.last))}</b></div><div class=kv><span>النسخة الكاملة</span><b dir=ltr>${e(f(sd))}</b></div>${st.err ? `<p class=bad style="margin:6px 2px">${e(st.err)}</p>` : ''}
-<div class=btns><button data-a=fbsync>مزامنة الآن</button><button data-a=fbseed>رفع نسخة كاملة من جديد</button></div></div>`;
+<div class=btns><button data-a=fbsync>مزامنة الآن</button><button data-a=fbseed>رفع نسخة كاملة من جديد</button>${fbAuth() ? '<button data-a=fblogout>خروج من Firebase</button>' : ''}</div></div>`;
   }
   try {
     const k = T.findIndex(t => t[0] == 'set');
@@ -400,7 +444,7 @@
   async function xsync(manual) {
     const x = window.__fbx,
       R = window.SBR;
-    if (st.run || !x || !R || !R.cl || window.SBOFF || !navigator.onLine || !localStorage.getItem('fbseed'))
+    if (st.run || !x || !R || !R.cl || window.SBOFF || !navigator.onLine || !localStorage.getItem('fbseed') || !window.fbCan())
       return manual && toast('تحتاج المطابقة إلى أن يعمل الخادمان وأن يتوفر الإنترنت');
     st.run = true;
     st.err = '';

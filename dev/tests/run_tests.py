@@ -303,7 +303,7 @@ def t_fb_nosignup(pg):
       window.fetch=async(u)=>{urls.push(String(u));return {ok:false,status:400,json:async()=>({error:{message:'INVALID_LOGIN_CREDENTIALS'}})}};
       let msg='';try{await __fbx.req('x',{method:'GET'})}catch(x){msg=x.message}
       window.fetch=of;if(oc==null)localStorage.removeItem('sbcfg');else localStorage.setItem('sbcfg',oc);
-      return [urls.some(u=>/signInWithPassword/.test(u)),urls.some(u=>/signUp/.test(u)),/غير مطابقين/.test(msg)]}""")
+      return [urls.some(u=>/signInWithPassword/.test(u)),urls.some(u=>/signUp/.test(u)),/غير صحيحة/.test(msg)]}""")
     assert r == [True, False, True], r
 
 @test('العملة: كل مبلغ بينعرض مع JD بكل الشاشات بدون تكرار، والفاتورة المطبوعة ضلت زي ما هي')
@@ -1542,10 +1542,10 @@ def t_sync_clock(pg):
 @test('مفتاح Gemini ما بيطلع بالنسخ الاحتياطية (ملف الكمبيوتر، السحابة، Firebase) وبضل بالإعدادات')
 def t_bk_nokey(pg):
     r = pg.evaluate("""async()=>{D.meta.ai={k:'SECRET',m:'g'};const a=JSON.stringify(bkData()).includes('SECRET'),b=D.meta.ai.k;
-      window.fbMirror({t:'set',c:'meta',id:'ai',o:D.meta.ai});const q=JSON.stringify(window.__fbx.Q()).includes('SECRET');
+      const fa=localStorage.getItem('fbauth2');localStorage.setItem('fbauth2','{"rt":"t"}');window.fbMirror({t:'set',c:'meta',id:'ai',o:D.meta.ai});const q=JSON.stringify(window.__fbx.Q()).includes('SECRET'),qn=window.__fbx.Q().some(o=>o.c=='meta'&&o.id=='ai');if(fa==null)localStorage.removeItem('fbauth2');
       let up=null;const S0=window.SBR;window.SBR={cl:{from:()=>({upsert:async r=>{up=r;return{error:null}},select:()=>({eq:async()=>({data:[],error:null})})})}};
-      await doBackup('t');window.SBR=S0;const c=JSON.stringify(up).includes('SECRET'),m=up&&up.data.d.meta.ai.m;delete D.meta.ai;return [a,b,q,c,m]}""")
-    assert r == [False, 'SECRET', False, False, 'g'], r
+      await doBackup('t');window.SBR=S0;const c=JSON.stringify(up).includes('SECRET'),m=up&&up.data.d.meta.ai.m;delete D.meta.ai;return [a,b,q,c,m,qn]}""")
+    assert r == [False, 'SECRET', False, False, 'g', True], r
 
 @test('السرعة: البيع بيرسم الشاشة مرتين بس مهما كان عدد المواد (كان رسمة لكل مادة)، والمخزون بينقص صح')
 def t_sale_renders(pg):
@@ -1659,14 +1659,43 @@ def t_fb_oneway(pg):
       const chain=()=>{const p=new Proxy(function(){},{get:(t,k)=>k=='then'?(ok)=>ok({data:srows,error:null}):k=='upsert'||k=='delete'?(...a)=>{sw.push(k);return p}:(...a)=>p,apply:()=>p});return p};
       const doc=(c,id,o,u)=>({document:{name:'R/'+c+'/'+id,fields:{d:{stringValue:JSON.stringify(o)},u:{integerValue:String(u)}}}});
       const F={items:[doc('items','a',{name:'newF'},now-30e3),doc('items','b',{name:'onlyF'},now-20e3)]};
-      const x0=window.__fbx,S0=window.SBR,ls=localStorage.getItem('fbseed');localStorage.setItem('fbseed','1');localStorage.setItem('xsync',String(now-600e3));
+      const x0=window.__fbx,S0=window.SBR,ls=localStorage.getItem('fbseed'),fa=localStorage.getItem('fbauth2');localStorage.setItem('fbseed','1');localStorage.setItem('fbauth2','{"rt":"t"}');localStorage.setItem('xsync',String(now-600e3));
       window.__fbx={ROOT:'R',enc:encodeURIComponent,Q:()=>[],req:async(path,opt)=>{const b=JSON.parse(opt.body);
         if(/:commit$/.test(path)){fw.push(...b.writes.map(w=>w.update?w.update.name:'del:'+w.delete));return{}}
         return F[b.structuredQuery.from[0].collectionId]||[]}};
       window.SBR={cl:{from:()=>chain()}};sbQ.q=[];window.SBOFF=false;const ot=toast;let msg='';toast=m=>msg=m;
-      await window.xsync(true);toast=ot;window.__fbx=x0;window.SBR=S0;if(ls==null)localStorage.removeItem('fbseed');
+      await window.xsync(true);toast=ot;window.__fbx=x0;window.SBR=S0;if(ls==null)localStorage.removeItem('fbseed');if(fa==null)localStorage.removeItem('fbauth2');
       return [sw.length,fw,xsInfo().newer,typeof window.fbLoad,/أحدث/.test(msg)]}""")
     assert r == [0, ['R/items/c'], 2, 'undefined', True], r
+
+@test('دخول Firebase لحاله (v348): بدون دخول ما في طابور ولا كلمة سر محفوظة؛ الدخول بيحفظ الجلسة بس، والجلسة الخربانة بتنمسح')
+def t_fb_login(pg):
+    r = pg.evaluate(r"""async()=>{const out={},sc=localStorage.getItem('sbcfg'),f0=window.fetch,ot=toast;let msg=[];toast=m=>msg.push(m);
+      localStorage.removeItem('fbauth2');localStorage.setItem('sbcfg',JSON.stringify({url:'https://x.supabase.co',key:'k',users:1}));
+      const q0=__fbx.Q().length;fbMirror({t:'set',c:'items',id:'zz1',o:{name:'x'}});
+      out.off=[fbCan(),__fbx.Q().length-q0];
+      let er='';try{await __fbx.req(__fbx.ROOT+'/_sys/seed',{method:'GET'})}catch(x){er=x.message}out.er=/بطاقة Firebase/.test(er);
+      const calls=[];let mode='ok';
+      window.fetch=async(u,o)=>{calls.push([String(u),o&&o.body]);
+        if(/signInWithPassword/.test(u))return{json:async()=>mode=='ok'?{idToken:'ID1',refreshToken:'RT1',expiresIn:'3600'}:{error:{message:'INVALID_LOGIN_CREDENTIALS'}}};
+        if(/securetoken/.test(u))return{json:async()=>({error:{message:'TOKEN_EXPIRED'}})};
+        return{ok:true,status:200,json:async()=>({})}};
+      const box=document.createElement('div');box.innerHTML='<input id=fbem value="shop@x.com"><input id=fbpw value="secret99">';document.body.appendChild(box);
+      mode='bad';await A.fblogin();out.bad=[fbCan(),localStorage.getItem('fbauth2')];
+      mode='ok';await A.fblogin();const a=JSON.parse(localStorage.getItem('fbauth2'));
+      out.ok=[fbCan(),a.rt,JSON.stringify(localStorage).includes('secret99'),JSON.parse(calls[1][1]).email,msg.some(m=>/تم الدخول/.test(m))];
+      fbMirror({t:'set',c:'items',id:'zz2',o:{name:'y'}});out.q=__fbx.Q().some(o=>o.id=='zz2');
+      /* الجلسة خربت: بتنمسح والكرت بيرجع يطلب الدخول */
+      a.exp=0;localStorage.setItem('fbauth2',JSON.stringify(a));let er2='';try{await __fbx.req(__fbx.ROOT+'/_sys/seed',{method:'GET'})}catch(x){er2=x.message}
+      out.exp=[localStorage.getItem('fbauth2'),fbCan(),/بطاقة Firebase/.test(er2)];
+      window.fetch=f0;toast=ot;box.remove();localStorage.removeItem('fbauth2');if(sc==null)localStorage.removeItem('sbcfg');else localStorage.setItem('sbcfg',sc);
+      return out}""")
+    assert r['off'] == [False, 0], r
+    assert r['er'] is True, r
+    assert r['bad'] == [False, None], r
+    assert r['ok'] == [True, 'RT1', False, 'shop@x.com', True], r
+    assert r['q'] is True, r
+    assert r['exp'] == [None, False, True], r
 
 @test('حساب لكل موظف: الدخول والصلاحيات والرفع عبر kv_batch2 (v339)')
 def t_staff_cloud(pg):
