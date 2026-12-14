@@ -954,6 +954,8 @@ const SN = [
   ['النظام', [['set', 'الإعدادات', 'set', 1], ['@pgset', 'المظهر والثيمات', 'theme', 'lo'], ['@staffpg', 'سجل الحسابات', 'users', 'lo'], ['@rbbk', 'النسخ الاحتياطي', 'bkp', 'lo'], ['@bkp', 'تنزيل نسخة احتياطية', 'dl'], ['!lang', 'اللغة', 'lang', 'lo'], ['!keys', 'اختصارات لوحة المفاتيح', 'keys']]],
   ['الصيانة', [['@sbpg', 'الربط مع Supabase', 'db'], ['#fb', 'نسخة Firebase', 'fire'], ['#xs', 'المطابقة بين الخادمين', 'sync'], ['@updpg', 'التحديثات', 'upd'], ['@diag', 'فحص النظام', 'diag'], ['@setupwiz', 'شاشة التثبيت', 'setup'], ['@rbarch', 'أرشفة سنة', 'arch'], ['@zerosales', 'تصفير المبيعات', 'zero']]]
 ];
+/* v343: شريط التنقل تحت على الجوال (عرض 820px أو أقل، بدل زر القائمة العايم): أول 4 شاشات مسموحة للمستخدم من هالقائمة، وبعدها «القائمة» */
+const SNT = [['home', 'الرئيسية', 'home'], ['pos', 'البيع', 'pos'], ['inv', 'الفواتير', 'today'], ['items', 'المواد', 'items'], ['box', 'الصندوق', 'box'], ['rep', 'التقارير', 'rep'], ['cl', 'الزبائن', 'cl']];
 /* مين بيشوف شو: شاشة POS = البيع وفواتير اليوم بس؛ وغير هيك حسب دور المستخدم (TABP)، وأوامر الإعدادات للمدير */
 const snOk = k => {
   if (MODE == 'pos') return ['pos', 'inv', '!lang', '!keys'].includes(k);
@@ -1069,9 +1071,19 @@ function snDraw() {
     ).join('') +
     `</div><div class=snv-ft><button class=snv-nt data-a=snnight role=switch aria-checked=${dark}>${snIc('moon', 18)}<span>الوضع الليلي</span><i class=snv-sw></i></button>` +
     `<div class=snv-me><span class=snv-av>${av}</span><div><b>${e(me[0])}</b><small>${e(me[1])}${me[1] ? ' · ' : ''}${e(ct)}</small></div><i class="snv-st ${cc}"></i></div>` +
-    `<button class=snv-i data-a=logout>${snIc('out', 18)}<span>تسجيل الخروج</span></button></div></aside>` +
-    `<button class=snv-mb data-a=snt aria-label="فتح القائمة" aria-expanded=false>${snIc('menu', 22)}</button>`;
-  const h = rail + panel;
+    `<button class=snv-i data-a=logout>${snIc('out', 18)}<span>تسجيل الخروج</span></button></div></aside>`;
+  const tbar =
+    `<nav class=snv-tb aria-label="التنقل السريع">` +
+    SNT.filter(([k]) => snOk(k))
+      .slice(0, 4)
+      .map(
+        ([k, l, ic]) =>
+          `<button class=snv-ti data-a=sngo data-id="${e(k)}">${snIc(ic, 22)}<span>${e(l)}</span>` +
+          `${badge(k) ? `<b class=snv-n>${badge(k)}</b>` : ''}</button>`
+      )
+      .join('') +
+    `<button class=snv-ti data-a=snt aria-label="فتح القائمة" aria-expanded=false>${snIc('menu', 22)}<span>القائمة</span></button></nav>`;
+  const h = rail + panel + tbar;
   if (h !== snH) {
     /* بنبني من جديد بس لما يتغيّر المحتوى، وبنرجّع مكان التمرير */
     const L = el.querySelector('.snv-list'),

@@ -1786,6 +1786,49 @@ def t_live_cfg(pg):
     assert r['local'] is None and r['gh'] is None and r['stg'] is None, r
     assert r['anon'] == 'anon', r
 
+@test('الجوال: شريط تنقل تحت حسب الصلاحية، شاشة بيع مضغوطة وزر الدفع ثابت فوق الشريط، والكمبيوتر زي ما هو (v343)')
+def t_phone_layout(pg):
+    r = pg.evaluate(r"""async()=>{const q=s=>document.querySelector(s),cs=s=>getComputedStyle(q(s)),w=t=>new Promise(r=>setTimeout(r,t));
+      V.li=true;V.tab='pos';V.staff=null;render(true);await w(50);const o={};
+      o.desk=[cs('#snv .snv-tb').display,cs('#snv .snv-rail').display];return o}""")
+    assert r['desk'] == ['none', 'flex'], r
+    pg.set_viewport_size({'width': 390, 'height': 844})
+    r = pg.evaluate(r"""async()=>{const q=s=>document.querySelector(s),cs=s=>getComputedStyle(q(s)),w=t=>new Promise(r=>setTimeout(r,t));
+      V.li=true;V.tab='pos';V.staff=null;A.add({id:'a'});render(true);await w(700);const o={};
+      const ids=()=>[...document.querySelectorAll('#snv .snv-tb [data-a]')].map(b=>b.dataset.id||b.dataset.a).join();
+      o.tb=[cs('#snv .snv-tb').display,cs('#snv .snv-tb').position,cs('#snv .snv-rail').display,ids()];
+      o.cur=q('#snv .snv-tb .cur')&&q('#snv .snv-tb .cur').dataset.id;
+      const ft=q('.pr .ft').getBoundingClientRect(),tb=q('#snv .snv-tb').getBoundingClientRect();
+      o.ft=[cs('.pr .ft').position,Math.round(ft.bottom)<=Math.round(tb.top),Math.round(innerHeight-tb.bottom)];
+      o.qa=Math.max(...[...document.querySelectorAll('.pos .qa button')].map(b=>b.getBoundingClientRect().height))<=48;
+      o.hide=[!q('#main>.gbk')||cs('#main>.gbk').display=='none',cs('.pos .sbr .cst').display];
+      o.toast=cs('#t').top;
+      /* الكاشير بيشوف بس الشاشات المسموحة إله */
+      D.meta.staff={on:true,u:1,list:{c:{name:'ك',role:'cashier',h:'y',n:4,active:true}}};V.staff={id:'c',name:'ك',role:'cashier'};render(true);await w(50);o.cash=ids();
+      V.staff=null;D.meta.staff=null;
+      /* «القائمة» بتفتح القائمة الكاملة */
+      q('#snv .snv-tb [data-a=snt]').click();await w(50);o.menu=q('#snv').classList.contains('open');A.snc&&A.snc();snSet(false);
+      return o}""")
+    pg.set_viewport_size({'width': 1280, 'height': 720})
+    assert r['tb'] == ['flex', 'fixed', 'none', 'home,pos,inv,items,snt'], r
+    assert r['cur'] == 'pos', r
+    assert r['ft'][0] == 'fixed' and r['ft'][1] is True and r['ft'][2] == 8, r
+    assert r['qa'] is True and r['hide'] == [True, 'none'], r
+    assert r['toast'] != 'auto', r
+    assert r['cash'] == 'home,pos,inv,box,snt', r
+    assert r['menu'] is True, r
+
+
+@test('جوال فاتح البرنامج بوضع «موقع للكمبيوتر» بينعرف (v343)')
+def t_desk_on_phone(pg):
+    r = pg.evaluate(r"""()=>{const mm=window.matchMedia,sc=Object.getOwnPropertyDescriptor(window,'screen'),iw=Object.getOwnPropertyDescriptor(window,'innerWidth');
+      const set=(coarse,sw,w)=>{window.matchMedia=x=>({matches:/coarse/.test(x)?coarse:mm(x).matches});
+        Object.defineProperty(window,'screen',{value:{width:sw,height:sw*2},configurable:true});Object.defineProperty(window,'innerWidth',{value:w,configurable:true})};
+      const o=[];set(true,390,980);o.push(deskOnPhone());set(true,390,390);o.push(deskOnPhone());set(false,1366,1366);o.push(deskOnPhone());set(true,800,1280);o.push(deskOnPhone());
+      window.matchMedia=mm;delete window.screen;delete window.innerWidth;if(sc)Object.defineProperty(window,'screen',sc);if(iw)Object.defineProperty(window,'innerWidth',iw);return o}""")
+    assert r == [True, False, False, False], r
+
+
 def main():
     res = []
     with sync_playwright() as p:
