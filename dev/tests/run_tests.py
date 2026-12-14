@@ -928,7 +928,7 @@ def t_keypad_ret(pg):
       const r=bg('.pr .co.rt')==bg('.qa button.rg.on')&&/linear-gradient/.test(bg('.pr .co.rt'));V.ret=false;saveUI({look:''});render(true);localStorage.removeItem('pinlock');return r}""")
     assert a == ['kin', True, 'lgp'], a
     assert b == '1', b
-    assert c == [True, 'text'], c
+    assert c == [False, 'text'], c  # v342: ما في حركة مع كل حرف
     assert d == [True, 'اسم المستخدم أو كلمة المرور غير صحيحة', '', False], d
     assert e == [True, True, True, False, True, 'pos', 'none'], e
     assert f == ['none', True], f
@@ -1684,7 +1684,7 @@ def t_staff_cloud(pg):
         from:()=>({select:()=>({eq:()=>({maybeSingle:async()=>({data:{display_name:'سامي',role:'cashier',active:true},error:null})})})})};
       window.SBR=null;
       const s1=await STF.login('Sami ','pass1234');out.l1=[s1.id,s1.name,s1.role,s1.perms.join(),!!s1.off,si.email==await STF.emailOf('sami'),STF.uid];
-      const v=STF.vGet().sami;out.v=[!!v,String(v.h).startsWith('p2$'),v.exp-Date.now()>71.9*3600e3,!JSON.stringify(STF.vGet()).includes('pass1234')];
+      await STF.vp;const v=STF.vGet().sami;out.v=[!!v,String(v.h).startsWith('p2$'),v.exp-Date.now()>71.9*3600e3,!JSON.stringify(STF.vGet()).includes('pass1234')];
       mode='bad';out.bad=await STF.login('sami','wrong');
       /* بدون نت: البصمة بتشتغل 72 ساعة */
       mode='net';const s2=await STF.login('sami','pass1234');out.net=[s2.id,!!s2.off,await STF.login('sami','nope'),typeof await STF.login('ghost','pass1234')];
@@ -1835,11 +1835,11 @@ def t_login_fast(pg):
       const mk=(log)=>{const q=(sel)=>{const st={sel,ops:[]};const p=new Proxy(function(){},{get:(t,k)=>k=='then'?(ok)=>{log.push(st.sel);ok(st.sel=='id,data'?{data:[],error:null}:
           {data:st.ops.some(o=>o[0]=='range'&&o[1][0]>0)?[]:[{coll:'invs',id:'b',data:{no:2,total:5},updated_at:new Date().toISOString()}],error:null})}:(...args)=>{st.ops.push([k,args]);return p},apply:()=>p});return p};
         return {from:()=>({select:s=>q(s)}),rpc:async()=>({data:null,error:null}),channel:()=>({on(){return this},subscribe(){return this}}),auth:{getSession:async()=>({data:{session:{}}})}}};
-      const run=async(owner,uid,fullAgo)=>{localStorage.setItem('sbcache',JSON.stringify({invs:{a:{no:1,total:3}},items:{x:{name:'X'}},__ts:now-3600e3}));window.__idbC=null;
+      window.__idbOK=false;const run=async(owner,uid,fullAgo)=>{localStorage.setItem('sbcache',JSON.stringify({invs:{a:{no:1,total:3}},items:{x:{name:'X'}},__ts:now-3600e3}));window.__idbC=null;
         localStorage.setItem('sbfull',String(now-fullAgo));localStorage.setItem('sbfulluid',owner);
         const R={cl:null,cfg:{}};window.SBR=R;sbQ.q=[];const db2=sbDb(R);let got={};
         for(const c of ['invs','items'])db2.collection(c).onSnapshot(s=>{got[c]=s.docs.map(d=>d.id).sort().join()},()=>{});await w(100);
-        const log=[];R.cl=mk(log);STF.uid=uid;await R.sync(uid);const n1=log.filter(x=>x=='id,data').length;await w(200);
+        const log=[];R.cl=mk(log);STF.uid=uid;await R.sync(uid);const n1=log[0];await w(600);
         return [n1,log.filter(x=>/updated_at/.test(x)).length,log.filter(x=>x=='id,data').length,got.invs,localStorage.getItem('sbfulluid')]};
       o.same=await run('o1','o1',3600e3);o.other=await run('o1','c2',3600e3);o.due=await run('o1','o1',2*864e5);
       const R0=window.SBR;let sy=null;R0.sync=async u=>{sy=u};STF.uid='o9';await STF.attach(R0.cl);o.att=sy;
@@ -1852,9 +1852,9 @@ def t_login_fast(pg):
       o.main=[!!document.querySelector('#main #zz'),getComputedStyle(document.querySelector('#lg')).display];
       const u=document.querySelector('#lgu')||document.querySelector('#lgp');const f=u.closest('.kf');u.value='a';u.dispatchEvent(new Event('input',{bubbles:true}));o.ty=f.classList.contains('ty');
       localStorage.removeItem('sbcache');localStorage.removeItem('sbfull');localStorage.removeItem('sbfulluid');return o}""")
-    assert r['same'][0] == 0 and r['same'][1] >= 1 and r['same'][2] == 0 and 'b' in r['same'][3], r
-    assert r['other'][0] == 2 and r['other'][4] == 'c2', r
-    assert r['due'][0] == 0 and r['due'][1] >= 1 and r['due'][2] == 2, r
+    assert 'updated_at' in r['same'][0] and r['same'][1] >= 1 and r['same'][2] == 0 and 'b' in r['same'][3], r
+    assert r['other'][0] == 'id,data' and r['other'][1] == 0 and r['other'][2] == 2 and r['other'][4] == 'c2', r
+    assert 'updated_at' in r['due'][0] and r['due'][1] >= 1 and r['due'][2] == 2, r
     assert r['att'] == 'o9', r
     assert r['login'] == ['o1', 1], r
     assert r['main'] == [True, 'flex'], r

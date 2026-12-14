@@ -94,6 +94,7 @@ const STF = {
     STF.vSet(L);
   },
   offline: async (u, p) => {
+    if (STF.vp) await STF.vp;
     const x = STF.vGet()[STF.norm(u)];
     if (!x) return 'ما في دخول سابق بالإنترنت لهالحساب على هالجهاز — لازم إنترنت لأول دخول';
     if (!(await pinOk(p, x.h))) return '';
@@ -133,7 +134,7 @@ const STF = {
     }
     const s = { id, name: ur.data.display_name || u, role: ur.data.role, perms };
     /* v342: بصمة الدخول بدون نت (PBKDF2) بتنحسب بالخلفية — ما بتأخر فتح البرنامج */
-    STF.vSave(u, p, s).catch(() => {});
+    STF.vp = STF.vSave(u, p, s).catch(() => {});
     STF.uid = id;
     await STF.attach(cl);
     return s;
