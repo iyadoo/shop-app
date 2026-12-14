@@ -187,7 +187,14 @@ function lgUpdate() {
   el.style.display = 'flex';
   if (mode == 'load') {
     el.className = '';
-    el.innerHTML = '<div class=box><h2>POS</h2><p class=mut>جاري التحميل...</p></div>';
+    el.innerHTML = '<div class=box><h2>POS</h2><p class=mut>جاري التحميل...</p><p class=mut id=lgver style="font-size:11px;opacity:.6"></p></div>';
+    /* v347: رقم النسخة تحت «جاري التحميل» — من صورة الشاشة بنعرف إذا الجهاز لسا على نسخة قديمة */
+    Promise.resolve(window.__runVer)
+      .then(v => {
+        const x = document.getElementById('lgver');
+        if (x) x.textContent = 'نسخة ' + (v || '—');
+      })
+      .catch(() => {});
     return;
   }
   if (mode == 'setup') {

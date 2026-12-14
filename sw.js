@@ -35,11 +35,48 @@ function check() {
   return checking;
 }
 
+/* v347: النسخة اللي كانت محفوظة قبل هالتحديث. نسخة الشاشة الرئيسية بالآيفون علقت على «جاري التحميل» بنسخة قبل 346
+   وما كانت تاخذ التحديث، فلما ينزل هالـ service worker: لو المحفوظ أقدم من 347 بنعيد فتح البرنامج المفتوح لحاله.
+   ولو تنزيل الملفات الجديدة ما كمل، بنمسح ملفات البرنامج المحفوظة (بس ملفات البرنامج، مش البيانات) فبيفتح من النت */
+const FIXV = 347;
 self.addEventListener('install', e => {
-  e.waitUntil(verNow().then(fetchAll).catch(() => {}).then(() => self.skipWaiting()));
+  e.waitUntil(
+    (async () => {
+      const old = await verCached().catch(() => 0);
+      let n = 0;
+      try {
+        n = await verNow();
+        await fetchAll(n);
+      } catch (x) {}
+      try {
+        const c = await caches.open(CACHE);
+        if (old && old < FIXV) await c.put('./__old', new Response(String(old)));
+        if (n && (await verCached()) < n) await caches.delete(CACHE);
+      } catch (x) {}
+    })().then(() => self.skipWaiting())
+  );
 });
 self.addEventListener('activate', e => {
-  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
+  e.waitUntil(
+    caches
+      .keys()
+      .then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k))))
+      .then(() => self.clients.claim())
+      .then(async () => {
+        const c = await caches.open(CACHE);
+        const r = await c.match('./__old');
+        if (!r) return;
+        await c.delete('./__old');
+        const ws = await self.clients.matchAll({ type: 'window' });
+        ws.forEach(w => {
+          try {
+            if (w.navigate) w.navigate(w.url).catch(() => w.postMessage({ t: 'upd' }));
+            else w.postMessage({ t: 'upd' });
+          } catch (x) {}
+        });
+      })
+      .catch(() => {})
+  );
 });
 self.addEventListener('message', e => {
   if (e.data === 'chk') e.waitUntil(check());

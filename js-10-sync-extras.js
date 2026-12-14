@@ -162,6 +162,14 @@
   function updBtn() {
     if (shown) return;
     shown = true;
+    /* v347: لو البرنامج لسا على «جاري التحميل» (ما في دخول ولا فاتورة) والنسخة الجديدة جاهزة: بنفتحها لحالنا، مرة وحدة بالجلسة.
+       نسخة الشاشة الرئيسية بالآيفون كانت تضل على نسخة قديمة عالقة وما حدا يشوف الزر */
+    try {
+      if (typeof V != 'undefined' && !V.li && (!V.mr || V.lgm == 'load') && !sessionStorage.getItem('updrl')) {
+        sessionStorage.setItem('updrl', '1');
+        return location.reload();
+      }
+    } catch (x) {}
     const b = document.createElement('button');
     b.textContent = '⬆ توجد نسخة جديدة من البرنامج — اضغط هنا للتحديث';
     /* v345: تحت الكاميرا/الجزيرة بالآيفون (safe-area)، وبيلتف على الشاشة الضيقة بدل ما يطلع برا */

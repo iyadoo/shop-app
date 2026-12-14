@@ -1924,14 +1924,29 @@ def t_safari_lock(pg):
       o.now=[m,Date.now()-t<4500];
       /* حارس الفتح: بعد 7 ثواني بيكتب المرحلة، وبعد 20 بيفتح شاشة الدخول (الوقت مسرّع هون) */
       const li=V.li,mr=V.mr,st=window.setTimeout;V.li=null;V.mr=false;V.lgm='';lgUpdate();window.__bst='session';
-      window.setTimeout=(f,ms)=>st(f,(ms||0)/100);sbBootWatch();window.setTimeout=st;
-      await new Promise(r=>st(r,120));o.stage=(document.querySelector('#lg .box .mut')||{}).textContent;
+      window.setTimeout=(f,ms)=>st(f,(ms||0)/100);sbBootWatch.on=0;sbBootWatch();window.setTimeout=st;
+      await new Promise(r=>st(r,150));o.stage=(document.querySelector('#lg .box .mut')||{}).textContent;
       await new Promise(r=>st(r,250));o.after=[V.mr,V.lgm!='load'];
       V.li=li;V.mr=mr;lgUpdate();return o}""")
     assert r['old'] == 'hang', r
     assert r['now'] == ['login', True], r
     assert r['stage'] == 'جاري التحميل... (جلسة الدخول)', r
     assert r['after'] == [True, True], r
+
+
+@test('نسخة الشاشة الرئيسية بالآيفون: رقم النسخة تحت «جاري التحميل»، وبعد 10 ثواني زر «إعادة فتح البرنامج»، والـ service worker بيعيد فتح النسخ القديمة (v347)')
+def t_boot_fix(pg):
+    r = pg.evaluate(r"""async()=>{const w=t=>new Promise(r=>setTimeout(r,t));const o={};const li=V.li,mr=V.mr;
+      V.li=null;V.mr=false;V.lgm='';lgUpdate();await w(50);
+      o.ver=(document.getElementById('lgver')||{}).textContent;
+      o.a=__bootFix();await w(50);const b=document.getElementById('bootfix');
+      o.b=[!!b,!!(b&&b.querySelector('button')),!!(b&&b.textContent.includes('نسخة'))];o.again=__bootFix();
+      V.li=li;V.mr=mr;lgUpdate();o.gone=__bootFix();return o}""")
+    assert r['ver'] == 'نسخة —', r
+    assert r['a'] is True and r['b'] == [True, True, True] and r['again'] is False, r
+    assert r['gone'] is False, r
+    sw = (HTML.parent / 'sw.js').read_text(encoding='utf-8')
+    assert 'const FIXV = 347' in sw and 'w.navigate(w.url)' in sw and 'caches.delete(CACHE)' in sw, 'sw.js'
 
 
 def main():

@@ -19,6 +19,42 @@ window.cacheVer = () =>
         .catch(() => 0)
     : Promise.resolve(0);
 window.__runVer = navigator.serviceWorker && navigator.serviceWorker.controller ? cacheVer() : Promise.resolve(0);
+/* v347: حارس مبكّر (أول ملف بالبرنامج، قبل أي إشي ممكن يعلق): لو البرنامج لسا على «جاري التحميل» بعد 10 ثواني
+   بنكتب رقم النسخة والمرحلة، ومنحط زر «إعادة فتح البرنامج» بيمسح ملفات البرنامج المحفوظة بس (مش البيانات ولا العمليات اللي لسا ما انرفعت)
+   وبيفتح من النت. نسخة الشاشة الرئيسية بالآيفون كانت تعلق وما يطلع ولا إشي */
+window.__bootFix = () => {
+  const lg = document.getElementById('lg'),
+    box = lg && lg.querySelector('.box');
+  if (!box || lg.style.display == 'none' || !/جاري التحميل/.test(box.textContent) || box.querySelector('#bootfix')) return false;
+  const d = document.createElement('div');
+  d.id = 'bootfix';
+  box.appendChild(d);
+  Promise.resolve(window.__runVer)
+    .catch(() => 0)
+    .then(v => {
+      d.innerHTML =
+        '<p class=mut style="font-size:12px">نسخة ' +
+        (v || '—') +
+        ' · ' +
+        (window.__bst || 'البداية') +
+        (typeof window.sbBootWatch == 'function' ? '' : ' · ملفات ناقصة') +
+        '</p><button class=pri type=button>إعادة فتح البرنامج</button>';
+      d.querySelector('button').onclick = () =>
+        (window.caches ? caches.keys().then(ks => Promise.all(ks.map(k => caches.delete(k)))) : Promise.resolve())
+          .catch(() => {})
+          .then(() => location.reload());
+    });
+  return true;
+};
+(function () {
+  const t0 = Date.now();
+  const tick = () => {
+    if (Date.now() - t0 > 90e3) return;
+    if (Date.now() - t0 >= 10e3 && window.__bootFix()) return;
+    setTimeout(tick, 1500);
+  };
+  setTimeout(tick, 3000);
+})();
 /* v238: نسخة التجربة (رابط فيه /staging/): معزولة تماماً عن بيانات المحل — تخزين بالذاكرة، بيانات وهمية، وما في اتصال بالسحابة.
    v336: ورابط التجربة للناس usesellio.com/test/ (نسخة من البرنامج الحقيقي، الدخول user / user). v337: انشال صندوق التجربة من شاشة التثبيت
    v339: «تجربة الحسابات» على staging بس (الرابط بآخره #cloud): مربوطة بمشروع Supabase التجريبي (مش مشروع المحل)، التخزين بـ sessionStorage

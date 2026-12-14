@@ -64,20 +64,36 @@ const sbLock = async (name, t, fn) => {
   }
 };
 const sbAuthOpt = () => ({ persistSession: true, autoRefreshToken: true, storage: window.localStorage, lock: sbLock });
-/* v346: لو البرنامج لسا على «جاري التحميل» بعد 7 ثواني بنكتب المرحلة؛ بعد 20 ثانية بنفتح شاشة الدخول مهما صار */
+/* v346: لو البرنامج لسا على «جاري التحميل» بعد 7 ثواني بنكتب المرحلة؛ بعد 20 ثانية بنفتح شاشة الدخول مهما صار.
+   v347: بتشتغل مع كل فتحة (مش بس لما في ربط سحابة)، وبتكتب رقم النسخة كمان، ولو شاشة الدخول ما انرسمت بنرسمها مباشرة */
 function sbBootWatch() {
+  if (sbBootWatch.on) return;
+  sbBootWatch.on = 1;
   const nm = { lib: 'مكتبة السحابة', session: 'جلسة الدخول', idb: 'النسخة المحلية', data: 'البيانات' };
-  setTimeout(() => {
+  setTimeout(async () => {
+    if (V.mr || V.lgm != 'load') return;
+    let v = 0;
+    try {
+      v = await window.__runVer;
+    } catch (x) {}
     const el = document.querySelector('#lg .box .mut');
-    if (!V.mr && V.lgm == 'load' && el) el.textContent = 'جاري التحميل... (' + (nm[window.__bst] || window.__bst || '؟') + ')';
+    if (el && !V.mr && V.lgm == 'load')
+      el.textContent = 'جاري التحميل... (' + (nm[window.__bst] || window.__bst || 'البداية') + (v ? ' · نسخة ' + v : '') + ')';
   }, 7000);
   setTimeout(() => {
-    if (V.mr) return;
+    if (V.mr && V.lgm != 'load') return;
     V.mr = true;
     try {
       lgUpdate();
       render();
     } catch (x) {}
+    if (V.lgm == 'load' && !V.li)
+      try {
+        const m = staffOn() ? 'in' : 'new';
+        V.lgm = m;
+        $('#lg').style.display = 'flex';
+        lgIn(m);
+      } catch (x) {}
   }, 20000);
 }
 async function sbClient(c) {
@@ -1064,6 +1080,7 @@ function sbModal() {
 }
 (async () => {
   let sbE = '';
+  sbBootWatch();
   try {
     if (sbCfg()) {
       const lc0 = JSON.parse(localStorage.getItem(SBCK) || 'null');
@@ -1081,7 +1098,6 @@ function sbModal() {
         er = null;
       /* v346: ولا خطوة بالفتح بتستنى للأبد: بعد 8 ثواني بنكمل بدون اتصال (وبوضع الحسابات بتفتح شاشة الدخول)،
          وبعد 7 ثواني بتبيّن المرحلة العالقة تحت «جاري التحميل» عشان نعرف السبب من صورة الشاشة */
-      sbBootWatch();
       try {
         window.__bst = 'lib';
         cl = await Promise.race([
