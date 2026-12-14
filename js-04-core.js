@@ -2065,7 +2065,7 @@ const A = {
   sbusers: () =>
     sure(
       'تفعيل حسابات الموظفين على هالجهاز؟',
-      'بعد التفعيل البرنامج بيفتح على شاشة دخول: إذا هاد أول جهاز اكبس «أول مرة؟ أنشئ حساب المالك»، غير هيك ادخل باسمك. بتقدر ترجع للحساب المشترك من نفس المكان.',
+      'بعد التفعيل البرنامج بيفتح على شاشة دخول، وكل واحد بيدخل باسمه وكلمة مروره.',
       'تفعيل',
       async () => {
         const c = sbCfg();
@@ -2081,25 +2081,6 @@ const A = {
           localStorage.setItem('sbcfg', JSON.stringify({ url: c.url, key: c.key, email: c.email, users: 1 }));
         } catch (x) {}
         window.__sbpw = '';
-        toast('تم — جاري إعادة التشغيل');
-        setTimeout(() => location.reload(), 700);
-      }
-    ),
-  sbusersoff: () =>
-    sure(
-      'رجوع للحساب المشترك على هالجهاز؟',
-      'البرنامج بيرجع زي قبل: بيطلب كلمة مرور حساب Supabase المشترك، والدخول بأرقام الموظفين القديمة. البيانات ما بتتأثر.',
-      'رجوع',
-      async () => {
-        const c = sbCfg() || {};
-        try {
-          const cl = await STF.cl();
-          await cl.auth.signOut({ scope: 'local' });
-        } catch (x) {}
-        try {
-          const n = { url: c.url, key: c.key, email: c.email };
-          localStorage.setItem('sbcfg', JSON.stringify(n));
-        } catch (x) {}
         toast('تم — جاري إعادة التشغيل');
         setTimeout(() => location.reload(), 700);
       }

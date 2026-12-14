@@ -341,26 +341,18 @@ function lgIn(mode) {
     }
   });
 }
-/* v339: الدخول بحسابات السيرفر (كل موظف حسابه)؛ boot = أول مرة، إنشاء حساب المالك */
-function lgAcc(el, boot) {
+/* v339: الدخول بحسابات السيرفر (كل موظف حسابه).
+   v341: شاشة دخول عادية — انشال «أنشئ حساب المالك» (المالك موجود) و«رجوع للحساب المشترك» (الحساب المشترك مسكّر على السيرفر) */
+function lgAcc(el) {
   lgForm(el, {
     big: 1,
-    title: boot ? 'أنشئ حساب المالك' : hello(),
-    sub: boot ? 'أول حساب على السيرفر: بيشوف كل شي، ومنه بتنشئ حسابات الموظفين' : 'سجّل الدخول باسم المستخدم وكلمة المرور',
-    user: boot ? '' : localStorage.getItem(LGU) || '',
-    ...(boot
-      ? { pw2: true, ok: 'إنشاء الحساب', cancel: () => lgAcc(el) }
-      : { alt: ['أول مرة؟ أنشئ حساب المالك', () => lgAcc(el, 1)], alt2: ['رجوع للحساب المشترك', () => (($('#m').style.zIndex = 50), A.sbusersoff())] }),
+    title: hello(),
+    sub: 'سجّل الدخول باسم المستخدم وكلمة المرور',
+    user: localStorage.getItem(LGU) || '',
     onDone: async o => {
       if (pinLock()) return pinLock();
       const n = o.u.trim();
       if (!n) return 'اكتب اسم المستخدم';
-      if (boot) {
-        if (o.p.length < 8) return 'كلمة المرور 8 أحرف على الأقل';
-        if (o.p !== o.p2) return 'كلمتا المرور غير متطابقتين';
-        const er = await STF.bootstrap(n, o.p);
-        if (er) return er;
-      }
       const s = await STF.login(n, o.p);
       if (typeof s == 'string') {
         if (s) return s;

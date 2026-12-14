@@ -132,6 +132,25 @@ const MVH = 'https://usesellio.com/',
     MVK.forEach(k => typeof o[k] == 'string' && localStorage.setItem(k, o[k]));
   } catch (x) {}
 })();
+/* v341: على البرنامج الحقيقي (usesellio.com) كل جهاز مربوط بمشروع المحل وبحسابات الموظفين: جهاز جديد أو ممسوح
+   بيفتح مباشرة على شاشة الدخول (اسم المستخدم وكلمة المرور)، بدون ما حدا يكتب رابط أو مفتاح. الحساب المشترك مسكّر على السيرفر،
+   فالجهاز اللي كان عليه بيتحوّل لحسابات الموظفين. المفتاح هون هو المفتاح العام (anon) — السيرفر ما بيعطي فيه ولا سجل بدون دخول موظف */
+const LIVESB = MVSB,
+  LIVEKEY =
+    'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imt2eWRsanlheGNmY2Rsc2RhaWp0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU1MDM4ODUsImV4cCI6MjExMTA3OTg4NX0.tlBKaxvJOpG3LhfUdESfOI1V23_LxErZmvBCPU8ZmPA';
+function liveCfg(host, ls) {
+  if (window.STAGING || !/^(www\.)?usesellio\.com$/.test(host)) return;
+  try {
+    let c = null;
+    try {
+      c = JSON.parse(ls.getItem('sbcfg') || 'null');
+    } catch (x) {}
+    if (c && c.url && c.url.replace(/\/+$/, '') !== LIVESB) return;
+    if (c && c.users && !('pw' in c)) return;
+    ls.setItem('sbcfg', JSON.stringify({ url: LIVESB, key: (c && c.key) || LIVEKEY, ...(c && c.email ? { email: c.email } : {}), users: 1 }));
+  } catch (x) {}
+}
+liveCfg(location.hostname, localStorage);
 /* v327: بالبرنامج القديم — أول ما يصير الدومين الجديد شغّال، شريط تحت بيدعو للانتقال (زر واحد) */
 window.addEventListener('load', () => {
   if (window.STAGING || location.hostname !== 'iyadoo.github.io') return;

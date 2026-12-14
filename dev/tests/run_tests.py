@@ -1725,53 +1725,63 @@ def t_staff_cloud(pg):
     assert r['hold'] == [1, 0] and r['go'] == [0, 'kv_batch2'], r
     assert r['cl'] == ['login', 'login', 'u9'], r
 
-@test('حساب لكل موظف: شاشة الدخول وحساب المالك أول مرة (v339)')
+@test('حساب لكل موظف: شاشة دخول عادية بدون إنشاء مالك ولا رجوع للحساب المشترك (v341)')
 def t_staff_cloud_login(pg):
     r = pg.evaluate(r"""async()=>{localStorage.setItem('sbcfg',JSON.stringify({url:'https://x.supabase.co',key:'k',users:1}));
       V.li=false;V.staff=null;V.lgm='';render(true);await new Promise(r=>setTimeout(r,50));
-      const q=s=>document.querySelector(s),o=[q('#lg h3').textContent==hello(),!!q('#lg [data-k=alt]'),!q('#lgp2')];
-      q('#lg [data-k=alt]').click();await new Promise(r=>setTimeout(r,50));
-      o.push(q('#lg h3').textContent,!!q('#lgp2'));
-      let boot=null,lg=null;const b0=STF.bootstrap,l0=STF.login;STF.bootstrap=async(u,p)=>{boot=[u,p];return null};
+      const q=s=>document.querySelector(s),o=[q('#lg h3').textContent==hello(),!q('#lg [data-k=alt]'),!q('#lg [data-k=alt2]'),!q('#lgp2'),
+        !/أنشئ حساب المالك|الحساب المشترك/.test(q('#lg').textContent),typeof A.sbusersoff];
+      let boot=0,lg=null;const b0=STF.bootstrap,l0=STF.login;STF.bootstrap=async()=>{boot++;return null};
       STF.login=async(u,p)=>{lg=[u,p];return{id:'o1',name:'إياد',role:'owner',perms:['set','users','del']}};
-      q('#lgu').value='iyad';q('#lgp').value='short';q('#lgp2').value='short';q('#lg [data-k=ok]').click();await new Promise(r=>setTimeout(r,80));
-      o.push(q('#lg .kmsg').textContent,boot);
-      q('#lgp').value='longpass1';q('#lgp2').value='longpass1';q('#lg [data-k=ok]').click();await new Promise(r=>setTimeout(r,900));
-      o.push(JSON.stringify(boot),JSON.stringify(lg),V.li,V.staff&&V.staff.id,can('users'),D.meta.staff==null||!D.meta.staff.list||!Object.values(D.meta.staff.list).some(x=>x.name=='iyad'));
+      q('#lgu').value='iyad';q('#lgp').value='longpass1';q('#lg [data-k=ok]').click();await new Promise(r=>setTimeout(r,900));
+      o.push(boot,JSON.stringify(lg),V.li,V.staff&&V.staff.id,can('users'));
       STF.bootstrap=b0;STF.login=l0;return o}""")
-    assert r[:3] == [True, True, True], r
-    assert r[3] == 'أنشئ حساب المالك' and r[4] is True, r
-    assert '8' in r[5] and r[6] is None, r
-    assert r[7] == '["iyad","longpass1"]' and r[8] == '["iyad","longpass1"]', r
-    assert r[9:] == [True, 'o1', True, True], r
+    assert r[:5] == [True, True, True, True, True] and r[5] == 'undefined', r
+    assert r[6] == 0 and r[7] == '["iyad","longpass1"]', r
+    assert r[8:] == [True, 'o1', True], r
 
 
-@test('تفعيل حسابات الموظفين على الجهاز والرجوع للحساب المشترك (v340)')
+@test('تفعيل حسابات الموظفين على الجهاز، وما في رجوع للحساب المشترك (v340/v341)')
 def t_staff_switch(pg):
     r = pg.evaluate(r"""async()=>{const o={};const st=window.setTimeout,ot=toast;let msg=[];toast=m=>msg.push(m);
       window.setTimeout=(f,t,...a)=>t==700?0:st(f,t,...a);const w=t=>new Promise(r=>st(r,t)),q=s=>document.querySelector(s);
       localStorage.setItem('sbcfg',JSON.stringify({url:'https://x.supabase.co',key:'k',email:'shop@gmail.com',pw:'sharedpw'}));
       window.SBON=true;window.SBOFF=false;sbQ.q=[];const f0=sbFlush;let fl=0;sbFlush=async()=>{fl++};
       sbModal();o.btn=[!!q('#m [data-a=sbusers]'),!q('#m [data-a=sbusersoff]')];
-      /* بدون نت ما بيتحوّل */
       window.SBOFF=true;A.sbusers();q('#m #ok').click();await w(50);o.off=[JSON.parse(localStorage.getItem('sbcfg')).users||0,msg.some(m=>/إنترنت/.test(m))];
-      window.SBOFF=false;A.sbusers();q('#m #ok').click();await w(80);
+      window.SBOFF=false;A.sbusers();o.txt=!/أنشئ حساب المالك|الحساب المشترك/.test(q('#m').textContent);q('#m #ok').click();await w(80);
       const c1=JSON.parse(localStorage.getItem('sbcfg'));o.on=[c1.users,'pw' in c1,c1.url,c1.email,STF.on()];
-      sbModal();o.box=[!!q('#m [data-a=sbusersoff]'),!q('#m [data-a=sbsave]'),!q('#m #sbp')];
-      /* شاشة الدخول فيها رجوع */
-      V.li=false;V.staff=null;V.lgm='';render(true);await w(50);o.alt2=!!q('#lg [data-k=alt2]');
-      let so=0;STF._c={auth:{signOut:async a=>{so++;return{}}}};window.SBR=null;
-      q('#lg [data-k=alt2]').click();await w(30);o.z=q('#m').style.zIndex;q('#m #ok').click();await w(80);
-      const c2=JSON.parse(localStorage.getItem('sbcfg'));o.back=[c2.users||0,c2.url,c2.email,'pw' in c2,so,STF.on()];
-      o.msg=ACCE['legacy session needed'].includes('رجوع للحساب المشترك');
-      sbFlush=f0;window.setTimeout=st;toast=ot;STF._c=null;return o}""")
+      sbModal();o.box=[!q('#m [data-a=sbusersoff]'),!q('#m [data-a=sbsave]'),!q('#m #sbp'),!/الحساب المشترك/.test(q('#m').textContent)];
+      o.msg=!ACCE['legacy session needed'].includes('الحساب المشترك');
+      sbFlush=f0;window.setTimeout=st;toast=ot;return o}""")
     assert r['btn'] == [True, True], r
     assert r['off'] == [0, True], r
+    assert r['txt'] is True, r
     assert r['on'] == [1, False, 'https://x.supabase.co', 'shop@gmail.com', True], r
-    assert r['box'] == [True, True, True], r
-    assert r['alt2'] is True and r['z'] == '50', r
-    assert r['back'] == [0, 'https://x.supabase.co', 'shop@gmail.com', False, 1, False], r
+    assert r['box'] == [True, True, True, True], r
     assert r['msg'] is True, r
+
+
+@test('جهاز جديد أو ممسوح على usesellio.com بيفتح على شاشة دخول الموظفين مباشرة (v341)')
+def t_live_cfg(pg):
+    r = pg.evaluate(r"""()=>{const mk=v=>{const m={};if(v!==undefined)m.sbcfg=v;return{getItem:k=>k in m?m[k]:null,setItem:(k,x)=>{m[k]=String(x)},m}};
+      const run=(h,v)=>{const s=mk(v);liveCfg(h,s);return s.m.sbcfg===undefined?null:JSON.parse(s.m.sbcfg)};
+      const o={};
+      const n=run('usesellio.com');o.fresh=[n.url==LIVESB,n.key==LIVEKEY,n.users,'pw' in n];
+      o.www=run('www.usesellio.com').users;
+      const old=run('usesellio.com',JSON.stringify({url:LIVESB+'/',key:'K1',email:'a@b.c',pw:'x'}));o.old=[old.users,'pw' in old,old.key,old.email,old.url==LIVESB];
+      const keep=JSON.stringify({url:LIVESB,key:'K2',users:1});const s=mk(keep);liveCfg('usesellio.com',s);o.keep=s.m.sbcfg===keep;
+      o.other=run('usesellio.com',JSON.stringify({url:'https://other.supabase.co',key:'k'})).users||0;
+      o.local=run('localhost');o.gh=run('iyadoo.github.io');
+      const st=window.STAGING;window.STAGING=true;o.stg=run('usesellio.com');window.STAGING=st;
+      o.anon=JSON.parse(atob(LIVEKEY.split('.')[1])).role;
+      return o}""")
+    assert r['fresh'] == [True, True, 1, False], r
+    assert r['www'] == 1, r
+    assert r['old'] == [1, False, 'K1', 'a@b.c', True], r
+    assert r['keep'] is True and r['other'] == 0, r
+    assert r['local'] is None and r['gh'] is None and r['stg'] is None, r
+    assert r['anon'] == 'anon', r
 
 def main():
     res = []
