@@ -29,9 +29,12 @@ const sbLib = () =>
 /* v346: قفل جلسة Supabase بمهلة. مكتبة Supabase بتستنى قفل المتصفح للأبد (-1)؛ بسفاري الآيفون صفحة البرنامج الثانية
    اللي بالخلفية بتتجمّد وهي ماسكة القفل، فالصفحة الجديدة بتضل على «جاري التحميل...» وما بتبعث ولا طلب.
    هلق: لو القفل محجوز أكثر من 3 ثواني بنكمل بدونه */
+const sbLockStuck = {};
 const sbLock = async (name, t, fn) => {
   const L = navigator.locks;
   if (!L || !L.request) return fn();
+  /* لو القفل علق مرة بهالصفحة: ما بنستنى مرة ثانية — بناخده لو فاضي، وإلا بنكمل بدونه */
+  if (sbLockStuck[name] && t !== 0) return L.request(name, { mode: 'exclusive', ifAvailable: true }, async k => fn());
   if (t === 0)
     return L.request(name, { mode: 'exclusive', ifAvailable: true }, async k => {
       if (!k) {
@@ -51,7 +54,10 @@ const sbLock = async (name, t, fn) => {
       return fn();
     });
   } catch (x) {
-    if (!got && ac.signal.aborted) return fn();
+    if (!got && ac.signal.aborted) {
+      sbLockStuck[name] = 1;
+      return fn();
+    }
     throw x;
   } finally {
     clearTimeout(tm);

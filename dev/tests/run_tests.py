@@ -1921,7 +1921,7 @@ def t_safari_lock(pg):
       o.old=await Promise.race([old.auth.getSession().then(()=>'ok'),new Promise(r=>setTimeout(()=>r('hang'),5000))]);
       const t=Date.now();let m='';
       try{await sbClient({url:'https://x.supabase.co',key:'k',users:1})}catch(e){m=String(e.message||e)}
-      o.now=[m,Date.now()-t<6000];
+      o.now=[m,Date.now()-t<4500];
       /* حارس الفتح: بعد 7 ثواني بيكتب المرحلة، وبعد 20 بيفتح شاشة الدخول (الوقت مسرّع هون) */
       const li=V.li,mr=V.mr,st=window.setTimeout;V.li=null;V.mr=false;V.lgm='';lgUpdate();window.__bst='session';
       window.setTimeout=(f,ms)=>st(f,(ms||0)/100);sbBootWatch();window.setTimeout=st;
