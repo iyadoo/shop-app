@@ -44,9 +44,9 @@ function box() {
         .sort((a, b) => b[1].close - a[1].close)
         .slice(0, 30)
         .map(
-          ([id, s]) =>
+          ([id, s], i) =>
             `<div class=kv><span>${fd(s.open)} ← ${fd(s.close)}<br><small>المبيعات ${M(closeSum(id, s).total)}</small>` +
-            `</span><span><button data-a=cprt data-id=${id}>طباعة</button> <button data-a=cfile data-id=${id}>ملف</button>` +
+            `</span><span>${!i && !cur ? `<button data-a=reopen data-id=${id}>إعادة فتح</button> ` : ''}<button data-a=cprt data-id=${id}>طباعة</button> <button data-a=cfile data-id=${id}>ملف</button>` +
             `</span></div>`
         )
         .join('') || '<p class=mut>لا يوجد</p>'
@@ -230,12 +230,24 @@ Object.assign(A, {
     if (nc) ci.oninput();
     $('#no').onclick = () => (m.style.display = 'none');
     $('#ok').onclick = () => {
-      const v = nc && !ci.value.trim() ? Math.max(0, ex) : parseFloat(ci.value);
+      const em = !ci.value.trim(),
+        v = nc && em ? Math.max(0, ex) : parseFloat(ci.value);
       if (isNaN(v) || v < 0) {
         toast('أدخل قيمة الكاش الفعلي بالصندوق');
         ci.focus();
         return;
       }
+      /* v349: الكاش المعدود فاضي أو صفر ← تأكيد قبل الإغلاق (إياد سكّر الصندوق بالغلط وهو لسا شغّال) */
+      if (em || !v)
+        return sure(
+          'تأكيد إغلاق الصندوق',
+          (em ? 'لم تُدخل قيمة الكاش المعدود بالصندوق.' : 'قيمة الكاش المعدود بالصندوق صفر.') + ' هل تريد إغلاق الصندوق الآن؟',
+          'نعم، إغلاق الصندوق',
+          () => {
+            V.cnt = v;
+            A.doclose();
+          }
+        );
       V.cnt = v;
       m.style.display = 'none';
       A.doclose();
@@ -273,6 +285,19 @@ Object.assign(A, {
     printClosing(ns, id);
     backupClose(id, ns);
     cloudBackup('إغلاق صندوق');
+  },
+  /* v349: إعادة فتح آخر صندوق انسكّر بالغلط (بس إذا ما في صندوق مفتوح): بيرجع زي ما كان قبل الإغلاق، وفواتيره بتضل عليه */
+  reopen: d => {
+    const s = D.shifts[d.id];
+    if (!s || !s.close || curShift()) return;
+    mgrThen('إعادة فتح الصندوق', () =>
+      sure('إعادة فتح الصندوق', `سيُعاد فتح الصندوق الذي أُغلق ${fd(s.close)} وتكمل البيع عليه.`, 'إعادة فتح الصندوق', () => {
+        const ns = { ...s };
+        ['close', 'sum', 'exp', 'bxe', 'det', 'cnt'].forEach(k => delete ns[k]);
+        put('shifts', d.id, ns);
+        toast('تم إعادة فتح الصندوق');
+      })
+    );
   },
   cprt: d => {
     const x = D.shifts[d.id];

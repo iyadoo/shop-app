@@ -1804,6 +1804,18 @@ window.I18N = (function () {
     'الانتقال الآن': 'Move now',
     /* v336: شريط رابط التجربة */
     '🧪 نسخة تجريبية — بيانات وهمية، وتُمسح كل التغييرات عند إغلاق الصفحة': '🧪 Demo version — sample data, all changes are cleared when you close the page',
+    /* v349: تأكيد الإغلاق وإعادة فتح الصندوق */
+    'إعادة فتح': 'Reopen',
+    'تأكيد إغلاق الصندوق': 'Confirm closing the cash box',
+    'لم تُدخل قيمة الكاش المعدود بالصندوق.': 'You haven\'t entered the counted cash.',
+    'قيمة الكاش المعدود بالصندوق صفر.': 'The counted cash is zero.',
+    'هل تريد إغلاق الصندوق الآن؟': 'Close the cash box now?',
+    'نعم، إغلاق الصندوق': 'Yes, close the cash box',
+    'إعادة فتح الصندوق': 'Reopen the cash box',
+    'تم إعادة فتح الصندوق': 'Cash box reopened',
+    'وتكمل البيع عليه.': 'and you can keep selling on it.',
+    /* v349 */
+    'سيُعاد فتح الصندوق الذي أُغلق': 'The cash box closed on will be reopened'
   };
   const keys = Object.keys(EN).sort((a, b) => b.length - a.length),
     esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'),

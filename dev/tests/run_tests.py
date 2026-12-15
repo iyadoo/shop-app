@@ -1065,16 +1065,31 @@ def t_sw_cache(pg):
         ctx.close(); srv.shutdown(); shutil.rmtree(d, ignore_errors=True)
     assert out == [True, False, 's2', v['version'], True, str(v['version']), True], out
 
-@test('إغلاق الصندوق: لما ما في مبيعات كاش (كله فيزا) الخانة بتتعبّى بالمتوقع (0) وبتقدر تغلق مباشرة، ولما في كاش لازم تدخل المبلغ')
+@test('إغلاق الصندوق: لما ما في مبيعات كاش (كله فيزا) الخانة بتتعبّى بالمتوقع (0) وبتقدر تغلق بعد التأكيد (v349)، ولما في كاش لازم تدخل المبلغ')
 def t_close_nocash(pg):
     r = pg.evaluate("""()=>{V.li=true;for(const [k,s] of Object.entries(D.shifts))if(!s.close)put('shifts',k,{...s,close:Date.now()});
       put('shifts','sz1',{open:Date.now()-3600e3,oa:0});put('invs','vz1',{no:901,ts:Date.now()-60e3,sh:'sz1',lines:[{id:'a',q:1,p:20}],total:20,pay:{cash:0,visa:20,click:0,debt:0}});
       window.printClosing=()=>{};window.backupClose=()=>{};window.cloudBackup=()=>{};const out=[];
       A.close();const ci=document.getElementById('cnt');out.push(ci.value,document.querySelector('#dif b').textContent.trim());ci.value='';document.getElementById('ok').click();
+      out.push(!!document.querySelector('#m .sure'),!!D.shifts.sz1.close);document.getElementById('ok').click();
       out.push(!!D.shifts.sz1.close,D.shifts.sz1.cnt,D.shifts.sz1.exp);
       put('shifts','sz2',{open:Date.now()-60e3,oa:0});put('invs','vz2',{no:902,ts:Date.now()-30e3,sh:'sz2',lines:[{id:'a',q:1,p:15}],total:15,pay:{cash:15,visa:0,click:0,debt:0}});
       A.close();out.push(document.getElementById('cnt').value);document.getElementById('ok').click();out.push(!!D.shifts.sz2.close);document.getElementById('no').click();return out}""")
-    assert r[0] == '0' and r[2:6] == [True, 0, 0, ''] and r[6] is False, r
+    assert r[0] == '0' and r[2:4] == [True, False] and r[4:8] == [True, 0, 0, ''] and r[8] is False, r
+
+@test('إغلاق الصندوق بالغلط (v349): الكاش المعدود فاضي أو صفر ← نافذة تأكيد و«رجوع» ما بيسكّر؛ وآخر صندوق انسكّر بيرجع ينفتح بـ«إعادة فتح» بفواتيره، بس إذا ما في صندوق مفتوح')
+def t_box_reopen(pg):
+    r = pg.evaluate("""()=>{V.li=true;for(const [k,s] of Object.entries(D.shifts))if(!s.close)put('shifts',k,{...s,close:Date.now()-7200e3});
+      window.printClosing=()=>{};window.backupClose=()=>{};window.cloudBackup=()=>{};window.mgrThen=(t,cb)=>cb();const out=[];const ok=()=>document.getElementById('ok').click();
+      put('shifts','sr1',{open:Date.now()-3600e3,oa:5});put('invs','vr1',{no:911,ts:Date.now()-60e3,sh:'sr1',lines:[{id:'a',q:1,p:20}],total:20,pay:{cash:20,visa:0,click:0,debt:0}});
+      A.close();document.getElementById('cnt').value='0';ok();out.push(!!document.querySelector('#m .sure'),!!D.shifts.sr1.close);
+      document.getElementById('no').click();out.push(!!D.shifts.sr1.close,document.getElementById('m').style.display);
+      A.close();document.getElementById('cnt').value='25';ok();out.push(!!document.querySelector('#m .sure'),!!D.shifts.sr1.close);
+      put('shifts','sr1',{...D.shifts.sr1});const h=document.createElement('div');h.innerHTML=box();out.push(h.querySelectorAll('[data-a=reopen]').length,h.querySelector('[data-a=reopen]')?.dataset.id);
+      A.reopen({id:'sr1'});ok();const s=D.shifts.sr1;out.push(!s.close&&!s.sum&&s.cnt===undefined&&s.oa===5,curShift()&&curShift()[0],D.invs.vr1.sh);
+      h.innerHTML=box();out.push(h.querySelectorAll('[data-a=reopen]').length);A.reopen({id:'sr1'});out.push(!!(document.querySelector('#m .sure')&&document.getElementById('m').style.display=='flex'));
+      return out}""")
+    assert r == [True, False, False, 'none', False, True, 1, 'sr1', True, 'sr1', 'sr1', 0, False], r
 
 @test('تعديل فاتورة مشتريات قديمة: بتظهر موادها هي بس (مش كل المواد)، والبحث بيجيب أي مادة لإضافتها، والمادة اللي انضافت أو انمسحت كميتها بتضل ظاهرة')
 def t_pur_edit_rows(pg):
