@@ -834,7 +834,7 @@ ${DAY} :is(${PN},.x35h,#bkbar){background:var(--lgs),var(--t0)!important;border-
 ${DAY} ${B}{background:var(--lgs),var(--t0)!important;border-color:transparent!important;border-radius:14px!important;box-shadow:var(--lgr),var(--nr)!important;font-weight:600;
 -webkit-backdrop-filter:none;backdrop-filter:none;transition:box-shadow .18s,color .18s,transform .12s}
 ${DAY} ${B}:not(:disabled):hover{background:var(--lgs),var(--t0)!important;border-color:transparent!important;box-shadow:var(--lgr),var(--nh)!important;color:var(--ta)!important}
-${DAY} :is(${B},.qa button:not(.cls):not(.rg.on),.frow,.irow,button.row,.x35c,.gbk,#bkbar button):not(:disabled):active{box-shadow:var(--ni)!important;transform:scale(.985)}
+${DAY} :is(${B},.qa button:not(.cls):not(.rg.on),.frow,.irow,button.row,.x35c,.gbk,#bkbar button):not(:disabled):active{box-shadow:var(--ni)!important}
 ${DAY} ${B}:is(.bad,.rmb){border-color:transparent!important}
 ${DAY} ${B}:is(.bad,.rmb):not(:disabled):hover{background:var(--lgs),color-mix(in srgb,var(--bad) 8%,var(--t0))!important;color:var(--bad)!important}
 /* الزر الرئيسي والدفع وإغلاق الصندوق: لون الثيم بلمعة سائلة، بارز عن الخلفية */
@@ -844,7 +844,7 @@ ${DAY} :is(.qa button.cls,.pr .co:not(.rt),button.co:not(.rt)){background:var(--
 border:0!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.5),inset 0 -3px 8px rgba(0,0,0,.1),var(--nr),0 12px 26px -12px var(--pri)!important;-webkit-backdrop-filter:none;backdrop-filter:none}
 ${DAY} :is(.pr .co.rt,button.co.rt,.qa button.rg.on){background:var(--nlq),linear-gradient(160deg,var(--bad),color-mix(in srgb,var(--bad) 82%,#000))!important;
 border:0!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.4),var(--nr),0 12px 26px -12px var(--bad)!important;-webkit-backdrop-filter:none;backdrop-filter:none}
-${DAY} :is(.qa button.cls,.pr .co,button.co,button.pri):not(:disabled):active{transform:scale(.985);filter:brightness(.97)}
+${DAY} :is(.qa button.cls,.pr .co,button.co,button.pri):not(:disabled):active{filter:brightness(.97)}
 /* المختار (تبويب/فلتر/صنف): مكبوس لجوّا بلون الثيم الخفيف، والنص غامق عشان يبين */
 ${DAY} button.on:not(.rg):not(.pri):not(:is(#snv,.acg,.lkg,#lg,.kp) button){background:color-mix(in srgb,var(--pri) 24%,var(--t0))!important;color:var(--tx)!important;border-color:transparent!important;box-shadow:var(--ni)!important;font-weight:700}
 /* أزرار البيع السريعة: بارزة أكثر من باقي الأزرار، والأيقونة بدايرة محفورة بلون الثيم */

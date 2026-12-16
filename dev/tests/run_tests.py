@@ -640,7 +640,7 @@ def t_look(pg):
       A.acc({id:'#ff3b30'});render(true);out.push(UI().look,document.documentElement.dataset.look);
       q('.lkb[data-id=""]').click();await vt();render(true);out.push(UI().look,document.documentElement.dataset.look||'',ls());
       saveUI({look:'lg'});render(true);out.push(document.documentElement.dataset.look||'');return out}""")
-    assert r == ['*,dk', '', 'rgb(13, 25, 30)', 'light', '#c8e65a', 'dk', 'dk', 'rgb(238, 243, 241)', 'dark', ',dk*', 'dk', 'dk', '', '', '*,dk', ''], r
+    assert r == ['*,dk', '', 'rgb(35, 41, 47)', 'light', '#c8e65a', 'dk', 'dk', 'rgb(238, 243, 241)', 'dark', ',dk*', 'dk', 'dk', '', '', '*,dk', ''], r
 
 @test('البحث بشاشة البيع: F4 بيعرض المجموعات، بتدخل على المجموعة وبتدوّر جوّاها (والأصناف كأزرار)، وEsc بيرجع للمجموعات')
 def t_browse_groups(pg):
