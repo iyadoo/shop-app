@@ -1,6 +1,6 @@
 {
- "version": 350,
+ "version": 351,
  "name": "10.2",
  "sha256": "3545f6eaa8e466144092971f20df7aac5fa614cfab8b68147e64a9b97a82d85c",
- "notes": "أيقونة جديدة: فاتورة زجاجية عليها S (usesellio)"
+ "notes": "النهاري صار Soft UI (Neumorphism): أزرار وألواح بارزة بظلين، والحقول محفورة (تجربة)"
 }
