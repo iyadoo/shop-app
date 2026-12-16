@@ -243,18 +243,21 @@ window.addEventListener('load', () => {
   let lk = '',
     pri = '';
   try {
-    lk = localStorage.getItem('look') == 'dk' ? 'dk' : '';
+    /* v352: ثلاث تصاميم — '' نهاري، dk ليلي، sf ناعم (LOOKS بـ js-04-core) */
+    lk = localStorage.getItem('look');
+    if (lk != 'dk' && lk != 'sf') lk = '';
     pri = localStorage.getItem('pri') || '';
   } catch (x) {}
   if (lk) r.dataset.look = lk;
   if (/^#[0-9a-f]{6}$/i.test(pri)) r.style.setProperty('--pri', pri);
-  const bg = lk ? '#081116' : '#f1f3f0',
+  const dk = lk == 'dk',
+    bg = dk ? '#081116' : lk ? '#e3e6e9' : '#f1f3f0',
     st = document.createElement('style');
   st.id = 'bootcss';
   st.textContent =
-    `html:not(.rdy){background:${bg};color-scheme:${lk ? 'dark' : 'light'}}html:not(.rdy) body{visibility:hidden}` +
+    `html:not(.rdy){background:${bg};color-scheme:${dk ? 'dark' : 'light'}}html:not(.rdy) body{visibility:hidden}` +
     `html:not(.rdy)::after{content:'';position:fixed;top:50%;left:50%;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;` +
-    `border:3px solid ${lk ? 'rgba(255,255,255,.12)' : 'rgba(0,0,0,.1)'};border-top-color:var(--pri,#c8e65a);animation:bootspin .8s linear infinite}` +
+    `border:3px solid ${dk ? 'rgba(255,255,255,.12)' : 'rgba(0,0,0,.1)'};border-top-color:var(--pri,#c8e65a);animation:bootspin .8s linear infinite}` +
     `@keyframes bootspin{to{transform:rotate(360deg)}}@media(prefers-reduced-motion:reduce){html:not(.rdy)::after{animation:none}}`;
   (document.head || r).appendChild(st);
   const show = () => r.classList.add('rdy');

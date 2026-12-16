@@ -199,8 +199,8 @@ ${P} .x35h .x35t b,${P} .x35h .x35t small{white-space:nowrap!important;overflow:
     ['#1c1c1e', 'أسود'],
     ['#636366', 'رمادي']
   ];
-  /* v287: التصميمين (الأسماء هون، والقائمة LOOKS بـ js-04-core) */
-  const LKN = { '': 'نهاري', dk: 'ليلي' };
+  /* v287: التصاميم (الأسماء هون، والقائمة LOOKS بـ js-04-core) — v352: sf «ناعم» */
+  const LKN = { '': 'نهاري', dk: 'ليلي', sf: 'ناعم' };
   const css = `.acg{display:grid;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:14px 6px;margin:10px 0 4px}
 .acb{display:flex;flex-direction:column;align-items:center;gap:6px;background:none!important;border:0!important;box-shadow:none!important;padding:4px 0!important;cursor:pointer;font-size:12px;color:var(--fg)!important;font-family:inherit;min-height:0!important}
 .acb i{position:relative;width:46px;height:46px;border-radius:50%;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 0 0 .5px rgba(0,0,0,.1),0 6px 14px -6px rgba(0,0,0,.35);transition:transform .15s}
@@ -223,6 +223,8 @@ html:not(#z):not(#y):not(#x) .lkg .lkb.on{border-color:var(--pri)!important;back
 .lk-def .lkp i{background:rgba(255,255,255,.75);border:1px solid rgba(12,28,34,.08)}.lk-def .lkp i:last-child{background:var(--pri);border:0;border-radius:999px}
 .lk-dk .lkp{background:radial-gradient(60px 50px at 20% 10%,rgba(176,214,64,.3),transparent),radial-gradient(60px 50px at 90% 100%,rgba(30,150,140,.32),transparent),#081116}
 .lk-dk .lkp i{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12)}.lk-dk .lkp i:last-child{background:var(--pri);border:0;border-radius:999px}
+.lk-sf .lkp{background:#e3e6e9}
+.lk-sf .lkp i{background:#e3e6e9;box-shadow:3px 3px 6px rgba(146,155,168,.52),-3px -3px 6px rgba(255,255,255,.92)}.lk-sf .lkp i:last-child{background:var(--pri);border-radius:999px}
 html:not(#z):not(#y):not(#x) .acg .acb,html:not(#z):not(#y):not(#x) .acg .acb:is(.on,:hover,:focus,:active){background:none!important;border:0!important;box-shadow:none!important;outline:none!important;padding:4px 0!important;min-height:0!important;height:auto!important;width:auto!important}`;
   const st = document.createElement('style');
   st.id = 'acccss';

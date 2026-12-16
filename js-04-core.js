@@ -308,8 +308,8 @@ document.documentElement.dataset.mode = MODE;
 /* v271: اسم البرنامج POS */
 document.title = MODE == 'pos' ? 'POS — شاشة البيع' : 'POS';
 const NAV = MODE == 'pos' ? ['pos', 'inv'] : ['home', 'pos', 'inv', 'set'];
-/* v287: تصميمين بس (data-look على <html>): '' = نهاري، dk = ليلي — ستايلهم بـ js-13 (القسم ٩) */
-const LOOKS = ['', 'dk'];
+/* v287: data-look على <html>: '' = نهاري، dk = ليلي، v352: sf = ناعم (Soft UI) — ستايلهم بـ js-13 (القسم ٩) */
+const LOOKS = ['', 'dk', 'sf'];
 window.CUR = 'JD';
 window.CD = 3;
 window.CP = 1000;
@@ -357,7 +357,10 @@ function applyUI() {
 /* v320: تغيير الثيم (نهاري/ليلي) زي Telegram: صورة للشاشة بالثيم القديم، والجديد بينكشف تحتها بدايرة بتكبر من الزر (sel).
    View Transitions: saveUI ← render ← applyUI بيغيّر data-look جوّا الـ callback. بدون دعم بالمتصفح أو مع تقليل الحركة = تبديل فوري. */
 function lookSet(lk, sel) {
-  const go = () => saveUI({ look: LOOKS.includes(lk) ? lk : '' }),
+  /* v352: زر الليلي/النهاري بيرجع للتصميم الفاتح اللي كان قبل الليلي (lk0) */
+  const u = UI(),
+    nx = LOOKS.includes(lk) ? lk : '',
+    go = () => saveUI(nx == 'dk' && u.look != 'dk' ? { look: nx, lk0: u.look || '' } : { look: nx }),
     r = document.documentElement;
   if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) return go();
   const b = sel && document.querySelector(sel),
@@ -1931,8 +1934,8 @@ const A = {
   snt: () => snSet(!snPin()),
   snc: () => snSet(false),
   sngo: d => snGo(d.id),
-  snnight: () => lookSet(UI().look == 'dk' ? '' : 'dk', '[data-a=snnight]'),
-  thsw: () => lookSet(UI().look == 'dk' ? '' : 'dk', '[data-a=thsw]'),
+  snnight: () => lookSet(UI().look == 'dk' ? UI().lk0 || '' : 'dk', '[data-a=snnight]'),
+  thsw: () => lookSet(UI().look == 'dk' ? UI().lk0 || '' : 'dk', '[data-a=thsw]'),
   jrun: async () => {
     if (V.jb) return;
     const rows = jParse(V.jt);

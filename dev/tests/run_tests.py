@@ -640,7 +640,7 @@ def t_look(pg):
       A.acc({id:'#ff3b30'});render(true);out.push(UI().look,document.documentElement.dataset.look);
       q('.lkb[data-id=""]').click();await vt();render(true);out.push(UI().look,document.documentElement.dataset.look||'',ls());
       saveUI({look:'lg'});render(true);out.push(document.documentElement.dataset.look||'');return out}""")
-    assert r == ['*,dk', '', 'rgb(35, 41, 47)', 'light', '#c8e65a', 'dk', 'dk', 'rgb(238, 243, 241)', 'dark', ',dk*', 'dk', 'dk', '', '', '*,dk', ''], r
+    assert r == ['*,dk,sf', '', 'rgb(13, 25, 30)', 'light', '#c8e65a', 'dk', 'dk', 'rgb(238, 243, 241)', 'dark', ',dk*,sf', 'dk', 'dk', '', '', '*,dk,sf', ''], r
 
 @test('البحث بشاشة البيع: F4 بيعرض المجموعات، بتدخل على المجموعة وبتدوّر جوّاها (والأصناف كأزرار)، وEsc بيرجع للمجموعات')
 def t_browse_groups(pg):
@@ -1610,10 +1610,10 @@ def t_settings_grid(pg):
       out.push(g().join(),!!document.querySelector('#main .rbp'));return out}""")
     assert r == [True, True, True, 'set', 'staff', 'set', None, True, 'items', 'items', 'home,pos,inv,box,cl,!lang,!keys', False], r
 
-@test('زجاج سائل (v317): الأزرار وأزرار البيع والدفع والقائمة الجانبية فيها لمعة وحافة ضوء بالليلي (النهاري صار Soft UI من v351)، والضو بيلحق الماوس، والعدسة بتشتغل بس مع lgx')
+@test('زجاج سائل (v317): الأزرار وأزرار البيع والدفع والقائمة الجانبية فيها لمعة وحافة ضوء بالنهاري والليلي، والضو بيلحق الماوس، والعدسة بتشتغل بس مع lgx')
 def t_liquid_glass(pg):
     out = []
-    for look in ['dk']:  # v351: النهاري صار Soft UI (t_soft_ui)
+    for look in ['', 'dk']:
         pg.evaluate("""l=>{saveUI({look:l});V.li=true;V.ret=false;A.tab({id:'pos'});A.add({id:'a'});render(true);
           const b=document.createElement('button');b.id='lgt';b.textContent='x';b.style.cssText='position:fixed;top:220px;left:50%;z-index:99999';document.getElementById('main').appendChild(b)}""", look)
         pg.wait_for_timeout(300)
@@ -1624,7 +1624,7 @@ def t_liquid_glass(pg):
           return [/linear-gradient/.test(b.backgroundImage),/inset/.test(b.boxShadow),/radial-gradient.*linear-gradient.*linear-gradient/.test(q.backgroundImage),
             /linear-gradient/.test(r.backgroundImage),/inset/.test(r.boxShadow),!!document.getElementById('lgt').style.getPropertyValue('--mx'),
             lx==!!document.getElementById('lgf'),lx?/url/.test(r.backdropFilter):r.backdropFilter=='none']}"""))
-    assert out == [[True] * 8], out
+    assert out == [[True] * 8] * 2, out
 
 @test('التقارير (v319): التقارير والمحاسبة ومؤشر المبيعات والفواتير حسب التاريخ بتفتح فاضية، وما بيطلع شي إلا بعد ما تختار الفترة (من/إلى) وتختار التقرير أو «عرض»')
 def t_reports_pick(pg):
@@ -1996,16 +1996,19 @@ def t_boot_fix(pg):
     assert 'const FIXV = 347' in sw and 'w.navigate(w.url)' in sw and 'caches.delete(CACHE)' in sw, 'sw.js'
 
 
-@test('النهاري Soft UI (v351): الألواح والأزرار بنفس لون الخلفية وبارزة بظلين (فاتح وغامق)، الحقول محفورة، زر الدفع بلون الثيم بلمعة، بدون توهّج ولا زجاج؛ والليلي ما تغيّر')
+@test('ثيم «ناعم» Soft UI (v351، v352 صار ثيم ثالث sf): الألواح والأزرار بنفس لون الخلفية وبارزة بظلين، الحقول محفورة، الدفع بلون الثيم بلمعة، بدون توهّج ولا زجاج؛ النهاري والليلي زي ما هم، وزر الليلي بيرجع للناعم')
 def t_soft_ui(pg):
-    r = pg.evaluate("""()=>{saveUI({look:'',pri:'#ff3b30'});V.li=true;V.ret=false;A.tab({id:'pos'});V.cart=[];A.add({id:'a'});render(true);
+    pg.emulate_media(reduced_motion='reduce')  # زر الليلي بيبدّل فوراً (بدون View Transitions)
+    r = pg.evaluate("""()=>{saveUI({look:'sf',pri:'#ff3b30'});V.li=true;V.ret=false;A.tab({id:'pos'});V.cart=[];A.add({id:'a'});render(true);
       const c=s=>getComputedStyle(document.querySelector(s)),two=x=>/rgba\\(255, 255, 255, 0\\.92\\) -\\d+px -\\d+px/.test(x)&&/rgba\\(146, 155, 168, 0\\.52\\) \\d+px \\d+px/.test(x);
       const out=[getComputedStyle(document.body,'::after').backgroundImage,two(c('.pr').boxShadow),c('.pr').backgroundColor==c('html').backgroundColor,
         (c('#main .sb').boxShadow.match(/inset/g)||[]).length>=2,two(c('.qa button:not(.cls)').boxShadow),/radial-gradient/.test(c('.pr .co').backgroundImage)&&c('.pr .co').backgroundImage.includes('srgb 1 0.231373 0.188235'),
         c('#snv .snv-rail').backdropFilter,two(c('#snv .snv-rail').boxShadow)];
-      saveUI({look:'dk'});render(true);out.push(/radial-gradient/.test(getComputedStyle(document.body,'::after').backgroundImage),two(c('.pr').boxShadow));
-      saveUI({look:'',pri:'#c8e65a'});render(true);return out}""")
-    assert r == ['none', True, True, True, True, True, 'none', True, True, False], r
+      out.push(document.documentElement.dataset.look);A.snnight();out.push(UI().look,UI().lk0);A.snnight();out.push(UI().look);
+      for(const l of ['dk','']){saveUI({look:l});render(true);out.push(/radial-gradient/.test(getComputedStyle(document.body,'::after').backgroundImage),two(c('.pr').boxShadow))}
+      saveUI({look:'',pri:'#c8e65a',lk0:''});render(true);return out}""")
+    pg.emulate_media(reduced_motion='no-preference')
+    assert r == ['none', True, True, True, True, True, 'none', True, 'sf', 'dk', 'sf', 'sf', True, False, True, False], r
 
 def main():
     res = []
