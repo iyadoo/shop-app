@@ -4,7 +4,7 @@ on:
   push:
     branches: [neu-shots]
 permissions:
-  contents: read
+  contents: write
 jobs:
   shots:
     runs-on: ubuntu-24.04
@@ -27,5 +27,8 @@ jobs:
           python dev/tools/shots_tmp.py . shots new
           python dev/tools/shots_tmp.py old shots old
           cp tests.txt shots/
-      - uses: actions/upload-artifact@v4
-        with: { name: shots, path: shots }
+      - name: push shots to neu-shots-out
+        run: |
+          cd shots && git init -q -b neu-shots-out && git add -A
+          git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm shots
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" neu-shots-out
