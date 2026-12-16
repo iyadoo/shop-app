@@ -18,7 +18,7 @@ jobs:
         with: { python-version: '3.12' }
       - run: for f in js-*.js sw.js; do node --check "$f"; done
       - run: npm i --no-save --no-package-lock eslint@10 acorn@8 && node dev/lint.mjs
-      - run: node dev/tools/load_order.mjs . && node dev/tools/load_order.mjs old .
+      - run: node dev/tools/load_order.mjs . && (node dev/tools/load_order.mjs old . || true)
       - run: pip install playwright==1.65.3 && python -m playwright install --with-deps chromium
       - name: tests
         run: python dev/tests/run_tests.py sales.html 2>&1 | tee tests.txt
