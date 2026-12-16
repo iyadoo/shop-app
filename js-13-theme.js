@@ -856,7 +856,7 @@ ${DAY} .qa button:not(.cls):not(.rg.on) svg{background:color-mix(in srgb,var(--p
 ${DAY} ${IN}{background:var(--t0)!important;border-color:transparent!important;box-shadow:var(--ni)!important}
 ${DAY} ${IN}:focus{border-color:transparent!important;box-shadow:var(--ni),0 0 0 2px color-mix(in srgb,var(--pri) 70%,transparent)!important}
 ${DAY} .sb{background:var(--t0)!important;border-color:transparent!important;box-shadow:var(--ni)!important;-webkit-backdrop-filter:none;backdrop-filter:none}
-${DAY} .sb:focus-within{border-color:transparent!important;box-shadow:var(--ni),0 0 0 2px color-mix(in srgb,var(--pri) 70%,transparent)!important}
+${DAY} .sb:focus-within{border-color:transparent!important;box-shadow:var(--ni),0 0 0 1.5px color-mix(in srgb,var(--pri) 55%,transparent)!important}
 ${DAY} .sb .sbk{background:var(--nlq),var(--pri)!important;box-shadow:var(--nh)!important}
 ${DAY} .sbr .cst{background:var(--t0)!important;border-color:transparent!important;box-shadow:var(--nh)!important}
 /* الصفوف والقوائم: بارزة شوي، والمختار بحلقة بلون الثيم */
@@ -879,9 +879,10 @@ ${DAY} :is(details.sub,details.sub[open]>summary){background:var(--t0)!important
 ${DAY} :is(.d35ic,.d35rk){background:color-mix(in srgb,var(--pri) 18%,var(--t0))!important;box-shadow:var(--ni)}
 /* شاشة الدخول ونوافذ كلمة المرور: خلفية سادة، بطاقة بارزة، الخانات محفورة */
 ${DAY} #lg,${DAY} .kp,${DAY} #lg.kp::before{background:var(--t0)!important}
+${DAY} .korb{display:none}
 ${DAY} :is(#lg .box,.kp .kb){background:var(--lgs),var(--t0)!important;border-color:transparent!important;box-shadow:var(--lgr),var(--nr2)!important}
 ${DAY} .kp .kti{background:var(--t0)!important;border-color:transparent!important;box-shadow:var(--ni)!important}
-${DAY} .kp .kti:focus{background:var(--t0)!important;border-color:transparent!important;box-shadow:var(--ni),0 0 0 2px color-mix(in srgb,var(--pri) 70%,transparent)!important}
+${DAY} .kp .kti:focus{background:var(--t0)!important;border-color:transparent!important;box-shadow:var(--ni)!important}
 ${DAY} :is(.kp .kok,#lg button.pri){background:var(--nlq),var(--pri)!important;box-shadow:var(--nr)!important}
 /* القائمة الجانبية وشريط الجوال: لوح بارز، والشاشة الحالية مكبوسة لجوّا */
 ${DAY} :is(.snv-rail,.snv-panel,#snv .snv-tb){background:var(--lgs),var(--t0)!important;border-color:transparent!important;box-shadow:var(--lgr),var(--nr2)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
