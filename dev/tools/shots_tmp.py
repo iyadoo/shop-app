@@ -6,7 +6,7 @@ URL = 'file://' + str(root / 'sales.html')
 demo = json.loads((root / 'dev/demo-data.json').read_text(encoding='utf-8'))
 LOAD = """d=>{V.quiet=true;for(const c of ['items','invs','shifts','purchases','expenses','custs','clients','cats','holds']){if(!d[c])continue;D[c]=D[c]||{};for(const k of Object.keys(D[c]))delete D[c][k];Object.assign(D[c],d[c])}
   if(d.meta&&d.meta.staff)D.meta.staff=d.meta.staff;V.quiet=false;V.li=true;V.staff={id:'demo',name:'user',role:'manager'};V.admOk=true;V.unlocked=true;
-  if(!Object.values(D.shifts).some(s=>!s.close))D.shifts.sx={open:Date.now(),oa:50};saveUI({look:'',pri:'#f2793d',th3:1});return true}"""
+  if(!Object.values(D.shifts).some(s=>!s.close))D.shifts.sx={open:Date.now(),oa:50};saveUI({look:'sf',pri:'#f2793d',th3:1});return true}"""
 def shots(pg, pre):
     def go(js, name, wait=700):
         try:
@@ -25,7 +25,8 @@ def shots(pg, pre):
     go("()=>{A.tab({id:'pos'});A.snt&&A.snt()}", 'menu', 900)
     go("()=>{A.snc&&A.snc();snSet&&snSet(false);V.li=false;V.lgm='';render(true)}", 'login', 1200)
     go("()=>{V.li=true;saveUI({look:'dk'});A.tab({id:'pos'});render(true)}", 'night-sales', 1200)
-    pg.evaluate("()=>{saveUI({look:''})}")
+    go("()=>{V.li=true;saveUI({look:''});A.tab({id:'pos'});render(true)}", 'day-sales', 1200)
+    pg.evaluate("()=>{saveUI({look:'sf'})}")
 with sync_playwright() as p:
     b = p.chromium.launch()
     for pre, kw in [('desk', dict(viewport={'width': 1366, 'height': 860})), ('phone', dict(viewport={'width': 390, 'height': 844}, device_scale_factor=2, is_mobile=True, has_touch=True))]:
