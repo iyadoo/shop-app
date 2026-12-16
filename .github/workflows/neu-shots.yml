@@ -1,0 +1,31 @@
+# مؤقت: فحص v351 وصور شاشات قبل/بعد (فرع neu-shots بس، بينمسح بعدين)
+name: neu-shots
+on:
+  push:
+    branches: [neu-shots]
+permissions:
+  contents: read
+jobs:
+  shots:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/checkout@v5
+        with: { ref: main, path: old }
+      - uses: actions/setup-node@v6
+        with: { node-version: 22 }
+      - uses: actions/setup-python@v6
+        with: { python-version: '3.12' }
+      - run: for f in js-*.js sw.js; do node --check "$f"; done
+      - run: npm i --no-save --no-package-lock eslint@10 acorn@8 && node dev/lint.mjs
+      - run: node dev/tools/load_order.mjs . && node dev/tools/load_order.mjs old .
+      - run: pip install playwright==1.65.3 && python -m playwright install --with-deps chromium
+      - name: tests
+        run: python dev/tests/run_tests.py sales.html 2>&1 | tee tests.txt
+        continue-on-error: true
+      - run: |
+          python dev/tools/shots_tmp.py . shots new
+          python dev/tools/shots_tmp.py old shots old
+          cp tests.txt shots/
+      - uses: actions/upload-artifact@v4
+        with: { name: shots, path: shots }
