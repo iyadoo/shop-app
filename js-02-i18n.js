@@ -1826,7 +1826,7 @@ window.I18N = (function () {
   const ot = new WeakMap(),
     AT = ['placeholder', 'title', 'aria-label'];
   /* v283: كلمات قصيرة بتترجم بس لما تكون النص كامل (مثل خانة جدول) — لأنها بتيجي جوّا أسماء مواد (مثل «حجم صغير»، «كرو عريض») */
-  const EXACT = { البيع: 'Sales', حجم: 'Size', عريض: 'Bold', صنف: 'Category', نهاري: 'Day', ليلي: 'Night', ليموني: 'Lime', 'اسم الشركة': 'Company name' };
+  const EXACT = { البيع: 'Sales', حجم: 'Size', عريض: 'Bold', صنف: 'Category', نهاري: 'Day', ليلي: 'Night', ناعم: 'Soft', ليموني: 'Lime', 'اسم الشركة': 'Company name' };
   const tr = s => {
     const x = s.trim();
     if (EXACT[x]) return s.replace(x, EXACT[x]);
