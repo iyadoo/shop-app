@@ -569,3 +569,9 @@ html.thx::view-transition-old(root),html.thx::view-transition-new(root){animatio
 /* v327: شريط الانتقال للدومين الجديد (بالبرنامج القديم بس) */
 #mvbar{position:fixed;left:12px;right:12px;bottom:12px;z-index:9999;display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:space-between;padding:12px 16px;border-radius:16px;background:var(--tp,var(--card));color:var(--tx,inherit);border:1px solid var(--pri);box-shadow:0 10px 30px #0006;font-size:14.5px}
 #mvbar button{min-height:42px;padding:0 18px;border-radius:12px}
+/* v353: ضو بيلف حوالين خانة البحث بشاشة البيع طول الوقت (زي الدودة، طلب إياد) — بلون الثيم، وبيوقف مع تقليل الحركة */
+@property --sbw{syntax:'<angle>';inherits:false;initial-value:0deg}
+@keyframes sbw{to{--sbw:360deg}}
+.sbr .sb{position:relative}
+.sbr .sb::before{content:'';position:absolute;inset:0;border-radius:inherit;padding:3px;pointer-events:none;z-index:1;background:conic-gradient(from var(--sbw),transparent 0 48%,color-mix(in srgb,var(--pri) 35%,transparent) 66%,var(--pri) 86%,color-mix(in srgb,var(--pri) 55%,#fff) 94%,var(--pri) 97%,transparent 99%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);animation:sbw 3.2s linear infinite}
+@media (prefers-reduced-motion:reduce){.sbr .sb::before{animation:none;display:none}}

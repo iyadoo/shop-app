@@ -1391,6 +1391,17 @@ def t_test_link(pg):
     finally:
         ctx.close()
 
+@test('خانة البحث بشاشة البيع (v353): ضو بيلف حواليها طول الوقت بلون الثيم، وبيختفي مع تقليل الحركة')
+def t_search_worm(pg):
+    r = pg.evaluate("""async()=>{V.li=true;V.tab='pos';render(true);await new Promise(r=>setTimeout(r,300));
+      const sb=document.querySelector('.sbr .sb'),cs=getComputedStyle(sb,'::before');
+      const a=getComputedStyle(sb,'::before').getPropertyValue('--sbw');await new Promise(r=>setTimeout(r,500));const b=getComputedStyle(sb,'::before').getPropertyValue('--sbw');
+      return [cs.content,cs.animationName,cs.animationIterationCount,cs.pointerEvents,a!=b]}""")
+    pg.emulate_media(reduced_motion='reduce')
+    d = pg.evaluate("()=>getComputedStyle(document.querySelector('.sbr .sb'),'::before').display")
+    pg.emulate_media(reduced_motion='no-preference')
+    assert r == ['""', 'sbw', 'infinite', 'none', True] and d == 'none', (r, d)
+
 @test('القائمة الجانبية: شاشة POS للموظفين فيها بس البيع وفواتير اليوم، والموظف بيشوف بس المسموح إله')
 def t_snv_perm(pg):
     pg.goto(URL + '?m=pos'); pg.wait_for_timeout(2500); pg.evaluate(SETUP)
