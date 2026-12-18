@@ -1402,6 +1402,32 @@ def t_search_worm(pg):
     pg.emulate_media(reduced_motion='no-preference')
     assert r == ['""', 'sbw', 'infinite', 'none', True] and d == 'none', (r, d)
 
+@test('الحماية من XSS (v354): أكواد هجوم بكل الخانات النصية (مواد، زبائن، فواتير، المحل، الموظفين) وكل الشاشات بالعربي والإنجليزي ← ولا كود بيشتغل، وبتنعرض كنص')
+def t_xss_sweep(pg):
+    ctx = pg.context.browser.new_context(viewport={'width': 1366, 'height': 900}); p2 = ctx.new_page()
+    p2.on('dialog', lambda d: d.dismiss())
+    try:
+        p2.goto(URL); p2.wait_for_timeout(2500); p2.evaluate(SETUP)
+        r = p2.evaluate(r"""async()=>{window.__x=0;const w=()=>new Promise(r=>setTimeout(r,120));
+          const P=['<img src=x onerror="window.__x++">','"><svg onload="window.__x++">',"'><img src=x onerror=window.__x++>",'</textarea><img src=x onerror=window.__x++>','javascript:window.__x++','<script>window.__x++<\/script>'];
+          const ids=Object.keys(D.items).slice(0,6);ids.forEach((id,i)=>put('items',id,{...D.items[id],name:P[i%6],code:P[(i+1)%6],grp:P[(i+2)%6],sz:P[i%6],note:P[(i+3)%6]}));
+          put('custs','xss1',{name:P[0],phone:P[1],note:P[2]});
+          const iv=Object.keys(D.invs).slice(0,5);iv.forEach((k,i)=>put('invs',k,{...D.invs[k],note:P[i%6],cname:P[(i+1)%6],cust:'xss1',by:P[i%6],lines:(D.invs[k].lines||[]).map(l=>({...l,n:P[i%6],name:P[i%6]}))}));
+          saveUI({co:P[0],addr:P[1],phone:P[2],foot:P[3]});
+          if(D.meta.staff&&D.meta.staff.list)Object.values(D.meta.staff.list).forEach((s,i)=>s.name=P[i%6]);
+          V.li=true;V.admOk=true;V.staff=V.staff||{name:P[0],role:'manager'};const seen=[];
+          for(const lang of ['ar','en']){saveUI({lang});
+            for(const t of ['home','pos','inv','arv','items','buy','stock','stk','lbl','imp','rep','acc','box','cl','set','ai']){V.tab=t;V.q=P[0];render(true);await w();
+              if(/&lt;img src=x|<img src=x onerror/.test(document.getElementById('main').innerHTML))seen.push(t)}}
+          saveUI({lang:'ar'});V.q='';V.af='2020-01-01';V.at='2030-01-01';
+          for(const ac of ['pl','sal','kpi','inv','stk']){V.tab='acc';V.ac=ac;render(true);await w()}
+          V.tab='pos';V.cart=[{id:ids[0],q:1,p:5}];render(true);await w();
+          for(const k of iv){try{A.vinv({id:k});await w();close()}catch(x){}}
+          return [window.__x,seen.includes('pos'),seen.includes('buy'),seen.length]}""")
+        assert r[:3] == [0, True, True] and r[3] >= 8, r
+    finally:
+        ctx.close()
+
 @test('القائمة الجانبية: شاشة POS للموظفين فيها بس البيع وفواتير اليوم، والموظف بيشوف بس المسموح إله')
 def t_snv_perm(pg):
     pg.goto(URL + '?m=pos'); pg.wait_for_timeout(2500); pg.evaluate(SETUP)
