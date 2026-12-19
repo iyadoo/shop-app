@@ -69,9 +69,10 @@ function shiftDet(id) {
     R = { n: 0, t: 0 };
   const list = L.map(i => {
     const o = i.ret ? R : S;
-    o.n++;
+    /* v355: الملغاة بتضل بالقائمة بس ما بتنعدّ فاتورة بيع */
+    if (!i.void) o.n++;
     o.t += i.total;
-    return { no: i.no, ts: i.ts, ret: !!i.ret, pay: peName(i), total: i.total };
+    return { no: i.no, ts: i.ts, ret: !!i.ret, pay: i.void ? 'Void' : peName(i), total: i.total };
   });
   return { sn: S.n, st: S.t, rn: R.n, rt: R.t, list };
 }

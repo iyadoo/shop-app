@@ -242,8 +242,8 @@ def t_box_close(pg):
       const tie=[...Object.values(D.invs)].every(i=>i.sh=='s1');
       V.cnt=55;A.doclose();const s=D.shifts.s1,u=s.sum,d=s.det;
       return [tie,R(u.cash),R(u.visa),R(u.total),R(s.exp),s.bxe,s.cnt,d.sn,R(d.st),d.rn,R(d.rt),!!s.close,curShift()===undefined]}""")
-    #  كاش 15+10−15=10 | فيزا 7.334 (الملغاة صفر) | المتوقع 50+10−3.5=56.5 | بيع 3 (منها الملغاة) بـ32.334 | مرتجع 1 بـ15
-    assert r == [True, 10, 7.334, 17.334, 56.5, 3.5, 55, 3, 32.334, 1, 15, True, True], r
+    #  كاش 15+10−15=10 | فيزا 7.334 (الملغاة صفر) | المتوقع 50+10−3.5=56.5 | بيع 2 (الملغاة ما بتنعدّ من v355) بـ32.334 | مرتجع 1 بـ15
+    assert r == [True, 10, 7.334, 17.334, 56.5, 3.5, 55, 2, 32.334, 1, 15, True, True], r
 
 @test('التقارير: المبيعات والكاش والفيزا والمرتجع والربح صح، والملغاة صفر، ومجموع الأيام = ملخص الفترة')
 def t_reports(pg):
@@ -259,8 +259,8 @@ def t_reports(pg):
       V.rf=dkey(y);V.rt=dkey(d0.getTime());const box=document.createElement('div');box.innerHTML=dayRes();
       const rows=[...box.querySelectorAll('tr')].slice(1),days=rows.length-1,tot=[...rows.pop().querySelectorAll('td')].slice(1).map(x=>x.textContent.trim());
       return [g.n,R(g.sales),R(g.cash),R(g.visa),R(g.ret),R(g.profit),days,tot.join('|')==[g.n,M(g.sales),M(g.cash),M(g.visa),M(g.click),M(g.debt),M(g.ret),M(g.profit)].join('|')]}""")
-    #  فواتير 5 (منها ملغاة) | مبيعات 30+2.334+15−15 | كاش 30+5−15 | فيزا 2.334+10 | مرتجع 15 | ربح 12+1.334+6−6 | يومين | سطر الإجمالي = الملخص
-    assert r == [5, 32.334, 20, 12.334, 15, 13.334, 2, True], r
+    #  فواتير 4 (الملغاة ما بتنعدّ من v355) | مبيعات 30+2.334+15−15 | كاش 30+5−15 | فيزا 2.334+10 | مرتجع 15 | ربح 12+1.334+6−6 | يومين | سطر الإجمالي = الملخص
+    assert r == [4, 32.334, 20, 12.334, 15, 13.334, 2, True], r
 
 @test('التصفية الجردية: العدّ والإضافة من مكان ثاني والبيع أثناء الجرد والمواد اللي ما انعدّت → المخزون والفروقات صح')
 def t_stocktake(pg):
@@ -2105,6 +2105,73 @@ def t_one_tab(pg):
     r = p2.evaluate("()=>{sbQ.ready=true;sbQ.q=[{t:'set',c:'items',id:'zz',o:{}}];sbQsave();return [localStorage.getItem('sbq'),!!localStorage.getItem('sbqo:'+sbTab.id)]}")
     assert r[0] != '[{"t":"set","c":"items","id":"zz","o":{}}]' and r[1] is True, r
     p2.close(); p3.close()
+
+
+# v355: بيانات وهمية مشتركة لاختبارات التصدير: بيع مقسوم (كاش 12 + فيزا 100)، مرتجع، فاتورة ملغاة، فاتورة شراء
+XDATA = """const t=Date.now();V.li=true;V.unlocked=true;V.admOk=true;
+      put('invs','xs1',{no:9001,ts:t,sh:'s1',sn:'iyad',cn:'سامي',cp:'0790000000',lines:[{id:'a',n:'قميص',q:2,p:40,c:9},{id:'b',n:'بنطلون',q:1,p:32,c:1}],total:112,pay:{cash:12,visa:100,click:0,debt:0}});
+      put('invs','xr1',{no:1,rs:1,ret:true,ts:t+1000,sh:'s1',lines:[{id:'a',n:'قميص',q:1,p:15,c:9}],total:15,pay:{cash:15}});
+      put('invs','xv1',{no:9002,ts:t+2000,sh:'s1',void:1,vt:t+3000,lines:[],total:0,pay:{}});
+      put('purchases','xp1',{no:7,ts:t,sup:'مورد',lines:[{id:'a',n:'قميص',q:3,p:9}],total:27});"""
+XREAD = """const wb=await XLSX.read(new Uint8Array(await got.arrayBuffer()),{type:'array'}),sh=n=>XLSX.utils.sheet_to_json(wb.Sheets[n]||{},{header:1,defval:''});"""
+
+@test('تصدير كل البيانات للنقل: الأوراق كلها، الدفع المقسوم كل جزء بعموده، المرتجع بالسالب، الملغاة بصفر، وسطور الفاتورة بتجمع لإجماليها (v355)')
+def t_full_export(pg):
+    r = pg.evaluate("""async()=>{""" + XDATA + """
+      let f=null;const old=window.dlSave;window.dlSave=async o=>{f=o};try{await A.fullx()}finally{window.dlSave=old}
+      if(!f)return 'no file';const got=f.data;""" + XREAD + """
+      const iv=sh('الفواتير'),H=iv[0],row=no=>iv.find(x=>String(x[1])==no),c=k=>H.indexOf(k),ln=sh('سطور الفواتير');
+      const s1=row('9001'),r1=iv.find(x=>x[0]=='مرتجع'),v1=row('9002');
+      const sum1=ln.filter(x=>String(x[1])=='9001').reduce((a,x)=>a+x[9],0);
+      return {name:/^POS-all-data-\\d{4}-\\d{2}-\\d{2}\\.xlsx$/.test(f.filename),sheets:wb.SheetNames.join('|'),
+        split:[s1[c('النوع')],s1[c('كاش')],s1[c('فيزا')],s1[c('CliQ')],s1[c('الإجمالي')],s1[c('البائع')],s1[c('هاتف العميل')]],
+        ret:[r1[c('كاش')],r1[c('الإجمالي')],r1[c('التكلفة')]],void:[v1[c('النوع')],v1[c('الإجمالي')]],
+        date:/^\\d{4}-\\d{2}-\\d{2} \\d{2}:\\d{2}$/.test(s1[c('التاريخ والوقت')]),sum1,
+        retq:ln.find(x=>x[0]=='مرتجع')[6],pur:sh('المشتريات').length,items:sh('المواد').length,
+        guide:sh('شرح').length>5,box:sh('الصناديق')[1][4]}}""")
+    assert r['name'] and r['date'], r
+    assert r['sheets'] == 'الفواتير|سطور الفواتير|المشتريات|المواد|الصناديق|العملاء|ديون الزبائن|المصاريف|شرح', r
+    assert r['split'] == ['بيع', 12, 100, 0, 112, 'iyad', '0790000000'], r
+    assert r['ret'] == [-15, -15, -9] and r['void'] == ['ملغاة', 0] and r['retq'] == -1, r
+    assert abs(r['sum1'] - 112) < 0.001 and r['pur'] == 2 and r['items'] == 4 and r['guide'], r
+    # الصندوق s1 مفتوح: الكاش = 12 − 15 (المرتجع)، والملغاة ما بتنحسب
+    assert r['box'] == -3, r
+
+@test('Excel المحاسبة: كاش وفيزا وCliQ ودين كل واحد بعمود (مش نص)، والتاريخ ثابت، والملغاة ما بتطلع ولا بتنعدّ (v355)')
+def t_acc_export_cols(pg):
+    r = pg.evaluate("""async()=>{""" + XDATA + """
+      V.af=V.at=dkey(t);let f=null;const old=window.dlSave;window.dlSave=async o=>{f=o};try{await A.accx()}finally{window.dlSave=old}
+      if(!f)return 'no file';const got=f.data;""" + XREAD + """
+      const s=sh('فواتير المبيعات'),rt=sh('المردودات'),R=accCalc(...accRange());
+      return {h:s[0].join('|'),rows:s.length,r1:s[1].slice(2,7),date:/^\\d{4}-\\d{2}-\\d{2} \\d{2}:\\d{2}$/.test(s[1][1]),
+        rh:rt[0].join('|'),rr:rt[1].slice(2,6),n:R.n,shN:shiftTot('s1').n}}""")
+    assert r['h'] == 'رقم|التاريخ|كاش|فيزا|CliQ|دين|الإجمالي|الربح' and r['rows'] == 2 and r['date'], r
+    assert r['r1'] == [12, 100, 0, 0, 112], r
+    assert r['rh'] == 'رقم|التاريخ|كاش|فيزا|CliQ|القيمة|التكلفة' and r['rr'] == [15, 0, 0, 15], r
+    assert r['n'] == 1 and r['shN'] == 2, r
+
+@test('ورقة إغلاق الصندوق: المرتجع بالسالب بكل أعمدة الدفع، الملغاة مكتوبة «ملغاة» وما بتنعدّ، وورقة الديون موجودة (v355)')
+def t_close_sheet(pg):
+    r = pg.evaluate("""async()=>{""" + XDATA + """
+      put('custs','cu1',{name:'زبون',bal:5});let fs=null;const old=BK.save;BK.save=async x=>{fs=x};
+      try{await backupClose('s1',{...D.shifts.s1,close:t+5000,sum:shiftTot('s1')})}finally{BK.save=old}
+      const x=(fs||[]).find(a=>/Report\\.xlsx$/.test(a[0]));if(!x)return 'no report';const got=x[1];""" + XREAD + """
+      const iv=sh('الفواتير'),rt=iv.find(a=>a[2]=='مرتجع'),vd=iv.find(a=>String(a[0])=='9002'),cnt=sh('ملخص الصندوق').find(a=>a[0]=='عدد الفواتير');
+      return {sheets:wb.SheetNames.join('|'),ret:rt.slice(3,8),void:vd[2],cnt:cnt[1],debt:sh('الديون')[1]}}""")
+    assert r['sheets'] == 'ملخص الصندوق|الفواتير|تفاصيل المواد|المخزون|الديون', r
+    assert r['ret'] == [-15, 0, 0, 0, -15] and r['void'] == 'ملغاة' and r['cnt'] == 2 and r['debt'] == ['زبون', 5], r
+
+@test('الإنجليزي: زر «تصدير كل البيانات» وأوراق الملف بالإنجليزي (v355)')
+def t_en_fullx(pg):
+    r = pg.evaluate("""async()=>{""" + XDATA + """
+      saveUI({lang:'en'});I18N.sync('en');A.tab({id:'acc'});render(true);await new Promise(r=>setTimeout(r,80));
+      const b=document.querySelector('[data-a=fullx]').textContent.trim();
+      let f=null;const old=window.dlSave;window.dlSave=async o=>{f=o};try{await A.fullx()}finally{window.dlSave=old;saveUI({lang:'ar'});I18N.sync('ar')}
+      const got=f.data;""" + XREAD + """
+      return [b,wb.SheetNames.join('|'),sh('Invoices')[0].slice(0,8).join('|')]}""")
+    assert r[0] == 'Export all data (for migration)', r
+    assert not any('\u0600' <= ch <= '\u06ff' for ch in r[1] + r[2]), r
+
 
 
 def main():

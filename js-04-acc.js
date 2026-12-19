@@ -18,6 +18,13 @@ const ACC = [
 const PICKR = '<p class=mut>اختر الفترة (من تاريخ وإلى تاريخ)، ثم اختر التقرير</p>',
   PICKS = '<p class=mut>اختر الفترة (من تاريخ وإلى تاريخ)، ثم اضغط «عرض»</p>',
   PICKT = 'اختر الفترة (من تاريخ وإلى تاريخ) أولاً';
+/* v355: وقت للتصدير بصيغة ثابتة «2026-12-16 14:30» (توقيت الجهاز = عمّان) — بيترتّب صح وأي برنامج بيفهمه */
+const xTs = ts => {
+  if (!ts) return '';
+  const d = new Date(+ts),
+    z = n => String(n).padStart(2, '0');
+  return d.getFullYear() + '-' + z(d.getMonth() + 1) + '-' + z(d.getDate()) + ' ' + z(d.getHours()) + ':' + z(d.getMinutes());
+};
 function accRange() {
   if (!V.af || !V.at) return null;
   const f = new Date(V.af + 'T00:00:00'),
@@ -53,7 +60,8 @@ function accCalc(f, t) {
     expC: {}
   };
   for (const i of Object.values(D.invs)) {
-    if (i.ts < f || i.ts >= t) continue;
+    /* v355: الفاتورة الملغاة ما بتنعدّ (مبلغها أصلاً صفر، بس كانت بتزيد عدد الفواتير وبتطلع بصفر بالتصدير) */
+    if (i.ts < f || i.ts >= t || i.void) continue;
     const g = i.ret ? -1 : 1,
       tt = +i.total || 0,
       cost = invCost(i),
@@ -356,6 +364,7 @@ function accBody() {
 function acc() {
   return (
     `<div class=card><div class=btns style="margin:0 0 8px"><button data-a=accx>تصدير Excel</button>` +
+    `<button data-a=fullx>تصدير كل البيانات (للنقل)</button>` +
     `</div><h3>المحاسبة</h3><div class=drg><label>من تاريخ<input id=af type=date value="${e(V.af || '')}">` +
     `</label><label>إلى تاريخ<input id=at type=date value="${e(V.at || '')}"></label></div><div class=btns>${[
       ['today', 'اليوم'],
@@ -413,6 +422,155 @@ expadd: () =>
       }
     ),
 expdel: d => ask('حذف المصروف؟', [], () => del('expenses', d.id)),
+  /* v355: «تصدير كل البيانات (للنقل)» — ملف واحد بكل الفواتير وسطورها والمشتريات والمواد والصناديق والعملاء،
+     بأسماء أعمدة واضحة وورقة «شرح»، عشان لو انتقل المحل لبرنامج ثاني يقرأه بدون تخمين (طلب إياد 19/12/2026).
+     المرتجع بالسالب بكل أعمدة المبالغ، والملغاة بصفر ونوعها «ملغاة»، والدفع المقسوم كل جزء بعموده. */
+  fullx: async () => {
+    if (typeof XLSX == 'undefined') return toast('تعذر تحميل مكتبة Excel');
+    const wb = XLSX.utils.book_new(),
+      r3 = v => Math.round((+v || 0) * CP) / CP,
+      add = (n, a, w) => {
+        const x = XLSX.utils.aoa_to_sheet(a);
+        x['!cols'] = (w || []).map(c => ({ wch: c }));
+        XLSX.utils.book_append_sheet(wb, x, n);
+      },
+      ty = i => (i.void ? 'ملغاة' : i.ret ? 'مرتجع' : 'بيع'),
+      src = i => (i.imp == 'old24' ? 'مستوردة (2024)' : i.imp ? 'مستوردة' : ''),
+      cat = c => D.cats[c] || {},
+      grp = c => gN(grpOf()[cat(c).grp]),
+      IV = Object.entries(D.invs).sort((a, b) => a[1].ts - b[1].ts || (+a[1].no || 0) - (+b[1].no || 0));
+    add(
+      'الفواتير',
+      [
+        ['النوع', 'الرقم', 'التاريخ والوقت', 'كاش', 'فيزا', 'CliQ', 'دين', 'الإجمالي', 'الخصم', 'التكلفة', 'الربح',
+          'البائع', 'اسم العميل', 'هاتف العميل', 'الصندوق', 'المصدر', 'معرّف الفاتورة'],
+        ...IV.map(([id, i]) => {
+          const g = i.void ? 0 : i.ret ? -1 : 1,
+            p = pm(i);
+          return [ty(i), String(i.no == null ? '' : i.no), xTs(i.ts), r3(g * (p.cash || 0)), r3(g * (p.visa || 0)),
+            r3(g * (p.click || 0)), r3(g * (p.debt || 0)), r3(g * i.total), r3(g * invDisc(i)), r3(g * invCost(i)),
+            r3(g * invProfit(i)), i.sn || '', i.cn || i.cust || '', i.cp || '', i.sh || '', src(i), id];
+        })
+      ],
+      [8, 10, 17, 10, 10, 10, 10, 11, 10, 10, 10, 12, 18, 13, 14, 14, 14]
+    );
+    add(
+      'سطور الفواتير',
+      [
+        ['النوع', 'رقم الفاتورة', 'التاريخ والوقت', 'رمز البطاقة', 'الباركود', 'المادة', 'الكمية', 'السعر قبل الخصم',
+          'السعر بعد الخصم', 'المجموع', 'تكلفة القطعة', 'مجموع التكلفة', 'معرّف الفاتورة', 'معرّف المادة'],
+        ...IV.flatMap(([id, i]) => {
+          const g = i.ret ? -1 : 1,
+            f = invF(i);
+          return (i.lines || []).map(l => [ty(i), String(i.no == null ? '' : i.no), xTs(i.ts), String(tgOf(l) || ''),
+            String((D.items[l.id] || {}).code || ''), l.n || '', g * (+l.q || 0), r3(l.p0 || l.p), r3(l.p * f),
+            r3(g * l.p * f * l.q), r3(l.c), r3(g * (l.c || 0) * l.q), id, l.id || '']);
+        })
+      ],
+      [8, 10, 17, 10, 14, 30, 8, 12, 12, 11, 11, 11, 14, 14]
+    );
+    add(
+      'المشتريات',
+      [
+        ['رقم الفاتورة', 'التاريخ', 'المورد', 'رمز البطاقة', 'الباركود', 'المادة', 'الكمية', 'سعر الشراء', 'المجموع',
+          'إجمالي الفاتورة', 'معرّف الفاتورة', 'معرّف المادة'],
+        ...Object.entries(D.purchases)
+          .sort((a, b) => a[1].ts - b[1].ts || a[1].no - b[1].no)
+          .flatMap(([id, p]) =>
+            (p.lines || []).map(l => [String(p.no == null ? '' : p.no), xTs(p.ts).slice(0, 10), p.sup || '',
+              String(tgOf(l) || ''), String((D.items[l.id] || {}).code || ''), l.n || '', +l.q || 0, r3(l.p),
+              r3(l.q * l.p), r3(p.total), id, l.id || ''])
+          )
+      ],
+      [10, 12, 18, 10, 14, 30, 8, 11, 11, 12, 14, 14]
+    );
+    add(
+      'المواد',
+      [
+        ['رمز البطاقة', 'الباركود', 'المادة', 'الصنف', 'كود الصنف', 'المجموعة', 'سعر البيع', 'التكلفة', 'الكمية',
+          'حد التنبيه', 'معرّف المادة'],
+        ...Object.entries(D.items)
+          .sort((a, b) => (+a[1].tag || 0) - (+b[1].tag || 0))
+          .map(([id, x]) => [String(x.tag || ''), String(x.code || ''), x.name || '', cat(x.cat).name || '',
+            cat(x.cat).code || '', grp(x.cat) || '', r3(x.price), r3(x.cost), +x.qty || 0, +x.min || 0, id])
+      ],
+      [10, 14, 30, 18, 8, 14, 10, 10, 8, 8, 14]
+    );
+    add(
+      'الصناديق',
+      [
+        ['معرّف الصندوق', 'وقت الفتح', 'وقت الإغلاق', 'المبلغ الافتتاحي', 'كاش', 'فيزا', 'CliQ', 'دين',
+          'المتوقع كاش', 'المعدود', 'الفرق', 'عدد الفواتير'],
+        ...Object.entries(D.shifts)
+          .sort((a, b) => a[1].open - b[1].open)
+          .map(([id, s]) => {
+            const u = s.sum || shiftTot(id),
+              cn = s.cnt != null ? s.cnt : s.ca,
+              df = s.diff != null ? s.diff : cn != null && s.exp != null ? cn - s.exp : '';
+            return [id, xTs(s.open), s.close ? xTs(s.close) : 'مفتوح', r3(s.oa), r3(u.cash), r3(u.visa), r3(u.click),
+              r3(u.debt), s.exp == null ? '' : r3(s.exp), cn == null ? '' : r3(cn), df === '' ? '' : r3(df), +u.n || 0];
+          })
+      ],
+      [14, 17, 17, 12, 10, 10, 10, 10, 11, 10, 10, 10]
+    );
+    const CN = {};
+    for (const i of Object.values(D.invs))
+      if (i.cp && !i.void) {
+        const c = (CN[i.cp] = CN[i.cp] || { n: 0, t: 0 });
+        c.n++;
+        c.t += (i.ret ? -1 : 1) * i.total;
+      }
+    add(
+      'العملاء',
+      [
+        ['الاسم', 'الهاتف', 'عدد الفواتير', 'صافي المشتريات'],
+        ...Object.values(D.clients).map(c => [c.name || '', String(c.phone || ''), (CN[c.phone] || {}).n || 0, r3((CN[c.phone] || {}).t)])
+      ],
+      [22, 14, 10, 12]
+    );
+    add('ديون الزبائن', [['الزبون', 'الرصيد'], ...Object.values(D.custs).map(c => [c.name || '', r3(c.bal)])], [22, 12]);
+    add(
+      'المصاريف',
+      [
+        ['التاريخ', 'البند', 'ملاحظة', 'المبلغ'],
+        ...Object.values(D.expenses)
+          .sort((a, b) => a.ts - b.ts)
+          .map(x => [xTs(x.ts).slice(0, 10), x.cat || '', x.note || '', r3(x.amt)])
+      ],
+      [12, 20, 24, 12]
+    );
+    add(
+      'شرح',
+      [
+        ['البند', 'الشرح'],
+        ['المبالغ', 'بالدينار الأردني (' + CUR + ')، 3 خانات عشرية (فلس)'],
+        ['التاريخ والوقت', 'بتوقيت جهاز المحل (عمّان)، بالشكل سنة-شهر-يوم ساعة:دقيقة. الفواتير المستوردة من البرامج القديمة وقتها 12:00 لأنه البرنامج القديم ما كان يحفظ الساعة'],
+        ['النوع', 'بيع / مرتجع / ملغاة. المرتجع بالسالب بكل أعمدة المبالغ والكمية، والملغاة بصفر'],
+        ['الرقم', 'المبيعات والمرتجعات إلهم ترقيم منفصل، فنفس الرقم ممكن يكون بيع ومرتجع. الفاتورة بتتعرّف بالنوع + الرقم، أو بمعرّف الفاتورة'],
+        ['كاش / فيزا / CliQ / دين', 'المبلغ اللي انقبض بكل طريقة. الفاتورة المقسومة (مثلاً كاش وفيزا) كل جزء بعموده، ومجموعهم = الإجمالي'],
+        ['الخصم', 'الفرق بين أسعار السطور قبل الخصم والإجمالي. الإجمالي هو بعد الخصم'],
+        ['الربح', 'الإجمالي ناقص تكلفة المواد'],
+        ['السعر بعد الخصم', 'سعر القطعة بعد توزيع خصم الفاتورة على السطور. مجموع عمود «المجموع» لكل فاتورة = إجماليها'],
+        ['رمز البطاقة', 'رقم المادة القصير المطبوع على البطاقة'],
+        ['الصندوق', 'معرّف الصندوق (الوردية)، تفاصيله بورقة «الصناديق»'],
+        ['المصدر', 'فاضي = من هذا البرنامج. «مستوردة» = من البرنامج القديم (Odoo)، «مستوردة (2024)» = من برنامج 2024'],
+        ['المعرّفات', 'أرقام داخلية ثابتة بتربط الأوراق ببعض (الفاتورة بسطورها، السطر بمادته)'],
+        ['المرتجع', 'المرتجع مش مربوط بفاتورة البيع الأصلية'],
+        ['تاريخ التصدير', xTs(Date.now())]
+      ],
+      [22, 110]
+    );
+    const buf = XLSX.write(I18N.wb(wb), { bookType: 'xlsx', type: 'array' });
+    try {
+      await dlSave({
+        filename: 'POS-all-data-' + xTs(Date.now()).slice(0, 10) + '.xlsx',
+        data: new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' })
+      });
+    } catch (x) {
+      toast('لم يتم الحفظ');
+    }
+  },
+
 accx: async () => {
     if (typeof XLSX == 'undefined') return toast('تعذر تحميل مكتبة Excel');
     const rg = accRange();
@@ -463,32 +621,34 @@ accx: async () => {
     add(
       'فواتير المبيعات',
       [
-        ['رقم', 'التاريخ', 'الدفع', 'الإجمالي', 'الربح'],
+        ['رقم', 'التاريخ', 'كاش', 'فيزا', 'CliQ', 'دين', 'الإجمالي', 'الربح'],
         ...R.sInv
           .sort((a, b) => a.ts - b.ts)
-          .map(i => [
-            i.no,
-            fd(i.ts),
-            pl(i),
-            r3(i.total),
-            r3(invProfit(i))
-          ])
+          .map(i => {
+            const p = pm(i);
+            return [i.no, xTs(i.ts), r3(p.cash || 0), r3(p.visa || 0), r3(p.click || 0), r3(p.debt || 0), r3(i.total), r3(invProfit(i))];
+          })
       ],
-      [10, 22, 24, 12, 12]
+      [10, 18, 12, 12, 12, 12, 12, 12]
     );
     add(
       'المردودات',
       [
-        ['رقم', 'التاريخ', 'الدفع', 'القيمة', 'التكلفة'],
-        ...R.rInv.map(i => [i.no, fd(i.ts), pl(i), r3(i.total), r3(invCost(i))])
+        ['رقم', 'التاريخ', 'كاش', 'فيزا', 'CliQ', 'القيمة', 'التكلفة'],
+        ...R.rInv
+          .sort((a, b) => a.ts - b.ts)
+          .map(i => {
+            const p = pm(i);
+            return [i.no, xTs(i.ts), r3(p.cash || 0), r3(p.visa || 0), r3(p.click || 0), r3(i.total), r3(invCost(i))];
+          })
       ],
-      [10, 22, 24, 12, 12]
+      [10, 18, 12, 12, 12, 12, 12]
     );
     add(
       'المشتريات',
       [
         ['رقم', 'التاريخ', 'المورد', 'الإجمالي'],
-        ...R.pur.sort((a, b) => a.ts - b.ts).map(p => [p.no, dt(p.ts), p.sup || '', r3(p.total)])
+        ...R.pur.sort((a, b) => a.ts - b.ts).map(p => [p.no, xTs(p.ts).slice(0, 10), p.sup || '', r3(p.total)])
       ],
       [10, 14, 24, 12]
     );
@@ -496,7 +656,7 @@ accx: async () => {
       'المصاريف',
       [
         ['التاريخ', 'البند', 'ملاحظة', 'المبلغ'],
-        ...R.exp.sort((a, b) => a.ts - b.ts).map(x => [dt(x.ts), x.cat || '', x.note || '', r3(x.amt)])
+        ...R.exp.sort((a, b) => a.ts - b.ts).map(x => [xTs(x.ts).slice(0, 10), x.cat || '', x.note || '', r3(x.amt)])
       ],
       [14, 24, 24, 12]
     );

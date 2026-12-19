@@ -467,12 +467,12 @@ async function backupClose(id, s) {
           .sort((a, b) => a.ts - b.ts),
         A2 = XLSX.utils.aoa_to_sheet,
         wb = XLSX.utils.book_new(),
-        ty = i => (i.ret ? 'مرتجع' : 'بيع'),
+        ty = i => (i.void ? 'ملغاة' : i.ret ? 'مرتجع' : 'بيع'),
         sg = i => (i.ret ? -1 : 1),
         sm = A2([
           ['ملخص إغلاق الصندوق'],
-          ['وقت الفتح', fd(s.open)],
-          ['وقت الإغلاق', fd(s.close)],
+          ['وقت الفتح', xTs(s.open)],
+          ['وقت الإغلاق', xTs(s.close)],
           ['المبلغ الافتتاحي', s.oa || 0],
           ['مبيعات الكاش', u.cash || 0],
           ['مبيعات الفيزا', u.visa || 0],
@@ -481,7 +481,7 @@ async function backupClose(id, s) {
           ['إجمالي المبيعات', u.total || 0],
           ['المتوقع كاش بالصندوق', s.exp == null ? (s.oa || 0) + (u.cash || 0) : s.exp],
           ['الكاش المعدود', s.cnt == null ? '' : s.cnt],
-          ['عدد الفواتير', inv.length]
+          ['عدد الفواتير', inv.filter(i => !i.void).length]
         ]),
         iv = A2([
           [
@@ -501,12 +501,12 @@ async function backupClose(id, s) {
             const p = pm(i);
             return [
               i.no,
-              fd(i.ts),
+              xTs(i.ts),
               ty(i),
-              p.cash || 0,
-              p.visa || 0,
-              p.click || 0,
-              p.debt || 0,
+              sg(i) * (p.cash || 0),
+              sg(i) * (p.visa || 0),
+              sg(i) * (p.click || 0),
+              sg(i) * (p.debt || 0),
               sg(i) * i.total,
               i.cust || '',
               i.cn || '',
@@ -551,6 +551,7 @@ async function backupClose(id, s) {
       XLSX.utils.book_append_sheet(wb, iv, 'الفواتير');
       XLSX.utils.book_append_sheet(wb, ln, 'تفاصيل المواد');
       XLSX.utils.book_append_sheet(wb, st, 'المخزون');
+      XLSX.utils.book_append_sheet(wb, db2, 'الديون');
       body = new Blob([XLSX.write(I18N.wb(wb), { bookType: 'xlsx', type: 'array' })]);
     }
     if (!window.LOCAL) {

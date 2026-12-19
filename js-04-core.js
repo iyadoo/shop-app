@@ -235,7 +235,7 @@ function ask(t, fs, cb, chk) {
 function shiftTot(id) {
   const r = { cash: 0, visa: 0, click: 0, debt: 0, n: 0 };
   for (const i of Object.values(D.invs))
-    if (i.sh == id) {
+    if (i.sh == id && !i.void) {
       const g = i.ret ? -1 : 1,
         p = pm(i);
       for (const k in p) r[k] += g * p[k];
@@ -259,7 +259,7 @@ function invF(i) {
 function agg(f, t) {
   const r = { n: 0, sales: 0, profit: 0, cash: 0, visa: 0, click: 0, debt: 0, ret: 0 };
   for (const i of Object.values(D.invs)) {
-    if (i.ts < f || i.ts >= t) continue;
+    if (i.ts < f || i.ts >= t || i.void) continue;
     const g = i.ret ? -1 : 1;
     r.n++;
     r.sales += g * i.total;

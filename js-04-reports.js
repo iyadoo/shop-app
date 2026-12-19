@@ -187,7 +187,7 @@ function dayRes() {
     const k = dkey(i.ts),
       g = i.ret ? -1 : 1,
       r = (days[k] = days[k] || { n: 0, sales: 0, cash: 0, visa: 0, click: 0, debt: 0, ret: 0, profit: 0, L: [] });
-    r.n++;
+    if (!i.void) r.n++;
     r.sales += g * i.total;
     const p = pm(i);
     for (const c in p) if (c in r) r[c] += g * p[c];
