@@ -1411,6 +1411,19 @@ window.I18N = (function () {
     'قبل الاسترجاع': 'before restoring',
     'تعذر أخذ نسخة أمان قبل الاسترجاع، تم الإلغاء': 'Could not take a safety copy before restoring; cancelled',
     'تم الاسترجاع — جاري إعادة التشغيل': 'Restored — restarting',
+    'تم فتح البرنامج في تبويب أو نافذة أخرى': 'The app was opened in another tab or window',
+    'البرنامج مفتوح في تبويب أو نافذة أخرى': 'The app is open in another tab or window',
+    'حتى لا تضيع أي عملية، يعمل البرنامج في مكان واحد فقط على هذا الجهاز.':
+      'So no operation gets lost, the app runs in one place only on this device.',
+    'استخدمه هنا': 'Use it here',
+    'لحظة…': 'One moment…',
+    '⚠ تعذر حفظ العمليات على هذا الجهاز — لا تغلق البرنامج قبل أن تُرفع للسحابة (تأكد من الإنترنت)':
+      "⚠ Couldn't save operations on this device — don't close the app until they're uploaded to the cloud (check the internet)",
+    'تعذر الحفظ على الجهاز': "Couldn't save on this device",
+    'لا تغلق البرنامج قبل أن تُرفع العمليات للسحابة': "Don't close the app until operations are uploaded to the cloud",
+    'النسخ محفوظة على السيرفر ولا يمكن حذفها من البرنامج: آخر 14 نسخة، ونسخة لكل يوم لآخر 30 يوماً، ونسخة لكل شهر لآخر 12 شهراً.':
+      "Backups are kept on the server and can't be deleted from the app: the last 14, one per day for the last 30 days, and one per month for the last 12 months.",
+    'الاسترجاع للمالك فقط': 'Only the owner can restore',
     'فشل الاسترجاع:': 'Restore failed:',
     'الربط مع Supabase (قاعدة بيانات سحابية)': 'Supabase connection (cloud database)',
     'متصل — البيانات محفوظة بالسحابة': 'Connected — data is saved in the cloud',

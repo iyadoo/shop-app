@@ -126,10 +126,15 @@ const sbFullDue = () => {
     return true;
   }
 };
+/* v354: طابور العمليات اللي ما انرفعت: نسخة أساسية بـ IndexedDB (قاعدة `shopq`) ونسخة ثانية بـ localStorage (`sbq`، نفس الشكل
+   القديم عشان لو رجعنا لنسخة أقدم ما يضيع إشي). كل نسخة معها وقت (`ts`) وبصمة؛ بالفتح بنوخذ الأحدث (`sbQload`).
+   الطابور ما بينحفظ قبل ما ينقرأ (`sbQ.ready`)، والتبويب اللي مش ماسك البرنامج ما بيكتب فوقه (بيحط عملياته على جنب `sbqo:`) */
 const SBQK = 'sbq',
+  SBQT = 'sbqt',
+  SBQD = 'sbqdone',
   SBCK = 'sbcache',
   SBKEEP = 14,
-  sbQ = { q: [], run: false, t: null, had: false };
+  sbQ = { q: [], run: false, t: null, had: false, ready: false, ls: true, db: null, wp: null, dbp: null, warn: 0 };
 try {
   sbQ.q = JSON.parse(localStorage.getItem(SBQK) || '[]');
 } catch (x) {}
@@ -149,6 +154,8 @@ function connInfo() {
           : 'غير معروفة')
     ];
   if (n && q[0].err) return ['bad', 'تعذر الحفظ على السحابة' + wt, String(q[0].err).slice(0, 200)];
+  /* v354: الطابور مش محفوظ على الجهاز (لا IndexedDB ولا localStorage) */
+  if (sbQbad()) return ['bad', 'تعذر الحفظ على الجهاز' + wt, 'لا تغلق البرنامج قبل أن تُرفع العمليات للسحابة'];
   if (!db) return ['mut', 'محلي', ''];
   return ['ok', n ? 'متصل · جاري المزامنة ' + n : 'متصل', ''];
 }
@@ -163,12 +170,303 @@ function sbStatus() {
   }
   if (w) w.classList.toggle('off', c == 'bad');
 }
-const sbQsave = () => {
+const sbQid = () => 'q' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+/* بصمة نص الطابور بـ localStorage: لو نسخة قديمة من البرنامج غيّرته (بدون sbqt) بنعرف وبناخده هو */
+const sbQh = s => {
+  let h = 5381;
+  for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0;
+  return s.length + '.' + (h >>> 0).toString(36);
+};
+const sbQdb = () =>
+  sbQ.dbp ||
+  (sbQ.dbp = new Promise(ok => {
+    setTimeout(() => ok(null), 4000);
+    try {
+      const r = indexedDB.open('shopq', 1);
+      r.onupgradeneeded = () => {
+        try {
+          r.result.createObjectStore('q');
+        } catch (x) {}
+      };
+      r.onsuccess = () => ok(r.result);
+      r.onerror = () => ok(null);
+    } catch (x) {
+      ok(null);
+    }
+  }));
+/* معاملة وحدة على قاعدة الطابور؛ بتخلص لما تنكتب فعلاً على الجهاز (oncomplete) */
+const sbQidb = (mode, f) =>
+  sbQdb().then(
+    d =>
+      new Promise((ok, no) => {
+        if (!d) return no(new Error('no idb'));
+        let t, r;
+        try {
+          t = d.transaction('q', mode, { durability: 'strict' });
+          r = f(t.objectStore('q'));
+        } catch (x) {
+          return no(x);
+        }
+        t.oncomplete = () => ok(r);
+        t.onerror = t.onabort = () => no(t.error || new Error('idb'));
+      })
+  );
+/* لو الطابور مش محفوظ لا بـ IndexedDB ولا بـ localStorage: تنبيه واضح (مرة كل دقيقة) والشريط بيصير أحمر */
+const sbQbad = () => sbQ.q.length > 0 && !sbQ.ls && sbQ.db === false;
+function sbQwarn() {
+  if (!sbQbad() || Date.now() - sbQ.warn < 60e3) return;
+  sbQ.warn = Date.now();
   try {
-    localStorage.setItem(SBQK, JSON.stringify(sbQ.q));
+    toast('⚠ تعذر حفظ العمليات على هذا الجهاز — لا تغلق البرنامج قبل أن تُرفع للسحابة (تأكد من الإنترنت)');
   } catch (x) {}
+}
+const sbQsave = () => {
+  if (!sbQ.ready) return sbStatus();
+  for (const o of sbQ.q) if (o && !o.qid) o.qid = sbQid();
+  /* تبويب ثاني أخذ البرنامج (أو هالتبويب خسره): ما بنكتب فوق طابوره، عملياتنا بتنحط على جنب وهو بياخذها */
+  if (sbTab.lost || (sbTab.lk && sbTabOther())) {
+    sbTabLost();
+    sbQorph();
+    return sbStatus();
+  }
+  const ts = Date.now(),
+    js = JSON.stringify(sbQ.q);
+  try {
+    localStorage.setItem(SBQK, js);
+    localStorage.setItem(SBQT, ts + ':' + sbQh(js));
+    sbQ.ls = true;
+  } catch (x) {
+    sbQ.ls = false;
+  }
+  const cp = JSON.parse(js);
+  sbQ.wp = sbQidb('readwrite', st => st.put({ ts, q: cp }, 'q')).then(
+    () => {
+      sbQ.db = true;
+      sbStatus();
+    },
+    () => {
+      sbQ.db = false;
+      sbQwarn();
+      sbStatus();
+    }
+  );
+  sbQwarn();
   sbStatus();
 };
+/* عمليات تبويب خسر البرنامج: بتنحفظ باسمه، والتبويب اللي ماسك البرنامج بياخذها (sbQadopt) */
+function sbQorph() {
+  if (!sbQ.q.length) return;
+  const js = JSON.stringify(sbQ.q);
+  try {
+    localStorage.setItem('sbqo:' + sbTab.id, js);
+  } catch (x) {}
+  sbQidb('readwrite', st => st.put({ ts: Date.now(), q: JSON.parse(js) }, 'o:' + sbTab.id)).catch(() => {});
+}
+/* العمليات اللي انرفعت (آخر 300) — عشان عملية من تبويب ثاني ما تنرفع مرتين */
+const sbQdone = () => {
+  try {
+    return JSON.parse(localStorage.getItem(SBQD) || '[]');
+  } catch (x) {
+    return [];
+  }
+};
+function sbQmark(op) {
+  if (!op || !op.qid) return;
+  try {
+    const L = sbQdone();
+    L.push(op.qid);
+    localStorage.setItem(SBQD, JSON.stringify(L.slice(-300)));
+  } catch (x) {}
+}
+/* ضم العمليات اللي انحطت على جنب (من localStorage و IndexedDB) للطابور، بدون تكرار */
+function sbQadopt(idbO) {
+  const have = new Set(sbQ.q.map(x => x && x.qid)),
+    done = new Set(sbQdone()),
+    ks = [];
+  let n = 0;
+  const take = L => {
+    for (const o of Array.isArray(L) ? L : [])
+      if (o && o.qid && !have.has(o.qid) && !done.has(o.qid)) {
+        have.add(o.qid);
+        sbQ.q.push(o);
+        n++;
+      }
+  };
+  try {
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && k.startsWith('sbqo:') && k != 'sbqo:' + sbTab.id) ks.push(k);
+    }
+  } catch (x) {}
+  for (const k of ks)
+    try {
+      take(JSON.parse(localStorage.getItem(k) || '[]'));
+    } catch (x) {}
+  for (const [k, v] of idbO || []) if (k != 'o:' + sbTab.id) take(v && v.q);
+  if (n) sbQsave();
+  if (sbTab.lost) return n;
+  for (const k of ks)
+    try {
+      localStorage.removeItem(k);
+    } catch (x) {}
+  const ik = (idbO || []).map(x => x[0]).filter(k => k != 'o:' + sbTab.id);
+  if (ik.length) sbQidb('readwrite', st => ik.forEach(k => st.delete(k))).catch(() => {});
+  return n;
+}
+/* بالفتح (بعد ما هالتبويب يمسك البرنامج): بنقرأ النسختين وبناخذ الأحدث، وبنضم أي عمليات على جنب */
+async function sbQload() {
+  let ls = null,
+    lt = 0,
+    lsRaw = null,
+    rec = null,
+    orph = [];
+  try {
+    lsRaw = localStorage.getItem(SBQK);
+    ls = JSON.parse(lsRaw || 'null');
+    const t = String(localStorage.getItem(SBQT) || '').split(':');
+    /* البصمة مش مطابقة = نسخة قديمة من البرنامج كتبت الطابور بعدنا ← هو الأحدث */
+    lt = lsRaw == null ? 0 : t.length == 2 && t[1] === sbQh(lsRaw) ? +t[0] || 0 : Infinity;
+  } catch (x) {}
+  try {
+    await sbQidb('readonly', st => {
+      const c = st.openCursor();
+      c.onsuccess = () => {
+        const k = c.result;
+        if (!k) return;
+        if (k.key == 'q') rec = k.value;
+        else if (String(k.key).startsWith('o:')) orph.push([k.key, k.value]);
+        k.continue();
+      };
+    });
+    sbQ.db = true;
+  } catch (x) {
+    sbQ.db = false;
+  }
+  let q = Array.isArray(ls) ? ls : [];
+  if (rec && Array.isArray(rec.q) && (rec.ts || 0) >= lt) q = rec.q;
+  sbQ.q = q;
+  sbQ.ready = true;
+  sbQadopt(orph);
+  sbQsave();
+  return sbQ.q.length;
+}
+/* v354: البرنامج بيشتغل بتبويب (أو نافذة) وحدة بس على نفس الجهاز، عشان تبويبين ما يكتبوا فوق طابور بعض.
+   القفل navigator.locks بإسم المسار (البرنامج والتجربة منفصلين). التبويب الثاني بتطلعله شاشة «مفتوح بمكان ثاني» وزر
+   «استخدمه هنا»: بنطلب من الأول يتركه (بيحفظ ويستنى العملية اللي بالطريق)، ولو ما رد (تبويب مجمّد بسفاري) بناخذه غصب (steal) */
+const SBTAB = 'pos-tab:' + location.pathname.replace(/[^/]*$/, ''),
+  sbTab = { id: sbQid(), lk: false, own: false, lost: false, rel: null, bc: null, wait: null, ac: null, got: null, ok: null };
+sbTab.got = new Promise(r => (sbTab.ok = r));
+const sbTabOther = () => {
+  try {
+    const o = localStorage.getItem('posown');
+    return !!o && o !== sbTab.id;
+  } catch (x) {
+    return false;
+  }
+};
+const sbTabReq = opt =>
+  new Promise(ok => {
+    let got = false;
+    navigator.locks
+      .request(SBTAB, opt, lk => {
+        if (!lk) return ok(false);
+        got = true;
+        sbTab.own = true;
+        sbTab.lost = false;
+        try {
+          localStorage.setItem('posown', sbTab.id);
+        } catch (x) {}
+        ok(true);
+        sbTab.ok();
+        return new Promise(r => (sbTab.rel = r));
+      })
+      .then(
+        () => got && sbTabLost(),
+        () => (got ? sbTabLost() : ok(false))
+      );
+  });
+function sbTabLost() {
+  if (sbTab.lost) return;
+  sbTab.lost = true;
+  sbTab.own = false;
+  sbTabGate('lost');
+}
+/* تبويب ثاني طلب البرنامج: بنستنى العملية اللي بالطريق (5 ثواني أكثر إشي) وحفظ الطابور، وبعدين بنتركه */
+async function sbTabGive() {
+  if (!sbTab.own) return;
+  for (let i = 0; i < 50 && sbQ.run; i++) await new Promise(r => setTimeout(r, 100));
+  try {
+    await sbQ.wp;
+  } catch (x) {}
+  sbTabLost();
+  if (sbTab.rel) sbTab.rel();
+}
+async function sbTabTake(reload) {
+  try {
+    sbTab.bc && sbTab.bc.postMessage({ t: 'take' });
+  } catch (x) {}
+  if (!sbTab.wait) {
+    sbTab.ac = new AbortController();
+    sbTab.wait = sbTabReq({ signal: sbTab.ac.signal });
+  }
+  let ok = await Promise.race([sbTab.wait, new Promise(r => setTimeout(() => r(false), 6000))]);
+  if (!ok && !sbTab.own) {
+    try {
+      sbTab.ac.abort();
+    } catch (x) {}
+    ok = await sbTabReq({ steal: true });
+  }
+  sbTab.wait = null;
+  if (ok && reload) location.reload();
+  return ok;
+}
+function sbTabGate(m) {
+  let g = document.getElementById('tabgate');
+  if (!m) return g && g.remove();
+  if (!g) {
+    g = document.createElement('div');
+    g.id = 'tabgate';
+    document.body.appendChild(g);
+  }
+  g.innerHTML =
+    '<div class=box><h3>' +
+    (m == 'lost' ? 'تم فتح البرنامج في تبويب أو نافذة أخرى' : 'البرنامج مفتوح في تبويب أو نافذة أخرى') +
+    '</h3><p class=mut>حتى لا تضيع أي عملية، يعمل البرنامج في مكان واحد فقط على هذا الجهاز.</p>' +
+    '<div class=btns><button class=pri>استخدمه هنا</button></div></div>';
+  const b = g.querySelector('button');
+  b.onclick = async () => {
+    b.disabled = true;
+    b.textContent = 'لحظة…';
+    const ok = await sbTabTake(m == 'lost');
+    if (ok && m != 'lost') sbTabGate();
+    else if (!ok) {
+      b.disabled = false;
+      b.textContent = 'استخدمه هنا';
+    }
+  };
+}
+/* بأول الفتح: لو البرنامج مش مفتوح بمكان ثاني بنمسكه فوراً؛ وإلا الشاشة بتستنى لحد ما يتسكّر الثاني أو تكبس «استخدمه هنا».
+   /test/ (رابط التجربة للناس) ما إله قفل */
+async function sbTabStart() {
+  const L = navigator.locks;
+  if (!L || !L.request || /\/test\//.test(location.pathname)) {
+    sbTab.own = true;
+    sbTab.ok();
+    return true;
+  }
+  sbTab.lk = true;
+  try {
+    sbTab.bc = new BroadcastChannel(SBTAB);
+    sbTab.bc.onmessage = m => m.data && m.data.t == 'take' && sbTabGive();
+  } catch (x) {}
+  if (await sbTabReq({ ifAvailable: true })) return true;
+  sbTab.ac = new AbortController();
+  sbTab.wait = sbTabReq({ signal: sbTab.ac.signal });
+  sbTabGate('busy');
+  await sbTab.got;
+  sbTabGate();
+  return true;
+}
 const sbFlat = q => {
   const o = [];
   for (const x of q || []) {
@@ -183,6 +481,9 @@ const sbPend = (c, id) =>
     .concat(window.__sbBB || [])
     .some(x => x.c == c && x.id == id);
 const sbNet = er => !!er && !er.code && !/jwt|invalid login|credentials|not authorized/i.test(er.message || '');
+/* v354: الرجوع للحفظ غير الذري (upsert/delete) بس لما السيرفر فعلاً ما فيه الدالة؛ أي خطأ ثاني بيضل بالطابور وبينعاد */
+const sbNoFn = er =>
+  !!er && (er.code == 'PGRST202' || er.code == '42883' || /could not find the function|function .* does not exist/i.test(er.message || ''));
 async function doBackup(why, late) {
   const cl = window.SBR && window.SBR.cl;
   if (!cl) throw new Error('غير متصل');
@@ -315,7 +616,7 @@ async function sbRunOp(op) {
   if (R.cfg && R.cfg.users) return sbRun2(op, R, cl);
   if (op.t == 'set' && op.c == 'items' && op.dq != null && op.k && !window.__noRpc) {
     const r = await cl.rpc('kv_item_apply', { p_id: op.id, p_o: op.o, p_dq: op.dq, p_op: op.k });
-    if (r.error && !sbNet(r.error)) {
+    if (sbNoFn(r.error)) {
       window.__noRpc = true;
       console.warn('rpc off', r.error);
     } else {
@@ -331,7 +632,7 @@ async function sbRunOp(op) {
     if (st && st.er) return st.er;
     if (st) return sbLost(op, st.srv), null;
     const r = await cl.rpc('kv_inv_put', { p_id: op.id, p_o: op.o });
-    if (r.error && !sbNet(r.error)) {
+    if (sbNoFn(r.error)) {
       window.__noRpc = true;
       console.warn('rpc off', r.error);
     } else {
@@ -363,7 +664,7 @@ async function sbRunOp(op) {
         p_ops: [{ t: op.t, c: op.c, id: op.id, o: op.t == 'set' ? op.o : null, dq: null, k: null, ts: op.ts || Date.now() }],
         p_op: op.sk
       });
-      if (r.error && !sbNet(r.error)) {
+      if (sbNoFn(r.error)) {
         window.__noBatch = true;
         console.warn('batch off', r.error);
       } else return r.error || null;
@@ -411,7 +712,7 @@ async function sbRunOp(op) {
         })),
         p_op: op.k
       });
-      if (r.error && !sbNet(r.error)) {
+      if (sbNoFn(r.error)) {
         window.__noBatch = true;
         console.warn('batch off', r.error);
       } else {
@@ -444,7 +745,8 @@ async function sbRunOp(op) {
 }
 async function sbFlush() {
   const R = window.SBR;
-  if (!R || sbQ.run) return;
+  /* v354: بس التبويب اللي ماسك البرنامج بيرفع (وبعد ما الطابور ينقرأ) */
+  if (!R || sbQ.run || !sbTab.own || !sbQ.ready) return;
   sbQ.run = true;
   try {
     if (!R.cl) {
@@ -458,6 +760,12 @@ async function sbFlush() {
     }
     while (sbQ.q.length) {
       const op = sbQ.q[0];
+      /* v354: عملية انرفعت من تبويب ثاني قبل ما ياخذ البرنامج هالتبويب ← ما بتنرفع مرة ثانية */
+      if (op && op.qid && sbQdone().includes(op.qid)) {
+        sbQ.q.shift();
+        sbQsave();
+        continue;
+      }
       /* v339: عمليات موظف ثاني (دخل بدون نت) بتستنى لحد ما يدخل هو بالنت — ما بتنرفع باسم غيره */
       if (R.cfg.users && op.u && op.u !== STF.uid) {
         sbQ.had = true;
@@ -470,6 +778,7 @@ async function sbFlush() {
         er = x;
       }
       if (!er) {
+        sbQmark(op);
         sbQ.q.shift();
         sbQsave();
         continue;
@@ -515,6 +824,8 @@ function sbDb(R) {
     cbs = {};
   let saveT = null;
   const saveCache = () => {
+    /* v354: تبويب خسر البرنامج ما بيكتب نسخته القديمة فوق النسخة المحلية */
+    if (sbTab.lost) return;
     clearTimeout(saveT);
     saveT = setTimeout(() => {
       const o = {};
@@ -927,6 +1238,8 @@ async function cloudBackup(why, quiet) {
   if (!quiet) toast('تم حفظ نسخة احتياطية على السحابة');
   return true;
 }
+const BKKEEP =
+  'النسخ محفوظة على السيرفر ولا يمكن حذفها من البرنامج: آخر 14 نسخة، ونسخة لكل يوم لآخر 30 يوماً، ونسخة لكل شهر لآخر 12 شهراً.';
 async function sbList() {
   const box = document.getElementById('sbl'),
     cl = window.SBR && window.SBR.cl;
@@ -936,10 +1249,16 @@ async function sbList() {
     return;
   }
   box.innerHTML = '<p class=mut>جاري تحميل النسخ…</p>';
+  /* v354: بوضع الحسابات النسخ على السيرفر بجدول لحالها (kv_backups، ما حدا من البرنامج بيقدر يمسحها) ← backup_list.
+     قبل كانت الشاشة تقرأ النسخ القديمة من kv (_backup) فبتبيّن آخر نسخة من قبل 14/12 */
+  const usr = !!(window.SBR.cfg && window.SBR.cfg.users);
   try {
-    const r = await cl.from('kv').select('id,ts:data->>ts,why:data->>why,n:data->n').eq('coll', '_backup');
+    const r = usr
+      ? await cl.rpc('backup_list')
+      : await cl.from('kv').select('id,ts:data->>ts,why:data->>why,n:data->n').eq('coll', '_backup');
     if (r.error) throw r.error;
     const L = (r.data || [])
+      .map(x => (usr ? { id: x.id, ts: Date.parse(x.at) || 0, why: x.why || '', n: x.n || {} } : x))
       .map(x => ({
         id: x.id,
         ts: +(x.ts || (x.data && x.data.ts)) || 0,
@@ -955,7 +1274,7 @@ async function sbList() {
             `<td>${x.n.invs || 0}</td><td><button data-a=sbrest data-id="${e(x.id)}">استرجاع</button></td>` +
             `</tr>`
         ).join('')}</table>` +
-        `</div><p class=mut>يُحفظ آخر ${SBKEEP} نسخة، ونسخة لكل يوم لآخر 30 يوماً.</p>`
+        `</div><p class=mut>${usr ? BKKEEP : `يُحفظ آخر ${SBKEEP} نسخة، ونسخة لكل يوم لآخر 30 يوماً.`}</p>`
       : '<p class=mut>لا توجد نسخ سحابية بعد. تُنشأ تلقائياً عند كل إغلاق صندوق.</p>';
   } catch (x) {
     box.innerHTML = '<p class=bad>تعذر تحميل النسخ: ' + e(x.message || x) + '</p>';
@@ -967,6 +1286,19 @@ async function sbRestore(id) {
     if (!cl) throw new Error('يجب توفر اتصال بالإنترنت');
     if (sbQ.q.length) throw new Error('توجد عمليات بالانتظار، انتظر رفعها أولاً');
     toast('جاري الاسترجاع…');
+    /* v354: بوضع الحسابات الاسترجاع على السيرفر نفسه (kv_restore): عملية وحدة، للمالك بس، وبياخذ نسخة أمان قبله.
+       الطريقة القديمة (مسح وإضافة من الجهاز) ممنوعة على السيرفر من 14/12 */
+    if (window.SBR.cfg && window.SBR.cfg.users) {
+      const r = await cl.rpc('kv_restore', { p_id: id });
+      if (r.error) throw new Error(/permission/i.test(r.error.message || '') ? 'الاسترجاع للمالك فقط' : r.error.message);
+      try {
+        localStorage.removeItem(SBCK);
+        localStorage.removeItem('sbfull');
+      } catch (x) {}
+      toast('تم الاسترجاع — جاري إعادة التشغيل');
+      setTimeout(() => location.reload(), 900);
+      return;
+    }
     const g = await cl.from('kv').select('data').eq('coll', '_backup').eq('id', id).limit(1);
     if (g.error || !g.data || !g.data.length) throw new Error(g.error ? g.error.message : 'النسخة غير موجودة');
     const snap = (g.data[0].data || {}).d;
@@ -1081,6 +1413,8 @@ function sbModal() {
 (async () => {
   let sbE = '';
   sbBootWatch();
+  /* v354: تبويب واحد بس — لو البرنامج مفتوح بمكان ثاني بنستنى هون */
+  await sbTabStart();
   try {
     if (sbCfg()) {
       const lc0 = JSON.parse(localStorage.getItem(SBCK) || 'null');
@@ -1114,6 +1448,12 @@ function sbModal() {
       try {
         await window.__idbP;
       } catch (x) {}
+      /* v354: الطابور من IndexedDB (أو localStorage لو أحدث) قبل ما تنعرض البيانات */
+      try {
+        await sbQload();
+      } catch (x) {
+        sbQ.ready = true;
+      }
       window.SBR = { cl, cfg: c };
       /* v339: وضع الحسابات بدون جلسة: الشاشة بتفتح على الدخول، والبيانات بتنزل بعد ما الموظف يدخل */
       const lg = c.users && er && (er.message == 'login' || er.message == 'timeout');

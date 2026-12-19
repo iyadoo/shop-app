@@ -575,3 +575,7 @@ html.thx::view-transition-old(root),html.thx::view-transition-new(root){animatio
 .sbr .sb{position:relative}
 .sbr .sb::before{content:'';position:absolute;inset:0;border-radius:inherit;padding:3px;pointer-events:none;z-index:1;background:conic-gradient(from var(--sbw),transparent 0 48%,color-mix(in srgb,var(--pri) 35%,transparent) 66%,var(--pri) 86%,color-mix(in srgb,var(--pri) 55%,#fff) 94%,var(--pri) 97%,transparent 99%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);animation:sbw 3.2s linear infinite}
 @media (prefers-reduced-motion:reduce){.sbr .sb::before{animation:none;display:none}}
+/* v354: البرنامج مفتوح بتبويب ثاني (sbTabGate بـ js-04-sync) — فوق كل إشي، بتوقف الشغل بهالتبويب لحد «استخدمه هنا» */
+#tabgate{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;padding:20px;background:color-mix(in srgb,var(--t0,#111) 70%,#000a);backdrop-filter:blur(6px)}
+#tabgate .box{max-width:440px;width:100%;text-align:center;padding:26px 24px 20px;border-radius:20px;background:var(--tp,var(--card,#fff));color:var(--tx,inherit);box-shadow:0 20px 50px #0007}
+#tabgate h3{margin:0 0 10px}#tabgate p{margin:0 0 18px;line-height:1.6}#tabgate button{min-height:46px;padding:0 22px;font-weight:600}

@@ -2047,6 +2047,66 @@ def t_soft_ui(pg):
     pg.emulate_media(reduced_motion='no-preference')
     assert r == ['none', True, True, True, True, True, 'none', True, 'sf', 'dk', 'sf', 'sf', True, False, True, False], r
 
+@test('طابور العمليات (v354): بـ IndexedDB مع نسخة بـ localStorage، بالفتح بياخذ الأحدث، الطابور القديم بيتنقل بدون ما يضيع، العمليات اللي على جنب بتنضم بدون تكرار، وتنبيه لما الحفظ يفشل بالمكانين')
+def t_queue_idb(pg):
+    r = pg.evaluate(r"""async()=>{const o={};const LS=localStorage,set0=Storage.prototype.setItem;
+      const idbQ=()=>sbQidb('readonly',st=>st.get('q')).then(x=>x.result);
+      const op=n=>({t:'set',c:'items',id:'i'+n,o:{n}});
+      /* 1) طابور قديم بـ localStorage بس (زي النسخ قبل v354) ← بينتقل كامل */
+      LS.setItem('sbq',JSON.stringify([op(1),op(2)]));LS.removeItem('sbqt');sbQ.ready=false;
+      o.mig=await sbQload();await sbQ.wp;const r1=await idbQ();o.migIdb=[r1.q.length,r1.q.every(x=>!!x.qid),!!LS.getItem('sbqt')];
+      /* 2) localStorage امتلى: العملية بتنحفظ بـ IndexedDB، وبالفتح بياخذ الأحدث (IndexedDB) */
+      Storage.prototype.setItem=function(k,v){if(k=='sbq'||k=='sbqt')throw new Error('quota');return set0.call(this,k,v)};
+      sbQ.q.push(op(3));sbQsave();await sbQ.wp;o.lsFail=[sbQ.ls,sbQ.db,JSON.parse(LS.getItem('sbq')).length];
+      Storage.prototype.setItem=set0;sbQ.ready=false;o.afterLsFail=await sbQload();
+      /* 3) نسخة قديمة من البرنامج كتبت localStorage بعدنا (البصمة مش مطابقة) ← بياخذ localStorage */
+      await sbQ.wp;LS.setItem('sbq',JSON.stringify([op(7),op(8),op(9),op(10)]));sbQ.ready=false;o.oldWrote=await sbQload();
+      /* 4) عمليات على جنب من تبويب ثاني: بتنضم مرة وحدة، واللي انرفعت قبل (sbqdone) ما بترجع */
+      await sbQ.wp;LS.setItem('sbqdone',JSON.stringify(['qDONE']));
+      LS.setItem('sbqo:tabX',JSON.stringify([{...op(20),qid:'qNEW'},{...op(21),qid:'qDONE'},sbQ.q[0]]));
+      sbQ.ready=false;o.adopt=await sbQload();o.orphGone=LS.getItem('sbqo:tabX')===null;
+      /* 5) الحفظ فشل بالمكانين ← sbQbad + تنبيه */
+      await sbQ.wp;let warned='';const t0=window.toast;window.toast=m=>{warned=m};
+      Storage.prototype.setItem=function(k,v){if(k=='sbq'||k=='sbqt')throw new Error('quota');return set0.call(this,k,v)};
+      const dbp=sbQ.dbp;sbQ.dbp=Promise.resolve(null);sbQ.warn=0;sbQ.q.push(op(30));sbQsave();await sbQ.wp.catch(()=>{});
+      o.bad=[sbQbad(),warned.includes('تعذر حفظ العمليات')];
+      Storage.prototype.setItem=set0;sbQ.dbp=dbp;window.toast=t0;sbQsave();await sbQ.wp;o.ok=sbQbad();
+      /* 6) الرجوع للحفظ غير الذري بس لما الدالة مش موجودة */
+      o.nofn=[sbNoFn({code:'PGRST202',message:'Could not find the function'}),sbNoFn({code:'42883'}),sbNoFn({code:'23505',message:'duplicate'}),sbNoFn({message:'Failed to fetch'}),sbNoFn(null)];
+      sbQ.q=[];sbQsave();return o}""")
+    assert r['mig'] == 2 and r['migIdb'] == [2, True, True], r
+    assert r['lsFail'] == [False, True, 2] and r['afterLsFail'] == 3, r
+    assert r['oldWrote'] == 4, r
+    assert r['adopt'] == 5 and r['orphGone'] is True, r
+    assert r['bad'] == [True, True] and r['ok'] is False, r
+    assert r['nofn'] == [True, True, False, False, False], r
+
+
+@test('تبويب واحد بس (v354): التبويب الثاني بتطلعله شاشة «مفتوح في تبويب آخر»، «استخدمه هنا» بياخذ البرنامج بهدوء، ولو التبويب الأول ما رد (مجمّد) بياخذه غصب، والأول بيوقف')
+def t_one_tab(pg):
+    ctx = pg.context
+    def page():
+        p = ctx.new_page(); p.route('**/*', lambda r: r.abort() if not r.request.url.startswith('file:') else r.continue_())
+        p.goto(URL); p.wait_for_timeout(2500); return p
+    st = lambda p: p.evaluate("()=>{const g=document.getElementById('tabgate');return [sbTab.own,sbTab.lost,g?g.querySelector('h3').textContent:'']}")
+    assert st(pg) == [True, False, ''], st(pg)
+    p2 = page()
+    assert st(p2) == [False, False, 'البرنامج مفتوح في تبويب أو نافذة أخرى'], st(p2)
+    p2.click('#tabgate button'); p2.wait_for_timeout(1500)
+    assert st(p2) == [True, False, ''], st(p2)
+    assert st(pg) == [False, True, 'تم فتح البرنامج في تبويب أو نافذة أخرى'], st(pg)
+    # التبويب الثاني ما بيرد (مجمّد): بعد 6 ثواني بياخذه غصب
+    p3 = page()
+    p2.evaluate("()=>{sbTab.bc.onmessage=null}")
+    p3.click('#tabgate button'); p3.wait_for_timeout(8000)
+    assert st(p3)[0] is True and st(p3)[2] == '', st(p3)
+    assert st(p2)[:2] == [False, True], st(p2)
+    # التبويب اللي خسر البرنامج ما بيكتب فوق الطابور
+    r = p2.evaluate("()=>{sbQ.ready=true;sbQ.q=[{t:'set',c:'items',id:'zz',o:{}}];sbQsave();return [localStorage.getItem('sbq'),!!localStorage.getItem('sbqo:'+sbTab.id)]}")
+    assert r[0] != '[{"t":"set","c":"items","id":"zz","o":{}}]' and r[1] is True, r
+    p2.close(); p3.close()
+
+
 def main():
     res = []
     with sync_playwright() as p:
