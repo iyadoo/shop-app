@@ -68,7 +68,7 @@ def t_sync(pg):
         if(fn=='kv_batch'){for(const o of a.p_ops)(server[o.c]=server[o.c]||{})[o.id]=o.o;return{data:[],error:null}}
         let o=a.p_o;if(Object.values(server.invs).some(x=>x.no==o.no))o={...o,no:o.no+1};server.invs[a.p_id]=o;return{data:o,error:null}},
         from:()=>chain(()=>({data:[],error:null})),channel:()=>({on(){return this},subscribe(){return this}}),auth:{getSession:async()=>({data:{session:{}}})}};
-      const R={cl,cfg:{}};window.SBR=R;sbQ.q=[];const db2=sbDb(R);let local=10;const items=db2.collection('items');
+      const R={cl,cfg:{}};window.SBR=R;sbQ.q=[];sbQ.ready=true;const db2=sbDb(R);let local=10;const items=db2.collection('items');
       items.onSnapshot(s=>{const a=s.docs.find(d=>d.id=='a');if(a)local=a.data().qty},()=>{});const invs=db2.collection('invs');invs.onSnapshot(()=>{},()=>{});
       await new Promise(r=>setTimeout(r,200));await items.doc('a').set({name:'A',qty:10});await new Promise(r=>setTimeout(r,300));
       server.items.a.qty=8; local-=1;await items.doc('a').set({name:'A',qty:local}); local-=1;await items.doc('a').set({name:'A',qty:local});
@@ -105,7 +105,7 @@ def t_atomic(pg):
         if(fail)return{data:null,error:{code:'P0001',message:'boom'}};const snap=JSON.parse(JSON.stringify(server)),res=[];
         for(const o of a.p_ops){if(o.c=='items'&&o.dq!=null){server.items[o.id].qty+=o.dq;res.push({c:'items',id:o.id,data:{...o.o,qty:server.items[o.id].qty}})}else if(o.c=='invs'){server.invs[o.id]=o.o;res.push({c:'invs',id:o.id,data:o.o})}}return{data:res,error:null}},
         from:()=>chain(()=>({data:[],error:null})),channel:()=>({on(){return this},subscribe(){return this}}),auth:{getSession:async()=>({data:{session:{}}})}};
-      const R={cl,cfg:{}};window.SBR=R;sbQ.q=[];const db2=sbDb(R);const items=db2.collection('items'),invs=db2.collection('invs');
+      const R={cl,cfg:{}};window.SBR=R;sbQ.q=[];sbQ.ready=true;const db2=sbDb(R);const items=db2.collection('items'),invs=db2.collection('invs');
       items.onSnapshot(()=>{},()=>{});invs.onSnapshot(()=>{},()=>{});await new Promise(r=>setTimeout(r,200));
       await items.doc('a').set({name:'A',qty:10});await items.doc('b').set({name:'B',qty:5});await new Promise(r=>setTimeout(r,300));calls=[];
       // بيع: فاتورة + مادتين بنفس اللحظة
@@ -1029,7 +1029,7 @@ def t_sync_quick(pg):
           {data:st.ops.some(o=>o[0]=='range'&&o[1][0]>0)?[]:[{coll:'invs',id:'b',data:{no:2,total:5},updated_at:new Date().toISOString()},{coll:'_del',id:'invs|a',data:{c:'invs',id:'a'},updated_at:new Date().toISOString()}],error:null})}:(...args)=>{st.ops.push([k,args]);return p},apply:()=>p});return p};
         return {from:()=>({select:s=>q(s)}),rpc:async()=>({data:null,error:null}),channel:()=>({on(){return this},subscribe(){return this}}),auth:{getSession:async()=>({data:{session:{}}})}}};
       const run=async full=>{localStorage.setItem('sbcache',JSON.stringify({invs:{a:{no:1,total:3}},items:{x:{name:'X'}},__ts:now-3600e3}));window.__idbC=null;
-        localStorage.setItem('sbfull',String(full?now-2*864e5:now-3600e3));const log=[];const R={cl:mk(log),cfg:{}};window.SBR=R;sbQ.q=[];const db2=sbDb(R);let got={};
+        localStorage.setItem('sbfull',String(full?now-2*864e5:now-3600e3));const log=[];const R={cl:mk(log),cfg:{}};window.SBR=R;sbQ.q=[];sbQ.ready=true;const db2=sbDb(R);let got={};
         for(const c of ['invs','items'])db2.collection(c).onSnapshot(s=>{got[c]=s.docs.map(d=>d.id).sort().join()},()=>{});await w(300);return [log.filter(x=>x=='id,data').length,log.filter(x=>/updated_at/.test(x)).length,got.invs,got.items]};
       const a=await run(false),b=await run(true);localStorage.removeItem('sbcache');localStorage.removeItem('sbfull');return [a,b]}""")
     assert r[0] == [0, 1, 'b', 'x'] and r[1][0] == 2, r
@@ -1580,7 +1580,7 @@ def t_sync_clock(pg):
         (...a)=>{st.ops.push([k,a]);return p},apply:()=>p});return p};
       const cl={rpc:async(fn,a)=>{calls.push([fn,a.p_ops.map(o=>o.t+':'+o.c+':'+o.id).join(),String(a.p_op)]);return{data:[],error:null}},
         from:()=>mk(),channel:()=>({on(){return this},subscribe(){return this}}),auth:{getSession:async()=>({data:{session:{}}})}};
-      const R={cl,cfg:{}};window.SBR=R;sbQ.q=[];window.__noBatch=false;const db2=sbDb(R);let got=null;
+      const R={cl,cfg:{}};window.SBR=R;sbQ.q=[];sbQ.ready=true;window.__noBatch=false;const db2=sbDb(R);let got=null;
       db2.collection('clients').onSnapshot(s=>{const d=s.docs.find(x=>x.id=='c1');got=d?d.data().name:null},()=>{});await w(300);
       sbQ.q=[{t:'set',c:'clients',id:'c1',o:{name:'new'},ts:Date.now()}];await sbFlush();
       const young=[calls.length,calls[0]&&calls[0][0],calls[0]&&calls[0][1],calls[0]&&calls[0][2][0],L.length,sbQ.q.length];
@@ -1777,7 +1777,7 @@ def t_staff_cloud(pg):
       const calls=[],ap=[];let res={ok:true,res:[{c:'invs',id:'i1',data:{no:5}}]};
       const R={cfg:{users:1},applyServer:(c,id,d)=>ap.push([c,id,d&&d.no]),cl:{rpc:async(n,a)=>{calls.push([n,a]);return{data:res,error:null}},
         from:()=>({select:()=>({eq:()=>({eq:()=>({maybeSingle:async()=>({data:null,error:null})})})})})}};
-      window.SBR=R;
+      window.SBR=R;sbQ.ready=true;
       out.r1=await sbRunOp({t:'set',c:'invs',id:'i1',o:{no:4},ts:Date.now()});
       const a1=calls[0][1];out.c1=[calls[0][0],a1.p_ver==ACCP,/^d-/.test(a1.p_dev),!!a1.p_op,'ts' in a1.p_ops[0],JSON.stringify(ap[0]),msg.some(m=>/أصبح رقمها 5/.test(m))];
       await sbRunOp({t:'set',c:'clients',id:'c1',o:{name:'x'},ts:Date.now()-600e3});out.old='ts' in calls[1][1].p_ops[0];
@@ -1921,7 +1921,7 @@ def t_login_fast(pg):
         return {from:()=>({select:s=>q(s)}),rpc:async()=>({data:null,error:null}),channel:()=>({on(){return this},subscribe(){return this}}),auth:{getSession:async()=>({data:{session:{}}})}}};
       window.__idbOK=false;const run=async(owner,uid,fullAgo)=>{localStorage.setItem('sbcache',JSON.stringify({invs:{a:{no:1,total:3}},items:{x:{name:'X'}},__ts:now-3600e3}));window.__idbC=null;
         localStorage.setItem('sbfull',String(now-fullAgo));localStorage.setItem('sbfulluid',owner);
-        const R={cl:null,cfg:{}};window.SBR=R;sbQ.q=[];const db2=sbDb(R);let got={};
+        const R={cl:null,cfg:{}};window.SBR=R;sbQ.q=[];sbQ.ready=true;const db2=sbDb(R);let got={};
         for(const c of ['invs','items'])db2.collection(c).onSnapshot(s=>{got[c]=s.docs.map(d=>d.id).sort().join()},()=>{});await w(100);
         const log=[];R.cl=mk(log);STF.uid=uid;await R.sync(uid);const n1=log[0];await w(600);
         return [n1,log.filter(x=>/updated_at/.test(x)).length,log.filter(x=>x=='id,data').length,got.invs,localStorage.getItem('sbfulluid')]};
@@ -1977,7 +1977,7 @@ def t_login_dedupe(pg):
       const mk=(log,dly)=>{const q=(sel)=>{const st={sel,ops:[]};const p=new Proxy(function(){},{get:(t,k)=>k=='then'?(ok)=>{log.push(st.sel);const me=who;
           setTimeout(()=>ok(st.sel=='id,data'?{data:(st.ops.find(o=>o[0]=='eq')||[0,[0,'']])[1][1]=='invs'?[{id:me+'-inv',data:{no:1}}]:[],error:null}:{data:[],error:null}),dly)}:(...args)=>{st.ops.push([k,args]);return p},apply:()=>p});return p};
         return {from:()=>({select:s=>q(s)}),rpc:async()=>({data:null,error:null}),channel:()=>({on(){return this},subscribe(){return this}}),auth:{getSession:async()=>({data:{session:{}}})}}};
-      const start=async(dly)=>{const log=[];const R={cl:mk(log,dly),cfg:{}};window.SBR=R;sbQ.q=[];const db2=sbDb(R);let got={};
+      const start=async(dly)=>{const log=[];const R={cl:mk(log,dly),cfg:{}};window.SBR=R;sbQ.q=[];sbQ.ready=true;const db2=sbDb(R);let got={};
         for(const c of ['invs','items'])db2.collection(c).onSnapshot(s=>{got[c]=s.docs.map(d=>d.id).sort().join()},()=>{});return {R,log,got}};
       /* نفس الحساب: فتح البرنامج بلّش تنزيل كامل، والدخول ما بيعيده */
       STF.uid='o1';who='o1';let a=await start(80);await a.R.sync('o1');await w(300);
