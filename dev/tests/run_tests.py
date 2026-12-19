@@ -1816,7 +1816,7 @@ def t_staff_cloud(pg):
 def t_staff_cloud_login(pg):
     r = pg.evaluate(r"""async()=>{localStorage.setItem('sbcfg',JSON.stringify({url:'https://x.supabase.co',key:'k',users:1}));
       V.li=false;V.staff=null;V.lgm='';render(true);await new Promise(r=>setTimeout(r,50));
-      const q=s=>document.querySelector(s),o=[q('#lg h3').textContent==hello(),!q('#lg [data-k=alt]'),!q('#lg [data-k=alt2]'),!q('#lgp2'),
+      const q=s=>document.querySelector(s),o=[q('#lg h3').textContent==hello(),q('#lg [data-k=alt]').textContent=='نسيت كلمة المرور؟',!q('#lg [data-k=alt2]'),!q('#lgp2'),
         !/أنشئ حساب المالك|الحساب المشترك/.test(q('#lg').textContent),typeof A.sbusersoff];
       let boot=0,lg=null;const b0=STF.bootstrap,l0=STF.login;STF.bootstrap=async()=>{boot++;return null};
       STF.login=async(u,p)=>{lg=[u,p];return{id:'o1',name:'إياد',role:'owner',perms:['set','users','del']}};
@@ -1826,6 +1826,65 @@ def t_staff_cloud_login(pg):
     assert r[:5] == [True, True, True, True, True] and r[5] == 'undefined', r
     assert r[6] == 0 and r[7] == '["iyad","longpass1"]', r
     assert r[8:] == [True, 'o1', True], r
+
+
+@test('«نسيت كلمة المرور» بكود عالإيميل: شاشات الدخول، عميل منفصل للاسترجاع، وربط الإيميل من «الحسابات» (v356)')
+def t_forgot_pw(pg):
+    r = pg.evaluate(r"""async()=>{const o={},ot=toast,msg=[];toast=m=>msg.push(m);const q=s=>document.querySelector(s),w=t=>new Promise(r=>setTimeout(r,t));
+      localStorage.setItem('sbcfg',JSON.stringify({url:'https://x.supabase.co/',key:'k',users:1}));
+      const rs0=STF.recSend,rc0=STF.recCode,fn0=STF.fn;let sent=[],codes=[],fns=[];
+      STF.recSend=async m=>{sent.push(m);return null};STF.recCode=async(m,c,a,b)=>{codes.push([m,c,a,b]);return a=='rec_reset'?{ok:true,username:'iyad'}:{ok:true}};
+      V.li=false;V.staff=null;V.lgm='';render(true);await w(50);
+      q('#lg [data-k=alt]').click();await w(30);
+      o.f1=[q('#lg h3').textContent,!q('#lgp'),q('#lgu').type,q('#lgu').placeholder,!!q('#lg [data-k=cancel]')];
+      q('#lgu').value='bad';q('#lg [data-k=ok]').click();await w(50);o.badm=[q('#lg .kmsg').textContent,sent.length];
+      q('#lgu').value=' Iyad@Mail.COM ';q('#lg [data-k=ok]').click();await w(700);
+      o.sent=sent.join();o.f2=[q('#lg h3').textContent,!!q('#lgc'),!!q('#lgp'),!!q('#lgp2'),q('#lgp').placeholder];
+      const go=async(c,p,p2)=>{q('#lgc').value=c;q('#lgp').value=p;q('#lgp2').value=p2;q('#lg [data-k=ok]').click();await w(60);return q('#lg .kmsg')?q('#lg .kmsg').textContent:''};
+      o.e=[await go('12','longpass1','longpass1'),await go('123456','short','short'),await go('123456','longpass1','longpass2'),codes.length];
+      const L=STF.vGet();L.iyad={h:'x'};L.sami={h:'y'};STF.vSet(L);
+      q('#lgc').value='123456';q('#lgp').value='longpass1';q('#lgp2').value='longpass1';q('#lg [data-k=ok]').click();await w(700);
+      o.done=[JSON.stringify(codes[0]),q('#lg h3').textContent==hello(),q('#lgu').value,'iyad' in STF.vGet(),'sami' in STF.vGet(),msg.some(m=>/تغيّرت كلمة المرور/.test(m))];
+      /* «ابعت الكود مرة ثانية» و«إلغاء» */
+      lgCode(q('#lg'),'a@b.co');q('#lg [data-k=alt]').click();await w(30);o.again=[sent.at(-1),msg.some(m=>m=='انبعت كود جديد')];
+      q('#lg [data-k=cancel]').click();await w(30);o.back=[q('#lg h3').textContent,q('#lgu').value];
+      q('#lg [data-k=cancel]').click();await w(30);o.back2=q('#lg h3').textContent==hello();
+      STF.recSend=rs0;STF.recCode=rc0;
+      /* عميل الاسترجاع لحاله وبالذاكرة، والكود من نوع recovery، وجلسته بتطلع بالآخر */
+      const sb0=window.supabase;let opt=null,vo=null,inv=null,out=0,mode='ok';
+      window.supabase={createClient:(u,k,op)=>{opt=[u,k,op.auth];return{auth:{resetPasswordForEmail:async m=>mode=='lim'?{error:{code:'over_email_send_rate_limit',message:'email rate limit exceeded'}}:mode=='na'?{error:{code:'email_address_not_authorized',message:'Email address not authorized'}}:{error:null},
+        verifyOtp:async a=>{vo=a;return mode=='bad'?{error:{message:'expired'},data:{}}:{data:{session:{access_token:'t'}},error:null}},signOut:async()=>{out++}},
+        functions:{invoke:async(n,a)=>{inv=[n,a.body];return{data:{ok:true,username:'iyad'},error:null}}}}}};
+      o.s=[await STF.recSend(' A@B.co '),JSON.stringify(opt)];mode='lim';o.s.push(/جرّب بعد شوي/.test(await STF.recSend('a@b.co')));mode='na';o.s.push(/Supabase/.test(await STF.recSend('a@b.co')));
+      mode='ok';const c1=await STF.recCode(' A@B.co ',' 123456 ','rec_reset',{password:'longpass1'});o.c=[JSON.stringify(c1),JSON.stringify(vo),JSON.stringify(inv),out];
+      mode='bad';inv=null;const c2=await STF.recCode('a@b.co','111111','rec_ok');o.c2=[c2.ok,c2.error==ACCE['bad code'],inv,out];
+      window.supabase=sb0;
+      /* «الحسابات»: زر إيميل الاسترجاع على حساب الداخل بس، وخطوات الربط */
+      V.staff={id:'o1',name:'إياد',role:'owner',perms:['set','users']};V.accL=[{user_id:'o1',username:'iyad',display_name:'إياد',role:'owner',active:true,rec:{email:'old@x.co',ok:true}},{user_id:'c1',username:'k',role:'cashier',active:true}];
+      const h=accSet();o.acc=[(h.match(/data-a=accrec/g)||[]).length,/data-a=accrec data-id=o1/.test(h),h.includes('old@x.co'),h.includes('✓')];
+      STF.fn=async(a,b)=>{fns.push([a,b]);return{ok:true}};sent=[];codes=[];STF.recSend=async m=>{sent.push(m);return null};STF.recCode=async(m,c,a)=>{codes.push([m,c,a]);return{ok:true}};
+      A.accrec({id:'o1'});o.ask=q('#m input').value;q('#m input').value='bad';q('#m #ok').click();o.askbad=q('#m').style.display;
+      q('#m input').value='New@Y.co';q('#m #ok').click();await w(60);o.set=[JSON.stringify(fns[0]),sent.join(),q('#m h3').textContent];
+      q('#m input').value='654321';q('#m #ok').click();await w(60);o.ok=[JSON.stringify(codes[0]),msg.some(m=>/تم ربط الإيميل/.test(m))];
+      V.accL=[{user_id:'o1',username:'iyad',role:'owner',active:true,rec:{email:'old@x.co',ok:true}}];fns=[];A.accrec({id:'o1'});q('#m input').value='';q('#m #ok').click();await w(60);o.del=JSON.stringify(fns[0]);
+      STF.recSend=rs0;STF.recCode=rc0;STF.fn=fn0;V.staff=null;V.accL=null;toast=ot;localStorage.removeItem('sbcfg');return o}""")
+    assert r['f1'] == ['نسيت كلمة المرور', True, 'email', 'الإيميل', True], r
+    assert r['badm'] == ['اكتب الإيميل صح', 0], r
+    assert r['sent'] == 'iyad@mail.com', r
+    assert r['f2'] == ['اكتب الكود', True, True, True, 'كلمة المرور الجديدة'], r
+    assert r['e'] == ['اكتب الكود اللي وصلك', 'كلمة المرور 8 أحرف على الأقل', 'كلمتا المرور غير متطابقتين', 0], r
+    assert r['done'] == ['["iyad@mail.com","123456","rec_reset",{"password":"longpass1"}]', True, 'iyad', False, True, True], r
+    assert r['again'] == ['a@b.co', True], r
+    assert r['back'] == ['نسيت كلمة المرور', 'a@b.co'] and r['back2'] is True, r
+    assert r['s'][0] is None and r['s'][2:] == [True, True], r
+    assert '"https://x.supabase.co","k"' in r['s'][1] and '"persistSession":false' in r['s'][1] and '"autoRefreshToken":false' in r['s'][1] and '"storageKey":"sb-rec"' in r['s'][1], r
+    assert r['c'] == ['{"ok":true,"username":"iyad"}', '{"email":"a@b.co","token":"123456","type":"recovery"}', '["admin-users",{"action":"rec_reset","password":"longpass1"}]', 1], r
+    assert r['c2'] == [False, True, None, 2], r
+    assert r['acc'] == [1, True, True, True], r
+    assert r['ask'] == 'old@x.co' and r['askbad'] == 'flex', r
+    assert r['set'] == ['["rec_set",{"email":"new@y.co"}]', 'new@y.co', 'اكتب الكود اللي وصلك على new@y.co'], r
+    assert r['ok'] == ['["new@y.co","654321","rec_ok"]', True], r
+    assert r['del'] == '["rec_del",{}]', r
 
 
 @test('تفعيل حسابات الموظفين على الجهاز، وما في رجوع للحساب المشترك (v340/v341)')
