@@ -1896,7 +1896,14 @@ window.I18N = (function () {
     'تم إعادة فتح الصندوق': 'Cash box reopened',
     'وتكمل البيع عليه.': 'and you can keep selling on it.',
     /* v349 */
-    'سيُعاد فتح الصندوق الذي أُغلق': 'The cash box closed on will be reopened'
+    'سيُعاد فتح الصندوق الذي أُغلق': 'The cash box closed on will be reopened',
+    /* v357: أرقام الفواتير المحجوزة */
+    'أرقام الفواتير المحجوزة لهذا الجهاز: المبيعات ': 'Invoice numbers reserved for this device: sales ',
+    '، المرتجعات ': ', returns ',
+    'لا توجد أرقام فواتير محجوزة لهذا الجهاز بعد، وتُحجز تلقائياً عند الاتصال. ':
+      'No invoice numbers are reserved for this device yet; they are reserved automatically when online. ',
+    'رقم الفاتورة المطبوع لا يتغيّر بعد رفعها، حتى لو بيعت بدون إنترنت.':
+      'The printed invoice number does not change after upload, even if it was sold offline.'
   };
   const keys = Object.keys(EN).sort((a, b) => b.length - a.length),
     esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'),

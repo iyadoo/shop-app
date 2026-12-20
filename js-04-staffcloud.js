@@ -240,6 +240,55 @@ const STF = {
     const x = Object.values(STF.vGet()).find(y => y.uid == V.staff.id);
     return !!(x && (await pinOk(p, x.h)));
   },
+  /* v357: أرقام فواتير محجوزة لهالجهاز (invblk = {u: مشروع Supabase، d: الجهاز، sale/ret: [{f,t}]}).
+     السيرفر (inv_reserve) بيعطي كل جهاز أرقام ما حدا غيره بياخذها، و kv_inv_put2 ما بيغيّر رقم من حجز نفس الجهاز */
+  BLKK: 'invblk',
+  /* [عدد الأرقام اللي بتنحجز، احجز جديد لما يضل أقل من هيك] */
+  BLKN: { sale: [50, 15], ret: [20, 5] },
+  blkGet: () => {
+    try {
+      const c = JSON.parse(localStorage.getItem('sbcfg') || 'null'),
+        b = JSON.parse(localStorage.getItem(STF.BLKK) || 'null');
+      return c && c.users && b && b.u == c.url && b.d == STF.dev() ? b : null;
+    } catch (x) {
+      return null;
+    }
+  },
+  blk: s => {
+    const b = STF.blkGet();
+    return (b && b[s]) || [];
+  },
+  /* بينادى من sbFlush بعد ما يرفع الطابور (يعني متصل): بيشيل الحجوزات اللي خلصت، وبيحجز جديد لما يقرّب يخلص.
+     الحجز بالنت بس، فالأرقام بتكون جاهزة قبل ما ينقطع النت */
+  blkFill: async cl => {
+    if (STF._bf || !cl || !STF.uid || !STF.on() || !navigator.onLine) return;
+    STF._bf = 1;
+    try {
+      const c = JSON.parse(localStorage.getItem('sbcfg')),
+        d = STF.dev(),
+        b = STF.blkGet() || { u: c.url, d },
+        L = Object.values(D.invs);
+      for (const s of ['sale', 'ret']) {
+        const f = invNoF(s),
+          B = (b[s] || []).filter(x => blkUsed(L, f, x) < x.t);
+        b[s] = B;
+        if (STF._bno[s] || B.reduce((a, x) => a + x.t - blkUsed(L, f, x), 0) >= STF.BLKN[s][1]) continue;
+        const r = await cl.rpc('inv_reserve', { p_series: s, p_n: STF.BLKN[s][0], p_dev: d });
+        if (r.error) {
+          /* ما في صلاحية (كاشير بدون مرتجع) أو الدالة مش موجودة ← ما بنعيد المحاولة بهالفتحة */
+          if (!sbNet(r.error)) STF._bno[s] = 1;
+          continue;
+        }
+        const x = r.data || {};
+        if (+x.from > 0 && +x.to >= +x.from) B.push({ f: +x.from, t: +x.to });
+      }
+      localStorage.setItem(STF.BLKK, JSON.stringify(b));
+    } catch (x) {
+    } finally {
+      STF._bf = 0;
+    }
+  },
+  _bno: {},
   /* العمليات المرفوضة من السيرفر ما بتضيع: بتنحفظ هون (آخر 50) */
   rej: (op, d) => {
     try {

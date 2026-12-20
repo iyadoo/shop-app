@@ -2232,6 +2232,56 @@ def t_en_fullx(pg):
     assert not any('\u0600' <= ch <= '\u06ff' for ch in r[1] + r[2]), r
 
 
+@test('رقم الفاتورة بدون نت ما بيتغيّر (v357): كل جهاز بيحجز أرقام وهو متصل وبياخذ منها، والحجز اللي خلص بيتجدد، وبدون حجز زي قبل')
+def t_inv_block(pg):
+    r = pg.evaluate(r"""async()=>{const o={},LS=localStorage;
+      for(let n=4900;n<=4908;n++)D.invs['o'+n]={no:n,ts:n,lines:[],total:0};D.invs.r1={no:336,rs:1,ret:true,ts:1};
+      /* بدون وضع الحسابات: أكبر رقم + 1 حتى لو في حجز محفوظ */
+      LS.removeItem('sbcfg');LS.setItem('invblk',JSON.stringify({u:'https://x.supabase.co',d:STF.dev(),sale:[{f:5001,t:5003}],ret:[{f:401,t:420}]}));
+      o.off=[nextNo(),retNo()];
+      LS.setItem('sbcfg',JSON.stringify({url:'https://x.supabase.co',key:'k',users:1}));
+      o.on=[nextNo(),retNo()];
+      /* البيع بياخذ من الحجز بالترتيب، ولما يخلص بيرجع لأكبر رقم + 1 */
+      D.invs.n1={no:5001,ts:9,lines:[],total:0};o.next=nextNo();
+      D.invs.n2={no:5002,ts:9,lines:[],total:0};D.invs.n3={no:5003,ts:9,lines:[],total:0};o.done=nextNo();
+      /* حجز جهاز ثاني أو مشروع ثاني ما بينستعمل */
+      LS.setItem('invblk',JSON.stringify({u:'https://x.supabase.co',d:'d-other',sale:[{f:7001,t:7050}]}));o.otherDev=nextNo();
+      LS.setItem('invblk',JSON.stringify({u:'https://y.supabase.co',d:STF.dev(),sale:[{f:7001,t:7050}]}));o.otherUrl=nextNo();
+      /* الحجز: بيشيل اللي خلص وبيحجز جديد لما يضل أقل من 15 */
+      LS.setItem('invblk',JSON.stringify({u:'https://x.supabase.co',d:STF.dev(),sale:[{f:5001,t:5003}],ret:[{f:401,t:420}]}));
+      const calls=[];let nx={sale:5004,ret:421},fail='';
+      const cl={rpc:async(n,a)=>{calls.push([n,a.p_series,a.p_n,a.p_dev==STF.dev()]);if(fail==a.p_series)return{data:null,error:{code:'P0403',message:'no permission'}};
+        const f=nx[a.p_series];nx[a.p_series]+=a.p_n;return{data:{from:f,to:f+a.p_n-1},error:null}}};
+      const u0=STF.uid;STF.uid='u1';STF._bno={};
+      await STF.blkFill(cl);o.c1=JSON.stringify(calls);o.b1=JSON.stringify(STF.blkGet().sale)+JSON.stringify(STF.blkGet().ret);o.n1=[nextNo(),retNo()];
+      calls.length=0;await STF.blkFill(cl);o.c2=calls.length;
+      /* قرّب يخلص (ضل 10) ← حجز ثاني، والأول بيضل لحد ما يخلص */
+      for(let n=5004;n<=5043;n++)D.invs['k'+n]={no:n,ts:9,lines:[],total:0};
+      await STF.blkFill(cl);o.c3=JSON.stringify(calls);o.b3=JSON.stringify(STF.blk('sale'));o.n3=nextNo();
+      for(let n=5044;n<=5053;n++)D.invs['k'+n]={no:n,ts:9,lines:[],total:0};o.n4=nextNo();
+      /* كاشير بدون صلاحية مرتجع: ما بنعيد المحاولة */
+      LS.setItem('invblk',JSON.stringify({u:'https://x.supabase.co',d:STF.dev()}));calls.length=0;fail='ret';STF._bno={};
+      await STF.blkFill(cl);await STF.blkFill(cl);o.perm=[calls.filter(c=>c[1]=='ret').length,STF.blk('ret').length,STF.blk('sale').length];
+      /* بطاقة Supabase بتبيّن الأرقام المحجوزة */
+      o.box=(()=>{const d=document.createElement('div');d.innerHTML=sbUsersBox(sbCfg());return d.querySelector('#sbblk').textContent})();
+      /* البيع نفسه بياخذ الرقم من الحجز */
+      LS.setItem('invblk',JSON.stringify({u:'https://x.supabase.co',d:STF.dev(),sale:[{f:6001,t:6050}]}));
+      A.add({id:'a'});A.commit({cash:15});o.sale=Object.values(D.invs).sort((a,b)=>b.ts-a.ts)[0].no;
+      STF.uid=u0;LS.removeItem('sbcfg');LS.removeItem('invblk');return o}""")
+    assert r['off'] == [4909, 337], r
+    assert r['on'] == [5001, 401], r
+    assert r['next'] == 5002 and r['done'] == 5004, r
+    assert r['otherDev'] == 5004 and r['otherUrl'] == 5004, r
+    assert r['c1'] == '[["inv_reserve","sale",50,true]]', r
+    assert r['b1'] == '[{"f":5004,"t":5053}][{"f":401,"t":420}]', r
+    assert r['n1'] == [5004, 401] and r['c2'] == 0, r
+    assert r['c3'] == '[["inv_reserve","sale",50,true]]' and r['b3'] == '[{"f":5004,"t":5053},{"f":5054,"t":5103}]' and r['n3'] == 5044, r
+    assert r['n4'] == 5054, r
+    assert r['perm'] == [1, 0, 1], r
+    assert '5' in r['box'] and 'المحجوزة' in r['box'], r
+    assert r['sale'] == 6001, r
+
+
 
 def main():
     res = []

@@ -149,10 +149,30 @@ const curShift = () => Object.entries(D.shifts).find(([, s]) => !s.close),
     return m;
   },
   nextG = () => maxOf(Object.values(D.invs), gk) + 1,
-  nextNo = () => maxOf(Object.values(D.invs), i => (i.rs ? 0 : +i.no || 0)) + 1,
+  /* v357: بوضع الحسابات كل جهاز بيحجز أرقام وهو متصل (STF.blkFill ← inv_reserve) وبياخذ الرقم الجاي من حجزه، بالنت وبدون نت،
+     فالسيرفر (kv_inv_put2) ما بيغيّر الرقم المطبوع بعد الرفع. بدون حجز (أول مرة بدون نت، أو خلص الحجز) = أكبر رقم + 1 زي قبل */
+  /* رقم الفاتورة بكل سلسلة: المبيعات والمرتجعات (rs) إلهم ترقيم لحالهم */
+  invNoF = s => (s == 'ret' ? i => (i.rs ? +i.no || 0 : 0) : i => (i.rs ? 0 : +i.no || 0)),
+  /* أكبر رقم مستعمل جوّا حجز b (أو b.f - 1 إذا ولا رقم) */
+  blkUsed = (L, f, b) =>
+    maxOf(L, i => {
+      const v = f(i);
+      return v >= b.f && v <= b.t ? v : 0;
+    }, b.f - 1),
+  blkNo = (s, L) => {
+    for (const b of (window.STF && STF.blk(s)) || []) {
+      const n = blkUsed(L, invNoF(s), b) + 1;
+      if (n <= b.t) return n;
+    }
+    return 0;
+  },
+  nextNo = () => {
+    const L = Object.values(D.invs);
+    return blkNo('sale', L) || maxOf(L, invNoF('sale')) + 1;
+  },
   retNo = () => {
     const L = Object.values(D.invs);
-    return maxOf(L, i => (i.rs ? +i.no || 0 : 0), L.filter(i => i.ret && !i.rs).length) + 1;
+    return blkNo('ret', L) || maxOf(L, invNoF('ret'), L.filter(i => i.ret && !i.rs).length) + 1;
   },
   gross = () => V.cart.reduce((s, l) => s + l.p * l.q, 0),
   dAmt = () => {
