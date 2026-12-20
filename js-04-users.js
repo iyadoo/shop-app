@@ -93,7 +93,7 @@ function accSet() {
         : L.map(
             x =>
               `<div class=kv><span><b>${e(x.display_name || x.username)}</b> <small class=mut data-noi18n>${e(x.username)}</small> <small class=mut>${ACCR[x.role] || x.role}${x.active ? '' : ' — موقوف'}</small>` +
-              (x.rec ? `<br><small class=mut>إيميل الاسترجاع: <span data-noi18n>${e(x.rec.email)}</span> ${x.rec.ok ? '✓' : '— ما تأكد لسا'}</small>` : '') +
+              (x.rec ? `<br><small class=mut>إيميل الاسترجاع: <span data-noi18n>${e(x.rec.email)}</span></small>` : '') +
               `</span><span>` +
               (V.staff && x.user_id == V.staff.id ? `<button data-a=accrec data-id=${e(x.user_id)}>إيميل الاسترجاع</button> ` : '') +
               `<button data-a=accpw data-id=${e(x.user_id)}>كلمة المرور</button>` +
@@ -228,7 +228,6 @@ function lgForm(el, c) {
     `<div class=kb><div class=kl>POS</div>${co ? `<div class=kco data-noi18n>${e(co)}</div>` : ''}<h3>${e(c.title)}</h3>` +
     (c.sub ? `<p class=ksub>${e(c.sub)}</p>` : '') +
     (c.user != null ? inp('lgu', c.uph || 'اسم المستخدم', c.uty || 'text', 'u', c.user) : '') +
-    (c.code ? inp('lgc', 'الكود', 'text', 'p') : '') +
     (c.nopw ? '' : inp('lgp', c.pph || 'كلمة المرور', 'password', 'p')) +
     (c.pw2 ? inp('lgp2', 'تأكيد كلمة المرور', 'password', 'p') : '') +
     `<div class=kmsg></div><button class=kok data-k=ok><span>${e(c.ok || 'دخول')}</span></button>` +
@@ -236,7 +235,8 @@ function lgForm(el, c) {
     (c.alt ? `<button class=kx data-k=alt>${e(c.alt[0])}</button>` : '') +
     (c.alt2 ? `<button class=kx data-k=alt2>${e(c.alt2[0])}</button>` : '') +
     '</div>';
-  ((c.user && q('#lgp')) || q('.kti')).focus();
+  const f0 = (c.user && q('#lgp')) || q('.kti') || q('.kok');
+  if (f0) f0.focus();
   const kick = (x, k) => {
     x.classList.remove(k);
     void x.offsetWidth;
@@ -244,7 +244,7 @@ function lgForm(el, c) {
   };
   async function submit() {
     if (busy) return;
-    const o = { u: (q('#lgu') || {}).value || '', p: (q('#lgp') || {}).value || '', p2: (q('#lgp2') || {}).value || '', c: (q('#lgc') || {}).value || '' };
+    const o = { u: (q('#lgu') || {}).value || '', p: (q('#lgp') || {}).value || '', p2: (q('#lgp2') || {}).value || '' };
     busy = true;
     q('.kok').classList.add('busy');
     let r;
@@ -269,7 +269,8 @@ function lgForm(el, c) {
     kick(box, 'sh');
     if (q('#lgp')) q('#lgp').value = '';
     if (q('#lgp2')) q('#lgp2').value = '';
-    (q('#lgp') || q('.kti')).focus();
+    const f1 = q('#lgp') || q('.kti');
+    if (f1) f1.focus();
   }
   el.onclick = ev => {
     const b = ev.target.closest('[data-k]');
@@ -354,6 +355,13 @@ function lgIn(mode) {
 /* v339: الدخول بحسابات السيرفر (كل موظف حسابه).
    v341: شاشة دخول عادية — انشال «أنشئ حساب المالك» (المالك موجود) و«رجوع للحساب المشترك» (الحساب المشترك مسكّر على السيرفر) */
 function lgAcc(el) {
+  const rl = STF.recLink();
+  if (rl && rl.t) return lgNewPw(el);
+  if (rl && rl.err) {
+    STF.recClear();
+    toast(ACCE['bad code']);
+    return lgForgot(el);
+  }
   lgForm(el, {
     big: 1,
     title: hello(),
@@ -380,44 +388,55 @@ function lgAcc(el) {
     }
   });
 }
-/* v356: «نسيت كلمة المرور» — كود عالإيميل المربوط بالحساب (الربط من «الحسابات»)، وبعدها كلمة مرور جديدة */
+/* v356/v358: «نسيت كلمة المرور» — رابط عالإيميل المربوط بالحساب (الربط من «الحسابات»)، والرابط بيفتح شاشة كلمة مرور جديدة */
 const lgMail = m => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(m);
 function lgForgot(el, em) {
   lgForm(el, {
     big: 1,
     title: 'نسيت كلمة المرور',
-    sub: 'اكتب الإيميل المربوط بحسابك، وببعتلك عليه كود',
+    sub: 'اكتب الإيميل المربوط بحسابك، وببعتلك عليه رابط',
     user: em || '',
     uph: 'الإيميل',
     uty: 'email',
     nopw: 1,
-    ok: 'ابعت الكود',
+    ok: 'ابعت الرابط',
     cancel: () => lgAcc(el),
     onDone: async o => {
       const m = o.u.trim().toLowerCase();
       if (!lgMail(m)) return 'اكتب الإيميل صح';
       const r = await STF.recSend(m);
       if (r) return r;
-      return () => lgCode(el, m);
+      return () => lgSent(el, m);
     }
   });
 }
-function lgCode(el, em) {
+function lgSent(el, em) {
   lgForm(el, {
     big: 1,
-    title: 'اكتب الكود',
-    sub: 'إذا الإيميل مربوط بحساب، وصلك عليه كود. اكتبه مع كلمة المرور الجديدة',
-    code: 1,
+    title: 'شوف إيميلك',
+    sub: 'إذا الإيميل مربوط بحساب، وصلك عليه رابط. افتحه وحط كلمة مرور جديدة',
+    nopw: 1,
+    ok: 'رجوع لتسجيل الدخول',
+    alt: ['ابعت الرابط مرة ثانية', () => STF.recSend(em).then(r => toast(r || 'انبعت رابط جديد'))],
+    onDone: async () => () => lgAcc(el)
+  });
+}
+function lgNewPw(el) {
+  lgForm(el, {
+    big: 1,
+    title: 'كلمة مرور جديدة',
+    sub: 'اكتب كلمة المرور الجديدة لحسابك',
     pph: 'كلمة المرور الجديدة',
     pw2: true,
     ok: 'غيّر كلمة المرور',
-    cancel: () => lgForgot(el, em),
-    alt: ['ابعت الكود مرة ثانية', () => STF.recSend(em).then(r => toast(r || 'انبعت كود جديد'))],
+    cancel: () => {
+      STF.recClear();
+      lgAcc(el);
+    },
     onDone: async o => {
-      if (!/^\d{6,10}$/.test(o.c.trim())) return 'اكتب الكود اللي وصلك';
       if (o.p.length < 8) return 'كلمة المرور 8 أحرف على الأقل';
       if (o.p !== o.p2) return 'كلمتا المرور غير متطابقتين';
-      const r = await STF.recCode(em, o.c, 'rec_reset', { password: o.p });
+      const r = await STF.recDone(o.p);
       if (!r.ok) return r.error || 'حدث خطأ';
       return () => {
         /* بصمة الدخول بدون نت القديمة ما بتضل تفتح بكلمة المرور القديمة على هالجهاز */
@@ -709,21 +728,10 @@ accrec: d => {
     ask(
       'إيميل استرجاع كلمة المرور',
       [['m', 'الإيميل (اتركه فاضي لإلغاء الربط)', 'email', (x.rec && x.rec.email) || '']],
-      async o => {
+      o => {
         const m = o.m.toLowerCase();
         if (!m) return accDo('rec_del', {}, 'انلغى ربط الإيميل');
-        const r = await STF.fn('rec_set', { email: m });
-        if (!r.ok) return toast(r.error);
-        V.accL = null;
-        render(true);
-        const s = await STF.recSend(m);
-        if (s) return toast(s);
-        ask('اكتب الكود اللي وصلك على ' + m, [['c', 'الكود', 'text', '']], async o2 => {
-          const r2 = await STF.recCode(m, o2.c, 'rec_ok');
-          toast(r2.ok ? 'تم ربط الإيميل — إذا نسيت كلمة المرور بيوصلك كود عليه' : r2.error);
-          V.accL = null;
-          render(true);
-        });
+        accDo('rec_set', { email: m }, 'تم ربط الإيميل — إذا نسيت كلمة المرور بيوصلك رابط عليه');
       },
       (o, r) => (r.m && !lgMail(r.m) ? 'اكتب الإيميل صح' : '')
     );

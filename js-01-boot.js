@@ -7,6 +7,23 @@
     top.location.replace(location.href);
   } catch (x) {}
 })();
+/* v358: رابط «نسيت كلمة المرور» من إيميل Supabase بيرجع على البرنامج وبآخره #access_token=…&type=recovery (أو #error_code=… إذا انتهى).
+   بنشيله من العنوان بأول لحظة، قبل ما مكتبة Supabase (detectSessionInUrl) تفتح فيه جلسة بعميل المزامنة، ومنحطه بـ sessionStorage (sbrec)
+   لشاشة «كلمة مرور جديدة» (lgNewPw بـ js-04-users). على staging الرابط جاي من مشروع التجربة، فبيفتح «تجربة الحسابات» (sbtest) */
+function recHash() {
+  try {
+    const p = new URLSearchParams(location.hash.slice(1)),
+      t = p.get('access_token');
+    let v = null;
+    if (t && p.get('type') == 'recovery') v = { t, at: Date.now() };
+    else if (p.get('error_code') && !t) v = { err: p.get('error_code') };
+    if (!v) return;
+    sessionStorage.setItem('sbrec', JSON.stringify(v));
+    if (/\/staging\//.test(location.pathname)) sessionStorage.setItem('sbtest', '1');
+    history.replaceState(null, '', location.pathname + location.search);
+  } catch (x) {}
+}
+recHash();
 /* v345: رقم النسخة اللي نزّلها الـ service worker (cacheVer)، و«النسخة اللي شغّالة فعلاً» (__runVer) بنقراها بأول لحظة قبل ما يلحق ينزّل أحدث.
    قبل كان فحص التحديث يعتبر أول رقم بيجي من النت هو النسخة الشغّالة، فالتلفون اللي فاتح نسخة قديمة (خصوصاً الآيفون) ما كان يعرف إنه في أحدث */
 window.cacheVer = () =>

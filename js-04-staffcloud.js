@@ -24,7 +24,7 @@ const ACCP = 340,
     'not found': 'الحساب مش موجود',
     owner: 'حساب المالك ما بيتعدّل من هون',
     /* v356: «نسيت كلمة المرور» */
-    'bad code': 'الكود غلط أو انتهى — اطلب كود جديد',
+    'bad code': 'الرابط انتهى أو انستعمل — اطلب رابط جديد',
     'no recovery': 'هالإيميل مش مربوط بحساب فعّال',
     'bad email': 'الإيميل غير صالح',
     'email used': 'هالإيميل مربوط بحساب ثاني'
@@ -185,53 +185,70 @@ const STF = {
       return { ok: false, error: 'تعذر الاتصال: ' + (x.message || x) };
     }
   },
-  /* v356: «نسيت كلمة المرور» بكود عالإيميل. الإيميل الحقيقي إله حساب «استرجاع» لحاله بالسيرفر (admin-users)،
-     فإيميل الموظف الداخلي والدخول ما تغيّروا. عميل لحاله بالذاكرة: جلسة الاسترجاع ما بتلمس جلسة المزامنة ولا بتنحفظ */
+  /* v356/v358: «نسيت كلمة المرور» برابط عالإيميل (Supabase المجاني ما بيسمح يتعدّل قالب الإيميل، والقالب الجاهز فيه رابط مش كود).
+     الإيميل الحقيقي إله حساب «استرجاع» لحاله بالسيرفر (admin-users)، فإيميل الموظف الداخلي والدخول ما تغيّروا.
+     عميل لحاله بالذاكرة (implicit: الرابط بيرجع بالتوكن بالعنوان)، فجلسة المزامنة ما بتنلمس */
   rcl: async () => {
     const c = sbCfg();
     await sbLib();
     return window.supabase.createClient(c.url.replace(/\/+$/, ''), c.key, {
-      auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false, storageKey: 'sb-rec' }
+      auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false, flowType: 'implicit', storageKey: 'sb-rec' }
     });
   },
-  /* بيبعت كود عالإيميل. null = انبعت (السيرفر ما بيحكي إذا الإيميل مربوط بحساب أو لا) */
+  /* بيبعت رابط عالإيميل، بيرجع على نفس صفحة البرنامج. null = انبعت (السيرفر ما بيحكي إذا الإيميل مربوط بحساب أو لا) */
   recSend: async em => {
     if (!navigator.onLine) return 'لازم إنترنت';
     try {
-      const r = await (await STF.rcl()).auth.resetPasswordForEmail(String(em).trim().toLowerCase());
+      const r = await (await STF.rcl()).auth.resetPasswordForEmail(String(em).trim().toLowerCase(), {
+        redirectTo: location.origin + location.pathname
+      });
       if (!r.error) return null;
       const m = (r.error.code || '') + ' ' + (r.error.message || '');
       if (/rate|limit|429/i.test(m)) return 'انبعتت إيميلات كثير بهالساعة — جرّب بعد شوي';
       if (/not.?authori[sz]ed/i.test(m)) return 'المرسل المجاني بيبعت بس على إيميل الدخول على Supabase';
-      return 'تعذر إرسال الكود: ' + (r.error.message || 'خطأ');
+      return 'تعذر إرسال الرابط: ' + (r.error.message || 'خطأ');
     } catch (x) {
       return 'تعذر الاتصال: ' + (x.message || x);
     }
   },
-  /* بيتأكد من الكود وبعدين بينادي admin-users بجلسة الاسترجاع (rec_ok = تأكيد الإيميل، rec_reset = كلمة مرور جديدة) */
-  recCode: async (em, code, action, body) => {
-    if (!navigator.onLine) return { ok: false, error: 'لازم إنترنت' };
-    let cl = null;
+  /* الرابط اللي فتح البرنامج (js-01-boot حطه بـ sbrec): {t} = توكن الاسترجاع، {err} = الرابط انتهى أو انستعمل */
+  recLink: () => {
     try {
-      cl = await STF.rcl();
-      const v = await cl.auth.verifyOtp({ email: String(em).trim().toLowerCase(), token: String(code).trim(), type: 'recovery' });
-      if (v.error || !v.data || !v.data.session) return { ok: false, error: ACCE['bad code'] };
-      const r = await cl.functions.invoke('admin-users', { body: { action, ...(body || {}) } });
+      return JSON.parse(sessionStorage.getItem('sbrec') || 'null');
+    } catch (x) {
+      return null;
+    }
+  },
+  recClear: () => {
+    try {
+      sessionStorage.removeItem('sbrec');
+    } catch (x) {}
+  },
+  /* كلمة مرور جديدة بتوكن الرابط (admin-users ← rec_reset). بيرجّع {ok, username} أو {ok:false, error} */
+  recDone: async pw => {
+    const L = STF.recLink();
+    if (!L || !L.t) return { ok: false, error: ACCE['bad code'] };
+    if (!navigator.onLine) return { ok: false, error: 'لازم إنترنت' };
+    try {
+      const cl = await STF.rcl();
+      const r = await cl.functions.invoke('admin-users', {
+        headers: { Authorization: 'Bearer ' + L.t },
+        body: { action: 'rec_reset', password: pw }
+      });
       if (r.error) {
         let m = r.error.message || 'خطأ';
         try {
           const j = await r.error.context.json();
           if (j && j.error) m = j.error;
         } catch (x) {}
+        if (m == 'bad code') STF.recClear();
         return { ok: false, error: ACCE[m] || m };
       }
-      return r.data || { ok: false, error: 'رد فاضي' };
+      const d = r.data || { ok: false, error: 'رد فاضي' };
+      if (d.ok) STF.recClear();
+      return d;
     } catch (x) {
       return { ok: false, error: 'تعذر الاتصال: ' + (x.message || x) };
-    } finally {
-      try {
-        if (cl) await cl.auth.signOut({ scope: 'local' });
-      } catch (x) {}
     }
   },
   /* تأكيد كلمة مرور الموظف الداخل (للحذف) — من بصمة آخر دخول على هالجهاز */
