@@ -1850,7 +1850,7 @@ def t_forgot_pw(pg):
       q('#lg [data-k=alt]').click();await w(30);o.again=[sent.at(-1),msg.includes('انبعت رابط جديد')];
       q('#lg [data-k=ok]').click();await w(700);o.back=q('#lg h3').textContent==hello();
       /* البرنامج انفتح من الرابط: شاشة كلمة مرور جديدة */
-      sessionStorage.setItem('sbrec',JSON.stringify({t:'AT1',at:1}));STF.recDone=async p=>{done.push(p);return{ok:true,username:'iyad'}};
+      sessionStorage.setItem('sbrec',JSON.stringify({t:'AT1',at:1}));STF.recDone=async p=>{done.push(p);STF.recClear();return{ok:true,username:'iyad'}};
       lgAcc(q('#lg'));await w(30);o.n1=[q('#lg h3').textContent,!q('#lgu'),!!q('#lgp'),!!q('#lgp2'),q('#lgp').placeholder];
       const go=async(p,p2)=>{q('#lgp').value=p;q('#lgp2').value=p2;q('#lg [data-k=ok]').click();await w(60);return q('#lg .kmsg')?q('#lg .kmsg').textContent:''};
       o.e=[await go('short','short'),await go('longpass1','longpass2'),done.length];
