@@ -980,7 +980,7 @@ const SNR = ['home', 'pos', 'inv'];
 const SNT = [['home', 'الرئيسية', 'home'], ['pos', 'البيع', 'pos'], ['inv', 'الفواتير', 'today'], ['items', 'المواد', 'items'], ['box', 'الصندوق', 'box'], ['rep', 'التقارير', 'rep'], ['cl', 'الزبائن', 'cl']];
 /* مين بيشوف شو: شاشة POS = البيع وفواتير اليوم بس؛ وغير هيك حسب دور المستخدم (TABP)، وأوامر الإعدادات للمدير */
 const snOk = k => {
-  if (k[0] == '^') return MODE != 'pos' && (k != '^sys' || can('set')) && secGroups(k.slice(1)).length > 0;
+  if (k[0] == '^') return MODE != 'pos' && secGroups(k.slice(1)).length > 0;
   if (MODE == 'pos') return ['pos', 'inv', '!lang', '!keys'].includes(k);
   if (k[0] == '!') return true;
   if ('@=#'.includes(k[0])) return can('set');
@@ -1023,7 +1023,7 @@ function snFilter(q) {
   const t = V.snq.trim().toLowerCase(),
     L = $('#snv .snv-list');
   if (!L) return;
-  /* v359: البحث بيدوّر بكل الأقسام (حتى المسكّرة)، وبيخفي عنوان القسم اللي ما فيه نتيجة */
+  /* v359: البحث بيدوّر بكل الشاشات (حتى اللي جوّا الأقسام)، وبيخفي اللي ما بيطابق */
   L.classList.toggle('q', !!t);
   L.querySelectorAll('.snv-i[data-a=sngo]').forEach(b => (b.hidden = !!t && !b.textContent.toLowerCase().includes(t)));
   L.querySelectorAll('.snv-h').forEach(h => {
@@ -1035,12 +1035,9 @@ function snFilter(q) {
     }
     h.hidden = !any;
   });
-  L.querySelectorAll('.snv-sb').forEach(b => (b.previousElementSibling.hidden = b.hidden = !!t && !b.querySelector('.snv-i:not([hidden])')));
 }
 function snGo(k) {
   snFilter('');
-  /* v359: القسم المفتوح بالقائمة بيصير قسم الشاشة المختارة (نفسه إذا اخترت من جوّاه، فالقائمة ما بتنبني من جديد) */
-  V.snSec = secOf(k) || (V.snSec !== undefined ? V.snSec : secOf(snAct()));
   /* القائمة بتضل مفتوحة والشاشة بتتغيّر تحتها؛ بتتسكّر بس لما تكون فوق الشاشة (جوال أو شاشة ضيقة) */
   if (!V.snHov && matchMedia('(max-width:1099px)').matches) snSet(false);
   if (k[0] == '!') return A[k.slice(1)]();
@@ -1063,8 +1060,10 @@ function snDraw() {
     today = dkey(Date.now()),
     nInv = Object.values(D.invs).filter(i => !i.ret && !i.void && dkey(+i.ts) == today).length,
     S = SN.map(([t, L, sc]) => [t, L.filter(([k]) => snOk(k)), sc]).filter(([, L]) => L.length),
-    /* v359: القسم المفتوح بالقائمة الكاملة: اللي اختاره المستخدم، وإلا قسم الشاشة الحالية */
-    open = V.snSec !== undefined ? V.snSec : secOf(act),
+    /* v359: الظاهر بالقائمة = نفس الشريط (الرئيسية والبيع والفواتير + زر لكل قسم)؛ بشاشة POS: اللغة والاختصارات بدل الأقسام */
+    top = SNR.filter(snOk).concat(MODE == 'pos' ? ['!lang', '!keys'].filter(snOk) : []),
+    find = k => SN.flatMap(g => g[1]).find(x => x[0] == k),
+    secs = MODE == 'pos' ? [] : SEC.filter(([k]) => snOk('^' + k)),
     /* حالة الاتصال من js-04-sync (بيتحمّل بعد هالملف — أول رسم بيصير قبله) */
     [cc, ct] = typeof window.connInfo == 'function' ? window.connInfo() : ['mut', 'محلي'],
     nm = V.staff ? V.staff.name : '',
@@ -1096,22 +1095,17 @@ function snDraw() {
     `<div class=snv-scrim data-a=snc></div><aside class=snv-panel aria-label="القائمة الكاملة"><div class=snv-hd><span class=snv-mark>${snIc('logo', 22)}</span>` +
     `<div class=snv-co>${co ? `<b>${co}</b>` : ''}<small>نظام نقاط البيع</small></div><button class=snv-x data-a=snc aria-label="إغلاق القائمة">${snIc('shut', 14)}</button></div>` +
     `<label class=snv-q>${snIc('find', 16)}<input id=snq placeholder="ابحث في القائمة" autocomplete=off value="${e(V.snq || '')}"></label><div class=snv-list>` +
-    /* v359: نفس أقسام الشريط — كل قسم عنوان بينفتح ويتسكّر (واحد مفتوح بكل مرة)، وجوّاه شاشاته */
-    S.filter(g => !g[2])
-      .flatMap(g => g[1])
-      .map(snItem)
+    top.map(k => snItem(find(k))).join('') +
+    secs
+      .map(([k, l, ic]) => `<button class="snv-i snv-sh" data-a=sngo data-id="^${k}">${snIc(ic, 18)}<span>${e(l)}</span></button>`)
       .join('') +
-    SEC.map(([sc, sl, sic]) => {
-      const G = S.filter(g => g[2] == sc);
-      if (!G.length) return '';
-      const on = open == sc;
-      return (
-        `<button class="snv-i snv-sh" data-a=snsec data-id="^${sc}" aria-expanded=${on}>${snIc(sic, 18)}<span>${e(sl)}</span>${snIc('shut', 14)}</button>` +
-        `<div class="snv-sb${on ? ' open' : ''}">` +
-        G.map(([t, L]) => (G.length > 1 ? `<div class=snv-h>${e(t)}</div>` : '') + L.map(snItem).join('')).join('') +
-        `</div>`
-      );
-    }).join('') +
+    /* شاشات الأقسام مخفية، وبتطلع بس بالبحث (عشان تلاقي أي شاشة بالاسم) */
+    `<div class=snv-sb>` +
+    S.map(([t, L]) => [t, L.filter(([k]) => !top.includes(k))])
+      .filter(([, L]) => L.length)
+      .map(([t, L]) => (t ? `<div class=snv-h>${e(t)}</div>` : '') + L.map(snItem).join(''))
+      .join('') +
+    `</div>` +
     `</div><div class=snv-ft><button class=snv-nt data-a=snnight role=switch aria-checked=${dark}>${snIc('moon', 18)}<span>الوضع الليلي</span><i class=snv-sw></i></button>` +
     `<div class=snv-me><span class=snv-av>${av}</span><div><b>${e(me[0])}</b><small>${e(me[1])}${me[1] ? ' · ' : ''}${e(ct)}</small></div><i class="snv-st ${cc}"></i></div>` +
     `<button class=snv-i data-a=logout>${snIc('out', 18)}<span>تسجيل الخروج</span></button></div></aside>`;
@@ -1137,10 +1131,10 @@ function snDraw() {
     if (y) el.querySelector('.snv-list').scrollTop = y;
   }
   /* الزر الحالي بيتعلّم بمكانه — بدون إعادة بناء، فما في رمشة */
-  /* v359: زر القسم بالشريط بيتعلّم لما تكون بأي شاشة من شاشاته */
+  /* v359: زر القسم (بالشريط والقائمة) بيتعلّم لما تكون بأي شاشة من شاشاته */
   const sa = secOf(act);
   el.querySelectorAll('[data-a=sngo]').forEach(b =>
-    b.classList.toggle('cur', b.dataset.id == act || (!!sa && b.closest('.snv-rail') && b.dataset.id == '^' + sa && !SNR.includes(act)))
+    b.classList.toggle('cur', b.dataset.id == act || (!!sa && b.dataset.id == '^' + sa && !SNR.includes(act)))
   );
   snSet(snOpen(), V.snHov);
 }
@@ -1568,8 +1562,8 @@ const A = {
       V.ixq = '';
     }
     if (MODE == 'pos' && !POSOK.includes(d.id)) d = { ...d, id: 'pos' };
-    /* v359: صفحة قسم (غير الإعدادات) مفتوحة لكل دور، وأيقوناتها مفلترة بـ snOk */
-    const nd = d.sg && d.sg != 'sys' ? null : TABP[d.id];
+    /* v359: صفحة القسم مفتوحة لكل دور، وأيقوناتها مفلترة بـ snOk (الحالة وكروت الإعدادات للمدير بس) */
+    const nd = d.sg ? null : TABP[d.id];
     if (nd && !can(nd)) return noPerm();
     V.rg = false;
     V.sv = null;
@@ -1972,13 +1966,6 @@ const A = {
   lang: () => saveUI({ lang: UI().lang == 'en' ? 'ar' : 'en' }),
   /* v286: القائمة الجانبية — فتح/سكّر، اختيار عنصر، والوضع الليلي (بيرجع للتصميم اللي كان قبل) */
   snt: () => snSet(!snPin()),
-  /* v359: فتح/سكّر قسم بالقائمة الكاملة */
-  snsec: d => {
-    const k = d.id.slice(1),
-      o = V.snSec !== undefined ? V.snSec : secOf(snAct());
-    V.snSec = o == k ? '' : k;
-    snDraw();
-  },
   snc: () => snSet(false),
   sngo: d => snGo(d.id),
   snnight: () => lookSet(UI().look == 'dk' ? UI().lk0 || '' : 'dk', '[data-a=snnight]'),

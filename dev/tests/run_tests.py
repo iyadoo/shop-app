@@ -560,23 +560,24 @@ def t_sale_sound(pg):
 def t_settings_noribbon(pg):
     r = pg.evaluate("""()=>{V.li=true;A.tab({id:'set'});render(true);const q=s=>document.querySelector(s);const out=[];
       out.push(!!q('#main .rbw,#main .rbi,#main .rbt'),!!q('#main .rbp'),typeof window.rbHead);
+      /* v359: شاشات الأقسام مخفية بالقائمة (بتطلع بالبحث)، والمعلّم زر القسم */
       q('#snv .snv-i[data-id="=sal"]').click();out.push(V.tab,V.F&&V.F.k,!!q('#main .rbw'),q('#snv .snv-i.cur').dataset.id);
       q('#snv .snv-i[data-id="@kpipg"]').click();out.push(V.tab,V.sv,q('#snv .snv-i.cur').dataset.id);
       q('#snv .snv-i[data-id=pos]').click();out.push(V.tab,V.rbon);return out}""")
-    assert r == [False, True, 'undefined', 'ivf', 'sal', False, '=sal', 'set', 'kpi', '@kpipg', 'pos', False], r
+    assert r == [False, True, 'undefined', 'ivf', 'sal', False, '^sales', 'set', 'kpi', '^rep', 'pos', False], r
 
-@test('القائمة الجانبية بتضل مفتوحة لما تختار منها (v359: من جوّا القسم المفتوح)، والشاشة بتتغيّر تحتها بدون ما القائمة تنبني من جديد أو يرجع التمرير لفوق')
+@test('القائمة الجانبية بتضل مفتوحة لما تختار منها، والشاشة بتتغيّر تحتها بدون ما القائمة تنبني من جديد أو يرجع التمرير لفوق')
 def t_snv_stay(pg):
-    pg.set_viewport_size({'width': 1366, 'height': 700})
-    pg.mouse.move(1250, 400)  # الماوس فوق القائمة (زي الاستعمال الحقيقي)، عشان ما تتسكّر لأنه طلع منها
+    pg.set_viewport_size({'width': 1366, 'height': 450})
+    pg.mouse.move(1250, 300)  # الماوس فوق القائمة (زي الاستعمال الحقيقي)، عشان ما تتسكّر لأنه طلع منها
     r = pg.evaluate("""async()=>{const w=ms=>new Promise(r=>setTimeout(r,ms));V.li=true;localStorage.setItem('snv','');A.tab({id:'home'});render(true);
-      const q=s=>document.querySelector(s);snSet(true,1);A.snsec({id:'^sales'});await w(50);const pn=q('#snv .snv-panel'),L=q('#snv .snv-list');L.scrollTop=200;const y=L.scrollTop;
+      const q=s=>document.querySelector(s);snSet(true,1);await w(50);const pn=q('#snv .snv-panel'),L=q('#snv .snv-list');L.scrollTop=200;const y=L.scrollTop;
       const out=[q('#snv').classList.contains('hov'),getComputedStyle(q('#snv .snv-scrim')).pointerEvents];
-      for(const k of ['=sal','@invr','arv','box']){q('#snv .snv-i[data-id="'+k+'"]').click();await w(30)}
+      for(const k of ['^sales','inv','^stock','^rep']){q('#snv .snv-i[data-id="'+k+'"]').click();await w(30)}
       out.push(q('#snv').classList.contains('open'),q('#snv .snv-panel')===pn,q('#snv .snv-list').scrollTop==y&&y>0,q('#snv .snv-i.cur').dataset.id,document.querySelectorAll('#snv .cur').length,localStorage.getItem('snv'));
       snSet(false,1);A.snt();await w(50);out.push(q('#snv').classList.contains('hov'),localStorage.getItem('snv'),document.documentElement.classList.contains('snpin'));
       q('#snv .snv-i[data-a=sngo][data-id=rep]').click();out.push(q('#snv').classList.contains('open'),V.tab);A.snc();out.push(document.documentElement.classList.contains('snpin'));return out}""")
-    assert r == [True, 'none', True, True, True, 'box', 2, '', False, '1', True, True, 'rep', False], r
+    assert r == [True, 'none', True, True, True, '^rep', 2, '', False, '1', True, True, 'rep', False], r
 
 @test('القائمة الجانبية بتنفتح لما يمرّ عليها الماوس وبتتسكّر لما يطلع منها (بدون ما تنحفظ مفتوحة)')
 def t_snv_hover(pg):
@@ -600,7 +601,7 @@ def t_snv_basic(pg):
       const out=[ids('#snv .snv-i[data-a=sngo]')];A.tab({id:'rep'});out.push(V.tab);snGo('@pgset');out.push(V.tab);
       V.staff={id:'m',name:'إياد',role:'manager'};render(true);const n=document.querySelectorAll('#snv .snv-i[data-a=sngo]').length;out.push(n>30,ids('#snv .snv-ri'));
       A.tab({id:'rep'});out.push(V.tab);A.tab({id:'set'});out.push(V.tab,!!document.querySelector('#admu'));return out}""")
-    assert r == ['home,pos,inv,box,cl,!lang,!keys', 'home', 'home', True, 'home,pos,inv,^sales,^stock,^rep,^sys', 'rep', 'set', False], r
+    assert r == ['home,pos,inv,^sales,^sys,box,cl,!lang,!keys', 'home', 'home', True, 'home,pos,inv,^sales,^stock,^rep,^sys', 'rep', 'set', False], r
 
 @test('الرموز: 5 محاولات غلط = قفل، القفل بيضل بعد تحديث الصفحة، وكلمة سر الإعدادات القديمة بتفتح حساب المدير')
 def t_pin_lock(pg):
@@ -1663,18 +1664,19 @@ def t_sections(pg):
       out.push(ids('#snv .snv-ri'),ids('#main .hmc'));snGo('^sales');out.push(tiles());return out}""")
     assert r == ['home,pos,inv,^sales,^stock,^rep,^sys', 'pos,^sales,^stock,^rep,^sys', 'set', 'sales', 'pos,inv,=ret,=sal,@invr,box,cl,arv', True, True,
                  False, 'box', True, True, True, 'pos', 'sys', True, 'rep', 'rep,acc,@kpipg,ai',
-                 'home,pos,inv,^sales', 'pos,^sales', 'pos,inv,box,cl'], r
+                 'home,pos,inv,^sales,^sys', 'pos,^sales,^sys', 'pos,inv,box,cl'], r
 
-@test('القائمة الكاملة (v359): نفس أقسام الشريط، كل قسم بينفتح ويتسكّر وواحد مفتوح بكل مرة، قسم الشاشة الحالية مفتوح لحاله، والبحث بيخفي فعلاً اللي ما بيطابق وبيدوّر بالأقسام المسكّرة')
+@test('القائمة الكاملة (v359، طلب إياد «زي أزرار الرئيسية»): بتبيّن بس الرئيسية والبيع والفواتير وأزرار الأقسام (مش كل الشاشات)، زر القسم بيفتح صفحته وبيتعلّم لما تكون بشاشة منه، البحث بيلاقي أي شاشة وبيخفي فعلاً اللي ما بيطابق، والكاشير بيشوف المسموح بس')
 def t_snv_sections(pg):
-    r = pg.evaluate("""()=>{V.li=true;A.tab({id:'home'});render(true);snSet(true);const q=s=>document.querySelector(s),vis=()=>[...document.querySelectorAll('#snv .snv-list .snv-i')].filter(b=>b.offsetParent).map(b=>b.dataset.id),
-      out=[[...document.querySelectorAll('#snv .snv-sh')].map(b=>b.dataset.id).join(),vis().join()];
-      snGo('items');out.push(vis().includes('stk'),vis().includes('acc'),q('#snv .snv-sh[data-id="^stock"]').getAttribute('aria-expanded'));
-      q('#snv .snv-sh[data-id="^rep"]').click();out.push(vis().includes('acc'),vis().includes('stk'));
-      q('#snv .snv-sh[data-id="^rep"]').click();out.push(vis().filter(k=>k[0]!='^').join());
-      snFilter('فواتير');out.push(vis().join());snFilter('');snGo('^sys');out.push(vis().includes('@pgset'));snSet(false);return out}""")
-    assert r == ['^sales,^stock,^rep,^sys', 'home,^sales,^stock,^rep,^sys', True, False, 'true', True, False, 'home',
-                 '^sales,inv,=sal,@invr,^stock,buy', True], r
+    r = pg.evaluate("""()=>{V.li=true;A.tab({id:'home'});render(true);snSet(true);const q=s=>document.querySelector(s),vis=()=>[...document.querySelectorAll('#snv .snv-list .snv-i')].filter(b=>b.offsetParent).map(b=>b.dataset.id).join(),
+      out=[vis()];snGo('items');out.push(vis(),q('#snv .snv-list .snv-i.cur')?.dataset.id);
+      snFilter('فواتير');out.push(vis());snFilter('');out.push(vis());
+      q('#snv .snv-list [data-id="^rep"]').click();out.push(V.tab,V.sg,q('#snv .snv-list .snv-i.cur')?.dataset.id);
+      put('meta','staff',{on:true,list:{k1:{name:'سامي',role:'cashier',active:true}}});V.staff={id:'k1',name:'سامي',role:'cashier'};A.tab({id:'home'});render(true);out.push(vis());
+      snGo('^sys');out.push(V.sg,[...document.querySelectorAll('#main .sng [data-a=sngo]')].map(b=>b.dataset.id).join(),/Supabase|Firebase/.test(q('#main').textContent));
+      snSet(false);return out}""")
+    assert r == ['home,pos,inv,^sales,^stock,^rep,^sys', 'home,pos,inv,^sales,^stock,^rep,^sys', '^stock', 'inv,=sal,@invr,buy', 'home,pos,inv,^sales,^stock,^rep,^sys',
+                 'set', 'rep', '^rep', 'home,pos,inv,^sales,^sys', 'sys', '!lang,!keys', False], r
 
 @test('زجاج سائل (v317): الأزرار وأزرار البيع والدفع والقائمة الجانبية فيها لمعة وحافة ضوء بالنهاري والليلي، والضو بيلحق الماوس، والعدسة بتشتغل بس مع lgx')
 def t_liquid_glass(pg):
