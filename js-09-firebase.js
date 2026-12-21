@@ -360,7 +360,8 @@
       const f = T[k][2];
       T[k][2] = () => {
         const h = f();
-        return can('set') ? h + card() : h;
+        /* v359: كرت الإعدادات بصفحة «الإعدادات» بس، مش بصفحات الأقسام */
+        return can('set') && (V.sg || 'sys') == 'sys' ? h + card() : h;
       };
       T[k].fb = 1;
     }
@@ -578,7 +579,8 @@
       const f = T[k][2];
       T[k][2] = () => {
         const h = f();
-        return can('set') ? h + card() : h;
+        /* v359: كرت الإعدادات بصفحة «الإعدادات» بس، مش بصفحات الأقسام */
+        return can('set') && (V.sg || 'sys') == 'sys' ? h + card() : h;
       };
       T[k].xs = 1;
     }

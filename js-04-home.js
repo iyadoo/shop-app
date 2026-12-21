@@ -309,12 +309,11 @@ function home() {
   return (
     `<div class=hm><div class=hmtl><button class=lgb data-a=lang title="Language">${GLB}<span>${UI().lang == 'en' ? 'عربي' : 'EN'}</span>` +
     `</button><button class="lgb thb" data-a=thsw role=switch aria-checked=${dk} title="${dk ? 'الوضع النهاري' : 'الوضع الليلي'}" aria-label="${dk ? 'الوضع النهاري' : 'الوضع الليلي'}">${snIc(dk ? 'sun' : 'moon', 18)}</button></div><div class=hmt><div class=hmb>${e(u.co || '')}</div><div class=hmg>${g} — ${dt(Date.now())}</div>` +
-    `</div>${wgBox()}<div class=hmg2>${[
-      ['pos', 'بيع', 'شاشة المبيعات وإنشاء الفواتير'],
-      ['inv', 'الفواتير', 'مراجعة الفواتير السابقة'],
-      ['set', 'الإعدادات', 'الصندوق والمواد والتقارير والمزيد']
-    ]
-      .map(([k, l, d]) => `<button class=hmc data-a=tab data-id=${k}>${HI[k]}<b>${l}</b><small>${d}</small></button>`)
+    `</div>${wgBox()}<div class=hmg2>${[['pos', 'بيع', 'pos', 'شاشة المبيعات وإنشاء الفواتير']]
+      .concat(SEC.map(([k, l, ic, d]) => ['^' + k, l, ic, d]))
+      .filter(([k]) => snOk(k))
+      /* v359: بيع + أزرار الأقسام (نفس أقسام القائمة الجانبية) */
+      .map(([k, l, ic, d]) => `<button class=hmc data-a=sngo data-id="${k}">${snIc(ic, 58)}<b>${e(l)}</b><small>${e(d)}</small></button>`)
       .join('')}</div>` +
     `</div>`
   );

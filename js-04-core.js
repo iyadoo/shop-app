@@ -450,30 +450,6 @@ const IC = p =>
         '<circle cx="18" cy="18" r="2"/>'
     )
   };
-const IB = p =>
-    `<svg viewBox="0 0 24 24" width="58" height="58" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">${p}` +
-    `</svg>`,
-  HI = {
-    home: IB('<path d="M3 11l9-8 9 8"/><path d="M5 10v10h5v-6h4v6h5V10"/>'),
-    pos: IB(
-      '<circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2 3h3l2.6 12.4a1 1 0 0 0 1 .8h8.6a1 1 0 0 0 1-.8L20 8H6"/>' +
-        '<path d="M11 9h6M11 12h5"/>'
-    ),
-    inv: IB('<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6M9 16h3"/>'),
-    box: IB(
-      '<rect x="3" y="11" width="18" height="9" rx="2"/><path d="M7 11V5h10v6"/><path d="M8 15h2M12 15h2M16 15h0"/>' +
-        '<path d="M9 8h6"/>'
-    ),
-    set: IB(
-      '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 ' +
-        '1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 ' +
-        '0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 ' +
-        '0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 ' +
-        '0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 ' +
-        '2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>'
-    )
-  };
-
 
 /* ════════════════════════════════════════════════════════════
    ٥. الإعدادات
@@ -482,19 +458,22 @@ function settings() {
   if (V.sv == 'page') return pageSet();
   if (V.sv == 'staff') return staffSet();
   if (V.sv == 'kpi') return kpiSet();
-  /* v318: صفحة الإعدادات = كل أوامر القائمة الجانبية (SN) كأيقونات صغيرة، بنفس الأسماء والأيقونات والترتيب.
-     snOk نفسه اللي بالقائمة، فكل دور بيشوف بس الأوامر اللي مسموحله يفتحها. وتحتها الحالة (accHome) للمدير. */
-  const S = SN.map(([t, L]) => [t, L.filter(([k]) => k != 'set' && snOk(k))]).filter(([, L]) => L.length);
+  /* v318: صفحة الإعدادات = أوامر القائمة الجانبية (SN) كأيقونات، بنفس الأسماء والأيقونات والترتيب، مفلترة بـ snOk.
+     v359: صارت صفحة قسم (V.sg، على نمط ERPJo): أيقونات القسم بس؛ بدون قسم = «الإعدادات» (النظام والصيانة) وتحتها الحالة (accHome) للمدير. */
+  const sg = V.sg || 'sys',
+    S = secGroups(sg),
+    sec = SEC.find(x => x[0] == sg) || SEC[SEC.length - 1];
   return (
-    `<div class="card sng"><h3>الإعدادات</h3>` +
+    `<div class="card sng"><h3>${e(sec[1])}</h3>` +
     S.map(
       ([t, L]) =>
-        `<div class=sngh>${e(t)}</div><div class=sngg>${L.map(
+        (S.length > 1 ? `<div class=sngh>${e(t)}</div>` : '') +
+        `<div class=sngg>${L.map(
           ([k, l, ic]) => `<button data-a=sngo data-id="${e(k)}">${snIc(ic, 22)}<span>${e(snLab(k, l))}</span></button>`
         ).join('')}</div>`
     ).join('') +
     `</div>` +
-    (can('set') ? accHome() : '')
+    (sg == 'sys' && can('set') ? accHome() : '')
   );
 }
 /* v195: الحالة تحت أيقونات الإعدادات (كانت بـ js-12) */
@@ -976,24 +955,40 @@ const SNI = {
 const snLab = (k, l) => (k == '!lang' ? l + ' — ' + (UI().lang == 'en' ? 'العربية' : 'English') : l);
 const snIc = (k, w = 20) =>
   `<svg viewBox="0 0 24 24" width="${w}" height="${w}" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${SNI[k]}"/></svg>`;
-const SN = [
-  ['المبيعات', [['home', 'الرئيسية', 'home', 1], ['ai', 'المساعد الذكي', 'ai', 1], ['pos', 'شاشة البيع', 'pos', 1], ['inv', 'فواتير اليوم', 'today', 1], ['=ret', 'المرتجعات', 'ret', 'lo'], ['=sal', 'فواتير المبيعات', 'sal'], ['@invr', 'سجل الفواتير', 'log'], ['arv', 'الأرشيف', 'arch']]],
-  ['المخزون', [['items', 'المجموعات والأصناف', 'items', 1], ['buy', 'فواتير المشتريات', 'buy', 1], ['stock', 'جرد المواد', 'count'], ['stk', 'التصفية الجردية', 'stk', 1], ['@rbnw', 'المواد الجديدة والباركود', 'bar'], ['lbl', 'تنسيق الملصق', 'lbl'], ['imp', 'استيراد البيانات', 'imp']]],
-  ['الحسابات', [['rep', 'التقارير', 'rep', 1], ['acc', 'المحاسبة', 'acc'], ['@kpipg', 'مؤشر المبيعات', 'kpi'], ['box', 'إغلاق الصندوق', 'box', 1], ['cl', 'الزبائن', 'cl', 1]]],
-  ['النظام', [['set', 'الإعدادات', 'set', 1], ['@pgset', 'المظهر والثيمات', 'theme', 'lo'], ['@staffpg', 'سجل الحسابات', 'users', 'lo'], ['@rbbk', 'النسخ الاحتياطي', 'bkp', 'lo'], ['@bkp', 'تنزيل نسخة احتياطية', 'dl'], ['!lang', 'اللغة', 'lang', 'lo'], ['!keys', 'اختصارات لوحة المفاتيح', 'keys']]],
-  ['الصيانة', [['@sbpg', 'الربط مع Supabase', 'db'], ['#fb', 'نسخة Firebase', 'fire'], ['#xs', 'المطابقة بين الخادمين', 'sync'], ['@updpg', 'التحديثات', 'upd'], ['@diag', 'فحص النظام', 'diag'], ['@setupwiz', 'شاشة التثبيت', 'setup'], ['@rbarch', 'أرشفة سنة', 'arch'], ['@zerosales', 'تصفير المبيعات', 'zero']]]
+/* v359 (طلب إياد، على نمط ERPJo): الشاشات مقسومة على أقسام SEC. كل مجموعة بـ SN إلها قسم (العنصر الثالث)؛
+   القسم بالشريط زر واحد (^مفتاح القسم) بيفتح صفحة أيقونات القسم (settings() مع V.sg). «الرئيسية» بدون قسم. */
+const SEC = [
+  ['sales', 'المبيعات', 'sal', 'البيع والفواتير والصندوق والزبائن'],
+  ['stock', 'المستودع', 'items', 'المواد والمشتريات والجرد والباركود'],
+  ['rep', 'التقارير والحسابات', 'rep', 'التقارير والمحاسبة ومؤشر المبيعات'],
+  ['sys', 'الإعدادات', 'set', 'المظهر والحسابات والنسخ الاحتياطي']
 ];
+const SN = [
+  ['', [['home', 'الرئيسية', 'home']], ''],
+  ['المبيعات', [['pos', 'شاشة البيع', 'pos'], ['inv', 'فواتير اليوم', 'today'], ['=ret', 'المرتجعات', 'ret'], ['=sal', 'فواتير المبيعات', 'sal'], ['@invr', 'سجل الفواتير', 'log'], ['box', 'إغلاق الصندوق', 'box'], ['cl', 'الزبائن', 'cl'], ['arv', 'الأرشيف', 'arch']], 'sales'],
+  ['المستودع', [['items', 'المجموعات والأصناف', 'items'], ['buy', 'فواتير المشتريات', 'buy'], ['stock', 'جرد المواد', 'count'], ['stk', 'التصفية الجردية', 'stk'], ['@rbnw', 'المواد الجديدة والباركود', 'bar'], ['lbl', 'تنسيق الملصق', 'lbl'], ['imp', 'استيراد البيانات', 'imp']], 'stock'],
+  ['التقارير والحسابات', [['rep', 'التقارير', 'rep'], ['acc', 'المحاسبة', 'acc'], ['@kpipg', 'مؤشر المبيعات', 'kpi'], ['ai', 'المساعد الذكي', 'ai']], 'rep'],
+  ['النظام', [['set', 'الإعدادات', 'set'], ['@pgset', 'المظهر والثيمات', 'theme'], ['@staffpg', 'سجل الحسابات', 'users'], ['@rbbk', 'النسخ الاحتياطي', 'bkp'], ['@bkp', 'تنزيل نسخة احتياطية', 'dl'], ['!lang', 'اللغة', 'lang'], ['!keys', 'اختصارات لوحة المفاتيح', 'keys']], 'sys'],
+  ['الصيانة', [['@sbpg', 'الربط مع Supabase', 'db'], ['#fb', 'نسخة Firebase', 'fire'], ['#xs', 'المطابقة بين الخادمين', 'sync'], ['@updpg', 'التحديثات', 'upd'], ['@diag', 'فحص النظام', 'diag'], ['@setupwiz', 'شاشة التثبيت', 'setup'], ['@rbarch', 'أرشفة سنة', 'arch'], ['@zerosales', 'تصفير المبيعات', 'zero']], 'sys']
+];
+/* مجموعات القسم بعد فلترة الصلاحيات (بدون زر «الإعدادات» نفسه)، والقسم اللي فيه أمر معيّن */
+const secGroups = s => SN.filter(g => g[2] == s).map(([t, L]) => [t, L.filter(([k]) => k != 'set' && snOk(k))]).filter(([, L]) => L.length);
+const secOf = k => (k[0] == '^' ? k.slice(1) : (SN.find(g => g[1].some(x => x[0] == k)) || [])[2] || '');
+/* الشريط: الرئيسية والبيع وفواتير اليوم مباشرة، وبعدها زر لكل قسم (بشاشة POS: اللغة بدل الأقسام) */
+const SNR = ['home', 'pos', 'inv'];
 /* v343: شريط التنقل تحت على الجوال (عرض 820px أو أقل، بدل زر القائمة العايم): أول 4 شاشات مسموحة للمستخدم من هالقائمة، وبعدها «القائمة» */
 const SNT = [['home', 'الرئيسية', 'home'], ['pos', 'البيع', 'pos'], ['inv', 'الفواتير', 'today'], ['items', 'المواد', 'items'], ['box', 'الصندوق', 'box'], ['rep', 'التقارير', 'rep'], ['cl', 'الزبائن', 'cl']];
 /* مين بيشوف شو: شاشة POS = البيع وفواتير اليوم بس؛ وغير هيك حسب دور المستخدم (TABP)، وأوامر الإعدادات للمدير */
 const snOk = k => {
+  if (k[0] == '^') return MODE != 'pos' && (k != '^sys' || can('set')) && secGroups(k.slice(1)).length > 0;
   if (MODE == 'pos') return ['pos', 'inv', '!lang', '!keys'].includes(k);
   if (k[0] == '!') return true;
   if ('@=#'.includes(k[0])) return can('set');
   const nd = TABP[k];
   return !nd || can(nd);
 };
-const snAct = () => (V.tab == 'ivf' && V.F ? '=' + V.F.k : V.rbon || (V.tab == 'set' && V.sv) ? V.rbk || V.tab : V.tab);
+const snAct = () =>
+  V.tab == 'ivf' && V.F ? '=' + V.F.k : V.rbon || (V.tab == 'set' && V.sv) ? V.rbk || V.tab : V.tab == 'set' ? '^' + (V.sg || 'sys') : V.tab;
 /* مثبّتة (زر الشعار، بتنحفظ لكل جهاز) أو مفتوحة بمرور الماوس (V.snHov، ما بتنحفظ) */
 const snPin = () => {
   try {
@@ -1044,6 +1039,8 @@ function snGo(k) {
   /* القائمة بتضل مفتوحة والشاشة بتتغيّر تحتها؛ بتتسكّر بس لما تكون فوق الشاشة (جوال أو شاشة ضيقة) */
   if (!V.snHov && matchMedia('(max-width:1099px)').matches) snSet(false);
   if (k[0] == '!') return A[k.slice(1)]();
+  /* v359: زر القسم بيفتح صفحة أيقوناته */
+  if (k[0] == '^') return A.tab({ id: 'set', sg: k.slice(1) });
   if ('@=#'.includes(k[0])) {
     /* أوامر الإعدادات للمدير بس (v314: ما في دخول إعدادات منفصل) */
     if (!can('set')) return noPerm();
@@ -1072,17 +1069,17 @@ function snDraw() {
     badge = k => (k == 'inv' && nInv ? nInv : 0);
   const rail =
     `<nav class=snv-rail aria-label="القائمة الرئيسية"><button class=snv-logo data-a=snt aria-label="فتح القائمة" aria-expanded=false>${snIc('logo', 22)}</button>` +
-    S.map(([, L]) => L.filter(x => x[3]))
-      .filter(L => L.length)
+    '<i class=snv-sep></i>' +
+    SNR.filter(snOk)
+      .map(k => SN.flatMap(g => g[1]).find(x => x[0] == k))
       .map(
-        L =>
-          '<i class=snv-sep></i>' +
-          L.map(
-            ([k, l, ic, r]) =>
-              `<button class="snv-ri${r == 'lo' ? ' lo' : ''}" data-a=sngo data-id="${e(k)}" aria-label="${e(snLab(k, l))}">${snIc(ic)}` +
-              `${badge(k) ? '<i class=snv-dot></i>' : ''}</button>`
-          ).join('')
+        ([k, l, ic]) =>
+          `<button class=snv-ri data-a=sngo data-id="${e(k)}" aria-label="${e(l)}">${snIc(ic)}${badge(k) ? '<i class=snv-dot></i>' : ''}</button>`
       )
+      .join('') +
+    '<i class=snv-sep></i>' +
+    (MODE == 'pos' ? [['!lang', snLab('!lang', 'اللغة'), 'lang']] : SEC.map(([k, l, ic]) => ['^' + k, l, ic]).filter(([k]) => snOk(k)))
+      .map(([k, l, ic]) => `<button class=snv-ri data-a=sngo data-id="${e(k)}" aria-label="${e(l)}">${snIc(ic)}</button>`)
       .join('') +
     `<span class=snv-gap></span><span class=snv-av title="${e(me[0])}">${av}<i class="snv-st ${cc}"></i></span></nav>`;
   const panel =
@@ -1091,7 +1088,7 @@ function snDraw() {
     `<label class=snv-q>${snIc('find', 16)}<input id=snq placeholder="ابحث في القائمة" autocomplete=off value="${e(V.snq || '')}"></label><div class=snv-list>` +
     S.map(
       ([t, L]) =>
-        `<div class=snv-h>${e(t)}</div>` +
+        (t ? `<div class=snv-h>${e(t)}</div>` : '') +
         L.map(
           ([k, l, ic]) =>
             `<button class=snv-i data-a=sngo data-id="${e(k)}">${snIc(ic, 18)}<span>${e(snLab(k, l))}</span>` +
@@ -1123,7 +1120,11 @@ function snDraw() {
     if (y) el.querySelector('.snv-list').scrollTop = y;
   }
   /* الزر الحالي بيتعلّم بمكانه — بدون إعادة بناء، فما في رمشة */
-  el.querySelectorAll('[data-a=sngo]').forEach(b => b.classList.toggle('cur', b.dataset.id == act));
+  /* v359: زر القسم بالشريط بيتعلّم لما تكون بأي شاشة من شاشاته */
+  const sa = secOf(act);
+  el.querySelectorAll('[data-a=sngo]').forEach(b =>
+    b.classList.toggle('cur', b.dataset.id == act || (!!sa && b.closest('.snv-rail') && b.dataset.id == '^' + sa && !SNR.includes(act)))
+  );
   snSet(snOpen(), V.snHov);
 }
 function leaveHook() {
@@ -1550,10 +1551,12 @@ const A = {
       V.ixq = '';
     }
     if (MODE == 'pos' && !POSOK.includes(d.id)) d = { ...d, id: 'pos' };
-    const nd = TABP[d.id];
+    /* v359: صفحة قسم (غير الإعدادات) مفتوحة لكل دور، وأيقوناتها مفلترة بـ snOk */
+    const nd = d.sg && d.sg != 'sys' ? null : TABP[d.id];
     if (nd && !can(nd)) return noPerm();
     V.rg = false;
     V.sv = null;
+    V.sg = d.sg || null; /* v359: قسم صفحة الأيقونات (settings) */
     V.rv = null;
     V.rbon = false; /* v251: أي تنقل عادي بيسكّر وضع "الشاشة جوّا الإعدادات" (A.rbx بيرجّعه) */
     V.sa = false;
