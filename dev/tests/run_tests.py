@@ -598,9 +598,9 @@ def t_snv_basic(pg):
     r = pg.evaluate("""()=>{V.li=true;D.meta.staff={on:true,u:1,list:{m:{name:'إياد',role:'manager',h:'x',n:4,active:true},c:{name:'سامي',role:'cashier',h:'y',n:4,active:true}}};
       V.staff={id:'c',name:'سامي',role:'cashier'};A.tab({id:'home'});render(true);const ids=s=>[...document.querySelectorAll(s)].map(b=>b.dataset.id).join();
       const out=[ids('#snv .snv-i[data-a=sngo]')];A.tab({id:'rep'});out.push(V.tab);snGo('@pgset');out.push(V.tab);
-      V.staff={id:'m',name:'إياد',role:'manager'};render(true);const n=document.querySelectorAll('#snv .snv-i[data-a=sngo]').length;out.push(n>30,ids('#snv .snv-ri').split(',').length>8);
+      V.staff={id:'m',name:'إياد',role:'manager'};render(true);const n=document.querySelectorAll('#snv .snv-i[data-a=sngo]').length;out.push(n>30,ids('#snv .snv-ri'));
       A.tab({id:'rep'});out.push(V.tab);A.tab({id:'set'});out.push(V.tab,!!document.querySelector('#admu'));return out}""")
-    assert r == ['home,pos,inv,box,cl,!lang,!keys', 'home', 'home', True, True, 'rep', 'set', False], r
+    assert r == ['home,pos,inv,box,cl,!lang,!keys', 'home', 'home', True, 'home,pos,inv,^sales,^stock,^rep,^sys', 'rep', 'set', False], r
 
 @test('الرموز: 5 محاولات غلط = قفل، القفل بيضل بعد تحديث الصفحة، وكلمة سر الإعدادات القديمة بتفتح حساب المدير')
 def t_pin_lock(pg):
@@ -867,9 +867,9 @@ def t_snv(pg):
       A.snt();document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));out.push(op(),V.tab);
       A.snt();q('#snv .snv-i[data-id=items]').click();out.push(op(),V.tab,q('#snv .snv-ri.cur').dataset.id,localStorage.getItem('snv'));
       saveUI({lang:'en'});I18N.sync('en');render(true);await w(50);
-      out.push(Math.round(q('#snv .snv-rail').getBoundingClientRect().left),q('#snv .snv-i[data-id=items]').textContent.trim(),q('#snv .snv-ri[data-id=items]').getAttribute('aria-label'));
+      out.push(Math.round(q('#snv .snv-rail').getBoundingClientRect().left),q('#snv .snv-i[data-id=items]').textContent.trim(),q('#snv .snv-ri[data-id="^stock"]').getAttribute('aria-label'));
       saveUI({lang:'ar'});I18N.sync('ar');A.snc();A.tab({id:'pos'});return out}""")
-    assert r == [64, 12, True, True, 290, 12, True, '1', 'none', True, False, False, 'pos', True, 'items', 'items', '1', 12, 'Groups and categories', 'Groups and categories'], r
+    assert r == [64, 12, True, True, 290, 12, True, '1', 'none', True, False, False, 'pos', True, 'items', '^stock', '1', 12, 'Groups and categories', 'Warehouse'], r
 
 @test('القائمة الجانبية: فيها كل شاشات البرنامج وأوامره، عدّاد فواتير اليوم، مفتاح الوضع الليلي بيبدّل بين الليلي والنهاري، وأوامر الإعدادات للمدير بس')
 def t_snv_items(pg):
@@ -1635,17 +1635,35 @@ def t_profit_one(pg):
       return [R(agg(f,t).profit),R(c.gp),itm,st,ai,aiItm]}""")
     assert r == [15.666] * 6, r
 
-@test('الإعدادات (v318): صفحة الإعدادات فيها كل أوامر القائمة كأيقونات بنفس الترتيب، الأيقونة بتفتح شاشتها، الإعدادات من جوّا «سجل الحسابات» بترجع للأيقونات، والكاشير بيشوف بس المسموح إله')
+@test('الإعدادات (v318، v359): صفحة الإعدادات فيها أوامر النظام والصيانة كأيقونات بنفس ترتيب القائمة، صفحة القسم فيها أوامره بس، الأيقونة بتفتح شاشتها، الإعدادات من جوّا «سجل الحسابات» بترجع للأيقونات، والكاشير بيشوف بس المسموح إله')
 def t_settings_grid(pg):
     r = pg.evaluate("""()=>{V.li=true;A.tab({id:'set'});render(true);const g=()=>[...document.querySelectorAll('#main .sng [data-a=sngo]')].map(b=>b.dataset.id);
-      const want=SN.flatMap(([,L])=>L.map(x=>x[0])).filter(k=>k!='set'&&snOk(k));const out=[g().join()==want.join(),g().length>30,!!document.querySelector('#main .rbp')];
+      const want=SN.filter(x=>x[2]=='sys').flatMap(([,L])=>L.map(x=>x[0])).filter(k=>k!='set'&&snOk(k));const out=[g().join()==want.join(),g().length>10,!!document.querySelector('#main .rbp')];
       document.querySelector('#main .sng [data-id="@staffpg"]').click();out.push(V.tab,V.sv);
-      snGo('set');out.push(V.tab,V.sv,g().length>30);
+      snGo('set');out.push(V.tab,V.sv,g().join()==want.join());
+      snGo('^stock');out.push(V.sg,g().includes('items'),g().includes('@pgset'));
       document.querySelector('#main .sng [data-id=items]').click();out.push(V.tab);
       put('meta','staff',{on:true,list:{k1:{name:'سامي',role:'cashier',active:true}}});V.staff={id:'k1',name:'سامي',role:'cashier'};
       A.tab({id:'set'});out.push(V.tab);V.tab='set';V.sv=null;render(true);
       out.push(g().join(),!!document.querySelector('#main .rbp'));return out}""")
-    assert r == [True, True, True, 'set', 'staff', 'set', None, True, 'items', 'items', 'home,pos,inv,box,cl,!lang,!keys', False], r
+    assert r == [True, True, True, 'set', 'staff', 'set', None, True, 'stock', True, False, 'items', 'items', '!lang,!keys', False], r
+
+@test('الأقسام (v359، على نمط ERPJo): الشريط فيه الرئيسية والبيع والفواتير وزر لكل قسم، زر القسم بيفتح صفحة أيقوناته باسمه، بيتعلّم لما تكون بشاشة منه، الرئيسية فيها أزرار الأقسام، كروت Firebase بصفحة الإعدادات بس، والكاشير بيشوف بس أقسامه')
+def t_sections(pg):
+    r = pg.evaluate("""()=>{V.li=true;A.tab({id:'home'});render(true);const q=s=>document.querySelector(s),ids=s=>[...document.querySelectorAll(s)].map(b=>b.dataset.id).join(),
+      tiles=()=>ids('#main .sng [data-a=sngo]'),out=[ids('#snv .snv-ri'),ids('#main .hmc')];
+      q('#snv .snv-ri[data-id="^sales"]').click();out.push(V.tab,V.sg,tiles(),q('#x35t,.x35h h1,.x35h b')?.textContent.includes('المبيعات')||document.title.includes('المبيعات')||/المبيعات/.test(q('.x35h')?.textContent||''),!!q('#snv .snv-ri.cur[data-id="^sales"]'));
+      out.push(/Firebase/.test(q('#main').textContent));
+      q('#main .sng [data-id=box]').click();out.push(V.tab,!!q('#snv .snv-ri.cur[data-id="^sales"]'));
+      snGo('items');out.push(!!q('#snv .snv-ri.cur[data-id="^stock"]'),!q('#snv .snv-ri.cur[data-id="^sales"]'));
+      snGo('pos');out.push(ids('#snv .snv-ri.cur'));
+      snGo('^sys');out.push(V.sg,/Firebase/.test(q('#main').textContent));
+      q('#main .hmc');A.tab({id:'home'});render(true);q('#main .hmc[data-id="^rep"]').click();out.push(V.sg,tiles());
+      put('meta','staff',{on:true,list:{k1:{name:'سامي',role:'cashier',active:true}}});V.staff={id:'k1',name:'سامي',role:'cashier'};A.tab({id:'home'});render(true);
+      out.push(ids('#snv .snv-ri'),ids('#main .hmc'));snGo('^sales');out.push(tiles());return out}""")
+    assert r == ['home,pos,inv,^sales,^stock,^rep,^sys', 'pos,^sales,^stock,^rep,^sys', 'set', 'sales', 'pos,inv,=ret,=sal,@invr,box,cl,arv', True, True,
+                 False, 'box', True, True, True, 'pos', 'sys', True, 'rep', 'rep,acc,@kpipg,ai',
+                 'home,pos,inv,^sales', 'pos,^sales', 'pos,inv,box,cl'], r
 
 @test('زجاج سائل (v317): الأزرار وأزرار البيع والدفع والقائمة الجانبية فيها لمعة وحافة ضوء بالنهاري والليلي، والضو بيلحق الماوس، والعدسة بتشتغل بس مع lgx')
 def t_liquid_glass(pg):

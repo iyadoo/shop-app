@@ -43,6 +43,8 @@
       return { sal: 'فواتير المبيعات', ret: 'مرتجعات المبيعات', pur: 'فواتير المشتريات' }[V.F.k] || 'الفواتير';
     }
     if (V.tab == 'items' && V.nwon) return 'المواد الجديدة وطباعة الباركود';
+    /* v359: صفحة القسم بتاخد اسم القسم */
+    if (V.tab == 'set' && !V.sv && V.sg) return (SEC.find(x => x[0] == V.sg) || [])[1] || '';
     const t = T.find(x => x[0] == V.tab);
     return (t && t[1]) || TL[V.tab] || '';
   };
@@ -228,9 +230,9 @@ html.ui35 .d35li .q{font-size:12px;color:var(--mut)}
 html.ui35 .d35li b{font-variant-numeric:tabular-nums;font-weight:600}
 html.ui35 .d35rk{width:26px;height:26px;border-radius:50%;background:var(--soft);color:var(--pri);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;flex:none}
 html.ui35 .d35act{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px}
-html.ui35 .d35act .hmc{min-height:0!important;padding:18px!important;border-radius:26px!important;background:var(--gl)!important;border:1px solid rgba(255,255,255,.8)!important;box-shadow:var(--shs)!important;-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px);display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;gap:14px!important;text-align:start!important}
+html.ui35 .d35act .hmc{min-height:0!important;padding:18px!important;border-radius:26px!important;background:var(--gl)!important;border:1px solid rgba(255,255,255,.8)!important;box-shadow:var(--shs)!important;-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px);display:grid!important;grid-template-columns:auto minmax(0,1fr);align-items:center!important;justify-content:stretch!important;gap:2px 14px!important;text-align:start!important}
 html.ui35 .d35act .hmc:hover{transform:translateY(-2px);box-shadow:var(--sh)!important;background:rgba(255,255,255,.9)!important}
-html.ui35 .d35act .hmc svg{box-sizing:content-box;width:24px!important;height:24px!important;padding:12px;border-radius:50%;background:var(--soft);color:var(--pri)!important;flex:none}
+html.ui35 .d35act .hmc svg{grid-row:span 2;box-sizing:content-box;width:24px!important;height:24px!important;padding:12px;border-radius:50%;background:var(--soft);color:var(--pri)!important;flex:none}
 html.ui35 .d35act .hmc b{font-size:16px!important;font-weight:600}
 html.ui35 .d35act .hmc small{display:block;font-size:12.5px!important}
 @media(max-width:900px){
