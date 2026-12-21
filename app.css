@@ -477,6 +477,11 @@ html.snpin #snv .snv-x svg{transform:scaleX(-1)}html[dir=ltr] .snv-x svg{transfo
 #snv .snv-q input::placeholder{color:var(--smu)}
 .snv-list{flex:1;min-height:0;overflow-y:auto;position:relative;scrollbar-width:thin;margin:0 -4px;padding:0 4px}
 .snv-h{font-size:11px;font-weight:700;letter-spacing:.06em;color:var(--smu);padding:12px 10px 4px}
+/* v359: أقسام القائمة الكاملة بتنفتح وتتسكّر؛ البحث بيفتحها كلها */
+.snv-sb{display:none;padding-inline-start:12px}.snv-sb.open,.snv-list.q .snv-sb{display:block}
+#snv .snv-sh{font-weight:650;margin-top:4px}#snv .snv-sh>svg:last-child{width:14px;height:14px;transform:rotate(180deg);transition:transform .25s}
+#snv .snv-sh[aria-expanded=true]>svg:last-child{transform:rotate(90deg)}
+#snv [hidden]{display:none!important}.snv-list.q .snv-sh{pointer-events:none}.snv-list.q .snv-sh>svg:last-child{visibility:hidden}
 #snv .snv-i{display:flex;align-items:center;gap:11px;width:100%;min-height:38px;padding:0 10px;margin:1px 0;border-radius:12px;border:1px solid transparent;background:transparent;box-shadow:none;cursor:pointer;text-align:start;font-size:14px;font-weight:500;color:var(--sfg);transition:background .2s,border-color .2s,color .2s}
 #snv .snv-i svg{color:var(--smu);transition:color .2s}
 #snv .snv-i span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}

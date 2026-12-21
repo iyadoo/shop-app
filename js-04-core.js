@@ -1023,7 +1023,9 @@ function snFilter(q) {
   const t = V.snq.trim().toLowerCase(),
     L = $('#snv .snv-list');
   if (!L) return;
-  L.querySelectorAll('.snv-i').forEach(b => (b.hidden = !!t && !b.textContent.toLowerCase().includes(t)));
+  /* v359: البحث بيدوّر بكل الأقسام (حتى المسكّرة)، وبيخفي عنوان القسم اللي ما فيه نتيجة */
+  L.classList.toggle('q', !!t);
+  L.querySelectorAll('.snv-i[data-a=sngo]').forEach(b => (b.hidden = !!t && !b.textContent.toLowerCase().includes(t)));
   L.querySelectorAll('.snv-h').forEach(h => {
     let n = h.nextElementSibling,
       any = false;
@@ -1033,9 +1035,12 @@ function snFilter(q) {
     }
     h.hidden = !any;
   });
+  L.querySelectorAll('.snv-sb').forEach(b => (b.previousElementSibling.hidden = b.hidden = !!t && !b.querySelector('.snv-i:not([hidden])')));
 }
 function snGo(k) {
   snFilter('');
+  /* v359: القسم المفتوح بالقائمة بيصير قسم الشاشة المختارة (نفسه إذا اخترت من جوّاه، فالقائمة ما بتنبني من جديد) */
+  V.snSec = secOf(k) || (V.snSec !== undefined ? V.snSec : secOf(snAct()));
   /* القائمة بتضل مفتوحة والشاشة بتتغيّر تحتها؛ بتتسكّر بس لما تكون فوق الشاشة (جوال أو شاشة ضيقة) */
   if (!V.snHov && matchMedia('(max-width:1099px)').matches) snSet(false);
   if (k[0] == '!') return A[k.slice(1)]();
@@ -1057,7 +1062,9 @@ function snDraw() {
   const act = snAct(),
     today = dkey(Date.now()),
     nInv = Object.values(D.invs).filter(i => !i.ret && !i.void && dkey(+i.ts) == today).length,
-    S = SN.map(([t, L]) => [t, L.filter(([k]) => snOk(k))]).filter(([, L]) => L.length),
+    S = SN.map(([t, L, sc]) => [t, L.filter(([k]) => snOk(k)), sc]).filter(([, L]) => L.length),
+    /* v359: القسم المفتوح بالقائمة الكاملة: اللي اختاره المستخدم، وإلا قسم الشاشة الحالية */
+    open = V.snSec !== undefined ? V.snSec : secOf(act),
     /* حالة الاتصال من js-04-sync (بيتحمّل بعد هالملف — أول رسم بيصير قبله) */
     [cc, ct] = typeof window.connInfo == 'function' ? window.connInfo() : ['mut', 'محلي'],
     nm = V.staff ? V.staff.name : '',
@@ -1066,7 +1073,10 @@ function snDraw() {
     av = nm ? `<b data-noi18n>${e(String(nm).trim().charAt(0))}</b>` : snIc('acct', 18),
     co = e(UI().co || ''),
     dark = UI().look == 'dk',
-    badge = k => (k == 'inv' && nInv ? nInv : 0);
+    badge = k => (k == 'inv' && nInv ? nInv : 0),
+    snItem = ([k, l, ic]) =>
+      `<button class=snv-i data-a=sngo data-id="${e(k)}">${snIc(ic, 18)}<span>${e(snLab(k, l))}</span>` +
+      `${badge(k) ? `<b class=snv-n>${badge(k)}</b>` : ''}</button>`;
   const rail =
     `<nav class=snv-rail aria-label="القائمة الرئيسية"><button class=snv-logo data-a=snt aria-label="فتح القائمة" aria-expanded=false>${snIc('logo', 22)}</button>` +
     '<i class=snv-sep></i>' +
@@ -1086,15 +1096,22 @@ function snDraw() {
     `<div class=snv-scrim data-a=snc></div><aside class=snv-panel aria-label="القائمة الكاملة"><div class=snv-hd><span class=snv-mark>${snIc('logo', 22)}</span>` +
     `<div class=snv-co>${co ? `<b>${co}</b>` : ''}<small>نظام نقاط البيع</small></div><button class=snv-x data-a=snc aria-label="إغلاق القائمة">${snIc('shut', 14)}</button></div>` +
     `<label class=snv-q>${snIc('find', 16)}<input id=snq placeholder="ابحث في القائمة" autocomplete=off value="${e(V.snq || '')}"></label><div class=snv-list>` +
-    S.map(
-      ([t, L]) =>
-        (t ? `<div class=snv-h>${e(t)}</div>` : '') +
-        L.map(
-          ([k, l, ic]) =>
-            `<button class=snv-i data-a=sngo data-id="${e(k)}">${snIc(ic, 18)}<span>${e(snLab(k, l))}</span>` +
-            `${badge(k) ? `<b class=snv-n>${badge(k)}</b>` : ''}</button>`
-        ).join('')
-    ).join('') +
+    /* v359: نفس أقسام الشريط — كل قسم عنوان بينفتح ويتسكّر (واحد مفتوح بكل مرة)، وجوّاه شاشاته */
+    S.filter(g => !g[2])
+      .flatMap(g => g[1])
+      .map(snItem)
+      .join('') +
+    SEC.map(([sc, sl, sic]) => {
+      const G = S.filter(g => g[2] == sc);
+      if (!G.length) return '';
+      const on = open == sc;
+      return (
+        `<button class="snv-i snv-sh" data-a=snsec data-id="^${sc}" aria-expanded=${on}>${snIc(sic, 18)}<span>${e(sl)}</span>${snIc('shut', 14)}</button>` +
+        `<div class="snv-sb${on ? ' open' : ''}">` +
+        G.map(([t, L]) => (G.length > 1 ? `<div class=snv-h>${e(t)}</div>` : '') + L.map(snItem).join('')).join('') +
+        `</div>`
+      );
+    }).join('') +
     `</div><div class=snv-ft><button class=snv-nt data-a=snnight role=switch aria-checked=${dark}>${snIc('moon', 18)}<span>الوضع الليلي</span><i class=snv-sw></i></button>` +
     `<div class=snv-me><span class=snv-av>${av}</span><div><b>${e(me[0])}</b><small>${e(me[1])}${me[1] ? ' · ' : ''}${e(ct)}</small></div><i class="snv-st ${cc}"></i></div>` +
     `<button class=snv-i data-a=logout>${snIc('out', 18)}<span>تسجيل الخروج</span></button></div></aside>`;
@@ -1955,6 +1972,13 @@ const A = {
   lang: () => saveUI({ lang: UI().lang == 'en' ? 'ar' : 'en' }),
   /* v286: القائمة الجانبية — فتح/سكّر، اختيار عنصر، والوضع الليلي (بيرجع للتصميم اللي كان قبل) */
   snt: () => snSet(!snPin()),
+  /* v359: فتح/سكّر قسم بالقائمة الكاملة */
+  snsec: d => {
+    const k = d.id.slice(1),
+      o = V.snSec !== undefined ? V.snSec : secOf(snAct());
+    V.snSec = o == k ? '' : k;
+    snDraw();
+  },
   snc: () => snSet(false),
   sngo: d => snGo(d.id),
   snnight: () => lookSet(UI().look == 'dk' ? UI().lk0 || '' : 'dk', '[data-a=snnight]'),
