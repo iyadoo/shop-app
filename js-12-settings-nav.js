@@ -5,7 +5,9 @@
     const f = A[d.x];
     if (!f) return;
     V.rbk = d.k;
-    if (d.x != 'tab' && d.x != 'ivbar' && (V.tab != 'set' || V.sv)) A.tab({ id: 'set' });
+    /* v362: الأمر بينفتح من صفحة قسمه، فالرجوع منه بيرجّع لنفس القسم */
+    const sg = secOf(d.k) || 'sys';
+    if (d.x != 'tab' && d.x != 'ivbar' && (V.tab != 'set' || V.sv || (V.sg || 'sys') != sg)) A.tab({ id: 'set', sg });
     const r = f({ ...d, a: d.x, rb: 1 });
     const done = () => {
       V.rbon = V.tab != 'set' && can('set');
