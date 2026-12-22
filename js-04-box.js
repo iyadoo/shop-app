@@ -17,7 +17,7 @@ function box() {
         .join(
           ''
         )}${bxE(id) ? `<div class=kv><span>مصاريف من الصندوق</span><b class=bad>-${M(bxE(id))}</b></div>` : ''}` +
-      `<div class=kv><span>المتوقع كاش بالصندوق</span><b>${M(s.oa + t.cash - bxE(id))}</b></div><button data-a=bxexp style="margin-top:8px">＋ مصروف من الصندوق</button>` +
+      `<div class=kv><span>المتوقع كاش بالصندوق</span><b>${M(s.oa + t.cash - bxE(id))}</b></div><button data-a=bxexp style="margin:8px 0 10px">＋ مصروف من الصندوق</button>` +
       `<br><button class=pri data-a=close>إغلاق الصندوق</button></div>`;
   } else h += '<div class=card><p>الصندوق مغلق</p><button class=pri data-a=open>فتح صندوق</button></div>';
   if (window.LOCAL)

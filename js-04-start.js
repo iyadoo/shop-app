@@ -24,6 +24,8 @@ const T = [
 ];
 
 /* ── أحداث الصفحة (كبس، كتابة، لوحة المفاتيح) وأول رسم ── */
+/* v363: زر ملء الشاشة بيتغيّر لما تدخل أو تطلع (حتى من F11/Esc) */
+document.addEventListener('fullscreenchange', () => snDraw());
 document.addEventListener('click', ev => {
   /* v311: الكبس على السلة بيشغّل تحكّم الكيبورد فيها (↑ ↓ وDelete)، والكبس برّاها بيوقفه (النوافذ زي تغيير السعر ما بتأثر) */
   if (V.tab == 'pos' && !ev.target.closest('#m')) ckSet(!!ev.target.closest('#main .lines'));

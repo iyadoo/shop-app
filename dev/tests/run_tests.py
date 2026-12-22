@@ -599,7 +599,7 @@ def t_snv_basic(pg):
     r = pg.evaluate("""()=>{V.li=true;D.meta.staff={on:true,u:1,list:{m:{name:'إياد',role:'manager',h:'x',n:4,active:true},c:{name:'سامي',role:'cashier',h:'y',n:4,active:true}}};
       V.staff={id:'c',name:'سامي',role:'cashier'};A.tab({id:'home'});render(true);const ids=s=>[...document.querySelectorAll(s)].map(b=>b.dataset.id).join();
       const out=[ids('#snv .snv-i[data-a=sngo]')];A.tab({id:'rep'});out.push(V.tab);snGo('@pgset');out.push(V.tab);
-      V.staff={id:'m',name:'إياد',role:'manager'};render(true);const n=document.querySelectorAll('#snv .snv-i[data-a=sngo]').length;out.push(n>30,ids('#snv .snv-ri'));
+      V.staff={id:'m',name:'إياد',role:'manager'};render(true);const n=document.querySelectorAll('#snv .snv-i[data-a=sngo]').length;out.push(n>30,ids('#snv .snv-ri[data-id]'));
       A.tab({id:'rep'});out.push(V.tab);A.tab({id:'set'});out.push(V.tab,!!document.querySelector('#admu'));return out}""")
     assert r == ['home,pos,inv,^sales,^sys,box,cl,!lang,!keys', 'home', 'home', True, 'home,pos,inv,^sales,^stock,^rep,^sys', 'rep', 'set', False], r
 
@@ -641,7 +641,7 @@ def t_look(pg):
       A.acc({id:'#ff3b30'});render(true);out.push(UI().look,document.documentElement.dataset.look);
       q('.lkb[data-id=""]').click();await vt();render(true);out.push(UI().look,document.documentElement.dataset.look||'',ls());
       saveUI({look:'lg'});render(true);out.push(document.documentElement.dataset.look||'');return out}""")
-    assert r == ['*,dk,sf', '', 'rgb(13, 25, 30)', 'light', '#c8e65a', 'dk', 'dk', 'rgb(238, 243, 241)', 'dark', ',dk*,sf', 'dk', 'dk', '', '', '*,dk,sf', ''], r
+    assert r == ['*,dk,sf,cl', '', 'rgb(13, 25, 30)', 'light', '#c8e65a', 'dk', 'dk', 'rgb(238, 243, 241)', 'dark', ',dk*,sf,cl', 'dk', 'dk', '', '', '*,dk,sf,cl', ''], r
 
 @test('البحث بشاشة البيع: F4 بيعرض المجموعات، بتدخل على المجموعة وبتدوّر جوّاها (والأصناف كأزرار)، وEsc بيرجع للمجموعات')
 def t_browse_groups(pg):
@@ -1432,7 +1432,7 @@ def t_xss_sweep(pg):
 @test('القائمة الجانبية: شاشة POS للموظفين فيها بس البيع وفواتير اليوم، والموظف بيشوف بس المسموح إله')
 def t_snv_perm(pg):
     pg.goto(URL + '?m=pos'); pg.wait_for_timeout(2500); pg.evaluate(SETUP)
-    a = pg.evaluate("()=>{V.li=true;render(true);return [[...document.querySelectorAll('#snv .snv-ri')].map(b=>b.dataset.id),[...document.querySelectorAll('#snv .snv-i[data-a=sngo]')].map(b=>b.dataset.id)]}")
+    a = pg.evaluate("()=>{V.li=true;render(true);return [[...document.querySelectorAll('#snv .snv-ri[data-id]')].map(b=>b.dataset.id),[...document.querySelectorAll('#snv .snv-i[data-a=sngo]')].map(b=>b.dataset.id)]}")
     pg.goto(URL); pg.wait_for_timeout(2500); pg.evaluate(SETUP)
     b = pg.evaluate("""()=>{V.li=true;put('meta','staff',{on:true,list:{k1:{name:'سامي',role:'cashier',active:true}}});V.staff={id:'k1',name:'سامي',role:'cashier'};render(true);
       const ids=[...document.querySelectorAll('#snv .snv-i[data-a=sngo]')].map(b=>b.dataset.id);return [ids.filter(k=>/^[@=#]/.test(k)||['items','buy','stk','rep','acc','set','imp','stock','lbl','arv'].includes(k)),document.querySelector('#snv .snv-me div b').textContent]}""")
@@ -1652,7 +1652,7 @@ def t_settings_grid(pg):
 @test('الأقسام (v359، على نمط ERPJo): الشريط فيه الرئيسية والبيع والفواتير وزر لكل قسم، زر القسم بيفتح صفحة أيقوناته باسمه، بيتعلّم لما تكون بشاشة منه، الرئيسية فيها أزرار الأقسام، كروت Firebase بصفحة الإعدادات بس، والكاشير بيشوف بس أقسامه')
 def t_sections(pg):
     r = pg.evaluate("""()=>{V.li=true;A.tab({id:'home'});render(true);const q=s=>document.querySelector(s),ids=s=>[...document.querySelectorAll(s)].map(b=>b.dataset.id).join(),
-      tiles=()=>ids('#main .sng [data-a=sngo]'),out=[ids('#snv .snv-ri'),ids('#main .hmc')];
+      tiles=()=>ids('#main .sng [data-a=sngo]'),out=[ids('#snv .snv-ri[data-id]'),ids('#main .hmc')];
       q('#snv .snv-ri[data-id="^sales"]').click();out.push(V.tab,V.sg,tiles(),q('#x35t,.x35h h1,.x35h b')?.textContent.includes('المبيعات')||document.title.includes('المبيعات')||/المبيعات/.test(q('.x35h')?.textContent||''),!!q('#snv .snv-ri.cur[data-id="^sales"]'));
       out.push(/Firebase/.test(q('#main').textContent));
       q('#main .sng [data-id=box]').click();out.push(V.tab,!!q('#snv .snv-ri.cur[data-id="^sales"]'));
@@ -1661,7 +1661,7 @@ def t_sections(pg):
       snGo('^sys');out.push(V.sg,/Firebase/.test(q('#main').textContent));
       q('#main .hmc');A.tab({id:'home'});render(true);q('#main .hmc[data-id="^rep"]').click();out.push(V.sg,tiles());
       put('meta','staff',{on:true,list:{k1:{name:'سامي',role:'cashier',active:true}}});V.staff={id:'k1',name:'سامي',role:'cashier'};A.tab({id:'home'});render(true);
-      out.push(ids('#snv .snv-ri'),ids('#main .hmc'));snGo('^sales');out.push(tiles());return out}""")
+      out.push(ids('#snv .snv-ri[data-id]'),ids('#main .hmc'));snGo('^sales');out.push(tiles());return out}""")
     assert r == ['home,pos,inv,^sales,^stock,^rep,^sys', 'pos,^sales,^stock,^rep,^sys', 'set', 'sales', 'pos,inv,=ret,=sal,@invr,box,cl,arv', True, True,
                  False, 'box', True, True, True, 'pos', 'sys', True, 'rep', 'rep,acc,@kpipg,ai',
                  'home,pos,inv,^sales,^sys', 'pos,^sales,^sys', 'pos,inv,box,cl'], r
@@ -2145,6 +2145,31 @@ def t_soft_ui(pg):
       saveUI({look:'',pri:'#c8e65a',lk0:''});render(true);return out}""")
     pg.emulate_media(reduced_motion='no-preference')
     assert r == ['none', True, True, True, True, True, 'none', True, 'sf', 'dk', 'sf', 'sf', True, False, True, False], r
+
+@test('ثيم «ملوّن» (v363): زوايا بسلّم واحد (نافذة 28، بطاقة 22، زر 14)، أزرار القرار كبسولة، لكل قسم لونه بالرئيسية والشريط، بدون ضبابية، شاشة البيع خلفيتها سادة، ولونك القديم بيرجع لما تطلع منه')
+def t_color_theme(pg):
+    pg.emulate_media(reduced_motion='reduce')
+    r = pg.evaluate("""()=>{const old=UI();saveUI({look:'',pri:'#c8e65a',pc:'',pri0:'',lk0:''});V.li=true;V.ret=false;A.tab({id:'home'});render(true);
+      const q=s=>document.querySelector(s),c=s=>getComputedStyle(q(s));lookSet('cl');const out=[document.documentElement.dataset.look,UI().pri,localStorage.getItem('look')];
+      const t=[...document.querySelectorAll('.d35act .hmc')].map(x=>getComputedStyle(x).backgroundImage);out.push(t.length,new Set(t).size,c('.d35act .hmc').borderTopLeftRadius,/radial/.test(getComputedStyle(document.body,'::after').backgroundImage));
+      out.push(c('.d35k .d35c').backgroundImage.includes('linear-gradient'),c('.d35act .hmc b').color);
+      snGo('^stock');out.push(c('#snv .snv-ri.cur').color,c('.sngg button svg').color);
+      sure('t','m','ok',()=>{});out.push(c('#m .box').borderTopLeftRadius,c('#m .box').backdropFilter,c('#m .row .pri').borderTopLeftRadius,c('#m .row button:not(.pri)').borderTopLeftRadius);q('#m #no').click();
+      A.tab({id:'pos'});V.cart=[];A.add({id:'a'});render(true);out.push(getComputedStyle(document.body,'::after').backgroundImage,c('.pr .acu').marginLeft);
+      saveUI({pri:'#0a84ff'});A.snnight();out.push(UI().look,UI().pri,UI().lk0);A.snnight();out.push(UI().look,UI().pri);lookSet('');out.push(UI().pri);
+      put('meta','ui',{...old,look:'',pri:'#c8e65a',lk0:''});V.cart=[];render(true);return out}""")
+    pg.emulate_media(reduced_motion='no-preference')
+    assert r == ['cl', '#6a5cf5', 'cl', 5, 5, '22px', True, True, 'rgb(255, 255, 255)', 'rgb(28, 98, 209)', 'rgb(28, 98, 209)',
+                 '28px', 'none', '999px', '999px', 'none', '12px', 'dk', '#c8e65a', 'cl', 'cl', '#0a84ff', '#c8e65a'], r
+
+@test('ملء الشاشة (v363): زر بالشريط الجانبي بيدخل وبيطلع، وأيقونته واسمه بيتغيّروا')
+def t_fullscreen(pg):
+    r = pg.evaluate("""async()=>{V.li=true;A.tab({id:'pos'});render(true);const q=()=>document.querySelector('#snv .snv-fs'),w=ms=>new Promise(r=>setTimeout(r,ms));if(!document.fullscreenEnabled)return 'off';
+      const E=Element.prototype,r0=E.requestFullscreen,x0=document.exitFullscreen;let el=null;Object.defineProperty(document,'fullscreenElement',{configurable:true,get:()=>el});
+      const ch=()=>document.dispatchEvent(new Event('fullscreenchange'));E.requestFullscreen=async function(){el=this;ch()};document.exitFullscreen=async()=>{el=null;ch()};
+      const out=[q().title];q().click();await w(30);out.push(el==document.documentElement,q().title);q().click();await w(30);out.push(el,q().title);
+      E.requestFullscreen=r0;document.exitFullscreen=x0;delete document.fullscreenElement;return out}""")
+    assert r == 'off' or r == ['ملء الشاشة', True, 'خروج من ملء الشاشة', None, 'ملء الشاشة'], r
 
 @test('طابور العمليات (v354): بـ IndexedDB مع نسخة بـ localStorage، بالفتح بياخذ الأحدث، الطابور القديم بيتنقل بدون ما يضيع، العمليات اللي على جنب بتنضم بدون تكرار، وتنبيه لما الحفظ يفشل بالمكانين')
 def t_queue_idb(pg):
