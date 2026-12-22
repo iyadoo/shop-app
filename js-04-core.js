@@ -328,8 +328,15 @@ document.documentElement.dataset.mode = MODE;
 /* v271: اسم البرنامج POS */
 document.title = MODE == 'pos' ? 'POS — شاشة البيع' : 'POS';
 const NAV = MODE == 'pos' ? ['pos', 'inv'] : ['home', 'pos', 'inv', 'set'];
-/* v287: data-look على <html>: '' = نهاري، dk = ليلي، v352: sf = ناعم (Soft UI) — ستايلهم بـ js-13 (القسم ٩) */
-const LOOKS = ['', 'dk', 'sf'];
+/* v287: data-look على <html>: '' = نهاري، dk = ليلي، v352: sf = ناعم (Soft UI)، v363: cl = ملوّن — ستايلهم بـ js-13 (القسم ٩) */
+const LOOKS = ['', 'dk', 'sf', 'cl'];
+/* v363: «ملوّن» إله لونه (بنفسجي). لونك القديم بينحفظ (pri0) وبيرجع لما تطلع منه، ولون «ملوّن» لو غيّرته بينحفظ (pc) */
+const lookPri = (u, nx) =>
+  nx == 'cl' && u.look != 'cl'
+    ? { pri: u.pc || '#6a5cf5', pri0: u.pri || '#c8e65a' }
+    : u.look == 'cl' && nx != 'cl'
+      ? { pc: u.pri, pri: u.pri0 || '#c8e65a' }
+      : {};
 window.CUR = 'JD';
 window.CD = 3;
 window.CP = 1000;
@@ -380,7 +387,7 @@ function lookSet(lk, sel) {
   /* v352: زر الليلي/النهاري بيرجع للتصميم الفاتح اللي كان قبل الليلي (lk0) */
   const u = UI(),
     nx = LOOKS.includes(lk) ? lk : '',
-    go = () => saveUI(nx == 'dk' && u.look != 'dk' ? { look: nx, lk0: u.look || '' } : { look: nx }),
+    go = () => saveUI({ look: nx, ...(nx == 'dk' && u.look != 'dk' ? { lk0: u.look || '' } : {}), ...lookPri(u, nx) }),
     r = document.documentElement;
   if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) return go();
   const b = sel && document.querySelector(sel),
@@ -464,7 +471,7 @@ function settings() {
     S = secGroups(sg),
     sec = SEC.find(x => x[0] == sg) || SEC[SEC.length - 1];
   return (
-    `<div class="card sng"><h3>${e(sec[1])}</h3>` +
+    `<div class="card sng" data-sg="${e(sg)}"><h3>${e(sec[1])}</h3>` +
     S.map(
       ([t, L]) =>
         (S.length > 1 ? `<div class=sngh>${e(t)}</div>` : '') +
@@ -944,6 +951,8 @@ const SNI = {
   setup: 'M4 4h16v12H4zM8 20h8M12 16v4',
   zero: 'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6',
   moon: 'M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z',
+  full: 'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5',
+  unfull: 'M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5',
   sun: 'M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4',
   out: 'M9 21H5V3h4M16 17l5-5-5-5M21 12H9',
   find: 'M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-4-4',
@@ -1072,6 +1081,7 @@ function snDraw() {
     av = nm ? `<b data-noi18n>${e(String(nm).trim().charAt(0))}</b>` : snIc('acct', 18),
     co = e(UI().co || ''),
     dark = UI().look == 'dk',
+    fsOn = !!document.fullscreenElement,
     badge = k => (k == 'inv' && nInv ? nInv : 0),
     snItem = ([k, l, ic]) =>
       `<button class=snv-i data-a=sngo data-id="${e(k)}">${snIc(ic, 18)}<span>${e(snLab(k, l))}</span>` +
@@ -1090,7 +1100,12 @@ function snDraw() {
     (MODE == 'pos' ? [['!lang', snLab('!lang', 'اللغة'), 'lang']] : SEC.map(([k, l, ic]) => ['^' + k, l, ic]).filter(([k]) => snOk(k)))
       .map(([k, l, ic]) => `<button class=snv-ri data-a=sngo data-id="${e(k)}" aria-label="${e(l)}">${snIc(ic)}</button>`)
       .join('') +
-    `<span class=snv-gap></span><span class=snv-av title="${e(me[0])}">${av}<i class="snv-st ${cc}"></i></span></nav>`;
+    `<span class=snv-gap></span>` +
+    /* v363: ملء الشاشة (الكمبيوتر بس؛ الشريط مخفي على الجوال) */
+    (document.fullscreenEnabled
+      ? `<button class="snv-ri snv-fs" data-a=fs title="${fsOn ? 'خروج من ملء الشاشة' : 'ملء الشاشة'}" aria-label="${fsOn ? 'خروج من ملء الشاشة' : 'ملء الشاشة'}">${snIc(fsOn ? 'unfull' : 'full')}</button>`
+      : '') +
+    `<span class=snv-av title="${e(me[0])}">${av}<i class="snv-st ${cc}"></i></span></nav>`;
   const panel =
     `<div class=snv-scrim data-a=snc></div><aside class=snv-panel aria-label="القائمة الكاملة"><div class=snv-hd><span class=snv-mark>${snIc('logo', 22)}</span>` +
     `<div class=snv-co>${co ? `<b>${co}</b>` : ''}<small>نظام نقاط البيع</small></div><button class=snv-x data-a=snc aria-label="إغلاق القائمة">${snIc('shut', 14)}</button></div>` +
@@ -1970,6 +1985,16 @@ const A = {
   snt: () => snSet(!snPin()),
   snc: () => snSet(false),
   sngo: d => snGo(d.id),
+  /* v363: ملء الشاشة. Esc إله شغل بالبرنامج (السلة والنوافذ)، فبنحجزه للبرنامج وين المتصفح بيسمح (كبسة طويلة بتطلع) */
+  fs: async () => {
+    try {
+      if (document.fullscreenElement) return await document.exitFullscreen();
+      await document.documentElement.requestFullscreen();
+      if (navigator.keyboard && navigator.keyboard.lock) await navigator.keyboard.lock(['Escape']);
+    } catch (x) {
+      if (!document.fullscreenElement) toast('المتصفح لم يسمح بملء الشاشة');
+    }
+  },
   snnight: () => lookSet(UI().look == 'dk' ? UI().lk0 || '' : 'dk', '[data-a=snnight]'),
   thsw: () => lookSet(UI().look == 'dk' ? UI().lk0 || '' : 'dk', '[data-a=thsw]'),
   jrun: async () => {

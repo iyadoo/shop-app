@@ -260,15 +260,15 @@ window.addEventListener('load', () => {
   let lk = '',
     pri = '';
   try {
-    /* v352: ثلاث تصاميم — '' نهاري، dk ليلي، sf ناعم (LOOKS بـ js-04-core) */
+    /* التصاميم: '' نهاري، dk ليلي، sf ناعم، cl ملوّن (LOOKS بـ js-04-core) */
     lk = localStorage.getItem('look');
-    if (lk != 'dk' && lk != 'sf') lk = '';
+    if (!['dk', 'sf', 'cl'].includes(lk)) lk = '';
     pri = localStorage.getItem('pri') || '';
   } catch (x) {}
   if (lk) r.dataset.look = lk;
   if (/^#[0-9a-f]{6}$/i.test(pri)) r.style.setProperty('--pri', pri);
   const dk = lk == 'dk',
-    bg = dk ? '#081116' : lk ? '#e3e6e9' : '#f1f3f0',
+    bg = { dk: '#081116', sf: '#e3e6e9', cl: '#f4f2f9' }[lk] || '#f1f3f0',
     st = document.createElement('style');
   st.id = 'bootcss';
   st.textContent =

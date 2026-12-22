@@ -238,6 +238,9 @@ window.I18N = (function () {
     'الفواتير': 'Invoices',
     'المبيعات': 'Sales',
     'المستودع': 'Warehouse',
+    'خروج من ملء الشاشة': 'Exit full screen',
+    'ملء الشاشة': 'Full screen',
+    'المتصفح لم يسمح بملء الشاشة': 'The browser did not allow full screen',
     'التقارير والحسابات': 'Reports and accounts',
     'البيع والفواتير والصندوق والزبائن': 'Selling, invoices, cash box and customers',
     'المواد والمشتريات والجرد والباركود': 'Items, purchases, stocktake and barcodes',
@@ -1919,7 +1922,7 @@ window.I18N = (function () {
   const ot = new WeakMap(),
     AT = ['placeholder', 'title', 'aria-label'];
   /* v283: كلمات قصيرة بتترجم بس لما تكون النص كامل (مثل خانة جدول) — لأنها بتيجي جوّا أسماء مواد (مثل «حجم صغير»، «كرو عريض») */
-  const EXACT = { البيع: 'Sales', حجم: 'Size', عريض: 'Bold', صنف: 'Category', نهاري: 'Day', ليلي: 'Night', ناعم: 'Soft', ليموني: 'Lime', 'اسم الشركة': 'Company name' };
+  const EXACT = { البيع: 'Sales', حجم: 'Size', عريض: 'Bold', صنف: 'Category', نهاري: 'Day', ليلي: 'Night', ناعم: 'Soft', 'ملوّن': 'Colorful', ليموني: 'Lime', 'اسم الشركة': 'Company name' };
   const tr = s => {
     const x = s.trim();
     if (EXACT[x]) return s.replace(x, EXACT[x]);
