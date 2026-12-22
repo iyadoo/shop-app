@@ -1138,8 +1138,10 @@ function snDraw() {
   );
   snSet(snOpen(), V.snHov);
 }
+/* v362: مفتاح الشاشة بسجل الرجوع: صفحة القسم بتتسجّل بقسمها (^stock)، عشان الرجوع يرجّعك لنفس القسم مش للإعدادات */
+const histKey = () => (V.tab == 'set' ? '^' + (V.sg || 'sys') : V.tab);
 function leaveHook() {
-  const cur = V.tab,
+  const cur = histKey(),
     pt = V._pt;
   V._pt = cur;
   /* v294: لما تتغيّر الشاشة، التمرير الناعم بيوقف بمكانه (ما بيكمّل حركة الشاشة اللي قبل) */
@@ -1226,7 +1228,7 @@ function leaveHook() {
     }
   };
   try {
-    (R[pt] || (() => {}))();
+    (R[pt[0] == '^' ? 'set' : pt] || (() => {}))();
   } catch (x) {}
 }
 function goBack() {
@@ -1253,12 +1255,12 @@ function goBack() {
   let p;
   while (h.length) {
     p = h.pop();
-    if (p && p !== t) break;
+    if (p && p !== histKey()) break;
     p = null;
   }
   if (!p) return toast('لا توجد صفحة سابقة');
   V._bk = true;
-  A.tab({ id: p });
+  A.tab(p[0] == '^' ? { id: 'set', sg: p.slice(1) } : { id: p });
 }
 const canBack = () => {
   const t = V.tab;
@@ -1563,7 +1565,7 @@ const A = {
     }
     if (MODE == 'pos' && !POSOK.includes(d.id)) d = { ...d, id: 'pos' };
     /* v359: صفحة القسم مفتوحة لكل دور، وأيقوناتها مفلترة بـ snOk (الحالة وكروت الإعدادات للمدير بس) */
-    const nd = d.sg ? null : TABP[d.id];
+    const nd = d.id == 'set' && d.sg ? null : TABP[d.id];
     if (nd && !can(nd)) return noPerm();
     V.rg = false;
     V.sv = null;

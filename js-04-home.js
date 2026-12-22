@@ -310,7 +310,8 @@ function home() {
     `<div class=hm><div class=hmtl><button class=lgb data-a=lang title="Language">${GLB}<span>${UI().lang == 'en' ? 'عربي' : 'EN'}</span>` +
     `</button><button class="lgb thb" data-a=thsw role=switch aria-checked=${dk} title="${dk ? 'الوضع النهاري' : 'الوضع الليلي'}" aria-label="${dk ? 'الوضع النهاري' : 'الوضع الليلي'}">${snIc(dk ? 'sun' : 'moon', 18)}</button></div><div class=hmt><div class=hmb>${e(u.co || '')}</div><div class=hmg>${g} — ${dt(Date.now())}</div>` +
     `</div>${wgBox()}<div class=hmg2>${[['pos', 'بيع', 'pos', 'شاشة المبيعات وإنشاء الفواتير']]
-      .concat(SEC.map(([k, l, ic, d]) => ['^' + k, l, ic, d]))
+      /* v362: غير المدير بيشوف بقسم الإعدادات اللغة والاختصارات بس، فالوصف زي اللي جوّاه */
+      .concat(SEC.map(([k, l, ic, d]) => ['^' + k, l, ic, k == 'sys' && !can('set') ? 'اللغة واختصارات لوحة المفاتيح' : d]))
       .filter(([k]) => snOk(k))
       /* v359: بيع + أزرار الأقسام (نفس أقسام القائمة الجانبية) */
       .map(([k, l, ic, d]) => `<button class=hmc data-a=sngo data-id="${k}">${snIc(ic, 58)}<b>${e(l)}</b><small>${e(d)}</small></button>`)

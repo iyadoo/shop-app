@@ -1666,6 +1666,15 @@ def t_sections(pg):
                  False, 'box', True, True, True, 'pos', 'sys', True, 'rep', 'rep,acc,@kpipg,ai',
                  'home,pos,inv,^sales,^sys', 'pos,^sales,^sys', 'pos,inv,box,cl'], r
 
+@test('الرجوع مع الأقسام (v362): من أي شاشة انفتحت من قسم بيرجع لنفس القسم (مش للإعدادات)، وبين قسمين، ومن مؤشر المبيعات حتى لو انفتح من الإعدادات، والكاشير ما بيعلق، وقسم بصفحة غير الإعدادات ما بيتجاوز الصلاحية')
+def t_back_section(pg):
+    r = pg.evaluate("""()=>{V.li=true;const st=()=>V.tab+':'+(V.sg||'')+':'+(V.sv||''),go=(...k)=>{A.tab({id:'home'});k.forEach(snGo);goBack();return st()};
+      const out=[go('^stock','items'),go('^sales','^stock'),go('^sales','=sal'),go('^sales','@invr'),go('^stock','@rbnw'),go('^sys','@kpipg'),go('^sys','@staffpg')];
+      put('meta','staff',{on:true,list:{k1:{name:'سامي',role:'cashier',active:true}}});V.staff={id:'k1',name:'سامي',role:'cashier'};
+      out.push(go('^sales','box'));A.tab({id:'home'});out.push(document.querySelector('#main .hmc[data-id="^sys"] small').textContent);
+      A.tab({id:'rep',sg:'rep'});out.push(V.tab);return out}""")
+    assert r == ['set:stock:', 'set:sales:', 'set:sales:', 'set:sales:', 'set:stock:', 'set:rep:', 'set:sys:', 'set:sales:', 'اللغة واختصارات لوحة المفاتيح', 'home'], r
+
 @test('القائمة الكاملة (v359، طلب إياد «زي أزرار الرئيسية»): بتبيّن بس الرئيسية والبيع والفواتير وأزرار الأقسام (مش كل الشاشات)، زر القسم بيفتح صفحته وبيتعلّم لما تكون بشاشة منه، البحث بيلاقي أي شاشة وبيخفي فعلاً اللي ما بيطابق، والكاشير بيشوف المسموح بس')
 def t_snv_sections(pg):
     r = pg.evaluate("""()=>{V.li=true;A.tab({id:'home'});render(true);snSet(true);const q=s=>document.querySelector(s),vis=()=>[...document.querySelectorAll('#snv .snv-list .snv-i')].filter(b=>b.offsetParent).map(b=>b.dataset.id).join(),

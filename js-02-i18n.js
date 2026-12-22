@@ -243,6 +243,7 @@ window.I18N = (function () {
     'المواد والمشتريات والجرد والباركود': 'Items, purchases, stocktake and barcodes',
     'التقارير والمحاسبة ومؤشر المبيعات': 'Reports, accounting and sales indicator',
     'المظهر والحسابات والنسخ الاحتياطي': 'Look, accounts and backups',
+    'اللغة واختصارات لوحة المفاتيح': 'Language and keyboard shortcuts',
     'المتبقي:': 'Remaining:',
     'المجموعة': 'Group',
     'بدون صنف': 'No category',
