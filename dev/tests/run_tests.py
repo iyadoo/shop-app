@@ -1868,6 +1868,39 @@ def t_staff_cloud_login(pg):
     assert r[8:] == [True, 'o1', True], r
 
 
+@test('شاشة الدخول: سهم عند اسم المستخدم بيفتح أسماء الحسابات (v364): الاختيار بالماوس والكيبورد، والأسماء بتنحفظ عالجهاز بدون كلمات مرور، والموقوف ما بيبين')
+def t_login_names(pg):
+    r = pg.evaluate(r"""async()=>{const o={},q=s=>document.querySelector(s),w=t=>new Promise(r=>setTimeout(r,t)),names=()=>[...document.querySelectorAll('#lg .ku b')].map(x=>x.textContent).join();
+      const key=k=>document.dispatchEvent(new KeyboardEvent('keydown',{key:k,bubbles:true,cancelable:true}));
+      const out=async()=>{V.li=false;V.staff=null;V.lgm='';render(true);await w(60)};
+      ['lgus','lgu','accv','sbcfg'].forEach(k=>localStorage.removeItem(k));
+      /* الحسابات المحلية */
+      D.meta.staff={on:true,u:1,list:{a:{name:'إياد',role:'manager',h:'x',active:true},b:{name:'سامي',role:'cashier',h:'x',active:true},c:{name:'قديم',role:'cashier',h:'x',active:false}}};
+      await out();o.l=[names(),q('#lg .kus').hidden];q('#lg .kdn').click();o.open=[q('#lg .kus').hidden,q('#lg .kdn').getAttribute('aria-expanded')];
+      const bx=q('#lg .kus').getBoundingClientRect(),hit=document.elementFromPoint(bx.x+bx.width/2,bx.y+bx.height-25);o.top=!!(hit&&hit.closest('.ku'));
+      q('#lgp').value='zz';document.querySelectorAll('#lg .ku')[1].click();o.pick=[q('#lgu').value,q('#lg .kus').hidden,document.activeElement.id,q('#lgp').value];
+      q('#lgu').focus();key('ArrowDown');o.k1=[q('#lg .kus').hidden,q('#lg .ku.sel b').textContent];key('ArrowDown');key('Enter');o.k2=[q('#lgu').value,q('#lg .kus').hidden,q('#lg .kmsg').textContent];
+      q('#lgu').focus();key('ArrowDown');key('Escape');o.esc=q('#lg .kus').hidden;q('#lg .kdn').click();q('#lg h3').click();o.away=q('#lg .kus').hidden;
+      saveUI({lang:'en'});I18N.sync('en');await out();o.en=[...document.querySelectorAll('#lg .ku small')].map(x=>x.textContent).join();saveUI({lang:'ar'});I18N.sync('ar');
+      /* حسابات السيرفر */
+      const l0=STF.login,f0=STF.fn;let who=null,calls=0;STF.login=async()=>who;STF.fn=async a=>{calls++;return{ok:true,users:[{username:'iyad',display_name:'إياد',role:'owner',active:true},{username:'sami',display_name:'سامي',role:'cashier',active:true},{username:'old',display_name:'old',role:'cashier',active:false}]}};
+      localStorage.setItem('sbcfg',JSON.stringify({url:'https://x.supabase.co',key:'k',users:1}));
+      await out();o.none=!q('#lg .kdn');
+      STF.vSet({rami:{h:'HASH',name:'رامي',role:'cashier'}});await out();o.seed=names();
+      const go=async(u)=>{q('#lgu').value=u;q('#lgp').value='secretpw1';q('#lg [data-k=ok]').click();await w(900)};
+      who={id:'c1',name:'سامي',role:'cashier',perms:['sell']};await go('sami');o.cash=[calls];await out();o.cash.push(names());
+      who={id:'o1',name:'إياد',role:'owner',perms:['set','users']};await go('iyad');o.own=[calls];await out();o.own.push(names());o.raw=/secretpw1|HASH/.test(localStorage.getItem('lgus'));
+      lgForgot(q('#lg'));o.forgot=!q('#lg .kdn');
+      STF.login=l0;STF.fn=f0;['lgus','lgu','accv','sbcfg'].forEach(k=>localStorage.removeItem(k));return o}""")
+    assert r['l'] == ['إياد,سامي', True] and r['open'] == [False, 'true'] and r['top'], r
+    assert r['pick'] == ['سامي', True, 'lgp', ''], r
+    assert r['k1'] == [False, 'سامي'] and r['k2'] == ['إياد', True, ''] and r['esc'] and r['away'], r
+    assert r['en'] == 'Manager,Cashier', r
+    assert r['none'] and r['seed'] == 'rami', r
+    assert r['cash'] == [0, 'rami,sami'] and r['own'] == [1, 'iyad,sami'], r
+    assert not r['raw'] and r['forgot'], r
+
+
 @test('«نسيت كلمة المرور» برابط عالإيميل: شاشات الدخول، الرابط بينشال من العنوان قبل Supabase، عميل منفصل، وربط الإيميل من «الحسابات» (v356/v358)')
 def t_forgot_pw(pg):
     r = pg.evaluate(r"""async()=>{const o={},ot=toast,msg=[];toast=m=>msg.push(m);const q=s=>document.querySelector(s),w=t=>new Promise(r=>setTimeout(r,t));

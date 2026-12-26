@@ -1310,6 +1310,7 @@ window.I18N = (function () {
     'تسجيل الدخول': 'Sign in',
     'أنشئ حساب المدير': 'Create the manager account',
     'إنشاء الحساب': 'Create account',
+    'اختيار الحساب': 'Choose account',
     'اكتب اسم المستخدم': 'Enter the username',
     'اسم المستخدم مستخدم من قبل': 'This username is already taken',
     'حساب جديد': 'New account',
