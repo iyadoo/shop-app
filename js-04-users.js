@@ -219,7 +219,7 @@ const LGI = {
 function lgForm(el, c) {
   let busy = false;
   const q = s => el.querySelector(s),
-    /* v364: أسماء الحسابات بقائمة تحت خانة الاسم (c.names = [{u: اسم المستخدم، n: الاسم الظاهر، r: الدور}]) */
+    /* v364: أسماء الحسابات بقائمة تحت خانة الاسم (c.names = [{u: اسم المستخدم}])؛ v365: الاسم بس بدون الدور */
     N = c.names || [],
     inp = (id, ph, ty, ic, v) =>
       `<label class=kf>${lgSvg(ic)}<input id=${id} class=kti type=${ty} autocomplete=off placeholder="${ph}"${v ? ` value="${e(v)}"` : ''}>` +
@@ -228,7 +228,7 @@ function lgForm(el, c) {
         ? `<button type=button class="keye kdn" data-k=names tabindex=-1 aria-label="اختيار الحساب" aria-expanded=false>${lgSvg('dn')}</button><span class=kus hidden>` +
           N.map(
             (x, i) =>
-              `<button type=button class=ku data-k=name data-i=${i} tabindex=-1><b data-noi18n>${e(x.u)}</b><small>${x.n && usrKey(x.n) != usrKey(x.u) ? `<span data-noi18n>${e(x.n)}</span> — ` : ''}${e(ACCR[x.r] || '')}</small></button>`
+              `<button type=button class=ku data-k=name data-i=${i} tabindex=-1><b data-noi18n>${e(x.u)}</b></button>`
           ).join('') +
           '</span>'
         : '') +
@@ -355,23 +355,23 @@ const usrKey = n => String(n || '').trim().toLowerCase(),
   LGU = 'lgu',
   LGUS = 'lgus',
   hello = () => (h => (h >= 5 && h < 12 ? 'صباح الخير' : 'مساء الخير'))(new Date().getHours());
-/* v364: أسماء الحسابات لشاشة الدخول. بوضع حسابات السيرفر بتنحفظ على الجهاز بس (أسماء وأدوار، بدون كلمات مرور):
+/* v364: أسماء الحسابات لشاشة الدخول. بوضع حسابات السيرفر بتنحفظ على الجهاز بس (أسماء بس، بدون كلمات مرور):
    كل حساب دخل من هالجهاز، ولما يدخل المالك بتيجي كل الحسابات الفعّالة. الموقع مفتوح للكل، فالسيرفر ما بيعطي الأسماء قبل الدخول. */
 function lgNames() {
-  if (!(window.STF && STF.on())) return usrL().map(([, x]) => ({ u: x.name, r: x.role }));
+  if (!(window.STF && STF.on())) return usrL().map(([, x]) => ({ u: x.name }));
   try {
     const L = JSON.parse(localStorage.getItem(LGUS) || 'null');
     if (Array.isArray(L)) return L;
   } catch (x) {}
   /* أول مرة: اللي دخلوا من هالجهاز قبل v364 */
-  return Object.entries(STF.vGet()).map(([u, x]) => ({ u, n: x.name, r: x.role }));
+  return Object.keys(STF.vGet()).map(u => ({ u }));
 }
 const lgNamesSet = L => {
     try {
       localStorage.setItem(LGUS, JSON.stringify(L));
     } catch (x) {}
   },
-  lgNamesAll = U => lgNamesSet(U.filter(x => x.active).map(x => ({ u: x.username, n: x.display_name || '', r: x.role })));
+  lgNamesAll = U => lgNamesSet(U.filter(x => x.active).map(x => ({ u: x.username })));
 function lgIn(mode) {
   const el = $('#lg');
   if (mode == 'in' && window.STF && STF.on()) return lgAcc(el);
@@ -442,7 +442,7 @@ function lgAcc(el) {
       return () => {
         localStorage.setItem(PINLK, '{}');
         localStorage.setItem(LGU, n);
-        lgNamesSet([...lgNames().filter(x => usrKey(x.u) != usrKey(n)), { u: n, n: s.name, r: s.role }]);
+        lgNamesSet([...lgNames().filter(x => usrKey(x.u) != usrKey(n)), { u: n }]);
         V.staff = s;
         lgFin();
         if (!s.off && can('users')) STF.fn('list').then(r => r.ok && lgNamesAll(r.users || []));
