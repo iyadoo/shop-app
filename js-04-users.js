@@ -79,6 +79,7 @@ function accSet() {
     V.accL = 'load';
     STF.fn('list').then(r => {
       V.accL = r.ok ? r.users || [] : r.error;
+      if (r.ok) lgNamesAll(V.accL);
       render(true);
     });
   }
@@ -210,6 +211,7 @@ const LGI = {
     u: '<circle cx=12 cy=8 r=4 /><path d="M4 20c1.5-4 4.5-6 8-6s6.5 2 8 6"/>',
     p: '<rect x=5 y=11 width=14 height=9 rx=2 /><path d="M8 11V8a4 4 0 018 0v3"/>',
     eye: '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx=12 cy=12 r=3 />',
+    dn: '<path d="M6 9.5l6 6 6-6"/>',
     ok: '<path d="M5 12.5l4.5 4.5L19 7.5" pathLength=1 />'
   },
   lgSvg = (k, w) =>
@@ -217,9 +219,19 @@ const LGI = {
 function lgForm(el, c) {
   let busy = false;
   const q = s => el.querySelector(s),
+    /* v364: أسماء الحسابات بقائمة تحت خانة الاسم (c.names = [{u: اسم المستخدم، n: الاسم الظاهر، r: الدور}]) */
+    N = c.names || [],
     inp = (id, ph, ty, ic, v) =>
       `<label class=kf>${lgSvg(ic)}<input id=${id} class=kti type=${ty} autocomplete=off placeholder="${ph}"${v ? ` value="${e(v)}"` : ''}>` +
       (ty == 'password' ? `<button type=button class=keye data-k=eye tabindex=-1 aria-label="إظهار كلمة المرور">${lgSvg('eye')}</button>` : '') +
+      (id == 'lgu' && N.length
+        ? `<button type=button class="keye kdn" data-k=names tabindex=-1 aria-label="اختيار الحساب" aria-expanded=false>${lgSvg('dn')}</button><span class=kus hidden>` +
+          N.map(
+            (x, i) =>
+              `<button type=button class=ku data-k=name data-i=${i} tabindex=-1><b data-noi18n>${e(x.u)}</b><small>${x.n && usrKey(x.n) != usrKey(x.u) ? `<span data-noi18n>${e(x.n)}</span> — ` : ''}${e(ACCR[x.r] || '')}</small></button>`
+          ).join('') +
+          '</span>'
+        : '') +
       '</label>',
     co = c.big && UI().co;
   el.className = 'kp';
@@ -242,6 +254,27 @@ function lgForm(el, c) {
     void x.offsetWidth;
     x.classList.add(k);
   };
+  const list = q('.kus'),
+    isOpen = () => !!list && !list.hidden,
+    show = on => {
+      if (!list || on == isOpen()) return;
+      list.hidden = !on;
+      list.parentNode.classList.toggle('open', on);
+      q('.kdn').setAttribute('aria-expanded', on);
+      if (on) mark(Math.max(0, N.findIndex(x => usrKey(x.u) == usrKey(q('#lgu').value))));
+    },
+    mark = i => {
+      const L = list.children;
+      for (let j = 0; j < L.length; j++) L[j].classList.toggle('sel', j == i);
+      L[i].scrollIntoView({ block: 'nearest' });
+    },
+    pick = i => {
+      q('#lgu').value = N[i].u;
+      show(false);
+      q('.kmsg').textContent = '';
+      q('#lgp').value = '';
+      q('#lgp').focus();
+    };
   async function submit() {
     if (busy) return;
     const o = { u: (q('#lgu') || {}).value || '', p: (q('#lgp') || {}).value || '', p2: (q('#lgp2') || {}).value || '', c: (q('#lgc') || {}).value || '' };
@@ -273,7 +306,10 @@ function lgForm(el, c) {
   }
   el.onclick = ev => {
     const b = ev.target.closest('[data-k]');
+    if (b && b.dataset.k == 'names') return show(!isOpen());
+    show(false);
     if (!b) return;
+    if (b.dataset.k == 'name') return pick(+b.dataset.i);
     if (b.dataset.k == 'ok') return submit();
     if (b.dataset.k == 'eye') {
       const i = b.parentNode.querySelector('input'),
@@ -288,11 +324,24 @@ function lgForm(el, c) {
   };
   /* v342: ما عاد في حركة مع كل حرف (كانت بتجبر المتصفح يعيد حساب الصفحة كلها مع كل كبسة) */
   el.oninput = () => {
+    show(false);
     const box = q('.kb');
     if (box) box.classList.remove('sh');
   };
   window.__kp = ev => {
-    if (ev.key == 'Enter') {
+    const dn = ev.key == 'ArrowDown';
+    if (isOpen() && (dn || ev.key == 'ArrowUp')) {
+      ev.preventDefault();
+      const i = [...list.children].findIndex(x => x.classList.contains('sel'));
+      mark((i + (dn ? 1 : N.length - 1)) % N.length);
+    } else if (dn && list && document.activeElement == q('#lgu')) {
+      ev.preventDefault();
+      show(true);
+    } else if (isOpen() && (ev.key == 'Enter' || ev.key == 'Escape')) {
+      ev.preventDefault();
+      if (ev.key == 'Enter') pick([...list.children].findIndex(x => x.classList.contains('sel')));
+      else show(false);
+    } else if (ev.key == 'Enter') {
       ev.preventDefault();
       submit();
     } else if (ev.key == 'Escape' && c.cancel) {
@@ -304,7 +353,25 @@ function lgForm(el, c) {
 /* اسم المستخدم بيتقارن بدون مسافات الأطراف وبدون فرق الأحرف الكبيرة والصغيرة */
 const usrKey = n => String(n || '').trim().toLowerCase(),
   LGU = 'lgu',
+  LGUS = 'lgus',
   hello = () => (h => (h >= 5 && h < 12 ? 'صباح الخير' : 'مساء الخير'))(new Date().getHours());
+/* v364: أسماء الحسابات لشاشة الدخول. بوضع حسابات السيرفر بتنحفظ على الجهاز بس (أسماء وأدوار، بدون كلمات مرور):
+   كل حساب دخل من هالجهاز، ولما يدخل المالك بتيجي كل الحسابات الفعّالة. الموقع مفتوح للكل، فالسيرفر ما بيعطي الأسماء قبل الدخول. */
+function lgNames() {
+  if (!(window.STF && STF.on())) return usrL().map(([, x]) => ({ u: x.name, r: x.role }));
+  try {
+    const L = JSON.parse(localStorage.getItem(LGUS) || 'null');
+    if (Array.isArray(L)) return L;
+  } catch (x) {}
+  /* أول مرة: اللي دخلوا من هالجهاز قبل v364 */
+  return Object.entries(STF.vGet()).map(([u, x]) => ({ u, n: x.name, r: x.role }));
+}
+const lgNamesSet = L => {
+    try {
+      localStorage.setItem(LGUS, JSON.stringify(L));
+    } catch (x) {}
+  },
+  lgNamesAll = U => lgNamesSet(U.filter(x => x.active).map(x => ({ u: x.username, n: x.display_name || '', r: x.role })));
 function lgIn(mode) {
   const el = $('#lg');
   if (mode == 'in' && window.STF && STF.on()) return lgAcc(el);
@@ -315,6 +382,7 @@ function lgIn(mode) {
       title: hello(),
       sub: 'سجّل الدخول باسم المستخدم وكلمة المرور',
       user: localStorage.getItem(LGU) || (L.length == 1 ? L[0][1].name : ''),
+      names: lgNames(),
       onDone: async o => {
         if (pinLock()) return pinLock();
         if (o.p.length < 4) return 'كلمة المرور 4 أحرف على الأقل';
@@ -359,6 +427,7 @@ function lgAcc(el) {
     title: hello(),
     sub: 'سجّل الدخول باسم المستخدم وكلمة المرور',
     user: localStorage.getItem(LGU) || '',
+    names: lgNames(),
     alt: ['نسيت كلمة المرور؟', () => lgForgot(el)],
     onDone: async o => {
       if (pinLock()) return pinLock();
@@ -373,8 +442,10 @@ function lgAcc(el) {
       return () => {
         localStorage.setItem(PINLK, '{}');
         localStorage.setItem(LGU, n);
+        lgNamesSet([...lgNames().filter(x => usrKey(x.u) != usrKey(n)), { u: n, n: s.name, r: s.role }]);
         V.staff = s;
         lgFin();
+        if (!s.off && can('users')) STF.fn('list').then(r => r.ok && lgNamesAll(r.users || []));
         if (s.off) toast('دخلت بدون إنترنت — العمليات بتنرفع لما يرجع النت');
       };
     }
