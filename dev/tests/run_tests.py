@@ -1881,7 +1881,7 @@ def t_login_names(pg):
       q('#lgp').value='zz';document.querySelectorAll('#lg .ku')[1].click();o.pick=[q('#lgu').value,q('#lg .kus').hidden,document.activeElement.id,q('#lgp').value];
       q('#lgu').focus();key('ArrowDown');o.k1=[q('#lg .kus').hidden,q('#lg .ku.sel b').textContent];key('ArrowDown');key('Enter');o.k2=[q('#lgu').value,q('#lg .kus').hidden,q('#lg .kmsg').textContent];
       q('#lgu').focus();key('ArrowDown');key('Escape');o.esc=q('#lg .kus').hidden;q('#lg .kdn').click();q('#lg h3').click();o.away=q('#lg .kus').hidden;
-      saveUI({lang:'en'});I18N.sync('en');await out();o.en=[...document.querySelectorAll('#lg .ku small')].map(x=>x.textContent).join();saveUI({lang:'ar'});I18N.sync('ar');
+      saveUI({lang:'en'});I18N.sync('en');await out();o.en=[...document.querySelectorAll('#lg .ku')].map(x=>x.textContent).join();saveUI({lang:'ar'});I18N.sync('ar');
       /* حسابات السيرفر */
       const l0=STF.login,f0=STF.fn;let who=null,calls=0;STF.login=async()=>who;STF.fn=async a=>{calls++;return{ok:true,users:[{username:'iyad',display_name:'إياد',role:'owner',active:true},{username:'sami',display_name:'سامي',role:'cashier',active:true},{username:'old',display_name:'old',role:'cashier',active:false}]}};
       localStorage.setItem('sbcfg',JSON.stringify({url:'https://x.supabase.co',key:'k',users:1}));
@@ -1895,7 +1895,7 @@ def t_login_names(pg):
     assert r['l'] == ['إياد,سامي', True] and r['open'] == [False, 'true'] and r['top'], r
     assert r['pick'] == ['سامي', True, 'lgp', ''], r
     assert r['k1'] == [False, 'سامي'] and r['k2'] == ['إياد', True, ''] and r['esc'] and r['away'], r
-    assert r['en'] == 'Manager,Cashier', r
+    assert r['en'] == 'إياد,سامي', r  # v365: الاسم بس، بدون الدور
     assert r['none'] and r['seed'] == 'rami', r
     assert r['cash'] == [0, 'rami,sami'] and r['own'] == [1, 'iyad,sami'], r
     assert not r['raw'] and r['forgot'], r
