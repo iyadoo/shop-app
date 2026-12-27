@@ -2215,6 +2215,24 @@ def t_color_theme(pg):
     assert r == ['cl', '#6a5cf5', 'cl', 5, 5, '22px', True, True, 'rgb(255, 255, 255)', 'rgb(28, 98, 209)', 'rgb(28, 98, 209)',
                  '28px', 'none', '999px', '999px', 'none', '12px', 'dk', '#c8e65a', 'cl', 'cl', '#0a84ff', '#c8e65a'], r
 
+@test('خط البرنامج (v366): اختيار الخط العربي والإنجليزي من المظهر، بيتطبّق على كل الشاشات وبشاشة الدخول، بينحفظ، الخطوط من ملفات البرنامج، والرجوع للأصلي')
+def t_app_font(pg):
+    r = pg.evaluate("""async()=>{const old=UI(),q=s=>document.querySelector(s),ff=s=>getComputedStyle(typeof s=='string'?q(s):s).fontFamily,o={};
+      saveUI({fa:'',fe:''});V.li=true;V.admOk=true;snGo('@pgset');render(true);
+      o.def=[ff(document.body).includes('pf-'),document.querySelectorAll('.fng').length,document.querySelectorAll('.fnb').length,document.querySelectorAll('.fnb.on').length];const base=ff(document.body);
+      q('.fnb[data-k=fa][data-id=cairo]').click();o.ar=[UI().fa,ff(document.body).startsWith('pf-cairo'),ff(q('.fnb[data-k=fa][data-id=""] b')).includes('pf-'),ff(q('.fnb[data-k=fe][data-id=""] b')).startsWith('pf-cairo')];
+      q('.fnb[data-k=fe][data-id=inter]').click();o.en=[UI().fe,ff(document.body).replace(/["']/g,'').startsWith('pf-inter, pf-cairo, '),[...document.querySelectorAll('.fnb.on')].map(x=>x.dataset.id).join(),localStorage.getItem('fa'),localStorage.getItem('fe')];
+      const L=await Promise.all([document.fonts.load("600 16px 'pf-cairo'",'قميص'),document.fonts.load("400 16px 'pf-inter'",'Shirt 5')]);o.load=L.map(x=>x.length);
+      const F=[];for(const [k] of FNA)for(const w of [400,700])F.push(document.fonts.load(w+" 16px 'pf-"+k+"'",'قميص 5A'));for(const [k] of FNE)for(const w of [400,700])F.push(document.fonts.load(w+" 16px 'pf-"+k+"'",'5A'));
+      o.all=await Promise.all(F).then(x=>x.every(y=>y.length>0),e=>String(e));o.src=/https?:/.test(q('#fntcss').textContent);
+      A.tab({id:'pos'});V.cart=[];A.add({id:'a'});render(true);o.pos=['#q','.pr .ft button','#snv'].map(s=>ff(s).replace(/["']/g,'').startsWith('pf-inter, pf-cairo'));V.cart=[];
+      V.li=false;const mr=V.mr;V.mr=false;document.documentElement.style.removeProperty('--fu');applyUI();o.boot=ff(document.body).includes('pf-cairo');V.mr=mr;V.li=true;
+      saveUI({fa:"x');}",fe:'nope'});o.bad=ff(document.body)==base;saveUI({fa:'',fe:''});o.back=[ff(document.body)==base,localStorage.getItem('fa')];
+      put('meta','ui',{...old,fa:'',fe:''});A.tab({id:'home'});render(true);return o}""")
+    assert r['def'] == [False, 2, 22, 2] and r['ar'] == ['cairo', True, False, True], r
+    assert r['en'] == ['inter', True, 'cairo,inter', 'cairo', 'inter'] and r['load'] == [1, 1] and r['all'] is True and not r['src'], r
+    assert r['pos'] == [True] * 3 and r['boot'] and r['bad'] and r['back'] == [True, ''], r
+
 @test('ملء الشاشة (v363): زر بالشريط الجانبي بيدخل وبيطلع، وأيقونته واسمه بيتغيّروا')
 def t_fullscreen(pg):
     r = pg.evaluate("""async()=>{V.li=true;A.tab({id:'pos'});render(true);const q=()=>document.querySelector('#snv .snv-fs'),w=ms=>new Promise(r=>setTimeout(r,ms));if(!document.fullscreenEnabled)return 'off';

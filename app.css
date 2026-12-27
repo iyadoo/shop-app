@@ -160,7 +160,7 @@ tr[data-nr].act td{background:color-mix(in srgb,var(--pri) 16%,transparent)}
 
 #m .ptb{max-width:400px}.ptb h3{text-align:center}
 .ptg{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0}
-.ptc{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:78px;padding:8px 4px;border-radius:13px;font-family:'Segoe UI',Arial,sans-serif;background:linear-gradient(160deg,color-mix(in srgb,var(--wf) 20%,transparent),color-mix(in srgb,var(--wf) 10%,transparent));border:1px solid color-mix(in srgb,var(--wb) 40%,transparent);transition:transform .12s,box-shadow .12s,border-color .12s}
+.ptc{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:78px;padding:8px 4px;border-radius:13px;font-family:var(--fu,)'Segoe UI',Arial,sans-serif;background:linear-gradient(160deg,color-mix(in srgb,var(--wf) 20%,transparent),color-mix(in srgb,var(--wf) 10%,transparent));border:1px solid color-mix(in srgb,var(--wb) 40%,transparent);transition:transform .12s,box-shadow .12s,border-color .12s}
 .ptc b{font-size:14px;letter-spacing:.3px}.ptc svg{width:36px;height:36px}.ptc{gap:4px}.ptc.sel{border-color:var(--pri);box-shadow:0 0 0 2px var(--pri);background:linear-gradient(160deg,color-mix(in srgb,var(--wf) 40%,transparent),color-mix(in srgb,var(--wf) 25%,transparent))}.ptc.sel::after{content:'✓';position:absolute;top:4px;inset-inline-start:7px;font-size:13px;font-weight:800;color:var(--pri)}.ptc .ptn{position:absolute;top:6px;inset-inline-end:8px;font-size:11px;color:var(--mut)}
 .ptc:hover,.ptc:focus-visible{transform:translateY(-3px);border-color:var(--pri);box-shadow:0 8px 18px #00000026}.ptc svg{transition:transform .15s}.ptc:hover svg{transform:scale(1.08)}
 @media(max-width:420px){.ptg{grid-template-columns:repeat(2,1fr)}}
@@ -198,7 +198,7 @@ tr[data-nr].act td{background:color-mix(in srgb,var(--pri) 16%,transparent)}
 .cbg{position:relative;display:inline-flex;width:36px;height:36px;align-items:center;justify-content:center;border-radius:12px;background:color-mix(in srgb,var(--pri) 14%,transparent);color:var(--pri);margin-inline-end:10px;vertical-align:middle}.cbg svg{width:21px;height:21px}.cbg i{position:absolute;top:-6px;right:-6px;min-width:18px;height:18px;padding:0 4px;box-sizing:border-box;border-radius:99px;background:var(--bad);color:#fff;font:700 11px/18px Arial,sans-serif;text-align:center;font-style:normal;box-shadow:0 0 0 2px var(--card)}h3.ret .cbg{color:var(--bad);background:color-mix(in srgb,var(--bad) 14%,transparent)}
 .dsb{background:color-mix(in srgb,var(--bad) 12%,transparent);border:1px solid var(--bad);color:var(--bad);border-radius:8px;padding:4px 12px;font:inherit;font-weight:700;cursor:pointer}.dsb:hover{background:var(--bad);color:#fff}
 .tgb{color:var(--mut);font-size:.82em;font-weight:700;direction:ltr;unicode-bidi:embed}
-.sbk{font:600 11px/1 'Segoe UI',Arial,sans-serif;color:var(--mut);border:1px solid color-mix(in srgb,var(--wb) 40%,transparent);border-radius:7px;padding:4px 7px;background:#ffffff40}
+.sbk{font:600 11px/1 var(--fu,)'Segoe UI',Arial,sans-serif;color:var(--mut);border:1px solid color-mix(in srgb,var(--wb) 40%,transparent);border-radius:7px;padding:4px 7px;background:#ffffff40}
 .sbx{display:none;width:28px;height:28px;padding:0;border-radius:50%;font-size:18px;line-height:1;color:var(--mut);background:color-mix(in srgb,var(--wb) 13%,transparent);border:0}.sbx:hover{background:#dc262633;color:#dc2626}
 .sb input:not(:placeholder-shown)~.sbx{display:inline-flex;align-items:center;justify-content:center}.sb input:not(:placeholder-shown)~.sbk{display:none}
 
@@ -586,3 +586,7 @@ html.thx::view-transition-old(root),html.thx::view-transition-new(root){animatio
 #tabgate{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;padding:20px;background:color-mix(in srgb,var(--t0,#111) 70%,#000a);backdrop-filter:blur(6px)}
 #tabgate .box{max-width:440px;width:100%;text-align:center;padding:26px 24px 20px;border-radius:20px;background:var(--tp,var(--card,#fff));color:var(--tx,inherit);box-shadow:0 20px 50px #0007}
 #tabgate h3{margin:0 0 10px}#tabgate p{margin:0 0 18px;line-height:1.6}#tabgate button{min-height:46px;padding:0 22px;font-weight:600}
+/* v366: اختيار خط البرنامج (الإعدادات ← المظهر) */
+.fng{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:10px;margin:8px 0 4px}
+.fnb{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:74px}
+.fnb b{font-size:19px;font-weight:600;line-height:1.5;white-space:nowrap;color:inherit}.fnb span{font-size:12px;opacity:.8}

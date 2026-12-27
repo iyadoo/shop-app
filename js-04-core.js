@@ -342,6 +342,61 @@ window.CD = 3;
 window.CP = 1000;
 const UI = () => D.meta.ui || {},
   saveUI = o => put('meta', 'ui', { ...UI(), ...o });
+/* v366: خط البرنامج كامل (ui.fa العربي، ui.fe الإنجليزي والأرقام). الملفات بـ lib/fonts (جوّا البرنامج، بتشتغل بدون نت)
+   والمتصفح بينزّل الخط المختار بس. [المفتاح = اسم الملف، الاسم، الأوزان (فاضي = ملف واحد لكل الأوزان)]
+   الثيم (js-13) بيحط ‎--fu قبل الخط الأصلي؛ الطباعة بتضل على خطها. */
+const FNA = [
+    ['cairo', 'Cairo'],
+    ['tajawal', 'Tajawal', [400, 500, 700]],
+    ['almarai', 'Almarai', [400, 700]],
+    ['ibm-plex-sans-arabic', 'IBM Plex Arabic', [400, 600, 700]],
+    ['readex-pro', 'Readex Pro'],
+    ['alexandria', 'Alexandria'],
+    ['noto-kufi-arabic', 'Noto Kufi'],
+    ['changa', 'Changa'],
+    ['el-messiri', 'El Messiri'],
+    ['noto-naskh-arabic', 'Noto Naskh']
+  ],
+  FNE = [
+    ['inter', 'Inter'],
+    ['roboto', 'Roboto'],
+    ['open-sans', 'Open Sans'],
+    ['poppins', 'Poppins', [400, 500, 600, 700]],
+    ['montserrat', 'Montserrat'],
+    ['lato', 'Lato', [400, 700]],
+    ['nunito', 'Nunito'],
+    ['dm-sans', 'DM Sans'],
+    ['manrope', 'Manrope'],
+    ['outfit', 'Outfit']
+  ],
+  fntOk = (L, k) => (L.some(x => x[0] == k) ? k : ''),
+  fntFam = (a, b) => [b, a].filter(Boolean).map(k => `'pf-${k}',`).join('');
+(function () {
+  const AR = 'U+600-6FF,U+750-77F,U+8A0-8FF,U+200C-200F,U+FB50-FDFF,U+FE70-FEFC',
+    LA = 'U+0-FF,U+131,U+152-153,U+2BB-2BC,U+2C6,U+2DA,U+2DC,U+2010-2064,U+20AC,U+2122,U+2212,U+2215',
+    face = ([k, , w], s, r) =>
+      (w || ['']).map(x => `@font-face{font-family:'pf-${k}';font-weight:${x || '100 900'};font-display:swap;src:url(lib/fonts/${k}-${s}${x && '-' + x}.woff2) format('woff2');unicode-range:${r}}`).join(''),
+    st = document.createElement('style');
+  st.id = 'fntcss';
+  st.textContent = FNA.map(f => face(f, 'arabic', AR) + face(f, 'latin', LA)).join('') + FNE.map(f => face(f, 'latin', LA)).join('');
+  document.head.appendChild(st);
+})();
+function fontBox() {
+  const u = UI(),
+    a = fntOk(FNA, u.fa),
+    row = (t, k, L, s, l0) =>
+      `<label class=mut style="display:block;margin-top:14px">${t}</label><div class=fng>${[['', l0], ...L]
+        .map(
+          ([id, n]) =>
+            `<button type=button class="fnb ${fntOk(L, u[k]) == id ? 'on' : ''}" data-a=fnt data-k=${k} data-id="${id}"><b data-noi18n style="font-family:${fntFam(id || (k == 'fe' ? a : ''))}var(--f0)">${s}</b><span>${n}</span></button>`
+        )
+        .join('')}</div>`;
+  return (
+    row('الخط العربي', 'fa', FNA, 'قميص رجالي', 'الأصلي') +
+    row('الخط الإنجليزي والأرقام', 'fe', FNE, 'Shirt 25.50', 'مثل الخط العربي') +
+    '<p class=mut style="margin:6px 2px 0;font-size:12.5px">الخط يتغيّر في جميع الشاشات. الفواتير المطبوعة تبقى على خطها.</p>'
+  );
+}
 function applyUI() {
   const u = UI(),
     r = document.documentElement;
@@ -379,6 +434,21 @@ function applyUI() {
     } catch (x) {}
   if (lk) r.dataset.look = lk;
   else delete r.dataset.look;
+  /* v366: زي look: قبل ما الإعدادات تتحمّل بناخد المحفوظ بالجهاز، فشاشة الدخول بتطلع بنفس الخط */
+  let fa = u.fa,
+    fe = u.fe;
+  try {
+    if (V.mr) {
+      localStorage.setItem('fa', fa || '');
+      localStorage.setItem('fe', fe || '');
+    } else {
+      fa = localStorage.getItem('fa');
+      fe = localStorage.getItem('fe');
+    }
+  } catch (x) {}
+  const fu = fntFam(fntOk(FNA, fa), fntOk(FNE, fe));
+  if (fu) r.style.setProperty('--fu', fu);
+  else r.style.removeProperty('--fu');
   r.style.setProperty('--is', String(Math.min(1.6, Math.max(0.6, +u.is || 1))));
 }
 /* v320: تغيير الثيم (نهاري/ليلي) زي Telegram: صورة للشاشة بالثيم القديم، والجديد بينكشف تحتها بدايرة بتكبر من الزر (sel).
@@ -514,6 +584,7 @@ function pageSet() {
     ]
       .map(([v, l]) => `<button data-a=pis data-id=${v} class="${(+u.is || 1) == v ? 'on' : ''}">${l}</button>`)
       .join('')}</div>
+${fontBox()}
 <label class=mut style="display:block;margin-top:12px">حجم الخط</label>` +
     `<div class=btns style="margin:4px 0">${[
       [0.85, 'صغير'],
@@ -2208,6 +2279,7 @@ const A = {
   },
   pres: () => saveUI({ pri: '#c8e65a', is: 1, fs: 1 }),
   pfs: d => saveUI({ fs: +d.id }),
+  fnt: d => saveUI({ [d.k == 'fe' ? 'fe' : 'fa']: d.id || '' }),
   pis: d => saveUI({ is: +d.id }),
   stm: d => {
     V.stm = d.id;
