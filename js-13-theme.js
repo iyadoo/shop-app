@@ -441,7 +441,7 @@ html.ui35 hr{border:0;border-top:1px solid var(--ln)}
   s.textContent =
     `
 @media screen{
-html.ui35:not(#z){--ab:#007aff;--ring:0 0 0 4px rgba(0,122,255,.22);--hair:rgba(60,60,67,.12);--fill:rgba(118,118,128,.12);--fill2:rgba(118,118,128,.08); --f35:-apple-system,BlinkMacSystemFont,'SF Pro Text','SF Arabic','Readex Pro','Segoe UI Variable Text','Segoe UI',system-ui,sans-serif; --gl:rgba(255,255,255,.78);--gl2:rgba(255,255,255,.86);--sh:0 0 0 .5px rgba(0,0,0,.06),0 2px 6px rgba(0,0,0,.04),0 12px 32px -12px rgba(0,0,0,.10);--shs:0 0 0 .5px rgba(0,0,0,.05),0 1px 3px rgba(0,0,0,.06); background:#f5f5f7!important;letter-spacing:0}
+html.ui35:not(#z){--ab:#007aff;--ring:0 0 0 4px rgba(0,122,255,.22);--hair:rgba(60,60,67,.12);--fill:rgba(118,118,128,.12);--fill2:rgba(118,118,128,.08); --f0:-apple-system,BlinkMacSystemFont,'SF Pro Text','SF Arabic','Readex Pro','Segoe UI Variable Text','Segoe UI',system-ui,sans-serif;--f35:var(--fu,)var(--f0); --gl:rgba(255,255,255,.78);--gl2:rgba(255,255,255,.86);--sh:0 0 0 .5px rgba(0,0,0,.06),0 2px 6px rgba(0,0,0,.04),0 12px 32px -12px rgba(0,0,0,.10);--shs:0 0 0 .5px rgba(0,0,0,.05),0 1px 3px rgba(0,0,0,.06); background:#f5f5f7!important;letter-spacing:0}
 @media (prefers-reduced-transparency:reduce),(prefers-contrast:more){
 html.ui35:not(#z):not(#y):not(#x):not(#w) :is(.card,.pr,.rbp,.ixt,.ixgw,.ixbar,.xw,.x35h,.d35c,.wgw,.stat,.flist,.hmc,.kt,.mvside,.snv-rail,.snv-panel,#t,#m .box,#m .npx){background:var(--card)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 html.ui35:not(#z):not(#y):not(#x):not(#w) #m{background:rgba(0,0,0,.5)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
