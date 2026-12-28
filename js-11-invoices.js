@@ -400,7 +400,7 @@ ${F.extra ? `<p class=mut>فيه ${F.extra} سطر لمواد محذوفة من 
       const tot = sum(F),
         nt = String(F.nt || '').trim();
       if (F.k == 'pur') {
-        const sv = { pc: V.pc, ps: V.ps, pd: V.pd, pedit: V.pedit, pn: V.pn, pp: V.pp };
+        const sv = { pc: V.pc, ps: V.ps, pd: V.pd, pedit: V.pedit, pn: V.pn, ph: V.ph, pdt: V.pdt };
         if (
           !F.id &&
           V.pc &&
@@ -412,8 +412,8 @@ ${F.extra ? `<p class=mut>فيه ${F.extra} سطر لمواد محذوفة من 
         const before = new Set(Object.keys(D.purchases));
         V.pedit = F.id || null;
         V.pc = F.lines.map(l => ({ id: l.id, tg: l.tg, n: l.n, q: +l.q, p: +l.p }));
-        V.pp = {};
-        V.pc.forEach(l => (V.pp[l.id] = String(l.p)));
+        /* هالشاشة بتعرض التكلفة الفعلية (بعد الخصم والضريبة)، فالخصم ما بينطرح مرة ثانية */
+        V.ph = F.id && D.purchases[F.id] ? { ...pHdr(D.purchases[F.id]), dp: 0, dv: 0, nt } : { t: F.t, nt };
         V.ps = String(F.cust || '');
         V.pd = F.d || tdy();
         V.pn = true;
@@ -425,14 +425,13 @@ ${F.extra ? `<p class=mut>فيه ${F.extra} سطر لمواد محذوفة من 
           return;
         }
         if (keepId) {
-          if (D.purchases[keepId] && nt != (D.purchases[keepId].nt || ''))
-            put('purchases', keepId, { ...D.purchases[keepId], nt });
           V.pc = sv.pc;
           V.ps = sv.ps;
           V.pd = sv.pd;
           V.pedit = sv.pedit;
           V.pn = sv.pn;
-          V.pp = sv.pp;
+          V.ph = sv.ph;
+          V.pdt = sv.pdt;
           V.tab = 'ivf';
           load('pur', keepId);
           render(true);
@@ -444,7 +443,6 @@ ${F.extra ? `<p class=mut>فيه ${F.extra} سطر لمواد محذوفة من 
           const nid = Object.keys(D.purchases).find(k => !before.has(k));
           if (nid) {
             clearInterval(w);
-            if (nt) put('purchases', nid, { ...D.purchases[nid], nt });
             V.tab = 'ivf';
             load('pur', nid);
             render(true);

@@ -358,8 +358,6 @@ const AIX = {
       A.tab({ id: 'buy' });
       A.pnewi();
       V.pc = x.L.map(l => ({ id: l.id, tg: l.tg, n: l.n, q: l.q, p: l.p }));
-      V.pp = {};
-      V.pc.forEach(l => (V.pp[l.id] = String(l.p)));
       V.ps = x.sup;
       V.pd = x.d;
       render(true);

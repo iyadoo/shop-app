@@ -4,16 +4,15 @@
    ════════════════════════════════════════════════════════════ */
 
 /* ── المشتريات ── */
-const pTot = () => V.pc.reduce((t, l) => t + l.p * l.q, 0);
 const pNo = () => maxOf(Object.values(D.purchases), p => +p.no || 0) + 1;
 V.pc = [];
 V.pd = tdy();
 V.ps = '';
-V.pq = '';
+V.ph = {};
+V.pdt = false;
 V.pv = null;
 V.pn = false;
 V.plq = '';
-V.pp = {};
 const pIds = () => {
   const x = new Set();
   Object.values(D.purchases).forEach(p => (p.lines || []).forEach(l => l.id && x.add(l.id)));
@@ -85,36 +84,6 @@ const pPend = () => {
     .filter(([id, i]) => !x.has(id) && ((i.qty || 0) <= 0 || !(i.cost > 0)))
     .sort((a, b) => (a[1].tag || 0) - (b[1].tag || 0));
 };
-const pGrid = () => {
-  /* v300: بتعديل فاتورة قديمة بتظهر موادها هي بس (V.pids = موادها الأصلية + اللي انضاف)؛ مادة ثانية بتنضاف بالبحث */
-  const q = V.pq.trim().toLowerCase(),
-    ed = !!V.pedit,
-    pe = ed ? new Set() : new Set(pPend().map(x => x[0])),
-    LN = {};
-  V.pc.forEach(l => (LN[l.id] = l));
-  const r = Object.entries(D.items)
-    .filter(([id, i]) => (q ? (i.name + ' ' + (i.code || '') + ' ' + (i.tag || '')).toLowerCase().includes(q) : !ed || LN[id] || (V.pids && V.pids.has(id))))
-    .sort((a, b) => pe.has(b[0]) - pe.has(a[0]) || (a[1].tag || 0) - (b[1].tag || 0));
-  if (!r.length) return '<p class=mut>لا توجد مواد — عرّفها من تبويب المواد وستظهر هنا تلقائياً</p>';
-  return (
-    `<div class=ptw><table class=ptb><thead><tr><th>رمز البطاقة</th><th>المادة</th><th>الصنف</th>` +
-    `<th>المخزون</th><th>الكمية</th><th>سعر التكلفة</th><th>الإجمالي</th><th>الحالة</th></tr></thead>` +
-    `<tbody>${r
-      .slice(0, 400)
-      .map(([id, i]) => {
-        const l = LN[id];
-        return (
-          `<tr data-id=${id} class="${pe.has(id) ? 'pw' : ''}${l ? ' on' : ''}"><td>${i.tag ? '#' + e(i.tag) : ''}</td>` +
-          `<td class=nm>${e(i.name)}</td><td>${e((D.cats[i.cat] || {}).name || '')}</td><td>${N(i.qty)}</td>` +
-          `<td><input class=pqi data-f=q inputmode=decimal autocomplete=off placeholder=0 value="${l ? l.q : ''}">` +
-          `</td><td><input class=pqi data-f=p inputmode=decimal autocomplete=off placeholder="${i.cost > 0 ? Mn(i.cost) : '0.000'}" value="${l ? l.p : V.pp[id] != null ? e(V.pp[id]) : ''}">` +
-          `</td><td class=tt>${l ? M(l.q * l.p) : ''}</td><td class=st>${pStat(id, !!l, pe.has(id))}</td></tr>`
-        );
-      })
-      .join('')}</tbody>` +
-    `</table></div>${r.length > 400 ? '<p class=mut>يظهر أول 400 — استخدم البحث</p>' : ''}`
-  );
-};
 /* v302: نسخ الفاتورة قبل كل تعديل (محفوظة بسجل pdlog) — زر استرجاع لكل نسخة */
 const pHist = id => {
   const L = ((D.meta.pdlog || {}).list || []).filter(x => x.id == id && x.edit && x.before);
@@ -129,93 +98,433 @@ const pHist = id => {
     `</div>`
   );
 };
-const pStat = (id, on, pend) =>
-  on ? '<span class=okb>✓ في الفاتورة</span>' : pend ? '<span class=wb>⚠ لم تُنزَّل كمية/تكلفة</span>' : '';
+/* v368 (طلب إياد 28/12/2026): شاشة فاتورة المشتريات بنفس ترتيب برنامجه القديم: التنقّل والبيانات فوق، جدول بيعبّي الصفحة، والمجاميع والأزرار تحت.
+   V.pc = السطور (p = السعر الإفرادي اللي انكتب، tx = نسبة الضريبة، w = سطر مقترح من «مواد بدون فاتورة» وبينترك لو ضل فاضي)، V.ph = باقي بيانات الفاتورة.
+   عند الحفظ (pNet): p بالسطر = تكلفة القطعة الفعلية بعد الخصم والضريبة، والسعر المكتوب بـ p0 — فالمخزون والتقارير بيضلوا يقرأوا p زي قبل. */
+const P3 = x => Math.round((+x || 0) * 1000) / 1000;
+const PSEC = ['منخفضة', 'متوسطة', 'عالية'];
+const PPAY = { cash: 'نقداً', visa: 'فيزا', click: 'CliQ', debt: 'دين (آجل)', split: 'مقسّم (أكثر من طريقة)' };
+const pOrd = () => Object.entries(D.purchases).sort((a, b) => (+a[1].no || 0) - (+b[1].no || 0) || a[1].ts - b[1].ts);
+const pNow = () => {
+  const d = new Date();
+  return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+};
+const pTs = () => new Date(V.pd + 'T' + (V.ph.t || '12:00') + ':00').getTime();
+/* سطور لمواد انحذفت من النظام: بتضل بالفاتورة زي ما هي وبتنحسب بالمجموع */
+const pExtra = p => ((p && p.lines) || []).filter(l => !l.id || !D.items[l.id]);
+function pReset() {
+  V.pedit = null;
+  V.pn = false;
+  V.pv = null;
+  V.pc = [];
+  V.ps = '';
+  V.pd = tdy();
+  V.ph = {};
+  V.pdt = false;
+}
+const pHdr = p => {
+  const d = new Date(p.ts);
+  return {
+    t: String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'),
+    pay: p.pay,
+    pmx: p.pmx,
+    nt: p.nt,
+    sec: p.sec,
+    acc: p.acc,
+    dp: p.dp,
+    dv: p.dp ? 0 : p.dv,
+    img: p.img
+  };
+};
+/* سطور فاتورة محفوظة ← سطور للمحرّر (المادة المكررة بتنجمع بسطر واحد بمتوسط السعر) */
+const pLoad = L => {
+  const R = [];
+  (L || []).forEach(l => {
+    if (!l.id || !D.items[l.id]) return;
+    const p = l.p0 != null ? +l.p0 : +l.p,
+      x = R.find(y => y.id == l.id);
+    if (x) {
+      x.p = (x.p * x.q + p * l.q) / (x.q + l.q || 1);
+      x.q += l.q;
+    } else R.push({ id: l.id, tg: l.tg, n: l.n, q: +l.q, p, ...(l.tx ? { tx: l.tx } : {}) });
+  });
+  return R;
+};
+/* المجاميع: الخصم على كل الفاتورة بيتوزّع على السطور بنسبة قيمتها، والضريبة بتنحسب بعد الخصم */
+function pCalc() {
+  const T = V.pc.map(l => (+l.q || 0) * (+l.p || 0)),
+    g = T.reduce((a, b) => a + b, 0),
+    H = V.ph,
+    dv = Math.min(P3(g), H.dp > 0 ? P3((g * H.dp) / 100) : P3(H.dv)),
+    f = g > 0 ? 1 - dv / g : 1,
+    x = pExtra(V.pedit && D.purchases[V.pedit]),
+    R = V.pc.map((l, i) => {
+      const b = T[i] * f,
+        tv = (b * (+l.tx || 0)) / 100;
+      return { t: T[i], tv, n: b + tv };
+    }),
+    xt = x.reduce((a, l) => a + (+l.q || 0) * (+l.p || 0), 0);
+  return {
+    g: P3(g),
+    dv,
+    dp: H.dp > 0 ? +H.dp : g > 0 && dv ? Math.round((dv / g) * 1e4) / 100 : 0,
+    tx: P3(R.reduce((a, r) => a + r.tv, 0)),
+    net: P3(R.reduce((a, r) => a + r.n, 0) + xt),
+    q: V.pc.reduce((a, l) => a + (+l.q || 0), 0) + x.reduce((a, l) => a + (+l.q || 0), 0),
+    R
+  };
+}
+const pNet = C =>
+  V.pc.map((l, i) => {
+    const o = { id: l.id, tg: l.tg, n: l.n, q: +l.q, p: +l.p };
+    if (+l.tx) o.tx = +l.tx;
+    if (C.dv || +l.tx) {
+      o.p0 = +l.p;
+      o.p = C.R[i].n / +l.q;
+    }
+    return o;
+  });
+/* بيانات الفاتورة فوق نسخة محفوظة (أو فاضية): الخانة الفاضية بتنشال */
+const pPut = (o, C) => {
+  const H = V.ph,
+    v = { pay: H.pay || 'cash', pmx: H.pay == 'split' && H.pmx, nt: String(H.nt || '').trim(), sec: +H.sec, acc: String(H.acc || '').trim(), dp: H.dp > 0 && +H.dp, dv: C.dv, img: H.img };
+  for (const k in v)
+    if (v[k]) o[k] = v[k];
+    else delete o[k];
+  return o;
+};
+/* فحص قبل الحفظ: بيرجّع true إذا في إشي ناقص، وبيحط المؤشر عليه */
+function pBad() {
+  V.pc = V.pc.filter(l => !(l.w && !(+l.q > 0) && (l.p === '' || l.p == null)));
+  const at = (i, k, m) => {
+    pDraw();
+    pFoc(i, k);
+    toast(m);
+    return true;
+  };
+  if (!V.pc.length) {
+    pDraw();
+    toast(V.pedit ? 'الفاتورة فارغة — إذا أردت إلغاءها استخدم حذف الفاتورة' : 'الفاتورة فارغة');
+    return true;
+  }
+  let i = V.pc.findIndex(l => !(+l.q > 0));
+  if (i >= 0) return at(i, 'q', 'حدّد كمية للمادة: ' + V.pc[i].n);
+  i = V.pc.findIndex(l => l.p === '' || l.p == null || !(+l.p >= 0));
+  if (i >= 0) return at(i, 'p', 'اكتب السعر الإفرادي للمادة: ' + V.pc[i].n);
+  if (!V.pd || isNaN(pTs())) return toast('اختر تاريخ الفاتورة'), true;
+  if (V.ph.pay == 'split') {
+    const s = P3(Object.values(V.ph.pmx || {}).reduce((a, b) => a + (+b || 0), 0)),
+      n = pCalc().net;
+    if (Math.abs(s - n) > 0.0005) return toast('مجموع تفاصيل الدفع ' + M(s) + ' لا يساوي المجموع الصافي ' + M(n)), true;
+  }
+  return false;
+}
+/* ── الرسم ── */
+const pNum = v => (v === '' || v == null ? '' : +v);
+const pRow = (l, i, r) =>
+  `<tr data-i=${i}><td class=pvm><button data-a=pxrm data-i=${i} tabindex=-1 title="حذف السطر">×</button></td>` +
+  `<td class=pvt><div class=pvi><input data-pn=${i} autocomplete=off value="${e((l.tg ? '#' + l.tg + ' ' : '') + l.n)}"><button data-a=pxall data-i=${i} tabindex=-1 title="كل المواد">…</button></div></td>` +
+  ['q', 'p'].map(k => `<td><input data-px=${k} data-i=${i} inputmode=decimal autocomplete=off placeholder="${k == 'p' ? Mn((D.items[l.id] || {}).cost) : 0}" value="${pNum(l[k])}"></td>`).join('') +
+  `<td class=pvx data-c=t>${Mn(r.t)}</td><td><input data-px=tx data-i=${i} inputmode=decimal autocomplete=off placeholder=0 value="${pNum(l.tx)}"></td>` +
+  `<td class=pvx data-c=tv>${Mn(r.tv)}</td><td class=pvx data-c=n><b>${Mn(r.n)}</b></td></tr>`;
+const pRows = () => {
+  const C = pCalc();
+  return (
+    V.pc.map((l, i) => pRow(l, i, C.R[i])).join('') +
+    pExtra(V.pedit && D.purchases[V.pedit])
+      .map(l => `<tr class=pvo title="مادة محذوفة من النظام"><td></td><td class=pvt>${e(l.n)}</td><td>${N(l.q)}</td><td>${Mn(l.p)}</td><td>${Mn(l.q * l.p)}</td><td></td><td></td><td><b>${Mn(l.q * l.p)}</b></td></tr>`)
+      .join('') +
+    `<tr class=pvz><td class=pvm>*</td><td class=pvt><div class=pvi><input data-pn=${V.pc.length} autocomplete=off aria-label="المادة"><button data-a=pxall data-i=${V.pc.length} tabindex=-1 title="كل المواد">…</button></div></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>`
+  );
+};
+/* المجاميع بدون إعادة رسم (وقت الكتابة) */
+function pUpd() {
+  const C = pCalc(),
+    F = $('#pvf');
+  if (!F) return;
+  F.querySelectorAll('#pvb tr[data-i]').forEach(tr => {
+    const r = C.R[+tr.dataset.i];
+    if (r) for (const k of ['t', 'tv', 'n']) (tr.querySelector(`[data-c=${k}] b`) || tr.querySelector(`[data-c=${k}]`)).textContent = Mn(r[k]);
+  });
+  const a = document.activeElement,
+    set = (s, v) => {
+      const x = F.querySelector(s);
+      if (x && x != a) x.value = v;
+    };
+  set('[data-ph=dp]', C.dp || '');
+  set('[data-ph=dv]', C.dv || '');
+  set('#pvtx', Mn(C.tx));
+  set('#pvnet', M(C.net));
+  set('#pvq', N(C.q));
+}
+function pDraw() {
+  const b = $('#pvb');
+  if (!b) return;
+  b.innerHTML = pRows();
+  pHide();
+  pUpd();
+}
+function pFoc(i, k) {
+  const x = document.querySelector(k == 'n' ? `#pvb [data-pn="${i}"]` : `#pvb [data-px=${k}][data-i="${i}"]`);
+  if (!x) return;
+  x.focus();
+  x.select();
+  x.scrollIntoView({ block: 'nearest' });
+}
+/* ── قائمة المواد تحت خانة المادة: رقم البطاقة أو الباركود المطابق أول واحد ومختار، فـ Enter بتنزّله فوراً ── */
+const pFind = q => {
+  q = iD(q).trim().toLowerCase().replace(/^#/, '');
+  const W = q.split(/\s+/).filter(Boolean);
+  return Object.entries(D.items)
+    .map(([id, i]) => {
+      const tg = String(i.tag || ''),
+        cd = String(i.code || '').toLowerCase(),
+        nm = String(i.name || '').toLowerCase();
+      return [id, i, !q ? 3 : tg == q || cd == q ? 0 : tg.startsWith(q) || cd.startsWith(q) ? 1 : cd.includes(q) || tg.includes(q) ? 2 : W.every(w => nm.includes(w)) ? 3 : 9];
+    })
+    .filter(x => x[2] < 9)
+    .sort((a, b) => a[2] - b[2] || String(a[1].name).localeCompare(String(b[1].name), 'ar'))
+    .slice(0, 100);
+};
+function pHide() {
+  const x = $('#pac');
+  if (x) {
+    x.innerHTML = '';
+    x.style.display = 'none';
+  }
+}
+function pDrop(t, q) {
+  const x = $('#pac'),
+    F = $('#pvf');
+  if (!x || !F) return;
+  const R = pFind(q);
+  x.dataset.i = t.dataset.pn;
+  x.innerHTML =
+    R.map(
+      ([id, i], k) =>
+        `<button class="${k ? '' : 'on'}" data-a=pxpick data-id="${e(id)}" tabindex=-1><b dir=ltr>${i.tag ? '#' + e(i.tag) : ''}</b><span>${e(i.name)}</span><small>${N(i.qty)} · ${Mn(i.cost)}</small></button>`
+    ).join('') || '<p class=mut>لا توجد مادة بهذا الرمز أو الاسم</p>';
+  const a = t.closest('td').getBoundingClientRect(),
+    b = F.getBoundingClientRect(),
+    dn = innerHeight - a.bottom - 10,
+    up = dn < 200 && a.top > dn;
+  x.style.cssText = `display:block;left:${a.left - b.left - F.clientLeft}px;width:${a.width}px;max-height:${Math.max(120, Math.min(264, up ? a.top - 10 : dn))}px;` + (up ? `bottom:${b.bottom - a.top}px` : `top:${a.bottom - b.top}px`);
+  x.scrollTop = 0;
+}
+function pPick(i, id) {
+  const it = D.items[id];
+  if (!it) return;
+  const j = V.pc.findIndex(l => l.id == id);
+  if (j >= 0 && j != i) {
+    pDraw();
+    pFoc(j, 'q');
+    return toast('المادة موجودة بالفاتورة — عدّل كميتها');
+  }
+  const o = { id, tg: it.tag, n: it.name, q: '', p: '' };
+  if (i < V.pc.length) {
+    if (j != i) V.pc[i] = { ...o, q: V.pc[i].q };
+  } else V.pc.push(o);
+  V.pdt = true;
+  pDraw();
+  pFoc(i, 'q');
+}
+/* الخروج من فاتورة فيها إشي مش محفوظ بيسأل أول */
+const pLeave = fn =>
+  V.pdt || (!V.pedit && V.pc.some(l => !l.w))
+    ? sure('الفاتورة غير محفوظة', 'ستضيع التغييرات التي لم تُحفظ على هذه الفاتورة. هل تريد المتابعة؟', 'نعم، تابع بدون حفظ', fn)
+    : fn();
+/* نسخ الفاتورة السابقة = «الارتباطات» */
+const pVers = id => ((D.meta.pdlog || {}).list || []).filter(x => x.id == id && x.edit && x.before);
 document.addEventListener('input', ev => {
   const t = ev.target;
-  if (!t.classList || !t.classList.contains('pqi')) return;
-  const tr = t.closest('tr'),
-    id = tr.dataset.id,
-    it = D.items[id];
-  if (!it) return;
-  const qv = iNum(tr.querySelector('[data-f=q]').value),
-    pr = tr.querySelector('[data-f=p]').value,
-    pv = iNum(pr);
-  V.pp[id] = pr;
-  const li = V.pc.findIndex(l => l.id == id);
-  if (qv > 0) {
-    const p = pv >= 0 ? pv : it.cost || 0;
-    if (li < 0) V.pc.push({ id, tg: it.tag, n: it.name, q: qv, p });
-    else {
-      V.pc[li].q = qv;
-      V.pc[li].p = p;
-    }
-  } else if (li >= 0) V.pc.splice(li, 1);
-  const l = V.pc.find(x => x.id == id);
-  tr.classList.toggle('on', !!l);
-  tr.querySelector('.tt').textContent = l ? M(l.q * l.p) : '';
-  tr.querySelector('.st').innerHTML = pStat(id, !!l, tr.classList.contains('pw'));
-  const a = $('#ptt'),
-    b = $('#pcn');
-  if (a) a.textContent = M(pTot());
-  if (b) b.textContent = V.pc.length;
+  if (!t.closest || !t.closest('#pvf')) return;
+  const s = t.dataset;
+  if (s.pn != null) return pDrop(t, t.value);
+  if (s.px) {
+    const l = V.pc[+s.i],
+      v = iNum(t.value);
+    if (!l) return;
+    l[s.px] = isNaN(v) ? '' : v;
+  } else if (s.ph == 'd') V.pd = t.value;
+  else if (s.ph == 'sup') V.ps = t.value;
+  else if (s.ph == 'dp' || s.ph == 'dv') {
+    const v = iNum(t.value);
+    V.ph.dp = V.ph.dv = 0;
+    V.ph[s.ph] = v > 0 ? (s.ph == 'dp' ? Math.min(v, 100) : v) : 0;
+  } else if (s.ph == 'sec') {
+    V.ph.sec = +t.value;
+    t.closest('.pvs').dataset.s = t.value;
+  } else if (s.ph == 'pay') {
+    V.ph.pay = t.value;
+    if (t.value == 'split') A.pxpay();
+  } else if (s.ph) V.ph[s.ph] = t.value;
+  else if (t.id == 'pvc') {
+    V.pcp = t.value;
+    return;
+  } else return;
+  V.pdt = true;
+  pUpd();
+});
+document.addEventListener('change', async ev => {
+  const t = ev.target;
+  if (t.id != 'pvimg' || !t.files[0]) return;
+  try {
+    /* بتنصغّر قبل الحفظ (أقصى إشي حوالي 150KB) لأنها بتنحفظ مع الفاتورة */
+    const b = await createImageBitmap(t.files[0]);
+    let s = Math.min(1, 1200 / Math.max(b.width, b.height)),
+      u;
+    do {
+      const c = document.createElement('canvas');
+      c.width = Math.max(1, Math.round(b.width * s));
+      c.height = Math.max(1, Math.round(b.height * s));
+      const x = c.getContext('2d');
+      x.fillStyle = '#fff';
+      x.fillRect(0, 0, c.width, c.height);
+      x.drawImage(b, 0, 0, c.width, c.height);
+      u = c.toDataURL('image/jpeg', 0.6);
+      s *= 0.8;
+    } while (u.length > 2e5);
+    V.ph.img = u;
+    V.pdt = true;
+    $('#m').style.display = 'none';
+    render(true);
+    toast('تم إرفاق الصورة — احفظ الفاتورة');
+  } catch (x) {
+    toast('تعذر فتح الصورة');
+  }
 });
 document.addEventListener(
   'keydown',
   ev => {
-    const t = ev.target;
-    if (!t.classList || !t.classList.contains('pqi')) return;
-    const k = ev.key;
-    if (k != 'Enter' && k != 'ArrowDown' && k != 'ArrowUp') return;
-    ev.preventDefault();
-    ev.stopImmediatePropagation();
-    const f = t.dataset.f,
-      tr = t.closest('tr');
-    let n;
-    if (k == 'Enter' && f == 'q') n = tr.querySelector('[data-f=p]');
-    else {
-      const rows = [...document.querySelectorAll('#pg tbody tr')],
-        i = rows.indexOf(tr),
-        r = rows[k == 'ArrowUp' ? i - 1 : i + 1];
-      n = r && r.querySelector('[data-f=' + (k == 'Enter' ? 'q' : f) + ']');
-      if (!n && k == 'Enter') n = $('#pq');
+    const t = ev.target,
+      k = ev.key;
+    if (t.id == 'pvat' && k == 'Enter') {
+      const x = pOrd()[Math.round(iNum(t.value)) - 1];
+      return x ? pLeave(() => A.puredit({ id: x[0] })) : toast('لا توجد فاتورة بهذا الترتيب');
     }
-    if (n) {
-      n.focus();
+    if (!t.closest || !t.closest('#pvb') || t.tagName != 'INPUT' || ev.ctrlKey) return;
+    const s = t.dataset,
+      i = +(s.pn != null ? s.pn : s.i),
+      box = $('#pac'),
+      open = box && box.style.display == 'block',
+      stop = () => {
+        ev.preventDefault();
+        ev.stopImmediatePropagation();
+      };
+    if (s.pn != null && open) {
+      const B = [...box.querySelectorAll('button')],
+        c = B.findIndex(b => b.classList.contains('on'));
+      if (k == 'ArrowDown' || k == 'ArrowUp') {
+        stop();
+        const n = Math.max(0, Math.min(B.length - 1, c + (k == 'ArrowDown' ? 1 : -1)));
+        B.forEach((b, j) => b.classList.toggle('on', j == n));
+        if (B[n]) B[n].scrollIntoView({ block: 'nearest' });
+        return;
+      }
+      if (k == 'Enter' || (k == 'Tab' && t.value.trim())) {
+        stop();
+        return B[c] ? pPick(i, B[c].dataset.id) : toast('لا توجد مادة بهذا الرمز أو الاسم');
+      }
+      if (k == 'Escape') {
+        stop();
+        return pHide();
+      }
+    }
+    if (k == 'Enter') {
+      stop();
+      if (s.pn != null) return i < V.pc.length ? pFoc(i, 'q') : pDrop(t, t.value);
+      return s.px == 'q' ? pFoc(i, 'p') : pFoc(s.px == 'p' && V.pc[i + 1] && V.pc[i + 1].q === '' ? i + 1 : V.pc.length, s.px == 'p' && V.pc[i + 1] && V.pc[i + 1].q === '' ? 'q' : 'n');
+    }
+    if (k == 'ArrowDown' || k == 'ArrowUp') {
+      stop();
+      const n = i + (k == 'ArrowDown' ? 1 : -1);
+      if (n >= 0) pFoc(n, n >= V.pc.length ? 'n' : s.px || 'n');
     }
   },
   true
 );
-document.addEventListener('focusin', ev => {
+/* خروج من خانة المادة بدون اختيار ← بيرجع اسمها. القائمة ما بتاخد التركيز (mousedown) */
+document.addEventListener('focusout', ev => {
   const t = ev.target;
-  if (t.classList && t.classList.contains('pqi')) setTimeout(() => t.select && t.select(), 0);
+  if (!t.dataset || t.dataset.pn == null || !t.closest('#pvb')) return;
+  const l = V.pc[+t.dataset.pn];
+  t.value = l ? (l.tg ? '#' + l.tg + ' ' : '') + l.n : '';
+  pHide();
 });
-const pWarn = btn => {
-  const L = pPend();
-  if (!L.length) return '';
+document.addEventListener('mousedown', ev => {
+  if (ev.target.closest && ev.target.closest('#pac,[data-a=pxall]')) ev.preventDefault();
+});
+document.addEventListener('focusin', ev => {
+  const t = ev.target,
+    v = t.value;
+  if (t.dataset && t.dataset.pn != null && t.closest('#pvb')) setTimeout(() => document.activeElement == t && t.value === v && t.select(), 0);
+});
+/* اختصارات الشاشة (من js-04-start قبل الاختصارات العامة): نفس مفاتيح البرنامج القديم */
+function pKey(ev) {
+  const id = V.pedit,
+    k = ev.key,
+    f = { F4: () => !id && A.psave(), F6: () => A.pxnew(), F8: () => id && A.psave(), Escape: () => A.pcancel(), Delete: () => id && A.purdel({ id }) }[k];
+  if (!f || (k == 'Delete' && !ev.ctrlKey)) return false;
+  ev.preventDefault();
+  if (!ev.repeat) f();
+  return true;
+}
+const pForm = () => {
+  const id = V.pedit,
+    P = id && D.purchases[id],
+    H = V.ph,
+    O = pOrd(),
+    at = P ? O.findIndex(x => x[0] == id) : O.length,
+    C = pCalc(),
+    nv = pVers(id).length,
+    sv = (d, w = 18) => `<svg viewBox="0 0 24 24" width=${w} height=${w} fill=none stroke=currentColor stroke-width=2 stroke-linecap=round stroke-linejoin=round aria-hidden=true>${d}</svg>`,
+    nav = (to, t, d, on) => `<button data-a=pxnav data-to=${to} title="${t}" aria-label="${t}" ${on ? '' : 'disabled'}>${sv(d)}</button>`,
+    fl = (c, l, h) => `<div class="pvl ${c}"><span>${l}</span><div>${h}</div></div>`,
+    dots = (k, on) => `<button class=pvd data-a=pxlist data-k=${k} ${on ? 'title="اختيار من المحفوظ"' : 'disabled'}>…</button>`,
+    ro = v => `<input value="${v}" disabled>${dots('', 0)}`,
+    th = (k, l) => `<th><button data-a=pxsort data-k=${k} tabindex=-1><span>${l}</span>${sv('<path d="M6 9l6 6 6-6"/>', 12)}</button></th>`;
   return (
-    `<div class="card pwn"><b>⚠ ${L.length} ${L.length == 1 ? 'مادة جديدة' : 'مواد جديدة'} لم تُنزَّل ${L.length == 1 ? 'لها' : 'لها'} كمية وتكلفة</b>` +
-    `<p>${L.slice(0, 14)
-      .map(([, i]) => `<span class=chip>${i.tag ? '#' + e(i.tag) + ' ' : ''}${e(i.name)}</span>`)
-      .join('')}${L.length > 14 ? '<span class=mut> … و' + (L.length - 14) + ' أخرى</span>' : ''}` +
-    `</p><div class=btns><button class=pri data-a=ppend>${btn}</button></div></div>`
+    `<div class="card pvf" id=pvf><div class=pvh>` +
+    fl('no', 'رقم الفاتورة', `<input value="${P ? e(P.no) : pNo()}" disabled>`) +
+    fl('sec', 'السرية', `<span class=pvs data-s=${+H.sec || 0}><i></i><select data-ph=sec>${PSEC.map((x, i) => `<option value=${i} ${i == (+H.sec || 0) ? 'selected' : ''}>${x}</option>`).join('')}</select></span>`) +
+    fl('sup', 'العميل', `<input data-ph=sup autocomplete=off value="${e(V.ps)}">${dots('sup', 1)}`) +
+    fl('cur', 'العملة', ro(CUR == 'JD' ? 'دينار أردني' : e(CUR))) +
+    fl('dt', 'التاريخ', `<input data-ph=d type=date value="${e(V.pd)}"><input data-ph=t type=time aria-label="الوقت" value="${e(H.t || '12:00')}">`) +
+    fl('acc', 'الحساب', `<input data-ph=acc autocomplete=off value="${e(H.acc || '')}">${dots('acc', 1)}`) +
+    fl('pay', 'طريقة الدفع', `<select data-ph=pay>${Object.entries(PPAY).map(([k, l]) => `<option value=${k} ${k == (H.pay || 'cash') ? 'selected' : ''}>${l}</option>`).join('')}</select>`) +
+    fl('wh', 'المستودع', ro('مستودع طبربور')) +
+    fl('br', 'الفرع', ro('فرع طبربور')) +
+    fl('nt', 'ملاحظات', `<input data-ph=nt autocomplete=off value="${e(H.nt || '')}">`) +
+    /* التنقّل زي القديم: لليمين = الأقدم، لليسار = الأحدث، والرقم = ترتيب الفاتورة */
+    `<div class=pvnav>${nav('first', 'أول فاتورة', '<path d="M5 5l7 7-7 7M13 5l7 7-7 7"/>', at > 0)}${nav('prev', 'السابقة', '<path d="M8 5l8 7-8 7z"/>', at > 0)}` +
+    `<input id=pvat inputmode=numeric autocomplete=off aria-label="ترتيب الفاتورة" value="${at + 1}">` +
+    `${nav('next', 'التالية', '<path d="M16 5l-8 7 8 7z"/>', P && at < O.length - 1)}${nav('last', 'آخر فاتورة', '<path d="M19 5l-7 7 7 7M11 5l-7 7 7 7"/>', P ? at < O.length - 1 : 0)}` +
+    `${nav('find', 'بحث عن فاتورة', '<circle cx=11 cy=11 r=7 /><path d="M20 20l-3.6-3.6"/>', 1)}${nav('list', 'كل الفواتير', '<rect x=3 y=4 width=18 height=16 rx=3 /><path d="M7 9h10M7 12h10M7 15h6"/>', 1)}</div></div>` +
+    `<div class=pvg data-lenis-prevent><table style="width:100%"><thead><tr>${th('', '')}${th('n', 'المادة')}${th('q', 'الكمية')}${th('p', 'الإفرادي')}${th('t', 'الإجمالي')}${th('tx', 'نسبة الضريبة')}${th('tv', 'قيمة الضريبة')}${th('net', 'المجموع الصافي')}</tr></thead><tbody id=pvb>${pRows()}</tbody></table></div>` +
+    `<div id=pac data-lenis-prevent></div><div class=pvk><div class=pvs2>` +
+    `<span class=a>الخصميات</span><span class=b>النسبة</span><span class=c>المجموع</span>` +
+    `<input class=d data-ph=dp inputmode=decimal autocomplete=off aria-label="نسبة الخصم" value="${C.dp || ''}"><input class=f data-ph=dv inputmode=decimal autocomplete=off aria-label="قيمة الخصم" value="${C.dv || ''}"><span class=g>ضريبة</span><input class=h id=pvtx disabled value="${Mn(C.tx)}">` +
+    `<b class=j>المجموع الصافي</b><input class=k id=pvnet disabled value="${M(C.net)}"><input class=l id=pvq disabled title="مجموع الكميات" aria-label="مجموع الكميات" value="${N(C.q)}"></div>` +
+    `<div class=pvb><button class=b1 data-a=pxpay>تفاصيل الدفع</button><button class=b2 data-a=pxlink>${nv ? 'الارتباطات (' + nv + ')' : 'لا ارتباطات'} ${sv('<path d="M6 9l6 6 6-6"/>', 12)}</button>` +
+    `<div class=b3><button data-a=pxprt ${P ? '' : 'disabled'}>${sv('<path d="M7 9V3h10v6M7 18H4v-8h16v8h-3M7 14h10v7H7z"/>', 16)} طباعة</button><button data-a=pxpset title="إعدادات الطباعة" aria-label="إعدادات الطباعة">⚙</button><input id=pvc inputmode=numeric autocomplete=off title="عدد النسخ" aria-label="عدد النسخ" value="${e(V.pcp || '')}"></div>` +
+    `<button class="b4${H.img ? ' on' : ''}" data-a=pximg>${H.img ? '✓ صورة مرفقة' : 'إرفاق صورة'}</button><button class="b5 on" data-a=pxpost>مرحّل</button>` +
+    `<button class="b6 pri" data-a=psave ${P ? 'disabled' : ''}>إضافة <kbd>F4</kbd></button><button class=b7 data-a=pxnew>جديد <kbd>F6</kbd></button>` +
+    `<button class="b8${P ? ' pri' : ''}" data-a=psave ${P ? '' : 'disabled'}>تعديل <kbd>F8</kbd></button><button class="b9${P ? ' bad' : ''}" data-a=purdel data-id="${e(id || '')}" ${P ? '' : 'disabled'}>حذف <kbd>Ctrl+Del</kbd></button>` +
+    `<button class=b0 data-a=pcancel>إغلاق <kbd>Esc</kbd></button></div></div></div>`
   );
 };
 function pEditSave() {
   const id = V.pedit,
     old = D.purchases[id];
   if (!old) {
-    V.pedit = null;
-    V.pn = false;
+    pReset();
     return render(true);
   }
-  const z = V.pc.find(l => !(l.q > 0));
-  if (z) return toast('حدّد كمية للمادة: ' + z.n);
-  if (!V.pc.length) return toast('الفاتورة فارغة — إذا أردت إلغاءها استخدم حذف الفاتورة');
-  const ts = new Date(V.pd + 'T12:00:00').getTime();
-  if (!V.pd || isNaN(ts)) return toast('اختر تاريخ الفاتورة');
-  const extra = (old.lines || []).filter(l => !l.id || !D.items[l.id]),
-    L = V.pc.map(l => ({ id: l.id, tg: l.tg, n: l.n, q: +l.q, p: +l.p })),
+  if (pBad()) return;
+  const ts = dkey(old.ts) == V.pd && pHdr(old).t == V.ph.t ? old.ts : pTs(), /* نفس التاريخ والوقت ← الوقت المحفوظ بالضبط */
+    extra = pExtra(old),
+    C = pCalc(),
+    L = pNet(C),
     oq = {},
     nq = {},
     ov = {},
@@ -231,8 +540,9 @@ function pEditSave() {
     nv[l.id] = (nv[l.id] || 0) + l.q * (+l.p || 0);
   });
   const all = [...L, ...extra],
-    tot = Math.round(all.reduce((t, x) => t + (+x.q || 0) * (+x.p || 0), 0) * 1000) / 1000,
-    np = { ...old, ts, sup: V.ps.trim(), lines: all, total: tot, edited: Date.now() };
+    np = pPut({ ...old, ts, sup: V.ps.trim(), lines: all, total: C.net, edited: Date.now() }, C),
+    before = { ...old };
+  delete before.img; /* الصورة ما بتتكرر بسجل النسخ */
   V.quiet = true;
   let ch = 0;
   try {
@@ -259,17 +569,12 @@ function pEditSave() {
     }
     const lg = (D.meta.pdlog || {}).list || [];
     put('meta', 'pdlog', {
-      list: [{ at: Date.now(), by: V.staff ? V.staff.name : '', id, edit: true, before: old }, ...lg].slice(0, 30)
+      list: [{ at: Date.now(), by: V.staff ? V.staff.name : '', id, edit: true, before }, ...lg].slice(0, 30)
     });
   } finally {
     V.quiet = false;
   }
-  V.pedit = null;
-  V.pn = false;
-  V.pc = [];
-  V.pp = {};
-  V.ps = '';
-  V.pd = tdy();
+  pReset();
   V.pv = id;
   toast('تم حفظ تعديل فاتورة المشتريات #' + old.no + (ch ? ' — تعدّلت ' + ch + ' مادة بالمخزون' : ''));
   render(true);
@@ -487,10 +792,10 @@ async function pdfPur(p) {
     toast('تعذر إنشاء PDF');
   }
 }
-function printPur(p) {
+function printPur(p, n = 1) {
   if (!p) return;
   if (window.LOCAL) return savePur(p);
-  $('#rc').innerHTML = purHtml(p);
+  $('#rc').innerHTML = Array(n).fill(purHtml(p)).join('<div style="break-after:page"></div>');
   I18N.now();
   try {
     winPrint();
@@ -552,23 +857,7 @@ function buy() {
       `</div>`
     );
   }
-  return (
-    `${V.pedit && D.purchases[V.pedit] ? '<div class="card pwn" style="border-color:var(--pri)"><b>✏️ تعديل فاتورة مشتريات #' + D.purchases[V.pedit].no + '</b> — عدّل الكميات والأسعار أو أضف مواد، ثم احفظ. تُعدَّل الكميات في المخزون بمقدار الفرق فقط.</div>' : ''}<div class="card top">` +
-    `<div><small>رقم الفاتورة</small><b>#${V.pedit && D.purchases[V.pedit] ? D.purchases[V.pedit].no : pNo()}</b>` +
-    `</div><div><small>تاريخ الفاتورة (يمكن اختيار أي تاريخ)</small><input id=pd type=date value="${e(V.pd)}">` +
-    `</div></div>
-<div class=card><input id=ps placeholder="اسم المورد (اختياري)" value="${e(V.ps)}">` +
-    `</div>${V.pedit ? '' : pWarn('الانتقال للمواد الجديدة')}
-<div class=card><h3>المواد — اكتب الكمية والتكلفة مباشرة (Enter للتالي، ↑↓ للتنقل)</h3>` +
-    `<div class=sb><span class=sbi><svg viewBox="0 0 24 24" width="22" height="22" fill=none stroke=currentColor stroke-width=2 stroke-linecap=round stroke-linejoin=round>` +
-    `<circle cx=11 cy=11 r=7 /><path d="M20 20l-3.6-3.6"/></svg></span><input id=pq placeholder="ابحث باسم المادة أو رمز البطاقة أو الباركود" value="${e(V.pq)}">` +
-    `<button class=sbx data-a=clrsb data-for=pq title="مسح البحث" tabindex=-1>×</button></div><div id=pg>${pGrid()}` +
-    `</div></div>
-<div class=card style="position:sticky;bottom:0;z-index:3;box-shadow:0 -4px 14px #0002">` +
-    `<div class=tot><span>المجموع الكامل (<b id=pcn>${V.pc.length}</b> بند)</span><b id=ptt>${M(pTot())}` +
-    `</b></div><div class=btns><button class=pri data-a=psave>${V.pedit ? 'حفظ التعديل' : 'حفظ الفاتورة'}</button>` +
-    `<button data-a=pcancel>${V.pedit ? 'إلغاء التعديل' : 'إلغاء'}</button></div></div>`
-  );
+  return pForm();
 }
 
 /* ── الأوامر (أزرار data-a=…) ── */
@@ -677,52 +966,127 @@ Object.assign(A, {
     );
   },
   pnewi: () => {
-    V.pedit = null; /* v301: فاتورة جديدة = مش تعديل */
+    pReset(); /* v301: فاتورة جديدة = مش تعديل */
     V.pn = true;
-    V.pv = null;
-    V.pc = [];
-    V.pp = {};
-    V.ps = '';
-    V.pd = tdy();
-    V.pq = '';
+    V.ph.t = pNow();
     render(true);
+    if (FINE()) pFoc(0, 'n');
   },
   ppend: () => {
-    V.pedit = null;
-    V.pn = true;
-    V.pv = null;
-    V.pq = '';
-    render(true);
-    const f = document.querySelector('#pg tbody tr [data-f=q]');
-    if (f) f.focus();
-    toast('المواد الجديدة في أول الجدول — اكتب الكمية والتكلفة');
+    A.pnewi();
+    V.pc = pPend().map(([id, i]) => ({ id, tg: i.tag, n: i.name, q: '', p: '', w: 1 }));
+    pDraw();
+    pFoc(0, 'q');
+    toast('اكتب الكمية والسعر — المادة التي تبقى فارغة لا تُحفظ');
   },
   ppr: d => printPur(D.purchases[d.id]),
   ppdf: d => pdfPur(D.purchases[d.id]),
-  pcancel: () => {
-    if (V.pedit) {
+  pcancel: () =>
+    pLeave(() => {
       const id = V.pedit;
-      V.pedit = null;
-      V.pn = false;
-      V.pc = [];
-      V.pp = {};
-      V.ps = '';
-      V.pd = tdy();
+      pReset();
       V.pv = id;
-      return render(true);
-    }
-    if (!V.pc.length) {
-      V.pn = false;
-      return render(true);
-    }
-    ask('إلغاء الفاتورة؟ سيتم حذف البنود المضافة', [], () => {
-      V.pc = [];
-      V.pp = {};
-      V.ps = '';
-      V.pn = false;
+      render(true);
+    }),
+  pxnew: () => pLeave(A.pnewi),
+  pxnav: d =>
+    pLeave(() => {
+      const O = pOrd(),
+        i = V.pedit ? O.findIndex(x => x[0] == V.pedit) : O.length,
+        x = O[{ first: 0, prev: i - 1, next: i + 1, last: O.length - 1 }[d.to]];
+      if (x) return A.puredit({ id: x[0] });
+      pReset();
+      render(true);
+      const q = d.to == 'find' && $('#plq');
+      if (q) q.focus();
+    }),
+  pxall: d => {
+    const t = document.querySelector(`#pvb [data-pn="${d.i}"]`);
+    if (!t) return;
+    t.focus();
+    pDrop(t, '');
+  },
+  pxpick: d => pPick(+$('#pac').dataset.i, d.id),
+  pxrm: d => {
+    V.pc.splice(+d.i, 1);
+    V.pdt = true;
+    pDraw();
+  },
+  pxsort: d => {
+    const C = pCalc(),
+      k = d.k,
+      v = V.pc.map((l, i) => [l, k == 'n' ? l.n : k ? { q: +l.q, p: +l.p, tx: +l.tx, t: C.R[i].t, tv: C.R[i].tv, net: C.R[i].n }[k] || 0 : +l.tg || 0]),
+      up = V.pso != k;
+    V.pso = up ? k : null;
+    V.pc = v.sort((a, b) => (up ? 1 : -1) * (k == 'n' ? a[1].localeCompare(b[1], 'ar') : a[1] - b[1])).map(x => x[0]);
+    pDraw();
+  },
+  pxlist: d => {
+    const k = d.k,
+      L = [...new Set(Object.values(D.purchases).map(p => String(p[k] || '').trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'ar'));
+    if (!L.length) return toast('لا توجد أسماء محفوظة بعد — اكتب الاسم في الخانة');
+    ask(k == 'sup' ? 'العميل' : 'الحساب', [['v', 'اختر من الأسماء المستعملة سابقاً', 'sel', '', L.map((x, i) => [i, x]), '—']], o => {
+      if (o.v === '') return;
+      if (k == 'sup') V.ps = L[+o.v];
+      else V.ph.acc = L[+o.v];
+      V.pdt = true;
       render(true);
     });
   },
+  pxpay: () => {
+    const H = V.ph,
+      n = pCalc().net,
+      x = H.pay == 'split' ? H.pmx || {} : { [H.pay || 'cash']: n },
+      K = ['cash', 'visa', 'click', 'debt'];
+    ask(
+      'تفاصيل الدفع — المجموع الصافي ' + M(n),
+      K.map(k => [k, PPAY[k], 'number', x[k] || '']),
+      o => {
+        const u = K.filter(k => o[k] > 0);
+        H.pay = u.length > 1 ? 'split' : u[0] || 'cash';
+        H.pmx = u.length > 1 ? Object.fromEntries(u.map(k => [k, P3(o[k])])) : null;
+        V.pdt = true;
+        render(true);
+      },
+      o => {
+        const s = P3(K.reduce((a, k) => a + o[k], 0));
+        return Math.abs(s - n) > 0.0005 ? 'مجموع تفاصيل الدفع ' + M(s) + ' لا يساوي المجموع الصافي ' + M(n) : '';
+      }
+    );
+  },
+  pxlink: () => {
+    if (!V.pedit || !pVers(V.pedit).length) return toast('لا توجد ارتباطات لهذه الفاتورة');
+    const m = $('#m');
+    m.innerHTML = `<div class=box>${pHist(V.pedit)}<div class=row><button id=no>إغلاق</button></div></div>`;
+    m.style.display = 'flex';
+    $('#no').onclick = () => (m.style.display = 'none');
+  },
+  pxprt: () => {
+    const p = D.purchases[V.pedit];
+    if (!p) return;
+    if (V.pdt) return toast('احفظ التعديلات أولاً');
+    if (localStorage.getItem('ppm') == 'pdf') return pdfPur(p);
+    printPur(p, Math.max(1, Math.min(20, Math.round(iNum(V.pcp || 1)) || 1)));
+  },
+  pxpset: () =>
+    ask('إعدادات الطباعة', [['m', 'زر الطباعة في فاتورة المشتريات', 'sel', localStorage.getItem('ppm') || 'prn', [['prn', 'يطبع على الطابعة'], ['pdf', 'يحفظ ملف PDF']], null]], o => localStorage.setItem('ppm', o.m)),
+  pximg: () => {
+    const m = $('#m'),
+      u = V.ph.img;
+    m.innerHTML =
+      `<div class=box><h3>صورة الفاتورة</h3>${/^data:image\//.test(u || '') ? `<img src="${e(u)}" alt="" style="max-width:100%;max-height:60vh;display:block;margin:0 auto 12px;border-radius:12px">` : ''}` +
+      `<label>${u ? 'استبدال الصورة' : 'اختر صورة أو صوّر الفاتورة'}<input id=pvimg type=file accept="image/*"></label><div class=row>${u ? '<button class=bad id=pvrm>حذف الصورة</button>' : ''}<button id=no>إغلاق</button></div></div>`;
+    m.style.display = 'flex';
+    $('#no').onclick = () => (m.style.display = 'none');
+    if (u)
+      $('#pvrm').onclick = () => {
+        m.style.display = 'none';
+        V.ph.img = '';
+        V.pdt = true;
+        render(true);
+      };
+  },
+  pxpost: () => toast('كل فاتورة تُحفظ تُرحَّل مباشرة: كمياتها تدخل المخزون وتكلفتها تُحدَّث'),
   pvi: d => {
     V.pv = d.id;
     render(true);
@@ -741,15 +1105,8 @@ Object.assign(A, {
       'نعم، استرجع',
       () => {
         V.pedit = d.id;
-        V.pc = [];
-        (b.lines || []).forEach(l => {
-          if (!l.id || !D.items[l.id]) return;
-          const y = V.pc.find(z => z.id == l.id);
-          if (y) {
-            y.p = (y.p * y.q + l.p * l.q) / (y.q + l.q || 1);
-            y.q += l.q;
-          } else V.pc.push({ id: l.id, tg: l.tg, n: l.n, q: +l.q, p: +l.p });
-        });
+        V.pc = pLoad(b.lines);
+        V.ph = { ...pHdr(b), img: cur.img };
         V.ps = b.sup || '';
         V.pd = dkey(b.ts);
         pEditSave();
@@ -765,8 +1122,6 @@ Object.assign(A, {
                   A.tab({ id: 'buy' });
                   A.pnewi();
                   V.pc = keep.map(l => ({ id: l.id, tg: l.tg, n: l.n, q: +l.q, p: +l.p }));
-                  V.pp = {};
-                  V.pc.forEach(l => (V.pp[l.id] = String(l.p)));
                   render(true);
                 }
               ),
@@ -784,24 +1139,13 @@ Object.assign(A, {
   puredit: d => {
     const p = D.purchases[d.id];
     if (!p) return;
+    pReset();
     V.pedit = d.id;
     V.pn = true;
-    V.pv = null;
-    V.pq = '';
     V.ps = p.sup || '';
     V.pd = dkey(p.ts);
-    V.pc = [];
-    V.pp = {};
-    (p.lines || []).forEach(l => {
-      if (!l.id || !D.items[l.id]) return;
-      const x = V.pc.find(y => y.id == l.id);
-      if (x) {
-        x.p = (x.p * x.q + l.p * l.q) / (x.q + l.q || 1);
-        x.q += l.q;
-      } else V.pc.push({ id: l.id, tg: l.tg, n: l.n, q: l.q, p: l.p });
-    });
-    V.pc.forEach(l => (V.pp[l.id] = String(l.p)));
-    V.pids = new Set(V.pc.map(l => l.id));
+    V.ph = pHdr(p);
+    V.pc = pLoad(p.lines);
     render(true);
   },
   purldel: d => {
@@ -826,7 +1170,12 @@ Object.assign(A, {
         try {
           const L = p.lines.filter((x, i) => i != li),
             tot = Math.round(L.reduce((t, x) => t + (+x.q || 0) * (+x.p || 0), 0) * 1000) / 1000;
-          if (L.length) put('purchases', d.id, { ...p, lines: L, total: tot, edited: Date.now() });
+          if (L.length) {
+            const G = X => X.reduce((t, x) => t + (+x.q || 0) * (+(x.p0 != null ? x.p0 : x.p) || 0), 0),
+              o = { ...p, lines: L, total: tot, edited: Date.now() };
+            if (p.dv) o.dv = P3((p.dv * G(L)) / (G(p.lines) || 1)); /* حصة السطر من الخصم بتروح معه */
+            put('purchases', d.id, o);
+          }
           else del('purchases', d.id);
           if (it) {
             let cost = purAvg(D.items[l.id], +l.q || 0, (+l.q || 0) * (+l.p || 0), 0, 0);
@@ -889,13 +1238,13 @@ Object.assign(A, {
           }
           const lg = (D.meta.pdlog || {}).list || [];
           put('meta', 'pdlog', {
-            list: [{ at: Date.now(), by: V.staff ? V.staff.name : '', id: d.id, pur: p }, ...lg].slice(0, 30)
+            list: [{ at: Date.now(), by: V.staff ? V.staff.name : '', id: d.id, pur: { ...p, img: undefined } }, ...lg].slice(0, 30)
           });
           del('purchases', d.id);
         } finally {
           V.quiet = false;
         }
-        V.pv = null;
+        pReset();
         toast('تم حذف فاتورة المشتريات #' + p.no + ' وإنقاص الكميات');
         render(true);
       }
@@ -906,6 +1255,7 @@ Object.assign(A, {
     render(true);
   },
   psave: d => {
+    if (pBad()) return;
     /* v221 لقطة المخزون قبل المشتريات (متوسط التكلفة) */ pSnap = null;
     if (!V.pedit && V.pc && V.pc.length) {
       pSnap = {};
@@ -923,26 +1273,19 @@ Object.assign(A, {
           'نعم، احفظ التعديلات',
           pEditSave
         );
-      if (!V.pc.length) return toast('الفاتورة فارغة');
-      const z = V.pc.find(l => !(l.q > 0));
-      if (z) return toast('حدّد كمية للمادة: ' + z.n);
-      const ts = new Date(V.pd + 'T12:00:00').getTime();
-      if (!V.pd || isNaN(ts)) return toast('اختر تاريخ الفاتورة');
+      const ts = pTs();
       const had = pIds(),
         cand = V.pc.filter(l => D.items[l.id] && !had.has(l.id) && stockOpen(l.id) > 1e-9);
       const fin = o => {
         const cov = {};
         V.pc.forEach(l => {
-          if (o && o['c_' + l.id] == 'yes') cov[l.id] = Math.min(stockOpen(l.id), l.q);
+          if (o && o['c_' + l.id] == 'yes') cov[l.id] = Math.min(stockOpen(l.id), +l.q);
         });
-        const L = V.pc.map(l => ({ ...l })),
+        const C = pCalc(),
+          L = pNet(C),
           R = reconPur(L, cov);
-        put('purchases', uid(), { no: pNo(), ts, created: Date.now(), sup: V.ps.trim(), lines: L, total: pTot() });
-        V.pc = [];
-        V.pp = {};
-        V.ps = '';
-        V.pd = tdy();
-        V.pn = false;
+        put('purchases', uid(), pPut({ no: pNo(), ts, created: Date.now(), sup: V.ps.trim(), lines: L, total: C.net }, C));
+        pReset();
         toast(
           'تم حفظ الفاتورة' +
             (R.fixed ? ' — حُدّثت تكلفة ' + R.fixed + ' سطر مبيع/مرتجع سابق' : '') +
