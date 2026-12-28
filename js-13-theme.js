@@ -992,9 +992,10 @@ ${CL} #snv :is(.snv-ri,.snv-i,.snv-ti).cur svg{color:var(--sc)!important}
 ${CL} #snv .snv-ri:not(.cur):hover{background:color-mix(in srgb,var(--sc) 8%,#fff)!important;color:var(--sc)}
 @media (prefers-contrast:more){${CL} :is(${B},.qa button,${IN},.sb,.frow,.irow,button.row){border:1px solid rgba(20,18,31,.6)!important}}
 /* v317: العدسة — بس بـ html.lgx، وبتنطفي مع «تقليل الشفافية» و«تباين أعلى». بتغلب قاعدة v160 (backdrop-filter:none على الكل) لأنها أدق.
-   بس على أزرار البيع والدفع والزر الرئيسي والنوافذ (والقائمة الجانبية بـ app.css)، مش على كل زر ولوح، عشان ما تثقّل التمرير */
+   بس على الدفع والزر الرئيسي والنوافذ (والقائمة لما تنفتح بـ app.css). v367: انشالت عن .qa والشريط الجانبي: وراهم خلفية سادة فما كانت
+   تبين (فرق 18 من 255 بالحواف)، وكانت تاخد ثلث وقت الرسم مع كل مادة بتنضاف */
 @media (prefers-reduced-transparency:no-preference) and (prefers-contrast:no-preference){
-${PX}:not([data-look=sf],[data-look=cl]) :is(.qa button,.pr .co,button.co,button.pri:not(:is(#snv,.acg,.lkg,#lg,.kp) button),#bkbar,#m .box:not(:has(.kp))){-webkit-backdrop-filter:${LX}!important;backdrop-filter:${LX}!important}
+${PX}:not([data-look=sf],[data-look=cl]) :is(.pr .co,button.co,button.pri:not(:is(#snv,.acg,.lkg,#lg,.kp) button),#bkbar,#m .box:not(:has(.kp))){-webkit-backdrop-filter:${LX}!important;backdrop-filter:${LX}!important}
 }
 }`;
   const st = document.createElement('style');

@@ -116,6 +116,23 @@ function lnMove(k) {
   V.sel = k == 'ArrowDown' ? Math.min(V.sel + 1, V.cart.length - 1) : Math.max(V.sel - 1, 0);
   lnSel(true);
 }
+/* v367: ضو خانة البحث (.sb.sbw بـ app.css): لفة وحدة مع فتح شاشة البيع أو الكبس على الخانة (on)، وإذا انرسمت الشاشة بنص اللفة
+   (إضافة مادة، مزامنة) بيكمّل من مكانه بتأخير سالب، فما بيرجع من الأول (كان يبين رمش) */
+const SBW = 3200;
+let sbT = 0;
+function sbSpin(on) {
+  let t = Date.now() - sbT;
+  if (t >= SBW) {
+    if (!on) return;
+    sbT = Date.now();
+    t = 0;
+  }
+  const el = document.querySelector('#main .sbr .sb');
+  if (!el || el.classList.contains('sbw')) return;
+  el.style.setProperty('--sbd', -t + 'ms');
+  el.classList.add('sbw');
+  setTimeout(() => el.classList.remove('sbw'), SBW - t);
+}
 function pos() {
   const sh = curShift(),
     n = V.cart.reduce((s, l) => s + l.q, 0),

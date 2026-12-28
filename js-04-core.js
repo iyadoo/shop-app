@@ -1504,9 +1504,11 @@ function renderBase(f) {
   $('#main').classList.add('wide');
   needShift();
   /* v251: شاشة انفتحت من شريط الإعدادات: الشريط بيضل فوقها */
+  const np = !$('#main .pos');
   $('#main').innerHTML = T.find(t => t[0] == V.tab)[2]();
   sp();
   lgUpdate();
+  if (V.tab == 'pos') sbSpin(np);
   if (V.tab == 'pos' && FINE()) setTimeout(keepQ, 0);
 }
 

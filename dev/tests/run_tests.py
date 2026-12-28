@@ -1392,16 +1392,20 @@ def t_test_link(pg):
     finally:
         ctx.close()
 
-@test('خانة البحث بشاشة البيع (v353): ضو بيلف حواليها طول الوقت بلون الثيم، وبيختفي مع تقليل الحركة')
+@test('خانة البحث بشاشة البيع (v353، v367): الضو بيلف لفة وحدة وبيوقف (ما في حركة دايمة بشاشة البيع)، بيكمّل من مكانه لو انرسمت الشاشة، وبيرجع يلف مع الكبس')
 def t_search_worm(pg):
-    r = pg.evaluate("""async()=>{V.li=true;V.tab='pos';render(true);await new Promise(r=>setTimeout(r,300));
-      const sb=document.querySelector('.sbr .sb'),cs=getComputedStyle(sb,'::before');
-      const a=getComputedStyle(sb,'::before').getPropertyValue('--sbw');await new Promise(r=>setTimeout(r,500));const b=getComputedStyle(sb,'::before').getPropertyValue('--sbw');
-      return [cs.content,cs.animationName,cs.animationIterationCount,cs.pointerEvents,a!=b]}""")
+    r = pg.evaluate("""async()=>{const w=t=>new Promise(r=>setTimeout(r,t)),sb=()=>document.querySelector('.sbr .sb'),on=()=>sb().classList.contains('sbw'),cs=()=>getComputedStyle(sb(),'::before'),ang=()=>parseFloat(cs().getPropertyValue('--sbw')),o={};
+      const ever=()=>document.getAnimations().filter(a=>a.playState=='running'&&a.effect.getTiming().iterations==Infinity).map(a=>a.animationName);
+      V.li=true;V.cart=[];sbT=0;A.tab({id:'home'});A.tab({id:'pos'});o.start=[on(),cs().animationName,cs().animationIterationCount,cs().content,cs().pointerEvents];
+      await w(900);const a=ang();render(true);await w(60);const b=ang();o.keep=[on(),b>=a,b-a<60];
+      await w(2700);o.end=[on(),cs().animationName,ever().length];render(true);await w(50);o.again=on();
+      sb().click();await w(50);o.click=on();sbT=0;return o}""")
+    pg.evaluate("()=>{sbSpin(true)}")
     pg.emulate_media(reduced_motion='reduce')
     d = pg.evaluate("()=>getComputedStyle(document.querySelector('.sbr .sb'),'::before').display")
     pg.emulate_media(reduced_motion='no-preference')
-    assert r == ['""', 'sbw', 'infinite', 'none', True] and d == 'none', (r, d)
+    assert r['start'] == [True, 'sbw', '1', '""', 'none'] and r['keep'] == [True, True, True], r
+    assert r['end'] == [False, 'none', 0] and not r['again'] and r['click'] and d == 'none', (r, d)
 
 @test('الحماية من XSS (v354): أكواد هجوم بكل الخانات النصية (مواد، زبائن، فواتير، المحل، الموظفين) وكل الشاشات بالعربي والإنجليزي ← ولا كود بيشتغل، وبتنعرض كنص')
 def t_xss_sweep(pg):
@@ -1700,7 +1704,7 @@ def t_liquid_glass(pg):
           lx=document.documentElement.classList.contains('lgx');
           return [/linear-gradient/.test(b.backgroundImage),/inset/.test(b.boxShadow),/radial-gradient.*linear-gradient.*linear-gradient/.test(q.backgroundImage),
             /linear-gradient/.test(r.backgroundImage),/inset/.test(r.boxShadow),!!document.getElementById('lgt').style.getPropertyValue('--mx'),
-            lx==!!document.getElementById('lgf'),lx?/url/.test(r.backdropFilter):r.backdropFilter=='none']}"""))
+            lx==!!document.getElementById('lgf'),lx==/url/.test(c('.snv-panel').backdropFilter)&&r.backdropFilter=='none'&&q.backdropFilter=='none']}"""))
     assert out == [[True] * 8] * 2, out
 
 @test('التقارير (v319): التقارير والمحاسبة ومؤشر المبيعات والفواتير حسب التاريخ بتفتح فاضية، وما بيطلع شي إلا بعد ما تختار الفترة (من/إلى) وتختار التقرير أو «عرض»')

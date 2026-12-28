@@ -29,6 +29,7 @@ document.addEventListener('fullscreenchange', () => snDraw());
 document.addEventListener('click', ev => {
   /* v311: الكبس على السلة بيشغّل تحكّم الكيبورد فيها (↑ ↓ وDelete)، والكبس برّاها بيوقفه (النوافذ زي تغيير السعر ما بتأثر) */
   if (V.tab == 'pos' && !ev.target.closest('#m')) ckSet(!!ev.target.closest('#main .lines'));
+  if (ev.target.closest('.sbr .sb')) sbSpin(true);
   const b = ev.target.closest('[data-a]');
   if (b && A[b.dataset.a]) A[b.dataset.a](b.dataset);
 });
