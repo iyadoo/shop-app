@@ -1208,16 +1208,10 @@ Object.assign(A, {
   purdel: d => {
     const p = D.purchases[d.id];
     if (!p) return;
-    const L = (p.lines || []).filter(l => l.id && D.items[l.id]),
-      neg = L.filter(l => (D.items[l.id].qty || 0) - l.q < 0);
+    const L = (p.lines || []).filter(l => l.id && D.items[l.id]);
+    /* v369 (طلب إياد): سطر واحد بس — كان بيكتب كل المواد وبيعبّي الشاشة */
     cdel(
-      'حذف فاتورة المشتريات #' +
-        p.no +
-        ' (' +
-        M(p.total) +
-        ') نهائياً؟ ستنقص الكميات: ' +
-        L.map(l => l.n + ' −' + N(l.q)).join('، ') +
-        (neg.length ? ' — ⚠ سيصبح المخزون سالباً لـ: ' + neg.map(l => l.n).join('، ') : ''),
+      'حذف فاتورة #' + p.no + ' وسحب كمياتها من المخزون؟',
       () => {
         V.quiet = true;
         try {

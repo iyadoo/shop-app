@@ -1143,6 +1143,13 @@ def t_pur_disc_tax(pg):
       window.__y=1;ivOpen('pur',id);V.F.nt='جديد';A.ivsave({});out.push(D.purchases[id].total,D.purchases[id].nt,!!D.purchases[id].dv);window.sure=os;V.F=null;A.tab({id:'home'});return out}""")
     assert r == [0, '20', '14.400', True, 1, True, 194.4, [[10.44, 10], [18, 20]], 'ملاحظة', 20, 10.44, 18, [10, 20], '10', True, 1, 104.4, 10, 104.4, 'جديد', False], r
 
+@test('حذف فاتورة مشتريات كبيرة: رسالة كلمة المرور سطر واحد بدون أسماء المواد، والكميات بتنقص صح (v369)')
+def t_pur_del_msg(pg):
+    r = pg.evaluate("""()=>{V.li=true;const L=[];for(let i=0;i<27;i++){put('items','dm'+i,{name:'مادة طويلة الاسم '+i,price:10,cost:4,qty:i?5:30,tag:700+i});L.push({id:'dm'+i,n:'مادة طويلة الاسم '+i,q:10,p:4})}
+      put('purchases','dmp',{no:77,ts:Date.now(),sup:'',lines:L,total:1080});const oc=window.cdel;let msg='';window.cdel=(t,cb)=>{msg=t;cb()};A.purdel({id:'dmp'});window.cdel=oc;
+      return [msg,!!D.purchases.dmp,D.items.dm0.qty,D.items.dm1.qty]}""")
+    assert r == ['حذف فاتورة #77 وسحب كمياتها من المخزون؟', False, 20, -5], r
+
 @test('المشتريات: فتحت «تعديل» على فاتورة قديمة وطلعت بدون إلغاء ثم «فاتورة جديدة» ← بتنحفظ فاتورة جديدة برقم جديد والقديمة ما بتنلمس (حصلت 9/12 مع #27)')
 def t_pur_edit_leak(pg):
     r = pg.evaluate("""()=>{V.li=true;window.sure=(t,m,o,cb)=>cb();put('items','lk1',{name:'مادة قديمة',price:10,cost:4,qty:5});put('items','lk2',{name:'بيجامة جديدة',price:20,cost:0,qty:0});
