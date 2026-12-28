@@ -60,9 +60,10 @@
       if (!isN(t)) return;
       if (!t.placeholder) t.placeholder = '0';
       t.dataset.sf = 1;
+      const v = t.value; /* v368: كتابة سريعة (قارئ/كيبورد) قبل التحديد ما بتنمسح */
       setTimeout(() => {
         try {
-          if (document.activeElement === t) t.select();
+          if (document.activeElement === t && t.value === v) t.select();
         } catch (x) {}
       }, 0);
     },

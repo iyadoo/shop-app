@@ -45,6 +45,7 @@
     if (V.tab == 'items' && V.nwon) return 'المواد الجديدة وطباعة الباركود';
     /* v359: صفحة القسم بتاخد اسم القسم */
     if (V.tab == 'set' && !V.sv && V.sg) return (SEC.find(x => x[0] == V.sg) || [])[1] || '';
+    if (V.tab == 'buy' && V.pn) return 'مشتريات طبربور';
     const t = T.find(x => x[0] == V.tab);
     return (t && t[1]) || TL[V.tab] || '';
   };
@@ -107,7 +108,7 @@
         if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
         const g = mm.cloneNode(true),
           src = mm.querySelectorAll('input,select,textarea');
-        g.querySelectorAll('input,select,textarea').forEach((x, i) => src[i] && (x.value = src[i].value));
+        g.querySelectorAll('input,select,textarea').forEach((x, i) => src[i] && x.type != 'file' && (x.value = src[i].value));
         g.querySelectorAll('*').forEach(x => {
           for (const a of [...x.attributes]) if (a.name == 'id' || a.name.startsWith('on') || (a.name.startsWith('data-') && a.name != 'data-noi18n')) x.removeAttribute(a.name);
         });

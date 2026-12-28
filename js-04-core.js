@@ -1243,7 +1243,7 @@ function leaveHook() {
   }
   V._bk = false;
   if (cur == 'home') V.hist = [];
-  ['iq', 'dq', 'cq', 'sqq', 'mq', 'plq', 'pq', 'rq', 'aq', 'eq'].forEach(k => (V[k] = ''));
+  ['iq', 'dq', 'cq', 'sqq', 'mq', 'plq', 'rq', 'aq', 'eq'].forEach(k => (V[k] = ''));
   const R = {
     pos: () => {
       V.q = '';
@@ -1271,13 +1271,7 @@ function leaveHook() {
     },
     buy: () => {
       /* v301: الخروج من المشتريات بيلغي أي تعديل مفتوح (كان V.pedit يضل، فالفاتورة الجديدة بعدين تنحفظ فوق القديمة) */
-      V.pedit = null;
-      V.pv = null;
-      V.pn = false;
-      V.pc = [];
-      V.pp = {};
-      V.ps = '';
-      V.pd = tdy();
+      pReset();
     },
     rep: () => {
       V.rv = null;
@@ -1324,10 +1318,9 @@ function goBack() {
     V.inv = null;
     V.ei = null;
     V.ec = null;
-  } else if (t == 'buy' && (V.pv || V.pn)) {
-    V.pv = null;
-    V.pn = false;
-  } else if (t == 'rep' && (V.mv || V.mvg || V.rv)) {
+  } else if (t == 'buy' && V.pn) return A.pcancel(); /* بيسأل إذا في إشي مش محفوظ */
+  else if (t == 'buy' && V.pv) V.pv = null;
+  else if (t == 'rep' && (V.mv || V.mvg || V.rv)) {
     if (V.mv || V.mvg) V.mv = V.mvg = null;
     else V.rv = null;
   } else if (t == 'box' && V.stm) V.stm = null;
@@ -1492,11 +1485,11 @@ function renderBase(f) {
   autoCost();
   leaveHook();
   const a = document.activeElement;
-  if (!f && a && a.classList && a.classList.contains('pqi')) return liteUpd();
+  if (!f && a && a.closest && a.closest('#pvf')) return liteUpd();
   if (
     !f &&
     a &&
-    /^(q|cu|rq|sq|pq|plq|ps|pd|rf|rt|idt|idt2|ed|et|eq|iq|dq|cq|af|at|co|mq|avq|avf|avt|jsi|jsta|rcq|aiq)$/.test(a.id)
+    /^(q|cu|rq|sq|plq|rf|rt|idt|idt2|ed|et|eq|iq|dq|cq|af|at|co|mq|avq|avf|avt|jsi|jsta|rcq|aiq)$/.test(a.id)
   )
     return liteUpd();
   applyUI();
@@ -1700,6 +1693,7 @@ const A = {
         ['Enter', 'اختيار النتيجة المظلّلة'],
         ['Tab', 'تغيير سعر المادة المحددة بالفاتورة'],
         ['Delete', 'حذف المادة المحددة من الفاتورة (بعد الكبس على الفاتورة)'],
+        ['F4 F6 F8', 'إضافة، جديد، تعديل (فاتورة المشتريات)'],
         ['Esc', 'إغلاق النافذة أو مسح البحث'],
         ['1 – 5', 'اختيار نوع البيع عند إغلاق الفاتورة'],
         ['Alt + 1…4', 'التنقل بين الشاشات']

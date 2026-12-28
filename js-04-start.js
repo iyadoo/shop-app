@@ -53,11 +53,6 @@ document.addEventListener('input', ev => {
   } else if (t.id == 'sq') {
     V.sqq = t.value;
     $('#sl').innerHTML = sRows();
-  } else if (t.id == 'pd') V.pd = t.value;
-  else if (t.id == 'ps') V.ps = t.value;
-  else if (t.id == 'pq') {
-    V.pq = t.value;
-    $('#pg').innerHTML = pGrid();
   } else if (t.id == 'plq') {
     V.plq = t.value;
     $('#pll').innerHTML = pList();
@@ -146,6 +141,7 @@ document.addEventListener('keydown', ev => {
     snSet(false);
     return;
   }
+  if (V.tab == 'buy' && V.pn && pKey(ev)) return; /* v368: F4 F6 F8 Ctrl+Del Esc بفاتورة المشتريات */
   if (ev.key == 'F1') {
     ev.preventDefault();
     A.keys();

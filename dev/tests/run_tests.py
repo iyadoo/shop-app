@@ -997,9 +997,9 @@ def t_buy_screen(pg):
       A.tab({id:'buy'});V.pn=false;V.pv=null;render(true);const q=s=>document.querySelector(s),out=[];
       out.push([...document.querySelectorAll('#main .pbar button')].map(b=>b.dataset.a).join(),/قاربت على النفاد/.test(q('#main').textContent),q('#main').classList.contains('wide'));
       out.push(!!q('#main #pll'),!!q('#pll [data-a=puredit][data-id=pu1]'));
-      q('#pll [data-a=puredit][data-id=pu1]').click();V.pc[0].q=5;q('[data-a=psave]').click();
+      q('#pll [data-a=puredit][data-id=pu1]').click();V.pc[0].q=5;q('[data-a=psave]:not([disabled])').click();
       const box=q('#m .sure');out.push(!!box,D.purchases.pu1.lines[0].q);q('#m #no').click();out.push(D.purchases.pu1.lines[0].q,!!V.pedit);
-      q('[data-a=psave]').click();q('#m #ok').click();out.push(D.purchases.pu1.lines[0].q,D.items.b1.qty,!!V.pedit);return out}""")
+      q('[data-a=psave]:not([disabled])').click();q('#m #ok').click();out.push(D.purchases.pu1.lines[0].q,D.items.b1.qty,!!V.pedit);return out}""")
     assert r == ['pnewi,ptpl,pimp,pexp', False, True, True, True, True, 3, 3, True, 5, 5, False], r
 
 @test('فتح البرنامج والنت بطيء: الشاشة بتضل مخفية بخلفية الثيم الليلي ولونه (مش نهاري ولا أيقونات قديمة) لحد ما كل الملفات تتحمّل، حتى لو أخذت أكثر من 4 ثواني')
@@ -1092,16 +1092,56 @@ def t_box_reopen(pg):
       return out}""")
     assert r == [True, False, False, 'none', False, True, 1, 'sr1', True, 'sr1', 'sr1', 0, False], r
 
-@test('تعديل فاتورة مشتريات قديمة: بتظهر موادها هي بس (مش كل المواد)، والبحث بيجيب أي مادة لإضافتها، والمادة اللي انضافت أو انمسحت كميتها بتضل ظاهرة')
+@test('تعديل فاتورة مشتريات قديمة: بتظهر موادها هي بس، ومادة ثانية بتنضاف من السطر الفاضي، وحذف السطر بيشيلها، والحفظ بيعدّل المخزون بالفرق (v368)')
 def t_pur_edit_rows(pg):
-    r = pg.evaluate("""()=>{V.li=true;for(let i=0;i<5;i++)put('items','pe'+i,{name:'مادة تعديل '+i,price:10,cost:4,qty:0,tag:900+i});
+    r = pg.evaluate("""()=>{V.li=true;window.sure=(t,m,o,cb)=>cb();for(let i=0;i<5;i++)put('items','pe'+i,{name:'مادة تعديل '+i,price:10,cost:4,qty:3,tag:900+i});
       put('purchases','pu9',{no:9,ts:Date.now()-864e5,sup:'',lines:[{id:'pe1',n:'مادة تعديل 1',q:2,p:4},{id:'pe2',n:'مادة تعديل 2',q:3,p:4}],total:20});
-      A.tab({id:'buy'});V.pn=false;A.puredit({id:'pu9'});const ids=()=>[...document.querySelectorAll('#pg tr[data-id]')].map(t=>t.dataset.id).join();const out=[ids()];
-      V.pq='مادة تعديل 4';document.getElementById('pg').innerHTML=pGrid();out.push(ids());const inp=document.querySelector('#pg tr[data-id=pe4] [data-f=q]');inp.value='1';inp.dispatchEvent(new Event('input',{bubbles:true}));
-      V.pq='';document.getElementById('pg').innerHTML=pGrid();out.push(ids());
-      const i2=document.querySelector('#pg tr[data-id=pe2] [data-f=q]');i2.value='0';i2.dispatchEvent(new Event('input',{bubbles:true}));document.getElementById('pg').innerHTML=pGrid();out.push(ids());
-      A.pcancel?A.pcancel():(V.pn=false,V.pedit=null);return out}""")
-    assert r == ['pe1,pe2', 'pe4', 'pe1,pe2,pe4', 'pe1,pe2,pe4'], r
+      A.tab({id:'buy'});V.pn=false;A.puredit({id:'pu9'});const q=s=>document.querySelector(s),out=[],typ=(s,v)=>{const x=q(s);x.value=v;x.dispatchEvent(new Event('input',{bubbles:true}))};
+      const ids=()=>V.pc.map(l=>l.id).join();out.push(ids(),document.querySelectorAll('#pvb tr[data-i]').length);
+      typ('#pvb [data-pn="2"]','904');q('#pac button').click();typ('#pvb [data-px=q][data-i="2"]','1');typ('#pvb [data-px=p][data-i="2"]','5');out.push(ids());
+      q('[data-a=pxrm][data-i="1"]').click();out.push(ids());A.psave();const p=D.purchases.pu9;out.push(p.total,p.no,D.items.pe2.qty,D.items.pe4.qty,V.pn);return out}""")
+    assert r == ['pe1,pe2', 2, 'pe1,pe2,pe4', 'pe1,pe4', 13, 9, 0, 4, False], r
+
+@test('فاتورة المشتريات بنفس ترتيب البرنامج القديم: كل الخانات والأعمدة والأزرار بترتيبها، والشاشة معبّية الصفحة، ورقم البطاقة + Enter ثم الكمية ثم السعر بالكيبورد، وF4 بتحفظ (v368)')
+def t_pur_form(pg):
+    pg.set_viewport_size({'width': 1920, 'height': 950})
+    a = pg.evaluate("""()=>{V.li=true;V.quiet=false;for(const k in D.purchases)delete D.purchases[k];put('items','pf1',{name:'قميص أول',code:'629001',price:20,cost:0,qty:0,tag:1047});put('items','pf2',{name:'بنطلون ثاني',code:'629002',price:20,cost:10,qty:10,tag:47});
+      A.tab({id:'buy'});A.pnewi();const T=s=>[...document.querySelectorAll('#pvf '+s)].map(x=>x.textContent.trim()).join('|');const r=document.getElementById('pvf').getBoundingClientRect();
+      return [T('.pvl>span'),T('thead th'),T('.pvb button'),r.width>1700,r.bottom<=innerHeight&&r.bottom>innerHeight-40,document.querySelector('.x35t b')?.textContent,document.activeElement.dataset.pn]}""")
+    assert a[0] == 'رقم الفاتورة|السرية|العميل|العملة|التاريخ|الحساب|طريقة الدفع|المستودع|الفرع|ملاحظات', a
+    assert a[1] == '|المادة|الكمية|الإفرادي|الإجمالي|نسبة الضريبة|قيمة الضريبة|المجموع الصافي', a
+    assert a[2] == 'تفاصيل الدفع|لا ارتباطات|طباعة|⚙|إرفاق صورة|مرحّل|إضافة F4|جديد F6|تعديل F8|حذف Ctrl+Del|إغلاق Esc', a
+    assert a[3] and a[4] and a[6] == '0', a
+    # رقم البطاقة المطابق (47) بيطلع أول قبل 1047، والباركود بيزبط، بالكيبورد بس
+    for code, q, p in (('47', '2', '12.5'), ('629001', '4', '5')):
+        pg.keyboard.type(code); pg.keyboard.press('Enter'); pg.keyboard.type(q); pg.keyboard.press('Enter'); pg.keyboard.type(p); pg.keyboard.press('Enter')
+    b = pg.evaluate("()=>[V.pc.map(l=>[l.id,l.q,l.p]),document.getElementById('pvnet').value,document.activeElement.dataset.pn]")
+    assert b[0] == [['pf2', 2, 12.5], ['pf1', 4, 5]] and '45.000' in b[1] and b[2] == '2', b
+    # تحديث من جهاز ثاني وأنت بتكتب ما بيمسح اللي بالشاشة
+    pg.keyboard.type('قم'); pg.evaluate("()=>render()")
+    assert pg.evaluate("()=>document.activeElement.value") == 'قم'
+    pg.keyboard.press('Escape'); pg.keyboard.press('F4')
+    pg.click('#m #ok')  # «رصيد موجود مسبقاً» للبنطلون (10 بالجرد) — الجواب الافتراضي: أضفها فوقه
+    c = pg.evaluate("()=>{const p=Object.values(D.purchases);return [p.length,p[0]&&p[0].total,p[0]&&p[0].lines.map(l=>l.p),D.items.pf1.qty,D.items.pf1.cost,D.items.pf2.qty,V.pn,V.tab]}")
+    pg.set_viewport_size({'width': 1280, 'height': 720})
+    assert c == [1, 45, [12.5, 5], 4, 5, 12, False, 'buy'], c
+
+@test('فاتورة المشتريات: الخصم والضريبة بيدخلوا بتكلفة القطعة وبيرجعوا زي ما انكتبوا بالتعديل، سعر فاضي ما بينحفظ، والخروج بدون حفظ بيسأل (v368)')
+def t_pur_disc_tax(pg):
+    r = pg.evaluate("""()=>{V.li=true;for(const k in D.purchases)delete D.purchases[k];put('items','dt1',{name:'أ',price:20,cost:0,qty:0,tag:1});put('items','dt2',{name:'ب',price:20,cost:0,qty:0,tag:2});
+      const q=s=>document.querySelector(s),out=[],typ=(s,v)=>{const x=q(s);x.value=v;x.dispatchEvent(new Event('input',{bubbles:true}))};let asked=0;const os=window.sure;window.sure=(t,m,o,cb)=>{asked++;if(window.__y)cb()};
+      A.tab({id:'buy'});A.pnewi();V.pc=[{id:'dt1',tg:1,n:'أ',q:10,p:10},{id:'dt2',tg:2,n:'ب',q:5,p:''}];render(true);
+      A.psave();out.push(Object.keys(D.purchases).length);typ('#pvb [data-px=p][data-i="1"]','20');typ('#pvb [data-px=tx][data-i="0"]','16');typ('[data-ph=dp]','10');typ('[data-ph=nt]','ملاحظة');
+      out.push(q('[data-ph=dv]').value,q('#pvtx').value,/194.400/.test(q('#pvnet').value));
+      A.pcancel();out.push(asked,V.pn);A.psave();const [id,p]=Object.entries(D.purchases)[0];
+      out.push(p.total,p.lines.map(l=>[l.p,l.p0]),p.nt,p.dv,D.items.dt1.cost,D.items.dt2.cost);
+      A.puredit({id});out.push(V.pc.map(l=>l.p),q('[data-ph=dp]').value,/194.400/.test(q('#pvnet').value));
+      A.pcancel();out.push(asked);
+      /* حذف سطر من شاشة العرض: حصته من الخصم بتروح معه */
+      window.cdel=(m,cb)=>cb();A.purldel({id,i:1});out.push(D.purchases[id].total,D.purchases[id].dv);
+      /* شاشة الفواتير القديمة: الخصم ما بينطرح مرتين */
+      window.__y=1;ivOpen('pur',id);V.F.nt='جديد';A.ivsave({});out.push(D.purchases[id].total,D.purchases[id].nt,!!D.purchases[id].dv);window.sure=os;V.F=null;A.tab({id:'home'});return out}""")
+    assert r == [0, '20', '14.400', True, 1, True, 194.4, [[10.44, 10], [18, 20]], 'ملاحظة', 20, 10.44, 18, [10, 20], '10', True, 1, 104.4, 10, 104.4, 'جديد', False], r
 
 @test('المشتريات: فتحت «تعديل» على فاتورة قديمة وطلعت بدون إلغاء ثم «فاتورة جديدة» ← بتنحفظ فاتورة جديدة برقم جديد والقديمة ما بتنلمس (حصلت 9/12 مع #27)')
 def t_pur_edit_leak(pg):
