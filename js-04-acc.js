@@ -25,12 +25,13 @@ const xTs = ts => {
     z = n => String(n).padStart(2, '0');
   return d.getFullYear() + '-' + z(d.getMonth() + 1) + '-' + z(d.getDate()) + ' ' + z(d.getHours()) + ':' + z(d.getMinutes());
 };
+/* v370: سنة لسا عم تنكتب (0002) أو زايدة خانة (20266) مش تاريخ — كانت تعمل ملايين الأيام وتوقّف المؤشر */
+const yrOk = d => d.getFullYear() >= 2000 && d.getFullYear() <= 2100;
 function accRange() {
   if (!V.af || !V.at) return null;
   const f = new Date(V.af + 'T00:00:00'),
     t = new Date(V.at + 'T00:00:00');
-  if (isNaN(f) || isNaN(t)) return null;
-  if (t < f) return null;
+  if (!yrOk(f) || !yrOk(t) || t < f) return null;
   t.setDate(t.getDate() + 1);
   return [f.getTime(), t.getTime()];
 }

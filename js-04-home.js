@@ -330,7 +330,7 @@ function kpiBody() {
   if (!V.kf || !V.kt) return PICKS;
   const f0 = new Date((V.kf || '') + 'T00:00:00'),
     t0 = new Date((V.kt || '') + 'T00:00:00');
-  if (isNaN(f0) || isNaN(t0) || t0 < f0) return '<p class=bad>اختر فترة صحيحة (تاريخ "إلى" بعد "من")</p>';
+  if (!yrOk(f0) || !yrOk(t0) || t0 < f0) return '<p class=bad>اختر فترة صحيحة (تاريخ "إلى" بعد "من")</p>';
   const nd = Math.round((t0 - f0) / 864e5) + 1;
   const t1 = new Date(t0);
   t1.setDate(t1.getDate() + 1);

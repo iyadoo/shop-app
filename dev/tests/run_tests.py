@@ -1277,6 +1277,14 @@ def t_theme_layers(pg):
       return [document.querySelectorAll('#ui35css').length,n<=180,n]}""")
     assert r[:2] == [1, True], r
 
+@test('مؤشر المبيعات والمحاسبة: سنة ناقصة (0002) أو زايدة خانة ما بتوقّف الشاشة، والفترة الصحيحة بتطلع (v370)')
+def t_kpi_year(pg):
+    r = pg.evaluate("""()=>{V.li=true;const k=[V.kf,V.kt,V.kg,V.af,V.at],out=[];const go=(f,t,g)=>{V.kf=f;V.kt=t;V.kg=g;const t0=performance.now();let h;try{h=kpiBody()}catch(x){h='ERR '+x.message}return [h.includes('اختر فترة صحيحة'),h.startsWith('ERR'),performance.now()-t0<1500]};
+      out.push(go('0002-01-01','2026-12-01','d'),go('0202-01-01','2026-12-01','d'),go('2026-01-01','20266-01-01','d'),go('2026-01-01','2026-12-29','d'));
+      const ar=(f,t)=>{V.af=f;V.at=t;return !!accRange()};out.push(ar('0002-01-01','2026-12-01'),ar('2026-12-01','2026-12-01'),ar('2026-12-02','2026-12-01'));
+      [V.kf,V.kt,V.kg,V.af,V.at]=k;return out}""")
+    assert r == [[True, False, True]] * 3 + [[False, False, True], False, True, False], r
+
 @test('مؤشر المبيعات: بيطلع لحاله بعد اختيار الفترة، والرسم ما بيطوّل عن 300 بكسل (v323)')
 def t_kpi_size(pg):
     pg.set_viewport_size({'width': 1366, 'height': 900})
