@@ -156,7 +156,7 @@ tr[data-nr].act td{background:color-mix(in srgb,var(--pri) 16%,transparent)}
 .hmc:hover{transform:translateY(-5px);background:linear-gradient(160deg,color-mix(in srgb,var(--wf) 36%,transparent),color-mix(in srgb,var(--wf) 20%,transparent));box-shadow:0 14px 28px #00000026;border-color:var(--wb)}.hmc:hover svg{transform:scale(1.1)}.hmc:active{transform:scale(.97)}
 @media(max-width:520px){.hmg2{grid-template-columns:repeat(2,1fr);gap:12px}.hmc{min-height:150px}.hmb{font-size:38px}}
 
-.abs{grid-template-columns:repeat(auto-fit,minmax(84px,1fr))}.abs button.cls{border-color:#dc262666}.abs button.cls svg{color:#dc2626}.abs button.cls:hover{background:#dc262622}
+.abs{grid-template-columns:repeat(auto-fit,minmax(84px,1fr))}
 
 #m .ptb{max-width:400px}.ptb h3{text-align:center}
 .ptg{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0}
@@ -293,8 +293,7 @@ body{display:block}
 .qa{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:10px}
 .qa button{display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:12px;min-height:74px;padding:11px 13px;border-radius:14px;border:1px solid var(--bd);background:var(--card);color:var(--fg);font-weight:700;font-size:14px;text-align:start}
 .qa button svg{width:20px;height:20px;color:var(--pri)}
-.qa button:hover{border-color:var(--pri);transform:translateY(-1px)}.qa button.on{background:var(--bad);border-color:var(--bad);color:#fff}.qa button.fr{background:linear-gradient(135deg,#fff3a8cc,#facc1599);border:1px solid #fde68a;color:#5b4300;backdrop-filter:blur(8px) saturate(1.4);-webkit-backdrop-filter:blur(8px) saturate(1.4);box-shadow:0 4px 14px #facc1555,inset 0 1px 0 #ffffffaa}.qa button.fr svg{color:#5b4300}.qa button.cls{background:linear-gradient(135deg,#fca5a5cc,#dc262699);border:1px solid #fecaca;color:#5c0a0a;backdrop-filter:blur(8px) saturate(1.4);-webkit-backdrop-filter:blur(8px) saturate(1.4);box-shadow:0 4px 14px #dc262655,inset 0 1px 0 #ffffffaa}.qa button.cls svg{color:#7f1d1d}.qa button.rg:not(.on){background:linear-gradient(135deg,#fca5a5cc,#dc262699);border:1px solid #fecaca;color:#5c0a0a;backdrop-filter:blur(8px) saturate(1.4);-webkit-backdrop-filter:blur(8px) saturate(1.4);box-shadow:0 4px 14px #dc262655,inset 0 1px 0 #ffffffaa}.qa button.rg:not(.on) svg{color:#7f1d1d}#ugate{position:fixed;inset:0;z-index:99999;background:#0009;backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:16px}#ugate .ub{background:var(--card,#fff);color:var(--tx,#16181d);border-radius:18px;padding:22px;max-width:380px;width:100%;text-align:center;box-shadow:0 20px 60px #0006}#ugate h3{margin:0 0 8px}#ugate p{margin:6px 0 14px;opacity:.8;line-height:1.6}#ugate button{width:100%;padding:12px;border-radius:12px;border:0;font:inherit;font-weight:700;background:var(--pri,#0f766e);color:#fff;cursor:pointer;margin-top:6px}#ugate button.sec{background:transparent;color:inherit;border:1px solid #8884}#ugate button:disabled{opacity:.6}.qa button.on svg{color:#fff}
-.qa button.cls svg{color:var(--bad)}
+.qa button:hover{border-color:var(--pri);transform:translateY(-1px)}.qa button.on{background:var(--bad);border-color:var(--bad);color:#fff}.qa button.fr{background:linear-gradient(135deg,#fff3a8cc,#facc1599);border:1px solid #fde68a;color:#5b4300;backdrop-filter:blur(8px) saturate(1.4);-webkit-backdrop-filter:blur(8px) saturate(1.4);box-shadow:0 4px 14px #facc1555,inset 0 1px 0 #ffffffaa}.qa button.fr svg{color:#5b4300}.qa button.rg:not(.on){background:linear-gradient(135deg,#fca5a5cc,#dc262699);border:1px solid #fecaca;color:#5c0a0a;backdrop-filter:blur(8px) saturate(1.4);-webkit-backdrop-filter:blur(8px) saturate(1.4);box-shadow:0 4px 14px #dc262655,inset 0 1px 0 #ffffffaa}.qa button.rg:not(.on) svg{color:#7f1d1d}#ugate{position:fixed;inset:0;z-index:99999;background:#0009;backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:16px}#ugate .ub{background:var(--card,#fff);color:var(--tx,#16181d);border-radius:18px;padding:22px;max-width:380px;width:100%;text-align:center;box-shadow:0 20px 60px #0006}#ugate h3{margin:0 0 8px}#ugate p{margin:6px 0 14px;opacity:.8;line-height:1.6}#ugate button{width:100%;padding:12px;border-radius:12px;border:0;font:inherit;font-weight:700;background:var(--pri,#0f766e);color:#fff;cursor:pointer;margin-top:6px}#ugate button.sec{background:transparent;color:inherit;border:1px solid #8884}#ugate button:disabled{opacity:.6}.qa button.on svg{color:#fff}
 .ph2{display:flex;align-items:center;gap:6px;padding:14px 16px 4px}.ph2 h3{margin:0;flex:1;font-size:19px}.ph2 h3.ret{color:var(--bad)}
 .ph2 button{width:36px;height:36px;padding:0;display:flex;align-items:center;justify-content:center;border-radius:10px;border:0;background:none;color:var(--mut)}.ph2 button:hover{background:color-mix(in srgb,var(--pri) 12%,transparent);color:var(--fg)}.ph2 button.dg:hover{color:var(--bad)}.ph2 svg{width:19px;height:19px}
 .acu{display:block;padding:0 16px 8px;color:var(--pri);font-weight:600;font-size:14px;background:none;border:0;text-align:start;width:100%}.acu small{color:var(--mut);font-weight:400}
@@ -394,10 +393,6 @@ html button:is([data-a=invdel],[data-a=cldel],[data-a=delcat],[data-a=delgrp],[d
 /* v267: شاشة البيع على الجوال — كل مادة بطاقة من سطرين (الاسم فوق، والكمية والسعر والمجموع تحت)،
    والأزرار السريعة شريط واحد بيتمرر، وزر الدفع ثابت تحت (من قبل) */
 @media(max-width:640px){
-.lines .lh{display:none}
-.lines .ln.lg{grid-template-columns:auto minmax(0,1fr) auto 30px;grid-template-areas:"nm nm nm nm" "qc up lt ct";row-gap:6px;padding:10px 8px}
-.ln.lg .nm{grid-area:nm;white-space:normal;line-height:1.45}
-.ln.lg .qc{grid-area:qc}.ln.lg .up{grid-area:up;justify-self:start}.ln.lg .lt2{grid-area:lt;white-space:nowrap}.ln.lg .ct{grid-area:ct}
 .pos,.pos>.pl,.pos>.pr{min-width:0;max-width:100%}
 .pos .qa{display:flex;overflow-x:auto;gap:8px;padding-bottom:4px;scrollbar-width:none}.pos .qa::-webkit-scrollbar{display:none}
 /* v343: الأزرار السريعة كبسولات صغيرة (أيقونة جنب الاسم) بدل مربعات كبيرة، وزر الرجوع وحالة الاتصال بشاشة البيع مخفيين (التنقل من الشريط تحت، والاتصال بسطر الحالة) */
@@ -639,3 +634,35 @@ html:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) #pvf button:disabled{opacit
 @media(max-width:640px){.pvg table{min-width:780px}}
 /* v369: نافذة كلمة المرور: مسافة بين الرسالة والخانة */
 html #pp .kb h3{margin:6px 0 16px!important;font-size:17px!important;line-height:1.5}
+/* v371: ترتيب شاشة البيع (طلب إياد 31/12/2026): 5 أحجام خط (12 14 16 20 28) ومسافات 4 8 12 16، والدفع لحاله هو الزر الملوّن. الزجاج والألوان من js-13 زي ما هي */
+.pos{gap:16px}
+html:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) .pos .qa{gap:12px;margin-top:12px}
+html:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) .pos .qa button{font-size:14px;padding:12px;gap:12px}
+@media(min-width:821px){html:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) .pos .qa{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(min-width:1500px){html:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) .pos .qa{grid-template-columns:repeat(6,minmax(0,1fr))}}
+@media(min-width:1500px) and (max-width:1800px){html.snpin:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) .pos .qa{grid-template-columns:repeat(3,minmax(0,1fr))}}
+html:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) .pos .sb input{font-size:20px}
+html:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) .pos .ph2{padding:16px 16px 8px;gap:8px}html:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) .pos .ph2 h3{font-size:20px}html:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) .pos .cbg i{font-size:12px}
+html:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) .pos .ph2 button{width:40px;height:40px}
+.acr{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 16px 12px;border-bottom:1px solid var(--bd)}.acr small{flex:none;font-size:12px;color:var(--mut)}
+html:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) .pos .acu{display:inline-flex;align-items:center;justify-content:center;gap:8px;width:auto;min-width:0;min-height:36px;padding:4px 16px;font-size:14px}
+html:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) .pos .lines{padding:0 8px}
+html:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) .pos :is(.lh,.ln.lg){grid-template-columns:minmax(0,1fr) 92px 92px 96px 36px;gap:8px;padding:6px 8px}
+html:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) .pos .lh{padding:8px;font-size:12px}
+html:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) .pos .ln.lg :is(.nm,.lt2,.pbt){font-size:14px}html:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) .pos .ln.lg :is(.nm small,.nm .tgb){font-size:12px}
+html:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) .pos .ln.lg .qc{gap:4px}html:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) .pos .ln.lg .qc b{font-size:16px}
+html:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) .pos .ln.lg .qc button{width:32px;height:32px;font-size:16px}
+html:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) .pos .ln.lg .pbt{min-height:32px;padding:0 4px;width:100%;justify-content:center}
+html:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) .pos .ln.lg .rmb{width:36px;height:32px;padding:0}html:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) .pos .ln.lg .rmb svg{width:16px;height:16px}
+html:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) .pos .ft{padding:12px}html:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) .pos .ft .sbt{font-size:14px;align-items:center;margin-bottom:8px}html:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) .pos .dsb{font-size:14px;min-height:36px;padding:4px 16px}
+html:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) .pos .co{padding:8px 16px;font-size:20px;letter-spacing:0}html:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) .pos .co b{font-size:28px;line-height:1.3;font-variant-numeric:tabular-nums}
+/* اللمس (تلفون أو شاشة لمس): أزرار السلة 44 */
+@media(pointer:coarse),(max-width:640px){html:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) .pos .ln.lg .qc button,html:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) .pos .ln.lg .rmb{width:44px;height:44px}html:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) .pos .ln.lg .pbt{min-height:44px;padding:0 8px}html:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) .pos :is(.lh,.ln.lg){grid-template-columns:minmax(0,1fr) 120px 96px 96px 44px}}
+/* سلة ضيقة (تلفون، تابلت، أو القائمة مثبّتة): كل مادة سطرين، والحذف جنب الاسم بعيد عن المجموع. حسب عرض السلة نفسها مش الشاشة */
+html:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) .pos .lines{container-type:inline-size}
+@container (max-width:500px){html:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) .pos .lh{display:none}html:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) .pos .ln.lg{grid-template-columns:auto auto minmax(0,1fr) 44px;grid-template-areas:"nm nm nm ct" "qc up lt lt";gap:4px;padding:8px}html:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) .pos .ln.lg .nm{grid-area:nm;align-self:center;white-space:normal;line-height:1.45}html:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) .pos .ln.lg .qc{grid-area:qc}html:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) .pos .ln.lg .up{grid-area:up;justify-self:start}html:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) .pos .ln.lg .lt2{grid-area:lt;white-space:nowrap}html:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) .pos .ln.lg .ct{grid-area:ct;justify-self:end}html:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) .pos .ln.lg .rmb{height:36px}}
+@media(max-width:820px){html:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) .pos .qa{gap:8px}html:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) .pos .qa button{padding-block:4px;padding-inline:8px 16px;gap:8px}html:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) .pos .ph2 button{width:44px;height:44px}html:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) .pos .acu{min-height:44px}html:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) .pos .co small{display:none}html:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) .pos .lines{padding-bottom:92px}}
+@media(max-width:640px){html:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) .pos .acu{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}html:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) .pos .acu small{display:none}}
+@media(max-width:380px){html:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) .pos .ln.lg .qc button{width:40px}html:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) .pos .ln.lg .pbt{padding:0 2px}}
+/* قراءة: كلام خانة البحث بالليلي كان غامق على غامق، ورقم السلة بالمرتجع أحمر على أحمر */
+html:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) .pos .sb input::placeholder{color:var(--tm)!important}html:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) .pos .ph2 h3 .cbg i{color:#fff!important}
