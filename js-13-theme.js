@@ -493,7 +493,7 @@ html.ui35:not(#z):not(#y) .sb:focus-within,html.ui35:not(#z):not(#y) .sb:hover{b
 html.ui35:not(#z):not(#y) .sb :is(input,input:focus,input:hover,input:focus-visible){background:transparent!important;border:0!important;outline:0!important;box-shadow:none!important;border-radius:0!important;padding:0!important;height:100%!important;font-size:16px!important;color:#1d1d1f!important}
 html.ui35:not(#z):not(#y) .sb input::placeholder{color:#8e8e93!important;opacity:1!important}
 html.ui35:not(#z):not(#y) .pos:has(.qa .rg.on) .ph2 h3,html.ui35:not(#z):not(#y) .pos:has(.qa .rg.on) .ph2 h3 *{color:#ff3b30!important}
-html.ui35:not(#z):not(#y) :is(.qa,.abs) button.cls,html.ui35:not(#z):not(#y) :is(.pr .co,button.co),html.ui35:not(#z):not(#y) #m .box:has(#cph) #ok{background:linear-gradient(160deg,rgba(52,199,89,.96),rgba(36,170,72,.9))!important;color:#fff!important;border:1px solid rgba(255,255,255,.5)!important;-webkit-backdrop-filter:blur(14px) saturate(1.5);backdrop-filter:blur(14px) saturate(1.5);box-shadow:0 14px 30px -14px rgba(52,199,89,.75),inset 0 1px 0 rgba(255,255,255,.55)!important}
+html.ui35:not(#z):not(#y) :is(.pr .co,button.co),html.ui35:not(#z):not(#y) #m .box:has(#cph) #ok{background:linear-gradient(160deg,rgba(52,199,89,.96),rgba(36,170,72,.9))!important;color:#fff!important;border:1px solid rgba(255,255,255,.5)!important;-webkit-backdrop-filter:blur(14px) saturate(1.5);backdrop-filter:blur(14px) saturate(1.5);box-shadow:0 14px 30px -14px rgba(52,199,89,.75),inset 0 1px 0 rgba(255,255,255,.55)!important}
 html.ui35:not(#z):not(#y) #m .box:has(#cph) #ok{border-radius:12px!important;font-weight:600!important}
 }
 `;
@@ -753,15 +753,14 @@ ${P} .qa button:not(.cls):not(.rg.on){background:${LT},var(--lgs),var(--tp)!impo
 -webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}
 ${P} .qa button:not(.cls):not(.rg.on):hover{--lgo:1;border-color:color-mix(in srgb,var(--pri) 60%,transparent)!important;background:${LT},var(--lgs),var(--tp2)!important}
 ${P} .qa button svg{background:var(--soft)!important;color:var(--ta)!important}
-${P} :is(.qa button.cls,.qa button.rg.on,.pr .co,button.co){border-radius:18px!important}
-/* إغلاق الصندوق وزر الدفع: زجاج بلون الثيم المختار (المرتجع .rt بيضل أحمر) */
-${P} :is(.qa button.cls,.pr .co:not(.rt),button.co:not(.rt)){background:${LT},var(--lgs),linear-gradient(160deg,color-mix(in srgb,var(--pri) 95%,transparent),color-mix(in srgb,var(--pri) 78%,transparent))!important;
+${P} :is(.qa button.rg.on,.pr .co,button.co){border-radius:18px!important}
+/* زر الدفع: زجاج بلون الثيم المختار (المرتجع .rt بيضل أحمر) */
+${P} :is(.pr .co:not(.rt),button.co:not(.rt)){background:${LT},var(--lgs),linear-gradient(160deg,color-mix(in srgb,var(--pri) 95%,transparent),color-mix(in srgb,var(--pri) 78%,transparent))!important;
 color:var(--on,#111)!important;border:1px solid color-mix(in srgb,var(--pri) 55%,#fff)!important;
 box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 -1px 0 rgba(0,0,0,.08),0 14px 32px -14px color-mix(in srgb,var(--pri) 85%,transparent)!important;
 -webkit-backdrop-filter:blur(18px) saturate(1.6);backdrop-filter:blur(18px) saturate(1.6)}
-${P} :is(.qa button.cls,.pr .co:not(.rt),button.co:not(.rt)) *{color:var(--on,#111)!important}
-${P} :is(.qa button.cls,.pr .co:not(.rt),button.co:not(.rt)):not(:disabled):hover{--lgo:1;filter:brightness(1.06) saturate(1.05)}
-${P} .qa button.cls svg{background:rgba(255,255,255,.28)!important;color:var(--on,#111)!important}
+${P} :is(.pr .co:not(.rt),button.co:not(.rt)) *{color:var(--on,#111)!important}
+${P} :is(.pr .co:not(.rt),button.co:not(.rt)):not(:disabled):hover{--lgo:1;filter:brightness(1.06) saturate(1.05)}
 /* وضع المرتجع: زر الدفع وزر المرتجع نفس الأحمر الزجاجي */
 ${P} :is(.pr .co.rt,button.co.rt,.qa button.rg.on){background:${LT},var(--lgs),linear-gradient(160deg,color-mix(in srgb,var(--bad) 95%,transparent),color-mix(in srgb,var(--bad) 78%,transparent))!important;
 color:#fff!important;border:1px solid color-mix(in srgb,var(--bad) 55%,#fff)!important;
@@ -854,14 +853,14 @@ ${SF} ${B}:not(:disabled):hover{background:var(--lgs),var(--t0)!important;border
 ${SF} :is(${B},.qa button:not(.cls):not(.rg.on),.frow,.irow,button.row,.x35c,.gbk,#bkbar button):not(:disabled):active{box-shadow:var(--ni)!important}
 ${SF} ${B}:is(.bad,.rmb){border-color:transparent!important}
 ${SF} ${B}:is(.bad,.rmb):not(:disabled):hover{background:var(--lgs),color-mix(in srgb,var(--bad) 8%,var(--t0))!important;color:var(--bad)!important}
-/* الزر الرئيسي والدفع وإغلاق الصندوق: لون الثيم بلمعة سائلة، بارز عن الخلفية */
+/* الزر الرئيسي والدفع: لون الثيم بلمعة سائلة، بارز عن الخلفية */
 ${SF} button.pri:not(.co):not(:is(#snv,.acg,.lkg,#lg,.kp) button){background:var(--nlq),linear-gradient(160deg,color-mix(in srgb,var(--pri) 100%,transparent),color-mix(in srgb,var(--pri) 84%,#000))!important;
 box-shadow:inset 0 1px 0 rgba(255,255,255,.45),var(--nr),0 10px 22px -12px var(--pri)!important}
-${SF} :is(.qa button.cls,.pr .co:not(.rt),button.co:not(.rt)){background:var(--nlq),linear-gradient(160deg,color-mix(in srgb,var(--pri) 100%,transparent),color-mix(in srgb,var(--pri) 84%,#000))!important;
+${SF} :is(.pr .co:not(.rt),button.co:not(.rt)){background:var(--nlq),linear-gradient(160deg,color-mix(in srgb,var(--pri) 100%,transparent),color-mix(in srgb,var(--pri) 84%,#000))!important;
 border:0!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.5),inset 0 -3px 8px rgba(0,0,0,.1),var(--nr),0 12px 26px -12px var(--pri)!important;-webkit-backdrop-filter:none;backdrop-filter:none}
 ${SF} :is(.pr .co.rt,button.co.rt,.qa button.rg.on){background:var(--nlq),linear-gradient(160deg,var(--bad),color-mix(in srgb,var(--bad) 82%,#000))!important;
 border:0!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.4),var(--nr),0 12px 26px -12px var(--bad)!important;-webkit-backdrop-filter:none;backdrop-filter:none}
-${SF} :is(.qa button.cls,.pr .co,button.co,button.pri):not(:disabled):active{filter:brightness(.97)}
+${SF} :is(.pr .co,button.co,button.pri):not(:disabled):active{filter:brightness(.97)}
 /* المختار (تبويب/فلتر/صنف): مكبوس لجوّا بلون الثيم الخفيف، والنص غامق عشان يبين */
 ${SF} button.on:not(.rg):not(.pri):not(:is(#snv,.acg,.lkg,#lg,.kp) button){background:color-mix(in srgb,var(--pri) 24%,var(--t0))!important;color:var(--tx)!important;border-color:transparent!important;box-shadow:var(--ni)!important;font-weight:700}
 /* أزرار البيع السريعة: بارزة أكثر من باقي الأزرار، والأيقونة بدايرة محفورة بلون الثيم */
@@ -928,7 +927,7 @@ ${CL} #bkbar{background:#fff!important;border:1px solid var(--tb)!important;bord
 ${CL} :is(.pr,.rbp,.x35h){border-radius:var(--r1)!important}
 ${CL} .pr{overflow:clip}
 /* أزرار الأقسام والسلة: :not(#w):not(#v) = دقة أعلى من قاعدة الأزرار الثانوية (B) */
-${CL} .pr button.acu:not(#w):not(#v){width:auto!important;min-height:40px!important;margin:10px 12px!important;border-style:dashed!important;color:var(--ta)!important;text-align:center!important;justify-content:center!important}
+${CL} .pr button.acu:not(#w):not(#v){width:auto!important;min-height:40px!important;margin:0!important;border-style:dashed!important;color:var(--ta)!important;text-align:center!important;justify-content:center!important}
 /* الأزرار الثانوية: أبيض بحد رفيع، والمرور بلون القسم */
 ${CL} ${B}{background:#fff!important;border:1px solid var(--tb2)!important;border-radius:var(--r3)!important;box-shadow:var(--lgd)!important;font-weight:600;-webkit-backdrop-filter:none;backdrop-filter:none}
 ${CL} ${B}:not(:disabled):hover{background:color-mix(in srgb,var(--sc) 6%,#fff)!important;border-color:color-mix(in srgb,var(--sc) 55%,transparent)!important}
@@ -936,7 +935,7 @@ ${CL} ${B}:is(.bad,.rmb):not(:disabled):hover{background:color-mix(in srgb,var(-
 /* زر القرار: كبسولة بتدرّج الثيم */
 ${CL} :is(button.pri:not(.co):not(:is(#snv,.acg,.lkg,#lg,.kp) button),.kp .kok,#lg button.pri){background:var(--grd)!important;border:0!important;border-radius:999px!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 10px 22px -10px color-mix(in srgb,var(--pri) 75%,transparent)!important}
 ${CL} .kp .kb.ok .kok{background:#0b7a53!important}
-${CL} :is(.qa button.cls,.pr .co:not(.rt),button.co:not(.rt)){background:var(--grd)!important;border:0!important;border-radius:20px!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 14px 28px -14px var(--pri)!important;-webkit-backdrop-filter:none;backdrop-filter:none}
+${CL} :is(.pr .co:not(.rt),button.co:not(.rt)){background:var(--grd)!important;border:0!important;border-radius:20px!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 14px 28px -14px var(--pri)!important;-webkit-backdrop-filter:none;backdrop-filter:none}
 ${CL} :is(.pr .co.rt,button.co.rt,.qa button.rg.on){background:linear-gradient(115deg,#a8172c,#d9304a)!important;border:0!important;border-radius:20px!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 14px 28px -14px var(--bad)!important;-webkit-backdrop-filter:none;backdrop-filter:none}
 ${CL} button.on:not(.rg):not(.pri):not(:is(#snv,.acg,.lkg,#lg,.kp) button){background:var(--pri)!important;border-radius:var(--r3)!important;box-shadow:0 6px 14px -8px var(--pri)!important}
 /* أزرار البيع السريعة: كبسولة بيضا بحد متدرّج، والأيقونة بدايرة ملوّنة */

@@ -893,12 +893,27 @@ def t_theme_color(pg):
       out.push(a[0]!=b[0],a[2]!=b[2],c[0]!=d[0]);saveUI({look:''});return out}""")
     assert r == [True, True, True, True, True, True], r
 
-@test('شاشة البيع: زر الدفع وإغلاق الصندوق زجاج بلون الثيم المختار (بالثيمين)، وزر المرتجع بيضل أحمر')
+@test('ترتيب شاشة البيع (v371): المجموع أكبر رقم ومكتوب مرة، أزرار السلة 32 (و44 باللمس)، الحذف بعيد عن المجموع بالتلفون، الستة بسطر واحد عالكبيرة، التاريخ مرة وحدة، وما في إشي بيركب على إشي حتى بأسعار الآلاف')
+def t_pos_tidy(pg):
+    pg.evaluate("""()=>{V.li=true;V.ret=false;V.disc=null;V.cpre=null;saveUI({look:''});put('items','tp1',{name:'بلوزة صوف قبة جولف سادة YAMAK-24-25',price:1250,cost:5,qty:50,tag:1133});A.tab({id:'pos'});V.cart=[];A.add({id:'tp1'});A.add({id:'tp1'});render(true)}""")
+    out = []
+    for w, h in ((1920, 950), (1366, 650), (1024, 768), (390, 844), (360, 740)):
+        pg.set_viewport_size({'width': w, 'height': h}); pg.wait_for_timeout(700)
+        out.append(pg.evaluate("""()=>{const q=s=>document.querySelector('.pos '+s),r=s=>q(s).getBoundingClientRect(),fs=s=>parseFloat(getComputedStyle(q(s)).fontSize),hit=(a,b)=>a.left<b.right-1&&b.left<a.right-1&&a.top<b.bottom-1&&b.top<a.bottom-1;
+          const P=['.qc','.pbt','.lt2','.rmb','.nm'].map(s=>r('.ln '+s)),B=[];P.forEach((a,i)=>P.forEach((b,j)=>j>i&&hit(a,b)&&B.push(i+'-'+j)));
+          const lt=q('.ln .lt2');return [B,lt.scrollWidth<=lt.clientWidth+1,fs('.co b'),Math.round(r('.qc button').height),new Set([...document.querySelectorAll('.qa button')].map(b=>Math.round(b.getBoundingClientRect().top))).size,document.documentElement.scrollWidth<=innerWidth]}"""))
+    pg.set_viewport_size({'width': 1280, 'height': 720})
+    r = pg.evaluate("""()=>{const T=()=>document.querySelector('.pr').textContent,n=(s,x)=>s.split(x).length-1,o=[n(T(),M(tot())),/المجموع الفرعي/.test(T())];V.disc={t:'v',v:5};render(true);o.push(/المجموع الفرعي/.test(T()),T().includes(M(2495)),T().includes(M(5)));
+      V.disc=null;const d=fd(Date.now()).slice(0,10);render(true);o.push(n(document.querySelector('#main').textContent,d));V.cart=[];render(true);return o}""")
+    assert out == [[[], True, 28, 32, 1, True], [[], True, 28, 32, 2, True], [[], True, 28, 32, 2, True], [[], True, 28, 44, 1, True], [[], True, 28, 44, 1, True]], out
+    assert r == [2, False, True, True, True, 1], r
+
+@test('شاشة البيع: زر الدفع لحاله زجاج بلون الثيم المختار (بالثيمين)، وإغلاق الصندوق هادي زي باقي الأزرار (v371)، وزر المرتجع بيضل أحمر')
 def t_pay_color(pg):
     r = pg.evaluate("""()=>{V.li=true;V.ret=false;A.tab({id:'pos'});A.add({id:'a'});const out=[];
       const bg=s=>getComputedStyle(document.querySelector(s)).backgroundImage;
       for(const l of ['','dk'])for(const c of ['#c8e65a','#ff3b30']){saveUI({look:l,pri:c});render(true);
-        const m=c=='#ff3b30'?'srgb 1 0.231373 0.188235':'srgb 0.784314 0.901961 0.352941';out.push(bg('.pr .co').includes(m)&&bg('.qa button.cls').includes(m))}
+        const m=c=='#ff3b30'?'srgb 1 0.231373 0.188235':'srgb 0.784314 0.901961 0.352941';out.push(bg('.pr .co').includes(m)&&!bg('.qa [data-a=close]').includes(m)&&bg('.qa [data-a=close]')==bg('.qa [data-a=prt]'))}
       V.ret=true;saveUI({pri:'#c8e65a'});render(true);const co=document.querySelector('.pr .co');out.push(co.classList.contains('rt'),!bg('.pr .co').includes('srgb 0.784314 0.901961 0.352941'));
       V.ret=false;saveUI({look:''});return out}""")
     assert r == [True, True, True, True, True, True], r
@@ -1755,11 +1770,11 @@ def t_liquid_glass(pg):
         pg.wait_for_timeout(300)
         bx = pg.query_selector('#lgt').bounding_box()
         pg.mouse.move(bx['x'] + 5, bx['y'] + 5); pg.wait_for_timeout(150)
-        out.append(pg.evaluate("""()=>{const c=s=>{const e=document.querySelector(s);return e?getComputedStyle(e):{}},b=c('#lgt'),q=c('.qa button.cls'),r=c('.snv-rail'),
+        out.append(pg.evaluate("""()=>{const c=s=>{const e=document.querySelector(s);return e?getComputedStyle(e):{}},b=c('#lgt'),q=c('.pr .co'),qb=c('.qa [data-a=close]'),r=c('.snv-rail'),
           lx=document.documentElement.classList.contains('lgx');
           return [/linear-gradient/.test(b.backgroundImage),/inset/.test(b.boxShadow),/radial-gradient.*linear-gradient.*linear-gradient/.test(q.backgroundImage),
             /linear-gradient/.test(r.backgroundImage),/inset/.test(r.boxShadow),!!document.getElementById('lgt').style.getPropertyValue('--mx'),
-            lx==!!document.getElementById('lgf'),lx==/url/.test(c('.snv-panel').backdropFilter)&&r.backdropFilter=='none'&&q.backdropFilter=='none']}"""))
+            lx==!!document.getElementById('lgf'),lx==/url/.test(c('.snv-panel').backdropFilter)&&r.backdropFilter=='none'&&qb.backdropFilter=='none']}"""))
     assert out == [[True] * 8] * 2, out
 
 @test('التقارير (v319): التقارير والمحاسبة ومؤشر المبيعات والفواتير حسب التاريخ بتفتح فاضية، وما بيطلع شي إلا بعد ما تختار الفترة (من/إلى) وتختار التقرير أو «عرض»')
@@ -2250,7 +2265,7 @@ def t_soft_ui(pg):
     r = pg.evaluate("""()=>{saveUI({look:'sf',pri:'#ff3b30'});V.li=true;V.ret=false;A.tab({id:'pos'});V.cart=[];A.add({id:'a'});render(true);
       const c=s=>getComputedStyle(document.querySelector(s)),two=x=>/rgba\\(255, 255, 255, 0\\.92\\) -\\d+px -\\d+px/.test(x)&&/rgba\\(146, 155, 168, 0\\.52\\) \\d+px \\d+px/.test(x);
       const out=[getComputedStyle(document.body,'::after').backgroundImage,two(c('.pr').boxShadow),c('.pr').backgroundColor==c('html').backgroundColor,
-        (c('#main .sb').boxShadow.match(/inset/g)||[]).length>=2,two(c('.qa button:not(.cls)').boxShadow),/radial-gradient/.test(c('.pr .co').backgroundImage)&&c('.pr .co').backgroundImage.includes('srgb 1 0.231373 0.188235'),
+        (c('#main .sb').boxShadow.match(/inset/g)||[]).length>=2,two(c('.qa [data-a=close]').boxShadow),/radial-gradient/.test(c('.pr .co').backgroundImage)&&c('.pr .co').backgroundImage.includes('srgb 1 0.231373 0.188235'),
         c('#snv .snv-rail').backdropFilter,two(c('#snv .snv-rail').boxShadow)];
       out.push(document.documentElement.dataset.look);A.snnight();out.push(UI().look,UI().lk0);A.snnight();out.push(UI().look);
       for(const l of ['dk','']){saveUI({look:l});render(true);out.push(/radial-gradient/.test(getComputedStyle(document.body,'::after').backgroundImage),two(c('.pr').boxShadow))}
@@ -2272,7 +2287,7 @@ def t_color_theme(pg):
       put('meta','ui',{...old,look:'',pri:'#c8e65a',lk0:''});V.cart=[];render(true);return out}""")
     pg.emulate_media(reduced_motion='no-preference')
     assert r == ['cl', '#6a5cf5', 'cl', 5, 5, '22px', True, True, 'rgb(255, 255, 255)', 'rgb(28, 98, 209)', 'rgb(28, 98, 209)',
-                 '28px', 'none', '999px', '999px', 'none', '12px', 'dk', '#c8e65a', 'cl', 'cl', '#0a84ff', '#c8e65a'], r
+                 '28px', 'none', '999px', '999px', 'none', '0px', 'dk', '#c8e65a', 'cl', 'cl', '#0a84ff', '#c8e65a'], r
 
 @test('خط البرنامج (v366): اختيار الخط العربي والإنجليزي من المظهر، بيتطبّق على كل الشاشات وبشاشة الدخول، بينحفظ، الخطوط من ملفات البرنامج، والرجوع للأصلي')
 def t_app_font(pg):

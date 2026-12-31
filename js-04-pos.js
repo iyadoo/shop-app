@@ -153,7 +153,7 @@ function pos() {
       ['pinv', AI.prev, 'فاتورة سابقة', ''],
       ['ret', AI.ret, 'مرتجع', 'rg' + (V.ret ? ' on' : '')],
       ['prt', AI.prt, 'طباعة', ''],
-      ['close', AI.cash, 'إغلاق الصندوق', 'cls'],
+      ['close', AI.cash, 'إغلاق الصندوق', ''],
       ['refresh', AI.refresh, 'تحديث الشاشة', '']
     ]
       .map(([a, i, l, c]) => `<button data-a=${a} class="${c}">${i}<span>${l}</span></button>`)
@@ -164,8 +164,8 @@ function pos() {
     `</h3><button data-a=wait title="تعليق الفاتورة (F3)"><svg viewBox="0 0 24 24" fill=none stroke=currentColor stroke-width=2 stroke-linecap=round>` +
     `<rect x=6 y=5 width=4 height=14 rx=1 /><rect x=14 y=5 width=4 height=14 rx=1 /></svg></button>` +
     `<button class=dg data-a=new title="مسح الفاتورة">${AI.trash}</button></div>
-<button class=acu data-a=addcust>${V.cpre ? '👤 ' + e(V.cpre.cn || '') + ' <small dir=ltr>' + e(V.cpre.cp) + '</small>' : '+ إضافة عميل'}` +
-    `</button><div class=cinfo style="padding-top:0"><small>${fd(Date.now())}</small></div>${holdsHtml()}
+<div class=acr><button class=acu data-a=addcust>${V.cpre ? '👤 ' + e(V.cpre.cn || '') + ' <small dir=ltr>' + e(V.cpre.cp) + '</small>' : '+ إضافة عميل'}` +
+    `</button><small>${fd(Date.now())}</small></div>${holdsHtml()}
 <div class="lines${V.ck && V.cart.length ? ' ck' : ''}">` +
     `<div class=lh><span>المادة</span><span>الكمية</span><span>إفرادي</span><span>إجمالي</span>` +
     `<span></span></div>${
@@ -185,18 +185,18 @@ function pos() {
         .join('') || '<p class=mut style="text-align:center;margin-top:30px">الفاتورة فارغة</p>'
     }</div>
 <div class=ft>` +
-    `<div class=sbt><span>المجموع الفرعي · ${n} ${n == 1 ? 'قطعة' : 'قطع'}</span><span>${M(gross())}</span>` +
-    `</div>${
+    /* v371: المجموع مكتوب مرة وحدة (على زر الدفع)؛ «المجموع الفرعي» بيطلع بس لما في خصم */
+    `${dAmt() > 0 ? `<div class=sbt><span>المجموع الفرعي</span><span>${M(gross())}</span></div>` : ''}${
       V.cart.length
-        ? `<div class=sbt><span><button class=dsb data-a=disc>${dAmt() > 0 ? '✎ تعديل الخصم' : '＋ إضافة خصم'}</button>` +
-          `</span><span class=bad>${dAmt() > 0 ? '− ' + M(gross() - tot()) : ''}</span></div>`
+        ? `<div class=sbt><span><button class=dsb data-a=disc>${dAmt() > 0 ? '✎ تعديل الخصم' : '＋ إضافة خصم'}</button></span>` +
+          `${dAmt() > 0 ? `<span class=bad>− ${M(gross() - tot())}</span>` : `<span>${n} ${n == 1 ? 'قطعة' : 'قطع'}</span>`}</div>`
         : ''
     }
 <button class="pri co ${V.ret ? 'rt' : 'sl'}" data-a=save>` +
     `<span>الدفع <small>F2</small></span><b>${M(tot())}</b></button></div></div></div>
 <div class=stat>` +
     `<span>${sh ? '<span class=ok>● الصندوق مفتوح</span>' : '<button class=pri data-a=open>فتح صندوق</button>'}</span>` +
-    `<span class=mut>${V.staff ? '👤 ' + e(V.staff.name) + ' · ' : ''}${fd(Date.now())}</span><span><span class="cnn ${cc}" title="${e(cti)}">● ${e(ct)}</span></span>` +
+    `<span class=mut>${V.staff ? '👤 ' + e(V.staff.name) : ''}</span><span><span class="cnn ${cc}" title="${e(cti)}">● ${e(ct)}</span></span>` +
     `</div>`
   );
 }
