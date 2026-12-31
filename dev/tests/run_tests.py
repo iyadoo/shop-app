@@ -895,7 +895,8 @@ def t_theme_color(pg):
 
 @test('ترتيب شاشة البيع (v371): المجموع أكبر رقم ومكتوب مرة، أزرار السلة 32 (و44 باللمس)، الحذف بعيد عن المجموع بالتلفون، الستة بسطر واحد عالكبيرة، التاريخ مرة وحدة، وما في إشي بيركب على إشي حتى بأسعار الآلاف')
 def t_pos_tidy(pg):
-    pg.evaluate("""()=>{V.li=true;V.ret=false;V.disc=null;V.cpre=null;saveUI({look:''});put('items','tp1',{name:'بلوزة صوف قبة جولف سادة YAMAK-24-25',price:1250,cost:5,qty:50,tag:1133});A.tab({id:'pos'});V.cart=[];A.add({id:'tp1'});A.add({id:'tp1'});render(true)}""")
+    pg.evaluate("""()=>{V.li=true;V.ret=false;V.disc=null;V.cpre=null;saveUI({look:''});put('items','tp1',{name:'بلوزة صوف قبة جولف سادة YAMAK-24-25',price:1250,cost:5,qty:50,tag:1133});A.tab({id:'pos'});V.cart=[];A.add({id:'tp1'});A.add({id:'tp1'});render(true);
+      const s=document.createElement('style');s.id='tpf';s.textContent='.pos *{font-family:"DejaVu Sans",sans-serif!important}';document.head.append(s)}""")   # خط عريض: السعر لازم يدخل بأي خط من المظهر
     out = []
     for w, h in ((1920, 950), (1366, 650), (1024, 768), (390, 844), (360, 740)):
         pg.set_viewport_size({'width': w, 'height': h}); pg.wait_for_timeout(700)
@@ -904,7 +905,7 @@ def t_pos_tidy(pg):
           const lt=q('.ln .lt2');return [B,lt.scrollWidth<=lt.clientWidth+1,fs('.co b'),Math.round(r('.qc button').height),new Set([...document.querySelectorAll('.qa button')].map(b=>Math.round(b.getBoundingClientRect().top))).size,document.documentElement.scrollWidth<=innerWidth]}"""))
     pg.set_viewport_size({'width': 1280, 'height': 720})
     r = pg.evaluate("""()=>{const T=()=>document.querySelector('.pr').textContent,n=(s,x)=>s.split(x).length-1,o=[n(T(),M(tot())),/المجموع الفرعي/.test(T())];V.disc={t:'v',v:5};render(true);o.push(/المجموع الفرعي/.test(T()),T().includes(M(2495)),T().includes(M(5)));
-      V.disc=null;const d=fd(Date.now()).slice(0,10);render(true);o.push(n(document.querySelector('#main').textContent,d));V.cart=[];render(true);return o}""")
+      V.disc=null;const d=fd(Date.now()).slice(0,10);render(true);o.push(n(document.querySelector('#main').textContent,d));V.cart=[];render(true);document.getElementById('tpf').remove();return o}""")
     assert out == [[[], True, 28, 32, 1, True], [[], True, 28, 32, 2, True], [[], True, 28, 32, 2, True], [[], True, 28, 44, 1, True], [[], True, 28, 44, 1, True]], out
     assert r == [2, False, True, True, True, 1], r
 

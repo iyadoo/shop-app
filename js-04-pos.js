@@ -176,8 +176,8 @@ function pos() {
             return (
               `<div class="ln lg ${V.sel == i ? 'sel' : ''}${d == null ? '' : ' nw'}"${d == null ? '' : ` style="animation-delay:${d}ms"`} data-a=lsel data-i=${i}>` +
               `<span class=nm>${tgb(l)}${e(l.n)}</span><span class=qc><button data-a=dec data-i=${i}>−</button><b>${l.q}</b><button data-a=inc data-i=${i}>+</button>` +
-              `</span><span class=up><button class=pbt data-a=pr data-i=${i} title="تغيير السعر"><span>${M(l.p)}</span>` +
-              `</button></span><b class=lt2>${M(l.p * l.q)}</b><span class=ct><button class=rmb data-a=rm data-i=${i} title="حذف من السلة">${AI.trash}` +
+              `</span><span class=up><button class="pbt${l.p >= 1000 ? ' xl' : ''}" data-a=pr data-i=${i} title="تغيير السعر"><span>${M(l.p)}</span>` +
+              `</button></span><b class="lt2${l.p * l.q >= 1000 ? ' xl' : ''}">${M(l.p * l.q)}</b><span class=ct><button class=rmb data-a=rm data-i=${i} title="حذف من السلة">${AI.trash}` +
               `</button></span></div>`
             );
           }
