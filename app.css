@@ -666,3 +666,5 @@ html:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) .pos .lines{container-type:
 @media(max-width:380px){html:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) .pos .ln.lg .qc button{width:40px}html:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) .pos .ln.lg .pbt{padding:0 2px}}
 /* قراءة: كلام خانة البحث بالليلي كان غامق على غامق، ورقم السلة بالمرتجع أحمر على أحمر */
 html:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) .pos .sb input::placeholder{color:var(--tm)!important}html:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) .pos .ph2 h3 .cbg i{color:#fff!important}
+/* مبلغ من ألف وطالع: 12 عشان ما يضيق بالخطوط العريضة */
+html:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) .pos .ln.lg :is(.lt2,.pbt).xl{font-size:12px}
