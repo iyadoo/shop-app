@@ -339,7 +339,7 @@ def t_ui_basics(pg):
         /طريقة الدفع/.test(m)&&/كاش/.test(m)&&/تأكيد/.test(m)&&!/Payment|Confirm|Cash/.test(m),col,small]}""")
     assert r == [True, True, True, True, 'rgb(220, 38, 38)', False], r
 
-@test('الواجهة 2: الجوال بدون تمرير عرضي والاسم بسطر كامل، مقارنة اليوم مع نفس الساعة أمس، الزر الوحيد مش بعرض الشاشة، وما في أزرار بتبدأ بإيموجي')
+@test('الواجهة 2: الجوال بدون تمرير عرضي والاسم بسطر فوق (جنبه الحذف بس)، مقارنة اليوم مع نفس الساعة أمس، الزر الوحيد مش بعرض الشاشة، وما في أزرار بتبدأ بإيموجي')
 def t_ui_more(pg):
     # v286: وقت ثابت (الظهر) — كان الاختبار يفشل بأول ساعة بعد نص الليل لأن «نفس الساعة أمس» بتطلع قبل يومين
     import datetime
@@ -357,7 +357,7 @@ def t_ui_more(pg):
     pg.set_viewport_size({'width': 390, 'height': 844})
     m = pg.evaluate("""async()=>{V.tab='pos';V.cart=[];A.add({id:'a'});A.add({id:'b'});render(true);await new Promise(r=>setTimeout(r,80));
       const ln=document.querySelector('.ln.lg'),nm=ln.querySelector('.nm').getBoundingClientRect(),row=ln.getBoundingClientRect();
-      return [document.documentElement.scrollWidth<=innerWidth+1,nm.width>row.width*0.8,getComputedStyle(document.querySelector('.lines .lh')).display]}""")
+      return [document.documentElement.scrollWidth<=innerWidth+1,nm.width>row.width*0.7 /* v371: زر الحذف (44) جنب الاسم */,getComputedStyle(document.querySelector('.lines .lh')).display]}""")
     assert m == [True, True, 'none'], m
 
 @test('شاشة الفواتير: سبب القفل بينكتب صح (صندوق مغلق / ملغاة / أكثر من شهر)، وما في عدّاد «من» جنب الرقم')
