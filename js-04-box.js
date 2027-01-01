@@ -152,7 +152,7 @@ Object.assign(A, {
     V.fo = true;
     m.innerHTML =
       '<div class=box><h3>فتح الصندوق — إجباري</h3><p class=mut>لا يمكن البدء بالبيع قبل فتح الصندوق. أدخل المبلغ الافتتاحي (الكاش الموجود بالصندوق).</p>' +
-      '<label style="display:block;font-size:13px;color:var(--mut)">المبلغ الافتتاحي (${CUR})<input id=foa type=number step=any inputmode=decimal value=0>' +
+      '<label style="display:block;font-size:13px;color:var(--mut)">المبلغ الافتتاحي (' + CUR + ')<input id=foa type=number step=any inputmode=decimal value=0>' +
       '</label><div class=row><button class=pri id=ok>فتح الصندوق وبدء البيع</button><button id=no>رجوع للرئيسية</button>' +
       '</div></div>';
     m.style.display = 'flex';
@@ -160,7 +160,10 @@ Object.assign(A, {
     i.focus();
     i.select();
     i.onkeydown = ev => {
-      if (ev.key == 'Enter') $('#ok').click();
+      if (ev.key == 'Enter') {
+        ev.preventDefault(); /* v373: نفس الكبسة ما بتوصل لزر النافذة اللي بعدها (تأكيد الإغلاق) */
+        $('#ok').click();
+      }
     };
     $('#no').onclick = () => {
       V.fo = false;
@@ -226,7 +229,10 @@ Object.assign(A, {
       d.className = df < 0 ? 'bad' : df > 0 ? 'ok' : '';
     };
     ci.onkeydown = ev => {
-      if (ev.key == 'Enter') $('#ok').click();
+      if (ev.key == 'Enter') {
+        ev.preventDefault(); /* v373: نفس الكبسة ما بتوصل لزر النافذة اللي بعدها (تأكيد الإغلاق) */
+        $('#ok').click();
+      }
     };
     if (nc) ci.oninput();
     $('#no').onclick = () => (m.style.display = 'none');

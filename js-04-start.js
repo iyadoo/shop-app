@@ -103,6 +103,21 @@ document.addEventListener('keydown', ev => {
   if (!V.li) return;
   if (V.pt) {
     const b = [...document.querySelectorAll('#m [data-pt]')];
+    /* v373: مسحة باركود والنافذة مفتوحة: ما بتغيّر طريقة الدفع ولا بتأكدها */
+    if (KB.scan) {
+      ev.preventDefault();
+      toast(KBM);
+      return;
+    }
+    if (ev.key.length == 1 && !ev.repeat) {
+      if (KB.n == 1) KB.p = V.psel;
+      else {
+        ev.preventDefault();
+        const x = b.find(z => z.dataset.pt == KB.p);
+        if (x) x.click();
+        return;
+      }
+    }
     if (ev.key >= '1' && ev.key <= '5') {
       ev.preventDefault();
       const x = b[+ev.key - 1];

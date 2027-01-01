@@ -164,6 +164,7 @@ window.I18N = (function () {
     'مستوردة من البرنامج القديم — للعرض فقط': 'Imported from the old system — view only',
     '% عن نفس الوقت أمس': '% vs same time yesterday',
     'مقسّم': 'Split',
+    'أكمل الفاتورة أو ألغِ النافذة أولاً، ثم امسح المادة': 'Finish the invoice or cancel this window first, then scan the item',
     'طريقة إرجاع المبلغ': 'Refund method',
     'كشف': 'Statement',
     'ملف': 'File',
