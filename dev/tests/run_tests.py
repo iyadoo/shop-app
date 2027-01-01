@@ -2443,56 +2443,37 @@ def t_en_fullx(pg):
     assert not any('\u0600' <= ch <= '\u06ff' for ch in r[1] + r[2]), r
 
 
-@test('رقم الفاتورة بدون نت ما بيتغيّر (v357): كل جهاز بيحجز أرقام وهو متصل وبياخذ منها، والحجز اللي خلص بيتجدد، وبدون حجز زي قبل')
-def t_inv_block(pg):
-    r = pg.evaluate(r"""async()=>{const o={},LS=localStorage;
-      for(let n=4900;n<=4908;n++)D.invs['o'+n]={no:n,ts:n,lines:[],total:0};D.invs.r1={no:336,rs:1,ret:true,ts:1};
-      /* بدون وضع الحسابات: أكبر رقم + 1 حتى لو في حجز محفوظ */
-      LS.removeItem('sbcfg');LS.setItem('invblk',JSON.stringify({u:'https://x.supabase.co',d:STF.dev(),sale:[{f:5001,t:5003}],ret:[{f:401,t:420}]}));
-      o.off=[nextNo(),retNo()];
-      LS.setItem('sbcfg',JSON.stringify({url:'https://x.supabase.co',key:'k',users:1}));
-      o.on=[nextNo(),retNo()];
-      /* البيع بياخذ من الحجز بالترتيب، ولما يخلص بيرجع لأكبر رقم + 1 */
-      D.invs.n1={no:5001,ts:9,lines:[],total:0};o.next=nextNo();
-      D.invs.n2={no:5002,ts:9,lines:[],total:0};D.invs.n3={no:5003,ts:9,lines:[],total:0};o.done=nextNo();
-      /* حجز جهاز ثاني أو مشروع ثاني ما بينستعمل */
-      LS.setItem('invblk',JSON.stringify({u:'https://x.supabase.co',d:'d-other',sale:[{f:7001,t:7050}]}));o.otherDev=nextNo();
-      LS.setItem('invblk',JSON.stringify({u:'https://y.supabase.co',d:STF.dev(),sale:[{f:7001,t:7050}]}));o.otherUrl=nextNo();
-      /* الحجز: بيشيل اللي خلص وبيحجز جديد لما يضل أقل من 15 */
-      LS.setItem('invblk',JSON.stringify({u:'https://x.supabase.co',d:STF.dev(),sale:[{f:5001,t:5003}],ret:[{f:401,t:420}]}));
-      const calls=[];let nx={sale:5004,ret:421},fail='';
-      const cl={rpc:async(n,a)=>{calls.push([n,a.p_series,a.p_n,a.p_dev==STF.dev()]);if(fail==a.p_series)return{data:null,error:{code:'P0403',message:'no permission'}};
-        const f=nx[a.p_series];nx[a.p_series]+=a.p_n;return{data:{from:f,to:f+a.p_n-1},error:null}}};
-      const u0=STF.uid;STF.uid='u1';STF._bno={};
-      await STF.blkFill(cl);o.c1=JSON.stringify(calls);o.b1=JSON.stringify(STF.blkGet().sale)+JSON.stringify(STF.blkGet().ret);o.n1=[nextNo(),retNo()];
-      calls.length=0;await STF.blkFill(cl);o.c2=calls.length;
-      /* قرّب يخلص (ضل 10) ← حجز ثاني، والأول بيضل لحد ما يخلص */
-      for(let n=5004;n<=5043;n++)D.invs['k'+n]={no:n,ts:9,lines:[],total:0};
-      await STF.blkFill(cl);o.c3=JSON.stringify(calls);o.b3=JSON.stringify(STF.blk('sale'));o.n3=nextNo();
-      for(let n=5044;n<=5053;n++)D.invs['k'+n]={no:n,ts:9,lines:[],total:0};o.n4=nextNo();
-      /* كاشير بدون صلاحية مرتجع: ما بنعيد المحاولة */
-      LS.setItem('invblk',JSON.stringify({u:'https://x.supabase.co',d:STF.dev()}));calls.length=0;fail='ret';STF._bno={};
-      await STF.blkFill(cl);await STF.blkFill(cl);o.perm=[calls.filter(c=>c[1]=='ret').length,STF.blk('ret').length,STF.blk('sale').length];
-      /* بطاقة Supabase بتبيّن الأرقام المحجوزة */
-      o.box=(()=>{const d=document.createElement('div');d.innerHTML=sbUsersBox(sbCfg());return d.querySelector('#sbblk').textContent})();
-      /* البيع نفسه بياخذ الرقم من الحجز */
-      LS.setItem('invblk',JSON.stringify({u:'https://x.supabase.co',d:STF.dev(),sale:[{f:6001,t:6050}]}));
-      A.add({id:'a'});A.commit({cash:15});o.sale=Object.values(D.invs).sort((a,b)=>b.ts-a.ts)[0].no;
-      STF.uid=u0;LS.removeItem('sbcfg');LS.removeItem('invblk');return o}""")
-    assert r['off'] == [4909, 337], r
-    assert r['on'] == [5001, 401], r
-    assert r['next'] == 5002 and r['done'] == 5004, r
-    assert r['otherDev'] == 5004 and r['otherUrl'] == 5004, r
-    assert r['c1'] == '[["inv_reserve","sale",50,true]]', r
-    assert r['b1'] == '[{"f":5004,"t":5053}][{"f":401,"t":420}]', r
-    assert r['n1'] == [5004, 401] and r['c2'] == 0, r
-    assert r['c3'] == '[["inv_reserve","sale",50,true]]' and r['b3'] == '[{"f":5004,"t":5053},{"f":5054,"t":5103}]' and r['n3'] == 5044, r
-    assert r['n4'] == 5054, r
-    assert r['perm'] == [1, 0, 1], r
-    assert '5' in r['box'] and 'المحجوزة' in r['box'], r
-    assert r['sale'] == 6001, r
-
-
+@test('رقم الفاتورة متسلسل بدون حجز (v372)، والبيع والإغلاق بيوصلوا قاعدة البيانات قبل نافذة الطباعة، مع تأكيد على الشاشة، وبدون نت بيتنبّه وما بيستنى')
+def t_no_blocks_direct(pg):
+    r = pg.evaluate(r"""async()=>{const o={},W=n=>new Promise(r=>setTimeout(r,n)),LS=localStorage,db0=db,p0=window.print,t0=window.toast,bk0=window.cloudBackup,bc0=window.backupClose;V.li=true;
+      for(let n=4900;n<=4993;n++)D.invs['o'+n]={no:n,ts:n,lines:[],total:0,pay:{}};D.invs.r1={no:336,rs:1,ret:true,ts:1,lines:[],total:0,pay:{}};
+      /* حجز محفوظ من النسخة القديمة ما بيأثر */
+      LS.setItem('sbcfg',JSON.stringify({url:'https://x.supabase.co',key:'k',users:1}));LS.setItem('invblk',JSON.stringify({u:'https://x.supabase.co',d:STF.dev(),sale:[{f:5012,t:5061}],ret:[{f:401,t:420}]}));
+      o.no=[nextNo(),retNo()];LS.removeItem('sbcfg');LS.removeItem('invblk');
+      const log=[];let delay=350,dup=false;const chain=res=>{const p=new Proxy(function(){},{get:(t,k)=>k=='then'?(ok)=>ok(res()):(...a)=>p,apply:()=>p});return p};
+      const cl={rpc:async(fn,a)=>{await W(delay);const res=[];for(const x of a.p_ops||[]){if(x.c=='invs'){const d={...x.o,no:dup?x.o.no+1:x.o.no};log.push('server inv '+d.no);res.push({c:'invs',id:x.id,data:d})}else if(x.c=='shifts')log.push('server shift '+!!x.o.close)}return{data:res,error:null}},
+        from:()=>chain(()=>({data:[],error:null})),channel:()=>({on(){return this},subscribe(){return this}}),auth:{getSession:async()=>({data:{session:{}}})}};
+      const R={cl,cfg:{}};window.SBR=R;sbQ.q=[];sbQ.ready=true;window.__noBatch=false;window.SBOFF=false;const real=sbDb(R);
+      db={collection:c=>/^(invs|shifts|items)$/.test(c)?real.collection(c):{doc:()=>({set:async()=>{},delete:async()=>{}})}};
+      real.collection('invs').onSnapshot(s=>s.docs.forEach(d=>{D.invs[d.id]=d.data()}),()=>{});real.collection('items').onSnapshot(()=>{},()=>{});real.collection('shifts').onSnapshot(()=>{},()=>{});await W(150);
+      window.print=()=>log.push('print '+(/4994|4995|4996|4997/.exec(document.getElementById('rc').textContent)||['closing'])[0]);window.toast=m=>log.push('toast '+m);window.cloudBackup=async()=>{};window.backupClose=()=>{};
+      put('shifts','sh9',{open:Date.now(),oa:0,no:1});await W(500);log.length=0;
+      const em=()=>document.querySelector('#sdn em')?.textContent;
+      const sell=()=>{V.cart=[];A.add({id:'a'});const pt=A.ptype,ci=A.cinfo;A.ptype=cb=>cb({cash:15});A.cinfo=(x,g)=>g(x);A.save(null,1);A.ptype=pt;A.cinfo=ci};
+      sell();o.first=em();await W(900);o.sale=log.filter(x=>!x.startsWith('toast')).join('|');o.done=em();
+      /* نفس الرقم من جهاز ثاني: بينطبع الرقم النهائي */
+      log.length=0;dup=true;sell();await W(900);dup=false;o.dup=log.filter(x=>!x.startsWith('toast')).join('|');o.dupTxt=/4996/.test(document.getElementById('sdn').textContent);
+      /* الإغلاق */
+      log.length=0;V.cnt=30;A.doclose();await W(900);o.close=log.filter(x=>!/لم تظهر/.test(x)).join('|');
+      /* السيرفر ما بيرد: الطباعة بعد 3 ثواني أكثر إشي */
+      delay=9000;put('shifts','sh10',{open:Date.now(),oa:0,no:2});log.length=0;const T=performance.now();sell();while(!log.some(x=>x.startsWith('print'))&&performance.now()-T<6000)await W(50);const dt=performance.now()-T;o.slow=[dt>2500&&dt<4500,log.some(x=>x.startsWith('server inv'))];
+      window.SBR=null;db=db0;window.print=p0;window.toast=t0;window.cloudBackup=bk0;window.backupClose=bc0;sbQ.q=[];return o}""")
+    assert r['no'] == [4994, 337], r
+    assert r['first'] == 'جاري الحفظ في قاعدة البيانات…' and r['done'] == '✓ وصلت قاعدة البيانات', r
+    assert r['sale'] == 'server inv 4994|print 4994', r
+    assert r['dup'] == 'server inv 4996|print 4996' and r['dupTxt'], r
+    assert r['close'] == 'server shift true|toast تم إغلاق الصندوق ✓ ووصل إلى قاعدة البيانات|print closing', r
+    assert r['slow'] == [True, False], r
 
 def main():
     res = []

@@ -1968,13 +1968,12 @@ window.I18N = (function () {
     'وتكمل البيع عليه.': 'and you can keep selling on it.',
     /* v349 */
     'سيُعاد فتح الصندوق الذي أُغلق': 'The cash box closed on will be reopened',
-    /* v357: أرقام الفواتير المحجوزة */
-    'أرقام الفواتير المحجوزة لهذا الجهاز: المبيعات ': 'Invoice numbers reserved for this device: sales ',
-    '، المرتجعات ': ', returns ',
-    'لا توجد أرقام فواتير محجوزة لهذا الجهاز بعد، وتُحجز تلقائياً عند الاتصال. ':
-      'No invoice numbers are reserved for this device yet; they are reserved automatically when online. ',
-    'رقم الفاتورة المطبوع لا يتغيّر بعد رفعها، حتى لو بيعت بدون إنترنت.':
-      'The printed invoice number does not change after upload, even if it was sold offline.'
+    /* v372 */
+    'جاري الحفظ في قاعدة البيانات…': 'Saving to the database…',
+    '✓ وصلت قاعدة البيانات': '✓ Saved in the database',
+    '⚠ محفوظة على الجهاز — تُرفع تلقائياً عند عودة الاتصال': '⚠ Saved on the device — uploads automatically when back online',
+    'تم إغلاق الصندوق ✓ ووصل إلى قاعدة البيانات': 'Cash box closed ✓ and saved in the database',
+    'تم إغلاق الصندوق على الجهاز — يُرفع تلقائياً عند عودة الاتصال': 'Cash box closed on the device — uploads automatically when back online'
   };
   const keys = Object.keys(EN).sort((a, b) => b.length - a.length),
     esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'),

@@ -227,7 +227,23 @@ function saleDone(no, total, ret) {
     (ret ? ' (مرتجع)' : '') +
     '</b><small>' +
     M(total) +
-    '</small></span>';
+    '</small>' +
+    (window.SBR ? '<em>جاري الحفظ في قاعدة البيانات…</em>' : '') +
+    '</span>';
+  /* v372: تأكيد إن الفاتورة وصلت قاعدة البيانات (ورقمها النهائي لو السيرفر غيّره) */
+  if (window.SBR) {
+    const id = V.last,
+      em = n.querySelector('em');
+    sbSent(8000).then(ok => {
+      if (!em.isConnected) return;
+      const o = D.invs[id];
+      if (o && o.no != no) n.querySelector('b').textContent = n.querySelector('b').textContent.replace(no, o.no);
+      em.textContent = ok ? '✓ وصلت قاعدة البيانات' : '⚠ محفوظة على الجهاز — تُرفع تلقائياً عند عودة الاتصال';
+      em.className = ok ? '' : 'w';
+      clearTimeout(saleDone.h);
+      saleDone.h = setTimeout(() => n.classList.remove('on'), ok ? 2000 : 6000);
+    });
+  }
   void n.offsetWidth;
   n.classList.add('on');
   clearTimeout(saleDone.h);
@@ -609,7 +625,10 @@ Object.assign(A, {
       A.commit(x);
       if (pr !== 1) return;
       const id = pe ? (!V.pe && pe) : V.last != l0 && V.last;
-      if (id && D.invs[id]) printInv(D.invs[id]);
+      if (!id || !D.invs[id]) return;
+      /* v372: نافذة الطباعة بتوقّف البرنامج، فالفاتورة بتوصل قاعدة البيانات أول (3 ثواني أكثر إشي) وبعدها بتنطبع برقمها النهائي */
+      const pp = () => D.invs[id] && printInv(D.invs[id]);
+      window.SBR ? sbSent(3000).then(pp) : pp();
     };
     A.ptype(o => (V.cpre ? go({ ...o, ...V.cpre }) : A.cinfo(o, go)), tot());
   },

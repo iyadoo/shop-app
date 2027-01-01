@@ -814,12 +814,22 @@ async function sbFlush() {
       if (R.sync) R.sync(STF.uid).catch(() => {});
       else R.reload && R.reload();
     }
-    /* v357: وهو متصل والطابور فاضي: بيحجز أرقام فواتير لهالجهاز لما يقرّب الحجز يخلص (للبيع بدون نت) */
-    if (R.cfg.users && R.cl && window.SBOFF === false && !sbQ.q.length) STF.blkFill(R.cl);
   } finally {
     sbQ.run = false;
     sbStatus();
   }
+}
+/* v372: بيستنى لحد ما كل العمليات (غير النسخ الاحتياطية) توصل قاعدة البيانات، لحد ms.
+   true = وصلت، false = لسا على الجهاز (بترتفع لحالها)، null = ما في سحابة (محلي أو تجربة) */
+async function sbSent(ms) {
+  if (!window.SBR) return null;
+  const T = Date.now() + ms,
+    left = () => sbQ.q.some(x => x.t != 'bk' && (!x.u || x.u === STF.uid)),
+    nap = n => new Promise(r => setTimeout(r, n));
+  await nap(30); /* put بيجمع العمليات بدفعة وحدة أول */
+  sbFlush();
+  while (left() && navigator.onLine && Date.now() < T) await nap(40);
+  return !left();
 }
 function sbDb(R) {
   const cache = {},
@@ -1364,17 +1374,8 @@ const SBON_CLOUD = n => (n || 0) > 0;
 /* v340: تحويل الجهاز لحسابات الموظفين من شاشة الربط. v341: انشال زر الرجوع للحساب المشترك */
 function sbUsersBox(c) {
   if (c.users) {
-    /* v357: الأرقام المحجوزة لهالجهاز (أول حجز بالسلسلة = اللي عم ينستعمل هلأ) */
-    const g = s => STF.blk(s).map(b => '<b dir=ltr>' + b.f + '–' + b.t + '</b>');
-    const sa = g('sale'),
-      re = g('ret');
     return (
-      '<h4>حسابات الموظفين</h4><p class=mut>هالجهاز شغّال بحسابات الموظفين: كل واحد بيدخل باسمه وكلمة مروره، والسيرفر بيحدد صلاحياته.</p>' +
-      '<p class=mut id=sbblk>' +
-      (sa.length || re.length
-        ? 'أرقام الفواتير المحجوزة لهذا الجهاز: المبيعات ' + (sa.join(' · ') || '—') + '، المرتجعات ' + (re.join(' · ') || '—') + '. '
-        : 'لا توجد أرقام فواتير محجوزة لهذا الجهاز بعد، وتُحجز تلقائياً عند الاتصال. ') +
-      'رقم الفاتورة المطبوع لا يتغيّر بعد رفعها، حتى لو بيعت بدون إنترنت.</p>'
+      '<h4>حسابات الموظفين</h4><p class=mut>هالجهاز شغّال بحسابات الموظفين: كل واحد بيدخل باسمه وكلمة مروره، والسيرفر بيحدد صلاحياته.</p>'
     );
   }
   if (!c.url || !window.SBON) return '';
