@@ -799,11 +799,16 @@ Object.assign(A, {
       go(k ? { ...o, cp: k, cn: nm.value.trim(), cust: o.cust || '' } : o);
     };
     $('#sk').onclick = () => go(o);
-    m.onkeydown = ev => {
-      if (ev.key == 'Enter') {
-        ev.preventDefault();
-        $('#ok').click();
+    /* v373: على الصندوق نفسه مش على #m: كان يضل شغّال بعد ما تسكّر النافذة، ويكبس حفظ لحاله بعد الدفع المقسّم */
+    m.querySelector('.box').onkeydown = ev => {
+      if (ev.key != 'Enter') return;
+      ev.preventDefault();
+      if (KB.scan) {
+        if (ev.target == ph || ev.target == nm) ev.target.value = KB.v;
+        ph.oninput();
+        return toast(KBM);
       }
+      $('#ok').click();
     };
     ph.focus();
   },

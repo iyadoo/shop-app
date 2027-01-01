@@ -188,6 +188,25 @@ const curShift = () => Object.entries(D.shifts).find(([, s]) => !s.close),
     return L;
   },
   tot = () => Math.round(dl().reduce((s, l) => s + l.p * l.q, 0) * CP) / CP;
+/* v373: قارئ الباركود بيكتب أسرع من الإيد بكثير (أقل من 60ms بين الحرف والثاني) وبيختم بـ Enter.
+   KB.n = عدد الحروف السريعة ورا بعض، KB.scan = الـ Enter الحالي جاي من القارئ، KB.v = نص الخانة قبل المسحة، KB.p = طريقة الدفع قبلها */
+const KB = { n: 0, t: 0, scan: false, v: '', p: null },
+  KBM = 'أكمل الفاتورة أو ألغِ النافذة أولاً، ثم امسح المادة';
+document.addEventListener(
+  'keydown',
+  ev => {
+    if (ev.repeat) return;
+    const q = ev.timeStamp - KB.t < 60;
+    KB.scan = ev.key == 'Enter' && q && KB.n >= 3;
+    if (ev.key == 'Enter') KB.n = 0;
+    else if (ev.key && ev.key.length == 1) {
+      KB.n = q ? KB.n + 1 : 1;
+      KB.t = ev.timeStamp;
+      if (KB.n == 1) KB.v = ev.target.value || '';
+    }
+  },
+  true
+);
 /* v295: نافذة تأكيد مرتبة (عنوان + سؤال + زرين) — بدل confirm تبع المتصفح */
 function sure(t, msg, ok, cb) {
   const m = $('#m');
@@ -201,7 +220,11 @@ function sure(t, msg, ok, cb) {
     close();
     cb();
   };
-  m.querySelector('.sure').onkeydown = ev => ev.key == 'Escape' && close();
+  /* v373: كانت بترجّع false لأي زر غير Esc فالمتصفح يلغيه، و Enter ما كان يكبس «موافق». الكبسة المطوّلة ومسحة الباركود ما بيأكدوا */
+  m.querySelector('.sure').onkeydown = ev => {
+    if (ev.key == 'Escape') close();
+    else if (ev.key == 'Enter' && (ev.repeat || KB.scan)) ev.preventDefault();
+  };
   $('#ok').focus();
 }
 /* v312: chk (اختياري) = فحص قبل الموافقة: بياخد القيم (o) والنص الأصلي لكل خانة (r، عشان الخانة الفاضية ما تختلط بالصفر).
@@ -217,7 +240,10 @@ function ask(t, fs, cb, chk) {
   m.querySelectorAll('input').forEach(
     i =>
       (i.onkeydown = ev => {
-        if (ev.key == 'Enter') $('#ok').click();
+        if (ev.key == 'Enter') {
+          ev.preventDefault(); /* v373: نفس الكبسة ما بتوصل لزر النافذة اللي بعدها */
+          $('#ok').click();
+        }
         if (ev.key == 'Escape') $('#no').click();
       })
   );

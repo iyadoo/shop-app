@@ -2474,6 +2474,60 @@ def t_no_blocks_direct(pg):
     assert r['dup'] == 'server inv 4996|print 4996' and r['dupTxt'], r
     assert r['close'] == 'server shift true|toast تم إغلاق الصندوق ✓ ووصل إلى قاعدة البيانات|print closing', r
     assert r['slow'] == [True, False], r
+# v373: الكبس الحقيقي من الكيبورد (مش A.…) لأن الأخطاء كانت بترتيب أحداث المتصفح
+WIN = "()=>{const m=document.querySelector('#m');return m.style.display=='flex'?m.innerText:''}"
+def _pos(pg):
+    pg.evaluate("()=>{V.li=true;document.querySelector('#lg').style.display='none';V.tab='pos';window.printClosing=()=>{};render(true)}"); pg.wait_for_timeout(200)
+def _scan(pg, code):
+    pg.evaluate("""c=>{const go=k=>{const t=document.activeElement||document.body,ev=new KeyboardEvent('keydown',{key:k,bubbles:true,cancelable:true});
+      if(t.dispatchEvent(ev)&&k.length==1&&t.tagName=='INPUT'){t.value+=k;t.dispatchEvent(new Event('input',{bubbles:true}))}};for(const k of c)go(k);go('Enter')}""", code); pg.wait_for_timeout(200)
+
+@test('v373: مسح الباركود ونافذة الدفع أو العميل مفتوحة ما بيغيّر ولا بيحفظ، والكبس بالإيد شغّال')
+def t_scan_in_pay(pg):
+    _pos(pg)
+    st = "()=>[Object.keys(D.invs).length,V.psel,V.cart.length,Object.keys(D.clients).length]"
+    pg.evaluate("()=>{A.add({id:'a'});A.save()}"); pg.wait_for_timeout(200)
+    pg.keyboard.press('2'); pg.wait_for_timeout(150)
+    _scan(pg, '100233')
+    assert 'طريقة الدفع' in pg.evaluate(WIN) and pg.evaluate(st) == [0, 'visa', 1, 0], pg.evaluate(st)
+    _scan(pg, 'D0031')
+    assert 'طريقة الدفع' in pg.evaluate(WIN) and pg.evaluate(st) == [0, 'visa', 1, 0], pg.evaluate(st)
+    pg.wait_for_timeout(150); pg.keyboard.press('3'); pg.keyboard.press('Enter'); pg.wait_for_timeout(200)
+    assert 'بيانات العميل' in pg.evaluate(WIN), pg.evaluate(WIN)
+    pg.keyboard.type('079', delay=90); pg.wait_for_timeout(150)
+    _scan(pg, '100233')
+    assert 'بيانات العميل' in pg.evaluate(WIN) and pg.evaluate("document.querySelector('#cph').value") == '079', pg.evaluate(WIN)
+    assert pg.evaluate(st) == [0, 'click', 1, 0], pg.evaluate(st)
+    pg.keyboard.type('1234567', delay=90); pg.wait_for_timeout(100); pg.keyboard.press('Enter'); pg.wait_for_timeout(300)
+    r = pg.evaluate("()=>Object.values(D.invs).map(i=>[i.pay.click,i.cp])")
+    assert r == [[15, '0791234567']], r
+
+@test('v373: كل كبسة Enter لنافذة وحدة (تأكيد إغلاق الصندوق، وبيانات العميل بعد الدفع المقسّم)')
+def t_enter_once(pg):
+    _pos(pg)
+    pg.evaluate("()=>{A.add({id:'a'});A.save()}"); pg.wait_for_timeout(200)
+    pg.keyboard.press('4'); pg.keyboard.press('Enter'); pg.wait_for_timeout(200)
+    pg.fill('#sc', '10'); pg.fill('#sv', '5'); pg.press('#sv', 'Enter'); pg.wait_for_timeout(300)
+    assert 'بيانات العميل' in pg.evaluate(WIN) and pg.evaluate("Object.keys(D.invs).length") == 0, pg.evaluate(WIN)
+    pg.click('#sk'); pg.wait_for_timeout(300)
+    assert pg.evaluate("Object.values(D.invs).map(i=>[i.pay.cash,i.pay.visa])") == [[10, 5]]
+    assert pg.evaluate("document.querySelector('#m').onkeydown") is None
+    pg.evaluate("A.close()"); pg.wait_for_timeout(200)
+    pg.fill('#cnt', '0'); pg.press('#cnt', 'Enter'); pg.wait_for_timeout(300)
+    assert 'تأكيد إغلاق الصندوق' in pg.evaluate(WIN) and pg.evaluate("!!curShift()"), pg.evaluate(WIN)
+    _scan(pg, '100233')
+    assert 'تأكيد إغلاق الصندوق' in pg.evaluate(WIN) and pg.evaluate("!!curShift()"), 'scan confirmed'
+    pg.keyboard.press('Enter'); pg.wait_for_timeout(300)
+    assert not pg.evaluate("!!curShift()")
+
+@test('v373: نافذة فتح الصندوق الإجباري بتكتب العملة')
+def t_open_cur(pg):
+    _pos(pg)
+    pg.evaluate("A.openForce()"); t = pg.evaluate(WIN)
+    assert 'المبلغ الافتتاحي (JD)' in t and '$' not in t, t
+    pg.press('#foa', 'Enter'); pg.wait_for_timeout(200)
+    assert pg.evaluate("Object.keys(D.shifts).length") == 2
+
 
 def main():
     res = []
