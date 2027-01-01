@@ -668,3 +668,5 @@ html:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) .pos .lines{container-type:
 html:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) .pos .sb input::placeholder{color:var(--tm)!important}html:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) .pos .ph2 h3 .cbg i{color:#fff!important}
 /* مبلغ من ألف وطالع: 12 عشان ما يضيق بالخطوط العريضة */
 html:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) .pos .ln.lg :is(.lt2,.pbt).xl{font-size:12px}
+/* v372: سطر «وصلت قاعدة البيانات» تحت رسالة البيع */
+#sdn em{display:block;margin-top:4px;font-size:12px;font-style:normal;font-weight:600;opacity:.95}#sdn em.w{font-weight:800}
