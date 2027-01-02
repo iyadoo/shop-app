@@ -375,7 +375,7 @@ Object.assign(A, {
       if (sh && sh.close) {
         const u = closeSum(old.sh, {});
         /* v313: المتوقع كاش لازم يطرح مصاريف الصندوق زي الإغلاق نفسه (doclose)، قبل كان يرجّعها فيطلع عجز وهمي */
-        put('shifts', old.sh, { ...sh, sum: u, exp: sh.oa + u.cash - bxE(old.sh) });
+        put('shifts', old.sh, { ...sh, sum: u, exp: boxExp(old.sh, sh.oa, u.cash) });
       }
     } finally {
       V.quiet = false;

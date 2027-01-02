@@ -601,7 +601,7 @@ def t_snv_basic(pg):
       const out=[ids('#snv .snv-i[data-a=sngo]')];A.tab({id:'rep'});out.push(V.tab);snGo('@pgset');out.push(V.tab);
       V.staff={id:'m',name:'إياد',role:'manager'};render(true);const n=document.querySelectorAll('#snv .snv-i[data-a=sngo]').length;out.push(n>30,ids('#snv .snv-ri[data-id]'));
       A.tab({id:'rep'});out.push(V.tab);A.tab({id:'set'});out.push(V.tab,!!document.querySelector('#admu'));return out}""")
-    assert r == ['home,pos,inv,^sales,^sys,box,cl,!lang,!keys', 'home', 'home', True, 'home,pos,inv,^sales,^stock,^rep,^sys', 'rep', 'set', False], r
+    assert r == ['home,pos,inv,gv,crd,^sales,^sys,box,cl,!lang,!keys', 'home', 'home', True, 'home,pos,inv,gv,crd,^sales,^stock,^rep,^sys', 'rep', 'set', False], r
 
 @test('الرموز: 5 محاولات غلط = قفل، القفل بيضل بعد تحديث الصفحة، وكلمة سر الإعدادات القديمة بتفتح حساب المدير')
 def t_pin_lock(pg):
@@ -1737,9 +1737,9 @@ def t_sections(pg):
       q('#main .hmc');A.tab({id:'home'});render(true);q('#main .hmc[data-id="^rep"]').click();out.push(V.sg,tiles());
       put('meta','staff',{on:true,list:{k1:{name:'سامي',role:'cashier',active:true}}});V.staff={id:'k1',name:'سامي',role:'cashier'};A.tab({id:'home'});render(true);
       out.push(ids('#snv .snv-ri[data-id]'),ids('#main .hmc'));snGo('^sales');out.push(tiles());return out}""")
-    assert r == ['home,pos,inv,^sales,^stock,^rep,^sys', 'pos,^sales,^stock,^rep,^sys', 'set', 'sales', 'pos,inv,=ret,=sal,@invr,box,cl,arv', True, True,
+    assert r == ['home,pos,inv,gv,crd,^sales,^stock,^rep,^sys', 'pos,^sales,^stock,^rep,^sys', 'set', 'sales', 'pos,inv,gv,crd,=ret,=sal,@invr,box,cl,arv', True, True,
                  False, 'box', True, True, True, 'pos', 'sys', True, 'rep', 'rep,acc,@kpipg,ai',
-                 'home,pos,inv,^sales,^sys', 'pos,^sales,^sys', 'pos,inv,box,cl'], r
+                 'home,pos,inv,gv,crd,^sales,^sys', 'pos,^sales,^sys', 'pos,inv,gv,crd,box,cl'], r
 
 @test('الرجوع مع الأقسام (v362): من أي شاشة انفتحت من قسم بيرجع لنفس القسم (مش للإعدادات)، وبين قسمين، ومن مؤشر المبيعات حتى لو انفتح من الإعدادات، والكاشير ما بيعلق، وقسم بصفحة غير الإعدادات ما بيتجاوز الصلاحية')
 def t_back_section(pg):
@@ -1759,8 +1759,8 @@ def t_snv_sections(pg):
       put('meta','staff',{on:true,list:{k1:{name:'سامي',role:'cashier',active:true}}});V.staff={id:'k1',name:'سامي',role:'cashier'};A.tab({id:'home'});render(true);out.push(vis());
       snGo('^sys');out.push(V.sg,[...document.querySelectorAll('#main .sng [data-a=sngo]')].map(b=>b.dataset.id).join(),/Supabase|Firebase/.test(q('#main').textContent));
       snSet(false);return out}""")
-    assert r == ['home,pos,inv,^sales,^stock,^rep,^sys', 'home,pos,inv,^sales,^stock,^rep,^sys', '^stock', 'inv,=sal,@invr,buy', 'home,pos,inv,^sales,^stock,^rep,^sys',
-                 'set', 'rep', '^rep', 'home,pos,inv,^sales,^sys', 'sys', '!lang,!keys', False], r
+    assert r == ['home,pos,inv,gv,crd,^sales,^stock,^rep,^sys', 'home,pos,inv,gv,crd,^sales,^stock,^rep,^sys', '^stock', 'inv,=sal,@invr,buy', 'home,pos,inv,gv,crd,^sales,^stock,^rep,^sys',
+                 'set', 'rep', '^rep', 'home,pos,inv,gv,crd,^sales,^sys', 'sys', '!lang,!keys', False], r
 
 @test('زجاج سائل (v317): الأزرار وأزرار البيع والدفع والقائمة الجانبية فيها لمعة وحافة ضوء بالنهاري والليلي، والضو بيلحق الماوس، والعدسة بتشتغل بس مع lgx')
 def t_liquid_glass(pg):
@@ -2528,6 +2528,65 @@ def t_open_cur(pg):
     pg.press('#foa', 'Enter'); pg.wait_for_timeout(200)
     assert pg.evaluate("Object.keys(D.shifts).length") == 2
 
+
+@test('فاتورة رصيد (v374): المواد بترجع للمخزون والكاش ما بينقص، بتنطبع باسم الزبون ورقمه، والبحث بالاسم أو الهاتف بيطلّع الرصيد، والصرف بيخصم منه والباقي كاش')
+def t_store_credit(pg):
+    r = pg.evaluate(r"""()=>{V.li=true;const o={},pr=[];window.print=()=>pr.push(document.getElementById('rc').textContent);const q=s=>document.querySelector(s),
+      set=(s,v)=>{const x=q(s);x.value=v;x.dispatchEvent(new Event('input',{bubbles:true}))};
+      V.pe=null;A.add({id:'a'});A.commit({cash:15});o.cash0=boxExp('s1',0,shiftTot('s1').cash);
+      A.crnew();o.hd=q('.ph2 h3').textContent.includes('فاتورة رصيد');A.add({id:'a'});A.save();
+      q('#ok').click();o.need=q('#m').style.display;set('#m [data-k=cp]','٠٧٩١٢٣٤٥٦٧');set('#m [data-k=cn]','سامر علي');q('#ok').click();
+      const [id,i]=Object.entries(D.invs).find(x=>x[1].vc);o.inv=[i.ret,i.total,i.pay.vch,i.pay.cash,i.cp,i.cn,/^7\d{7}$/.test(i.vc)];o.qty=D.items.a.qty;o.cash1=boxExp('s1',0,shiftTot('s1').cash);
+      o.print=[pr.length,pr[0].includes('STORE CREDIT'),pr[0].includes('سامر علي'),pr[0].includes('0791234567'),pr[0].includes(i.vc)];o.flags=[V.ret,V.cr];
+      A.tab({id:'crd'});o.all=document.querySelectorAll('.vrw').length;set('#vq','سامر');o.byName=q('.vrw .vam b').textContent.replace(/[^\d.]/g,'');set('#vq','1234567');o.byPhone=document.querySelectorAll('.vrw').length;set('#vq','خالد');o.none=document.querySelectorAll('.vrw').length;V.vq='';
+      /* الصرف: فاتورة 20 = 15 رصيد + 5 كاش */
+      A.tab({id:'pos'});A.add({id:'a'});V.cart[0].p=20;A.save();const n=document.querySelectorAll('#m [data-pt]').length;q('#m [data-pt=vch]').click();q('#pok').click();
+      set('#vpq','0791234567');q('.vpi').click();o.opts=[n,q('#vps').textContent.replace(/[^\d. ]/g,' ').trim().split(/ +/).join()];q('#ok').click();
+      const s=Object.values(D.invs).find(x=>x.vu);o.sale=[s.total,s.pay.vch,s.pay.cash,s.cp,vGet(id).bal,canEd(s),canEd(i)];o.cash2=boxExp('s1',0,shiftTot('s1').cash);
+      o.tot=closeSum('s1',{}).total;printInv(s);o.left=pr.pop().includes('Remaining credit');
+      /* إلغاء فاتورة رصيد مستخدمة ممنوع، وإلغاء البيع بيرجّع الرصيد */
+      let asked=0;const cd=window.cdel;window.cdel=(t,cb)=>{asked++;cb()};voidInv(id);o.blk=[asked,!!D.invs[id].void];voidInv(Object.keys(D.invs).find(k=>D.invs[k]===s));o.back=vGet(id).bal;window.cdel=cd;
+      V.ret=true;V.cr=false;A.add({id:'a'});A.save();o.retOpts=document.querySelectorAll('#m [data-pt]').length;q('#no').click();return o}""")
+    assert r['cash0'] == r['cash1'] == 15 and r['cash2'] == 20, r
+    assert r['hd'] and r['need'] == 'flex' and r['inv'] == [True, 15, 15, 0, '0791234567', 'سامر علي', True] and r['qty'] == 10, r
+    assert r['print'] == [1, True, True, True, True] and r['flags'] == [False, False], r
+    assert r['all'] == 1 and r['byName'] == '15.000' and r['byPhone'] == 1 and r['none'] == 0, r
+    assert r['opts'] == [5, '15.000,5.000'] and r['sale'] == [20, 15, 5, '0791234567', 0, False, False], r
+    assert r['tot'] == 20 and r['left'] and r['blk'] == [0, False] and r['back'] == 15 and r['retOpts'] == 3, r
+
+@test('Gift Voucher (v374): الإصدار بيطبع القسيمة وبيدخل الكاش على الصندوق بدون ما ينحسب مبيعات، والصرف بمسح الباركود، والمنتهية ما بتنصرف، والإلغاء بيرجّع المبلغ')
+def t_gift_voucher(pg):
+    a = pg.evaluate(r"""()=>{V.li=true;window.__pr=[];window.print=()=>__pr.push(document.getElementById('rc').textContent);const q=s=>document.querySelector(s),o={};render(true);
+      o.rail=[...document.querySelectorAll('#snv .snv-ri[data-id]')].map(b=>b.dataset.id).filter(k=>k=='gv'||k=='crd').join();q('#snv .snv-i[data-id=gv]').click();o.tab=V.tab;
+      const go=(x)=>{q('[data-a=vnew]').click();for(const k in x)q('#m [data-k='+k+']').value=x[k];q('#ok').click()};
+      go({amt:'0',cn:'ليلى',cp:'0790000001'});o.bad=[q('#m').style.display,Object.keys(D.vch).length];q('#no').click();
+      go({amt:'30',cn:'ليلى <b>',cp:'0790000001',from:'رامي'});go({amt:'10',cn:'نور',cp:'0790000002'});const L=Object.entries(D.vch),[id,v]=L.find(x=>x[1].amt==30),ex=L.find(x=>x[1].amt==10)[0];
+      o.v=[v.pay,v.sh,v.from,v.cn];o.pr=[__pr.length,__pr[0].includes('GIFT VOUCHER'),__pr[0].includes('ليلى <b>'),__pr[0].includes('30.000'),__pr[0].includes(v.code)];
+      const t=Date.now();o.acc=[accCalc(t-1e6,t+1e6).gross,accCalc(t-1e6,t+1e6).gv.cash,shiftTot('s1').cash,boxExp('s1',5,0),vDue()];
+      put('vch',ex,{...D.vch[ex],exp:'2020-01-01'});o.due=vDue();A.tab({id:'pos'});A.add({id:'a'});window.__c=v.code;window.__id=id;window.__ex=ex;return o}""")
+    assert a['rail'] == 'gv,crd' and a['tab'] == 'gv' and a['bad'] == ['flex', 0], a
+    assert a['v'] == ['cash', 's1', 'رامي', 'ليلى <b>'] and a['pr'] == [2, True, True, True, True], a
+    assert a['acc'] == [0, 40, 0, 45, 40] and a['due'] == 30, a
+    pg.wait_for_timeout(200); pg.evaluate('()=>A.save()'); pg.keyboard.press('5'); pg.keyboard.press('Enter'); pg.wait_for_timeout(200)
+    # مسحة باركود القسيمة: بتختارها وما بتأكد الدفع لحالها
+    pg.keyboard.type(pg.evaluate('()=>__c'), delay=5); pg.keyboard.press('Enter'); pg.wait_for_timeout(150)
+    b = pg.evaluate(r"""()=>{const q=s=>document.querySelector(s),o={};o.sel=[document.querySelectorAll('.vpi.on').length,q('#m').style.display,Object.values(D.invs).length];q('#ok').click();
+      if(q('#sk'))q('#sk').click();const s=Object.values(D.invs).find(x=>x.vu);o.s=[s.total,s.pay.vch,s.pay.cash,vGet(__id).bal,vGet(__id).used];
+      const ok=()=>q('#ok').click();A.tab({id:'gv'});V.vq='ليلى';render(true);o.del=!!q('[data-a=vdel]');V.vq='';const mt=window.mgrThen;window.mgrThen=(t,c)=>c();A.vdel({id:__ex});ok();window.mgrThen=mt;
+      o.ex=[!!D.vch[__ex].void,boxExp('s1',5,0)];window.printClosing=()=>{};window.backupClose=()=>{};window.cloudBackup=()=>{};V.cnt=35;A.doclose();const c=D.shifts.s1;o.cl=[c.exp,c.gv.cash,c.sum.total,c.sum.cash];
+      const h=closeHtml(c,'s1').replace(/<[^>]+>/g,' ');o.h=[/Gift vouchers - Cash\s+30\.000/.test(h),/Store credit \/ voucher\s+15\.000/.test(h),/Expected cash\s+30\.000/.test(h)];return o}""")
+    assert b['sel'] == [1, 'flex', 0] and b['s'] == [15, 15, 0, 15, 15], b
+    assert b['del'] is False and b['ex'] == [True, 35] and b['cl'] == [30, 30, 15, 0] and b['h'] == [True, True, True], b
+
+@test('الإنجليزي: شاشتين Gift Voucher والرصيد ونوافذهم بدون نص عربي (v374)')
+def t_en_voucher(pg):
+    r = pg.evaluate(r"""async()=>{V.li=true;const w=n=>new Promise(r=>setTimeout(r,n)),AR=/[؀-ۿ]/,bad=[],chk=(n,s)=>{const x=document.querySelector(s);const t=x.innerText+[...x.querySelectorAll('[placeholder]')].map(i=>i.placeholder).join(' ');const m=t.split('\n').filter(l=>AR.test(l));if(m.length)bad.push(n+': '+m.join('|'))};
+      window.print=()=>{};put('vch','g1',{code:'70000001',amt:30,cn:'Sam',cp:'0790000001',pay:'cash',ts:Date.now(),sh:'s1',exp:'2099-01-01'});put('invs','c1',{no:1,rs:1,ret:true,ts:Date.now(),sh:'s1',lines:[{id:'a',n:'Shirt',q:1,p:15}],total:15,pay:{vch:15},vc:'70000002',cn:'Sam',cp:'0790000001'});
+      put('invs','c2',{no:5,ts:Date.now(),sh:'s1',lines:[{id:'a',n:'Shirt',q:1,p:5}],total:5,pay:{vch:5},vu:[{v:'c1',a:5}]});
+      saveUI({lang:'en'});I18N.sync('en');for(const k of ['gv','crd']){A.tab({id:k});await w(80);chk(k,'#main')}A.vnew();await w(80);chk('vnew','#m');document.querySelector('#no').click();
+      vPick(20,()=>{});const q=document.querySelector('#vpq');q.value='079';q.oninput();document.querySelector('.vpi').click();await w(80);chk('vPick','#m');document.querySelector('#no').click();vCust(5,()=>{});await w(80);chk('vCust','#m');document.querySelector('#no').click();
+      saveUI({lang:'ar'});I18N.sync('ar');return bad}""")
+    assert r == [], r
 
 def main():
     res = []

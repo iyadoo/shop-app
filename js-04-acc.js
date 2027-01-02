@@ -43,10 +43,10 @@ function accCalc(f, t) {
     ret: 0,
     cogs: 0,
     cogsR: 0,
-    pay: { cash: 0, visa: 0, click: 0, debt: 0 },
+    pay: { cash: 0, visa: 0, click: 0, debt: 0, vch: 0 },
     /* v324: الدفع للمبيعات والمرتجعات كل وحدة لحالها (جدول «ملخص المبيعات حسب طريقة الدفع») */
-    payS: { cash: 0, visa: 0, click: 0 },
-    payR: { cash: 0, visa: 0, click: 0 },
+    payS: { cash: 0, visa: 0, click: 0, vch: 0 },
+    payR: { cash: 0, visa: 0, click: 0, vch: 0 },
     days: {},
     items: {},
     sInv: [],
@@ -116,6 +116,7 @@ function accCalc(f, t) {
       R.expT += +x.amt || 0;
       R.expC[x.cat || '—'] = (R.expC[x.cat || '—'] || 0) + (+x.amt || 0);
     }
+  R.gv = vGR(f, t);
   R.net = R.gross - R.ret;
   R.cogsN = R.cogs - R.cogsR;
   R.gp = R.net - R.cogsN;
@@ -139,7 +140,7 @@ function accBody() {
       deb = Object.values(D.custs).reduce((s, c) => s + (c.bal || 0), 0);
     return (
       `<p class=mut>الحالة الحالية (لا تتأثر بالفترة)</p>${aRow('قيمة المخزون بالتكلفة', ic)}${aRow('قيمة المخزون بسعر البيع', ir)}${aRow('الربح المتوقع من المخزون', ir - ic, 'ok')}` +
-      `${neg ? `<p class=bad>⚠ ${neg} مادة كميتها بالسالب — راجع المشتريات أو الجرد.</p>` : ''}${aRow('ذمم العملاء (الديون المستحقة لك)', deb, deb > 0 ? 'bad' : '')}<p class=mut>عدد المواد: ${its.length}` +
+      `${neg ? `<p class=bad>⚠ ${neg} مادة كميتها بالسالب — راجع المشتريات أو الجرد.</p>` : ''}${aRow('ذمم العملاء (الديون المستحقة لك)', deb, deb > 0 ? 'bad' : '')}${aRow('أرصدة وقسائم مستحقة للزبائن (عليك)', vDue())}<p class=mut>عدد المواد: ${its.length}` +
       `</p>`
     );
   }
@@ -172,8 +173,9 @@ function accBody() {
         `<div class=tot><span>${R.np < 0 ? 'صافي الخسارة' : 'صافي الربح'}</span><b class="${aSg(R.np)}">${M(R.np)}` +
         `</b></div>
 <h4>تفصيل المقبوضات (صافي بعد المرتجعات)</h4>${aRow('كاش', R.pay.cash)}${aRow('فيزا', R.pay.visa)}${aRow('CliQ', R.pay.click)}` +
-        `${aRow('دين (آجل)', R.pay.debt)}
-<h4>المشتريات والسيولة</h4>${aRow('مشتريات الفترة (' + R.pur.length + ' فاتورة)', R.purT)}${aRow('سيولة تقديرية: (كاش+فيزا+CliQ) − المشتريات − المصاريف', R.pay.cash + R.pay.visa + R.pay.click - R.purT - R.expT, aSg(R.pay.cash + R.pay.visa + R.pay.click - R.purT - R.expT))}` +
+        `${aRow('دين (آجل)', R.pay.debt)}${R.pay.vch ? aRow('رصيد / قسيمة', R.pay.vch) : ''}
+${vGAny(R.gv) ? `<h4>قسائم هدايا مباعة (ليست مبيعات حتى تُستخدم)</h4>${aRow('كاش', R.gv.cash)}${aRow('فيزا', R.gv.visa)}${aRow('CliQ', R.gv.click)}` : ''}
+<h4>المشتريات والسيولة</h4>${aRow('مشتريات الفترة (' + R.pur.length + ' فاتورة)', R.purT)}${aRow('سيولة تقديرية: (كاش+فيزا+CliQ) − المشتريات − المصاريف', R.pay.cash + R.pay.visa + R.pay.click + R.gv.cash + R.gv.visa + R.gv.click - R.purT - R.expT, aSg(R.pay.cash + R.pay.visa + R.pay.click + R.gv.cash + R.gv.visa + R.gv.click - R.purT - R.expT))}` +
         `<p class=mut>الربح محسوب على تكلفة المادة وقت البيع. المشتريات لا تُخصم من الربح مباشرة لأنها تتحوّل لمخزون، وتظهر كتكلفة عند بيعها.</p>`)
     );
   if (k == 'stf') {
@@ -251,7 +253,9 @@ function accBody() {
     );
   }
   if (k == 'sal') {
-    const ds = Object.keys(R.days).sort();
+    const ds = Object.keys(R.days).sort(),
+      /* v374: عمود الرصيد بيطلع بس إذا في حركة رصيد أو قسائم بالفترة */
+      vx = x => (R.payS.vch || R.payR.vch ? [x] : []);
     return (
       warn +
       aTbl(
@@ -277,10 +281,10 @@ function accBody() {
       /* v324: ملخص بنفس شكل تقرير البرنامج القديم (بدون عمود الآجل): المبيعات والمردودات والمجموع حسب طريقة الدفع */
       `<h4>ملخص المبيعات حسب طريقة الدفع</h4>` +
       aTbl(
-        ['البند', 'الإجمالي', 'كاش', 'فيزا', 'CliQ', 'عدد الفواتير'],
+        ['البند', 'الإجمالي', 'كاش', 'فيزا', 'CliQ', ...vx('رصيد / قسيمة'), 'عدد الفواتير'],
         [
-          ['المبيعات', M(R.gross), M(R.payS.cash), M(R.payS.visa), M(R.payS.click), N(R.n)],
-          ['مردودات المبيعات', M(R.ret), M(R.payR.cash), M(R.payR.visa), M(R.payR.click), N(R.nr)]
+          ['المبيعات', M(R.gross), M(R.payS.cash), M(R.payS.visa), M(R.payS.click), ...vx(M(R.payS.vch)), N(R.n)],
+          ['مردودات المبيعات', M(R.ret), M(R.payR.cash), M(R.payR.visa), M(R.payR.click), ...vx(M(R.payR.vch)), N(R.nr)]
         ],
         [
           'المجموع',
@@ -288,6 +292,7 @@ function accBody() {
           M(R.payS.cash - R.payR.cash),
           M(R.payS.visa - R.payR.visa),
           M(R.payS.click - R.payR.click),
+          ...vx(M(R.payS.vch - R.payR.vch)),
           N(R.n + R.nr)
         ]
       )
@@ -444,16 +449,16 @@ expdel: d => ask('حذف المصروف؟', [], () => del('expenses', d.id)),
       'الفواتير',
       [
         ['النوع', 'الرقم', 'التاريخ والوقت', 'كاش', 'فيزا', 'CliQ', 'دين', 'الإجمالي', 'الخصم', 'التكلفة', 'الربح',
-          'البائع', 'اسم العميل', 'هاتف العميل', 'الصندوق', 'المصدر', 'معرّف الفاتورة'],
+          'البائع', 'اسم العميل', 'هاتف العميل', 'الصندوق', 'المصدر', 'معرّف الفاتورة', 'رصيد / قسيمة'],
         ...IV.map(([id, i]) => {
           const g = i.void ? 0 : i.ret ? -1 : 1,
             p = pm(i);
           return [ty(i), String(i.no == null ? '' : i.no), xTs(i.ts), r3(g * (p.cash || 0)), r3(g * (p.visa || 0)),
             r3(g * (p.click || 0)), r3(g * (p.debt || 0)), r3(g * i.total), r3(g * invDisc(i)), r3(g * invCost(i)),
-            r3(g * invProfit(i)), i.sn || '', i.cn || i.cust || '', i.cp || '', i.sh || '', src(i), id];
+            r3(g * invProfit(i)), i.sn || '', i.cn || i.cust || '', i.cp || '', i.sh || '', src(i), id, r3(g * (p.vch || 0))];
         })
       ],
-      [8, 10, 17, 10, 10, 10, 10, 11, 10, 10, 10, 12, 18, 13, 14, 14, 14]
+      [8, 10, 17, 10, 10, 10, 10, 11, 10, 10, 10, 12, 18, 13, 14, 14, 14, 12]
     );
     add(
       'سطور الفواتير',
@@ -602,7 +607,9 @@ accx: async () => {
         ['مقبوضات كاش', r3(R.pay.cash)],
         ['مقبوضات فيزا', r3(R.pay.visa)],
         ['مقبوضات CliQ', r3(R.pay.click)],
-        ['مبيعات دين', r3(R.pay.debt)]
+        ['مبيعات دين', r3(R.pay.debt)],
+        ...(R.pay.vch ? [['رصيد / قسيمة', r3(R.pay.vch)]] : []),
+        ...(vGAny(R.gv) ? [['قسائم هدايا مباعة', r3(R.gv.cash + R.gv.visa + R.gv.click)]] : [])
       ],
       [34, 16]
     );

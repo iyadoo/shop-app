@@ -38,6 +38,9 @@
     const i = D.invs[id];
     if (!i) return toast('الفاتورة غير موجودة');
     if (i.void) return toast('هذه الفاتورة ملغاة مسبقاً');
+    /* v374: فاتورة رصيد انصرف منها ما بتنلغي (الزبون أخذ بضاعة عليها) */
+    const vx = i.vc && vGet(id);
+    if (vx && vx.used > 0) return toast('لا يمكن إلغاء فاتورة الرصيد: الزبون استخدم منها ' + M(vx.used));
     const kind = i.ret ? 'المرتجع' : 'الفاتورة';
     cdel(
       'إلغاء ' +

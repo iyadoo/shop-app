@@ -185,7 +185,7 @@ tr[data-nr].act td{background:color-mix(in srgb,var(--pri) 16%,transparent)}
 .isz{display:flex;align-items:center;gap:10px}.isz input{flex:1;margin:0;padding:0}.isz span{font-size:13px;color:var(--mut)}
 @media(max-width:520px){.hmg2{grid-template-columns:repeat(2,1fr)}.hmc{min-height:calc(112px*var(--is))}}
 
-.ptg.two{grid-template-columns:repeat(2,1fr)}
+.ptg.n2{grid-template-columns:repeat(2,1fr)}.ptg.n3{grid-template-columns:repeat(3,1fr)}@media(min-width:421px){.ptg.n5{grid-template-columns:repeat(5,1fr)}}
 
 .sb{height:54px;border-radius:999px;padding:0 20px;gap:12px;background:linear-gradient(100deg,color-mix(in srgb,var(--wf) 18%,transparent),color-mix(in srgb,var(--wf) 10%,transparent)),var(--card);border:1px solid color-mix(in srgb,var(--wb) 40%,transparent);box-shadow:0 4px 14px #0000001a,inset 0 1px 0 #ffffff55;transition:box-shadow .18s,border-color .18s,transform .18s}
 .sb:hover{border-color:var(--wb)}
@@ -670,3 +670,10 @@ html:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) .pos .sb input::placeholder
 html:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) .pos .ln.lg :is(.lt2,.pbt).xl{font-size:12px}
 /* v372: سطر «وصلت قاعدة البيانات» تحت رسالة البيع */
 #sdn em{display:block;margin-top:4px;font-size:12px;font-style:normal;font-weight:600;opacity:.95}#sdn em.w{font-weight:800}
+/* v374: Gift Voucher وفواتير الرصيد (js-04-voucher) — ألوان الثيم بس */
+.vhd{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}.vhd h3{margin:0}.vhd button{min-height:44px;padding-inline:18px}
+.vrw{display:flex;align-items:center;gap:8px 16px;flex-wrap:wrap;padding:12px 4px;border-bottom:1px solid var(--bd)}
+.vrw small,.vpi small{display:block;margin-top:4px;font-size:12px;color:var(--mut)}.vin{flex:1 1 220px;min-width:0;overflow-wrap:anywhere}
+.vam{text-align:end}.vam>b{font-size:20px}.vrw.off .vin,.vrw.off .vam{opacity:.65}.vbt{display:flex;gap:8px}.vbt button{min-height:40px}
+#m .vpk #vpl{max-height:38vh;overflow:auto;display:grid;gap:8px;margin:8px 0}.vpi{display:flex;justify-content:space-between;align-items:center;gap:12px;text-align:start;min-height:52px;padding:8px 14px;width:100%}
+#m .vpk .vpi.on,#m .vpk .vrk .on{outline:2px solid var(--pri)!important;outline-offset:-2px}.vrk{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0}.vrk button{min-height:44px}

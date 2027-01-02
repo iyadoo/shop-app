@@ -186,7 +186,7 @@ function dayRes() {
     if (i.ts < f.getTime() || i.ts >= t.getTime()) continue;
     const k = dkey(i.ts),
       g = i.ret ? -1 : 1,
-      r = (days[k] = days[k] || { n: 0, sales: 0, cash: 0, visa: 0, click: 0, debt: 0, ret: 0, profit: 0, L: [] });
+      r = (days[k] = days[k] || { n: 0, sales: 0, cash: 0, visa: 0, click: 0, debt: 0, vch: 0, ret: 0, profit: 0, L: [] });
     if (!i.void) r.n++;
     r.sales += g * i.total;
     const p = pm(i);
@@ -197,23 +197,25 @@ function dayRes() {
   }
   const ks = Object.keys(days).sort();
   if (!ks.length) return '<p class=mut>لا توجد حركة في هذه الفترة</p>';
-  const T0 = { n: 0, sales: 0, cash: 0, visa: 0, click: 0, debt: 0, ret: 0, profit: 0 };
+  const T0 = { n: 0, sales: 0, cash: 0, visa: 0, click: 0, debt: 0, vch: 0, ret: 0, profit: 0 };
   ks.forEach(k => {
     for (const c in T0) T0[c] += days[k][c];
   });
   const tm = ts => new Date(ts).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+  /* v374: عمود الرصيد بيطلع بس إذا في حركة */
+  const vx = ks.some(k => days[k].vch);
   const row = (l, r, x) =>
     `<tr ${x || ''}><td>${l}</td><td>${r.n}</td><td>${M(r.sales)}</td><td>${M(r.cash)}</td><td>${M(r.visa)}</td>` +
-    `<td>${M(r.click)}</td><td>${M(r.debt)}</td><td class=bad>${M(r.ret)}</td><td class=ok>${M(r.profit)}</td>` +
+    `<td>${M(r.click)}</td><td>${M(r.debt)}</td>${vx ? `<td>${M(r.vch)}</td>` : ''}<td class=bad>${M(r.ret)}</td><td class=ok>${M(r.profit)}</td>` +
     `</tr>`;
   return (
     `<div style="overflow:auto"><table class=dtb><tr><th>اليوم</th><th>فواتير</th><th>المبيعات</th>` +
-    `<th>كاش</th><th>فيزا</th><th>CliQ</th><th>دين</th><th>مرتجع</th><th>الربح</th></tr>${ks
+    `<th>كاش</th><th>فيزا</th><th>CliQ</th><th>دين</th>${vx ? '<th>رصيد / قسيمة</th>' : ''}<th>مرتجع</th><th>الربح</th></tr>${ks
       .map(
         k =>
           row(k, days[k], `data-a=dayx data-id=${k} style="cursor:pointer" class="${V.dx == k ? 'sel' : ''}"`) +
           (V.dx == k
-            ? `<tr><td colspan=9><div class=dsub>${days[k].L.sort((a, b) => a[1].ts - b[1].ts)
+            ? `<tr><td colspan=${vx ? 10 : 9}><div class=dsub>${days[k].L.sort((a, b) => a[1].ts - b[1].ts)
                 .map(
                   ([id, i]) =>
                     `<button class=row data-a=mvinv data-id=${id}><b>#${i.no}${i.ret ? ' (مرتجع)' : ''}</b><span>${tm(i.ts)}</span>` +

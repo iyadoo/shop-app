@@ -50,7 +50,7 @@ const AIT = {
     f: a => {
       const L = aiInvs(a),
         sum = S => {
-          const r = { invoices: 0, returns_count: 0, sales: 0, returns: 0, profit: 0, cash: 0, visa: 0, click: 0, debt: 0 };
+          const r = { invoices: 0, returns_count: 0, sales: 0, returns: 0, profit: 0, cash: 0, visa: 0, click: 0, debt: 0, vch: 0 };
           for (const i of S) {
             const g = i.ret ? -1 : 1,
               p = pm(i);

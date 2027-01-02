@@ -53,7 +53,7 @@ const Mn = x => (+x || 0).toLocaleString('en', { minimumFractionDigits: CD, maxi
       d.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true })
     );
   },
-  PEN = { cash: 'Cash', visa: 'Visa', click: 'CliQ', debt: 'Debt' };
+  PEN = { cash: 'Cash', visa: 'Visa', click: 'CliQ', debt: 'Debt', vch: 'Store credit' };
 const rcHtml = o => {
   const R = 'text-align:right;direction:ltr;white-space:nowrap',
     ln = '<div style="border-top:1.5px solid #000;margin:7px 0"></div>',
@@ -66,10 +66,10 @@ const rcHtml = o => {
   return (
     `<div style="font-family:Arial,Tahoma,sans-serif;direction:ltr;text-align:left;font-size:12px;color:#000;padding:4px 2px">
 ${co ? `<div style="text-align:center;font-size:${co.length > 14 ? 22 : 32}px;font-weight:bold;letter-spacing:1px;line-height:1.15">${e(co)}</div>` : ''}` +
-    `${o.ret ? '<div style="text-align:center;font-size:12px;font-weight:bold;margin-top:2px;font-family:Arial,sans-serif">RETURN</div>' : ''}
+    `${o.ret ? '<div style="text-align:center;font-size:12px;font-weight:bold;margin-top:2px;font-family:Arial,sans-serif">' + (o.vc ? 'STORE CREDIT' : 'RETURN') + '</div>' : ''}
 <table style="width:100%;border-collapse:collapse;margin-top:8px;font-size:11.5px">` +
     `<tr><td style="text-align:left"><span dir=ltr>Invoice No: <b>${o.no}</b></span></td><td style="${R}">${rcDate(o.ts)}` +
-    `</td></tr></table>${ln}
+    `</td></tr>${vcCust(o, R)}</table>${ln}
 <table style="width:100%;border-collapse:collapse;font-size:12px">` +
     `<tr style="font-weight:bold;font-size:11.5px"><td style="padding:0 0 4px;border-bottom:1px solid #000;width:46%">Item</td>` +
     `<td style="padding:0 0 4px;border-bottom:1px solid #000;text-align:center">Qty</td><td style="padding:0 0 4px;border-bottom:1px solid #000;${R}">Price</td>` +
@@ -87,10 +87,10 @@ ${co ? `<div style="text-align:center;font-size:${co.length > 14 ? 22 : 32}px;fo
           `<tr><td style="padding:2px 0">Discount</td><td style="${R}">-${Mn(dsc)}</td></tr>`
         : ''
     }` +
-    `<tr><td style="padding:3px 0;font-size:15px;font-weight:bold">${o.ret ? 'Return Total' : 'Grand Total'}</td>` +
+    `<tr><td style="padding:3px 0;font-size:15px;font-weight:bold">${o.vc ? 'Credit Amount' : o.ret ? 'Return Total' : 'Grand Total'}</td>` +
     `<td style="${R};font-size:15px;font-weight:bold">${M(o.total)}</td></tr><tr><td style="padding:3px 0">Payment</td>` +
     `<td style="text-align:right;white-space:nowrap">${pr.length ? (pr.length == 1 ? PEN[pr[0][0]] || pr[0][0] : pr.map(([k, v]) => (PEN[k] || k) + ' ' + Mn(v)).join(' + ')) : '—'}</td>` +
-    `</tr></table>${ln}
+    `</tr>${vcLeft(o, R)}</table>${vcBar(o)}${ln}
 <div style="text-align:center;margin-top:6px;font-family:Arial,sans-serif;font-size:14px;direction:ltr">Thank you for your visit</div>
 <div style="text-align:center;margin-top:4px;font-family:Arial,sans-serif;font-size:15px;font-weight:bold;direction:ltr;letter-spacing:1px">0775785896</div>` +
     `<div style="text-align:center;margin-top:4px;font-family:Arial,sans-serif;font-size:13px;font-weight:bold;letter-spacing:2px;direction:ltr">Tabarbour</div>` +

@@ -38,9 +38,10 @@ const D = {
     holds: {},
     purchases: {},
     clients: {},
-    expenses: {}
+    expenses: {},
+    vch: {} /* v374: قسائم الهدايا (Gift Voucher) */
   },
-  PAY = { cash: 'كاش', visa: 'فيزا', click: 'CliQ', debt: 'دين' };
+  PAY = { cash: 'كاش', visa: 'فيزا', click: 'CliQ', debt: 'دين', vch: 'رصيد / قسيمة' };
 let db = null,
   V = {
     tab: 'home',
@@ -262,7 +263,7 @@ function ask(t, fs, cb, chk) {
   };
 }
 function shiftTot(id) {
-  const r = { cash: 0, visa: 0, click: 0, debt: 0, n: 0 };
+  const r = { cash: 0, visa: 0, click: 0, debt: 0, vch: 0, n: 0 };
   for (const i of Object.values(D.invs))
     if (i.sh == id && !i.void) {
       const g = i.ret ? -1 : 1,
@@ -286,7 +287,7 @@ function invF(i) {
   return s ? (+i.total || 0) / s : 1;
 }
 function agg(f, t) {
-  const r = { n: 0, sales: 0, profit: 0, cash: 0, visa: 0, click: 0, debt: 0, ret: 0 };
+  const r = { n: 0, sales: 0, profit: 0, cash: 0, visa: 0, click: 0, debt: 0, vch: 0, ret: 0 };
   for (const i of Object.values(D.invs)) {
     if (i.ts < f || i.ts >= t || i.void) continue;
     const g = i.ret ? -1 : 1;
@@ -1000,6 +1001,8 @@ const SNI = {
   today: 'M6 3h12v18l-3-2-3 2-3-2-3 2V3zM9 8h6M9 12h6',
   ret: 'M9 14L4 9l5-5M4 9h11a5 5 0 0 1 0 10h-3',
   sal: 'M6 3h9l3 3v15H6zM9 11h6M9 15h6M9 7h3',
+  gift: 'M4 11h16v10H4zM3 7h18v4H3zM12 7v14M12 7C10 3 6 3 6 5.2 6 7 9 7 12 7zM12 7c2-4 6-4 6-1.8C18 7 15 7 12 7z',
+  crd: 'M3 7h15a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM3 7l11-4v4M20 12h-4a2 2 0 0 0 0 4h4',
   log: 'M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01',
   arch: 'M3 4h18v4H3zM5 8v12h14V8M10 12h4',
   items: 'M12 3l9 5-9 5-9-5 9-5zM3 13l9 5 9-5',
@@ -1054,7 +1057,7 @@ const SEC = [
 ];
 const SN = [
   ['', [['home', 'الرئيسية', 'home']], ''],
-  ['المبيعات', [['pos', 'شاشة البيع', 'pos'], ['inv', 'فواتير اليوم', 'today'], ['=ret', 'المرتجعات', 'ret'], ['=sal', 'فواتير المبيعات', 'sal'], ['@invr', 'سجل الفواتير', 'log'], ['box', 'إغلاق الصندوق', 'box'], ['cl', 'الزبائن', 'cl'], ['arv', 'الأرشيف', 'arch']], 'sales'],
+  ['المبيعات', [['pos', 'شاشة البيع', 'pos'], ['inv', 'فواتير اليوم', 'today'], ['gv', 'Gift Voucher', 'gift'], ['crd', 'رصيد', 'crd'], ['=ret', 'المرتجعات', 'ret'], ['=sal', 'فواتير المبيعات', 'sal'], ['@invr', 'سجل الفواتير', 'log'], ['box', 'إغلاق الصندوق', 'box'], ['cl', 'الزبائن', 'cl'], ['arv', 'الأرشيف', 'arch']], 'sales'],
   ['المستودع', [['items', 'المجموعات والأصناف', 'items'], ['buy', 'فواتير المشتريات', 'buy'], ['stock', 'جرد المواد', 'count'], ['stk', 'التصفية الجردية', 'stk'], ['@rbnw', 'المواد الجديدة والباركود', 'bar'], ['lbl', 'تنسيق الملصق', 'lbl'], ['imp', 'استيراد البيانات', 'imp']], 'stock'],
   ['التقارير والحسابات', [['rep', 'التقارير', 'rep'], ['acc', 'المحاسبة', 'acc'], ['@kpipg', 'مؤشر المبيعات', 'kpi'], ['ai', 'المساعد الذكي', 'ai']], 'rep'],
   ['النظام', [['set', 'الإعدادات', 'set'], ['@pgset', 'المظهر والثيمات', 'theme'], ['@staffpg', 'سجل الحسابات', 'users'], ['@rbbk', 'النسخ الاحتياطي', 'bkp'], ['@bkp', 'تنزيل نسخة احتياطية', 'dl'], ['!lang', 'اللغة', 'lang'], ['!keys', 'اختصارات لوحة المفاتيح', 'keys']], 'sys'],
@@ -1064,7 +1067,7 @@ const SN = [
 const secGroups = s => SN.filter(g => g[2] == s).map(([t, L]) => [t, L.filter(([k]) => k != 'set' && snOk(k))]).filter(([, L]) => L.length);
 const secOf = k => (k[0] == '^' ? k.slice(1) : (SN.find(g => g[1].some(x => x[0] == k)) || [])[2] || '');
 /* الشريط: الرئيسية والبيع وفواتير اليوم مباشرة، وبعدها زر لكل قسم (بشاشة POS: اللغة بدل الأقسام) */
-const SNR = ['home', 'pos', 'inv'];
+const SNR = ['home', 'pos', 'inv', 'gv', 'crd'];
 /* v343: شريط التنقل تحت على الجوال (عرض 820px أو أقل، بدل زر القائمة العايم): أول 4 شاشات مسموحة للمستخدم من هالقائمة، وبعدها «القائمة» */
 const SNT = [['home', 'الرئيسية', 'home'], ['pos', 'البيع', 'pos'], ['inv', 'الفواتير', 'today'], ['items', 'المواد', 'items'], ['box', 'الصندوق', 'box'], ['rep', 'التقارير', 'rep'], ['cl', 'الزبائن', 'cl']];
 /* مين بيشوف شو: شاشة POS = البيع وفواتير اليوم بس؛ وغير هيك حسب دور المستخدم (TABP)، وأوامر الإعدادات للمدير */
@@ -1498,7 +1501,7 @@ function renderBase(f) {
   if (
     !f &&
     a &&
-    /^(q|cu|rq|sq|plq|rf|rt|idt|idt2|ed|et|eq|iq|dq|cq|af|at|co|mq|avq|avf|avt|jsi|jsta|rcq|aiq)$/.test(a.id)
+    /^(q|cu|rq|sq|plq|rf|rt|idt|idt2|ed|et|eq|iq|dq|cq|af|at|co|mq|avq|avf|avt|jsi|jsta|rcq|aiq|vq)$/.test(a.id)
   )
     return liteUpd();
   applyUI();
@@ -1618,7 +1621,7 @@ const EDMAX = 30 * 864e5,
     return x > 0 ? x : 0;
   },
   /* v269: فواتير البرنامج القديم المستوردة (imp) للعرض بس، حتى لو عمرها أقل من شهر */
-  canEd = i => !!i && !i.imp && Date.now() - i.ts <= EDMAX,
+  canEd = i => !!i && !i.imp && !pm(i).vch && Date.now() - i.ts <= EDMAX,
   posLock = () => {
     if (MODE != 'pos') return false;
     toast('تعديل الفواتير وحذفها غير متاحين في شاشة البيع (POS)');
@@ -1627,7 +1630,9 @@ const EDMAX = 30 * 864e5,
   isTdy = i => !!i && dkey(i.ts) == dkey(Date.now()),
   edOld = i =>
     toast(
-      i && i.imp
+      i && pm(i).vch
+        ? 'فاتورة مرتبطة برصيد أو قسيمة — لا يمكن تعديلها، ألغِها وأنشئ فاتورة جديدة'
+        : i && i.imp
         ? 'لا يمكن تعديل فاتورة مستوردة من البرنامج القديم — أنشئ فاتورة مرتجع بدلاً منها'
         : 'لا يمكنك تعديل فاتورة مضى عليها أكثر من شهر — أنشئ فاتورة مرتجع بدلاً منها'
     );

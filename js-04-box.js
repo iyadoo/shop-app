@@ -13,11 +13,11 @@ function box() {
     h +=
       `<div class=card><h3>الصندوق مفتوح منذ ${fd(s.open)}</h3><div class=kv><span>الافتتاحي</span>` +
       `<b>${M(s.oa)}</b></div>${Object.entries(PAY)
-        .map(([k, v]) => `<div class=kv><span>${v}</span><b>${M(t[k])}</b></div>`)
+        .map(([k, v]) => (k == 'vch' && !t.vch ? '' : `<div class=kv><span>${v}</span><b>${M(t[k])}</b></div>`))
         .join(
           ''
-        )}${bxE(id) ? `<div class=kv><span>مصاريف من الصندوق</span><b class=bad>-${M(bxE(id))}</b></div>` : ''}` +
-      `<div class=kv><span>المتوقع كاش بالصندوق</span><b>${M(s.oa + t.cash - bxE(id))}</b></div><button data-a=bxexp style="margin:8px 0 10px">＋ مصروف من الصندوق</button>` +
+        )}${vGRows(vG(id))}${bxE(id) ? `<div class=kv><span>مصاريف من الصندوق</span><b class=bad>-${M(bxE(id))}</b></div>` : ''}` +
+      `<div class=kv><span>المتوقع كاش بالصندوق</span><b>${M(boxExp(id, s.oa, t.cash))}</b></div><button data-a=bxexp style="margin:8px 0 10px">＋ مصروف من الصندوق</button>` +
       `<br><button class=pri data-a=close>إغلاق الصندوق</button></div>`;
   } else h += '<div class=card><p>الصندوق مغلق</p><button class=pri data-a=open>فتح صندوق</button></div>';
   if (window.LOCAL)
@@ -58,7 +58,7 @@ function box() {
 const peName = i => {
   const p = pm(i),
     k = Object.keys(p).filter(x => p[x] > 0),
-    N0 = { cash: 'Cash', visa: 'Visa', click: 'CliQ', debt: 'Debt' };
+    N0 = { cash: 'Cash', visa: 'Visa', click: 'CliQ', debt: 'Debt', vch: 'Credit' };
   return k.length > 1 ? 'Split' : k.length == 1 ? N0[k[0]] : 'Cash';
 };
 function shiftDet(id) {
@@ -84,7 +84,8 @@ const closeSum = (id, s) =>
     visa: t.visa,
     click: t.click,
     debt: t.debt,
-    total: t.cash + t.visa + t.click + t.debt,
+    ...(t.vch ? { vch: t.vch } : {}),
+    total: t.cash + t.visa + t.click + t.debt + t.vch,
     n: t.n
   }))(shiftTot(id));
 const closeHtml = (s, id) => {
@@ -95,7 +96,9 @@ const closeHtml = (s, id) => {
     R = 'text-align:right;white-space:nowrap',
     tb = '<table style="width:100%;border-collapse:collapse;font-size:14px">',
     row = (l, v) => `<tr><td style="padding:3px 0">${l}</td><td style="${R}">${v}</td></tr>`,
-    tot = (u.cash || 0) + (u.visa || 0) + (u.click || 0);
+    /* v374: الرصيد والقسائم المستعملة جزء من المبيعات (والمرتجع برصيد بينطرح منها)، وقسائم الهدايا المباعة لحالها */
+    G = s.gv || { cash: 0, visa: 0, click: 0 },
+    tot = (u.cash || 0) + (u.visa || 0) + (u.click || 0) + (u.vch || 0);
   return (
     /* v293: اسم الشركة من الإعدادات (كان مكتوب GRAND ثابت) — وإذا مش مكتوب ما بيطلع */
     `<div style="${c}">${UI().co ? `<div style="text-align:center;font-size:34px;font-weight:bold;line-height:1.1">${e(UI().co)}</div>` : ''}` +
@@ -105,12 +108,12 @@ ${tb}` +
 ${tb}<tr style="font-weight:bold">` +
     `<td>Payment</td><td style="${R}">Sales</td></tr></table>${ln}
 ${tb}${row('Cash', Mn(u.cash))}</table>${ln}` +
-    `${tb}${row('Visa', Mn(u.visa))}</table>${ln}${tb}${row('CliQ', Mn(u.click))}</table>${th}
+    `${tb}${row('Visa', Mn(u.visa))}</table>${ln}${tb}${row('CliQ', Mn(u.click))}</table>${u.vch ? `${ln}${tb}${row('Store credit / voucher', Mn(u.vch))}</table>` : ''}${th}
 ${tb}<tr style="font-weight:bold;font-size:16px">` +
-    `<td>Total</td><td style="${R}">${M(tot)}</td></tr></table>${ln}${s.bxe ? `${tb}${row('Cash expenses', '-' + Mn(s.bxe))}${row('Expected cash', Mn(s.exp))}</table>${ln}` : ''}` +
+    `<td>Total</td><td style="${R}">${M(tot)}</td></tr></table>${ln}${G.cash || G.visa || G.click ? `${tb}${[['Cash', G.cash], ['Visa', G.visa], ['CliQ', G.click]].map(([l, v]) => (v ? row('Gift vouchers - ' + l, Mn(v)) : '')).join('')}</table>${ln}` : ''}${s.bxe || G.cash ? `${tb}${s.bxe ? row('Cash expenses', '-' + Mn(s.bxe)) : ''}${row('Expected cash', Mn(s.exp))}</table>${ln}` : ''}` +
     /* v313: الكاش المعدود والفرق على الورقة المطبوعة (كانوا بينحفظوا بس ما بينطبعوا) */
     (s.cnt != null && s.exp != null
-      ? `${tb}${s.bxe ? '' : row('Expected cash', Mn(s.exp))}${row('Counted cash', Mn(s.cnt))}` +
+      ? `${tb}${s.bxe || G.cash ? '' : row('Expected cash', Mn(s.exp))}${row('Counted cash', Mn(s.cnt))}` +
         `${row('Difference', (s.cnt - s.exp > 0.0005 ? '+' : '') + Mn(Math.round((s.cnt - s.exp) * 1000) / 1000))}</table>${ln}`
       : '') +
     `</div>`
@@ -193,23 +196,24 @@ Object.assign(A, {
     if (!c) return;
     const [id, s] = c,
       u = closeSum(id, {}),
+      g = vG(id),
       dd = shiftDet(id),
       m = $('#m'),
       kv = (l, v) => `<div class=kv><span>${l}</span><b>${v}</b></div>`;
     m.innerHTML =
       `<div class="box wide"><h3>ملخص حركة الصندوق</h3>${kv('وقت الفتح', fd(s.open))}${kv('وقت الإغلاق', fd(Date.now()))}${kv('المبلغ الافتتاحي', M(s.oa))}` +
       `<hr style="border:0;border-top:1px solid var(--bd)">${kv('مبيعات الكاش', M(u.cash))}${kv('مبيعات الفيزا', M(u.visa))}${kv('مبيعات CliQ', M(u.click))}` +
-      `${u.debt ? kv('مبيعات الدين', M(u.debt)) : ''}<div class=tot><span>مجموع المبيعات</span><b>${M(u.total)}` +
-      `</b></div>${bxE(id) ? kv('مصاريف من الصندوق', '-' + M(bxE(id))) : ''}${kv('الكاش المتوقع بالصندوق', M(s.oa + u.cash - bxE(id)))}<h4 style="margin:12px 0 4px">تفاصيل حركة البيع والمرتجع</h4>` +
+      `${u.debt ? kv('مبيعات الدين', M(u.debt)) : ''}${u.vch ? kv('رصيد / قسيمة', M(u.vch)) : ''}<div class=tot><span>مجموع المبيعات</span><b>${M(u.total)}` +
+      `</b></div>${vGRows(g)}${bxE(id) ? kv('مصاريف من الصندوق', '-' + M(bxE(id))) : ''}${kv('الكاش المتوقع بالصندوق', M(boxExp(id, s.oa, u.cash)))}<h4 style="margin:12px 0 4px">تفاصيل حركة البيع والمرتجع</h4>` +
       `<div class=kv><span>فواتير البيع (${dd.sn})</span><b>${M(dd.st)}</b></div><div class=kv><span>فواتير المرتجع (${dd.rn})</span>` +
       `<b class=bad>${dd.rn ? '-' : ''}${M(dd.rt)}</b></div><label style="display:block;margin-top:8px;font-size:13px;color:var(--mut)">الكاش الفعلي الموجود بالصندوق بعد العدّ (${CUR}) — إجباري<input id=cnt type=number step=any inputmode=decimal placeholder="0.000">` +
       `</label><div class=kv id=dif><span>الفرق عن المتوقع</span><b>—</b></div><div class=row><button class=pri id=ok>إغلاق الصندوق</button>` +
       `<button id=no>رجوع</button></div></div>`;
     m.style.display = 'flex';
-    const ex = s.oa + u.cash - bxE(id),
+    const ex = boxExp(id, s.oa, u.cash),
       ci = $('#cnt'),
       /* v299: ما في مبيعات كاش (كله فيزا/CliQ) ← الخانة بتتعبّى لحالها بالمتوقع (عادةً 0) وبتقدر تغلق مباشرة، وفاضية = المتوقع */
-      nc = Math.abs(u.cash) < 1e-9;
+      nc = Math.abs(u.cash) < 1e-9 && Math.abs(g.cash) < 1e-9;
     if (nc) {
       ci.value = String(Math.max(0, Math.round(ex * CP) / CP));
       ci.insertAdjacentHTML('afterend', '<small class=mut style="display:block;margin-top:4px">لا توجد مبيعات كاش في هذه الوردية — يمكنك إغلاق الصندوق مباشرة</small>');
@@ -280,7 +284,8 @@ Object.assign(A, {
         ...s,
         close: Date.now(),
         sum: u,
-        exp: s.oa + u.cash - bxE(id),
+        exp: boxExp(id, s.oa, u.cash),
+        ...(vGAny(vG(id)) ? { gv: vG(id) } : {}),
         bxe: bxE(id),
         det: shiftDet(id),
         cnt: V.cnt == null ? null : V.cnt
@@ -305,7 +310,7 @@ Object.assign(A, {
     mgrThen('إعادة فتح الصندوق', () =>
       sure('إعادة فتح الصندوق', `سيُعاد فتح الصندوق الذي أُغلق ${fd(s.close)} وتكمل البيع عليه.`, 'إعادة فتح الصندوق', () => {
         const ns = { ...s };
-        ['close', 'sum', 'exp', 'bxe', 'det', 'cnt'].forEach(k => delete ns[k]);
+        ['close', 'sum', 'exp', 'bxe', 'gv', 'det', 'cnt'].forEach(k => delete ns[k]);
         put('shifts', d.id, ns);
         toast('تم إعادة فتح الصندوق');
       })

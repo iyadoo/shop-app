@@ -54,7 +54,7 @@ const fixPurMoney = o => {
 const fixMoney = (c, o) => {
   if (c == 'invs') return fixInvMoney(o);
   if (c == 'purchases') return fixPurMoney(o);
-  if (c == 'expenses' && o && typeof o.amt == 'number') return { ...o, amt: rnd3(o.amt) };
+  if ((c == 'expenses' || c == 'vch') && o && typeof o.amt == 'number') return { ...o, amt: rnd3(o.amt) };
   if (c == 'items' && o && typeof o == 'object') {
     const n = { ...o };
     for (const k of ['price', 'cost', 'lpc']) if (typeof n[k] == 'number') n[k] = rnd3(n[k]);
@@ -478,8 +478,10 @@ async function backupClose(id, s) {
           ['مبيعات الفيزا', u.visa || 0],
           ['مبيعات CliQ', u.click || 0],
           ['مبيعات الدين', u.debt || 0],
+          ...(u.vch ? [['رصيد / قسيمة', u.vch]] : []),
           ['إجمالي المبيعات', u.total || 0],
           ['المتوقع كاش بالصندوق', s.exp == null ? (s.oa || 0) + (u.cash || 0) : s.exp],
+          ...(s.gv ? [['Gift Voucher — كاش', s.gv.cash], ['Gift Voucher — فيزا', s.gv.visa], ['Gift Voucher — CliQ', s.gv.click]] : []),
           ['الكاش المعدود', s.cnt == null ? '' : s.cnt],
           ['عدد الفواتير', inv.filter(i => !i.void).length]
         ]),
@@ -495,7 +497,8 @@ async function backupClose(id, s) {
             'الإجمالي',
             'الزبون',
             'اسم العميل',
-            'هاتف العميل'
+            'هاتف العميل',
+            'رصيد / قسيمة'
           ],
           ...inv.map(i => {
             const p = pm(i);
@@ -510,7 +513,8 @@ async function backupClose(id, s) {
               sg(i) * i.total,
               i.cust || '',
               i.cn || '',
-              i.cp || ''
+              i.cp || '',
+              sg(i) * (p.vch || 0)
             ];
           })
         ]),

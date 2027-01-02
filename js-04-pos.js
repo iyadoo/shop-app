@@ -160,7 +160,7 @@ function pos() {
       .join('')}</div>` +
     `<div class="tiles flist" id=pt>${posList()}</div></div>
 <div class=pr><div class=ph2><h3 class="${V.ret ? 'ret' : ''}">` +
-    `<span class=cbg>${ICO.cart}${n ? `<i>${n}</i>` : ''}</span>${V.pe && D.invs[V.pe] ? 'فاتورة سابقة #' + D.invs[V.pe].no : 'فاتورة #<span id=ino>' + (V.ret ? retNo() : nextNo()) + '</span>'}${V.ret ? ' — مرتجع' : ''}` +
+    `<span class=cbg>${ICO.cart}${n ? `<i>${n}</i>` : ''}</span>${V.pe && D.invs[V.pe] ? 'فاتورة سابقة #' + D.invs[V.pe].no : 'فاتورة #<span id=ino>' + (V.ret ? retNo() : nextNo()) + '</span>'}${V.ret ? (V.cr ? ' — فاتورة رصيد' : ' — مرتجع') : ''}` +
     `</h3><button data-a=wait title="تعليق الفاتورة (F3)"><svg viewBox="0 0 24 24" fill=none stroke=currentColor stroke-width=2 stroke-linecap=round>` +
     `<rect x=6 y=5 width=4 height=14 rx=1 /><rect x=14 y=5 width=4 height=14 rx=1 /></svg></button>` +
     `<button class=dg data-a=new title="مسح الفاتورة">${AI.trash}</button></div>
@@ -193,7 +193,7 @@ function pos() {
         : ''
     }
 <button class="pri co ${V.ret ? 'rt' : 'sl'}" data-a=save>` +
-    `<span>الدفع <small>F2</small></span><b>${M(tot())}</b></button></div></div></div>
+    `<span>${V.ret && V.cr ? 'إصدار فاتورة رصيد' : 'الدفع'} <small>F2</small></span><b>${M(tot())}</b></button></div></div></div>
 <div class=stat>` +
     `<span>${sh ? '<span class=ok>● الصندوق مفتوح</span>' : '<button class=pri data-a=open>فتح صندوق</button>'}</span>` +
     `<span class=mut>${V.staff ? '👤 ' + e(V.staff.name) : ''}</span><span><span class="cnn ${cc}" title="${e(cti)}">● ${e(ct)}</span></span>` +
@@ -397,9 +397,9 @@ Object.assign(A, {
   wait: () => {
     if (V.pe) return toast('أنت تعدّل فاتورة سابقة — ادفع للحفظ أو الغِ التعديل');
     if (!V.cart.length) return toast('الفاتورة فارغة');
-    put('holds', uid(), { ts: Date.now(), cart: V.cart, ret: V.ret });
+    put('holds', uid(), { ts: Date.now(), cart: V.cart, ret: V.ret, ...(V.ret && V.cr ? { cr: 1 } : {}) });
     V.cart = [];
-    V.ret = false;
+    V.ret = V.cr = false;
     V.sel = -1;
     toast('تم تعليق الفاتورة — ابدأ فاتورة جديدة');
     render(true);
@@ -407,9 +407,10 @@ Object.assign(A, {
   resume: d => {
     const h = D.holds[d.id];
     if (!h) return;
-    if (V.cart.length) put('holds', uid(), { ts: Date.now(), cart: V.cart, ret: V.ret });
+    if (V.cart.length) put('holds', uid(), { ts: Date.now(), cart: V.cart, ret: V.ret, ...(V.ret && V.cr ? { cr: 1 } : {}) });
     V.cart = h.cart.map(l => ({ ...l }));
     V.ret = !!h.ret;
+    V.cr = !!h.cr;
     V.sel = -1;
     del('holds', d.id);
   },
@@ -527,12 +528,13 @@ Object.assign(A, {
   ret: () => {
     if (!can('ret')) return noPerm();
     V.ret = !V.ret;
+    V.cr = false;
     render(true);
   },
   new: () => {
     V.pe = null;
     V.cart = [];
-    V.ret = false;
+    V.ret = V.cr = false;
     V.sel = -1;
     V.cust = '';
     V.cpre = null;
@@ -622,15 +624,21 @@ Object.assign(A, {
     const go = x => {
       const pe = V.pe,
         l0 = V.last;
+      /* v374: فاتورة الرصيد بتنطبع دايماً (الزبون بياخدها معه) */
+      const cr = V.ret && x.vch > 0;
       A.commit(x);
-      if (pr !== 1) return;
+      if (pr !== 1 && !cr) return;
       const id = pe ? (!V.pe && pe) : V.last != l0 && V.last;
       if (!id || !D.invs[id]) return;
       /* v372: نافذة الطباعة بتوقّف البرنامج، فالفاتورة بتوصل قاعدة البيانات أول (3 ثواني أكثر إشي) وبعدها بتنطبع برقمها النهائي */
       const pp = () => D.invs[id] && printInv(D.invs[id]);
       window.SBR ? sbSent(3000).then(pp) : pp();
     };
-    A.ptype(o => (V.cpre ? go({ ...o, ...V.cpre }) : A.cinfo(o, go)), tot());
+    const t = tot(),
+      cb = o => (V.cpre || o.cp ? go({ ...V.cpre, ...o }) : A.cinfo(o, go));
+    /* v374: من زر «فاتورة رصيد» ما في اختيار طريقة إرجاع: مباشرة اسم الزبون ورقمه */
+    if (V.ret && V.cr && !V.pe) return vCust(t, cb);
+    A.ptype(cb, t);
   },
   ptype: (cb, tt) => {
     const m = $('#m');
@@ -638,6 +646,9 @@ Object.assign(A, {
     V.ptot = tt;
     V.pt = true;
     const PI = {
+      vch:
+        '<svg viewBox="0 0 48 48" width="52" height="52" fill="none" stroke="#b45309" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">' +
+        '<path d="M5 13h38v7a4 4 0 0 0 0 8v7H5v-7a4 4 0 0 0 0-8z" fill="#f59e0b22"/><path d="M30 14v3M30 22.5v3M30 31v3M12 21h10M12 27h7"/></svg>',
       cash:
         '<svg viewBox="0 0 48 48" width="52" height="52" fill="none" stroke-linecap="round" stroke-linejoin="round">' +
         '<rect x="4" y="12" width="40" height="24" rx="4" fill="#16a34a22" stroke="#16a34a" stroke-width="2.4"/>' +
@@ -666,11 +677,12 @@ Object.assign(A, {
         '<path d="M33 30v3.5l2 1.5" stroke="#ea580c" stroke-width="2"/></svg>'
     };
     const isRet = V.tab == 'inv' && V.ec ? V.ec.ret : V.ret,
-      OP = isRet ? ['cash', 'visa'] : ['cash', 'visa', 'click', 'split'],
-      LB = { cash: 'كاش', visa: 'فيزا', click: 'CliQ', split: 'مقسّم', debt: 'دين' };
+      /* v374: «رصيد» بالمرتجع = فاتورة رصيد للزبون، وبالبيع = الدفع من رصيد أو قسيمة. تعديل فاتورة سابقة بدونها */
+      OP = (isRet ? ['cash', 'visa'] : ['cash', 'visa', 'click', 'split']).concat(V.ec || V.pe || !tt ? [] : ['vch']),
+      LB = { cash: 'كاش', visa: 'فيزا', click: 'CliQ', split: 'مقسّم', debt: 'دين', vch: isRet ? 'رصيد للزبون' : 'رصيد / قسيمة' };
     m.innerHTML =
       `<div class="box ptb"><h3>${isRet ? 'طريقة إرجاع المبلغ' : 'طريقة الدفع'} — الإجمالي ${M(tt)}</h3>` +
-      `<div class="ptg${isRet ? ' two' : ''}">${OP.map((k, n) => [k, LB[k], String(n + 1)])
+      `<div class="ptg n${OP.length}">${OP.map((k, n) => [k, LB[k], String(n + 1)])
         .map(([k, l, n]) => `<button data-pt=${k} class=ptc><span class=ptn>${n}</span>${PI[k]}<b>${l}</b></button>`)
         .join('')}</div>` +
       `<div class=row><button class=pri id=pok>تأكيد</button><button id=no>إلغاء</button></div>` +
@@ -706,6 +718,7 @@ Object.assign(A, {
     V.pt = false;
     m.style.display = 'none';
     if (k == 'split') return A.psplit();
+    if (k == 'vch') return V.ret ? vCust(t, cb) : vPick(t, cb);
     if (k == 'debt')
       return ask('اسم الزبون (للدين)', [['cust', 'اسم الزبون', 'text', '']], o => {
         if (!o.cust) return toast('اكتب اسم الزبون');
@@ -1004,7 +1017,7 @@ Object.assign(A, {
     const t = tot(),
       g = V.ret ? -1 : 1,
       id = uid(),
-      p = { cash: o.cash || 0, visa: o.visa || 0, click: o.click || 0, debt: o.debt || 0 };
+      p = { cash: o.cash || 0, visa: o.visa || 0, click: o.click || 0, debt: o.debt || 0, ...(o.vch > 0 ? { vch: o.vch } : {}) };
     const no = V.ret ? retNo() : nextNo(),
       rt = V.ret;
     put('invs', id, {
@@ -1017,6 +1030,9 @@ Object.assign(A, {
       total: t,
       pay: p,
       cust: p.debt > 0 ? o.cust : '',
+      /* v374: vc = رقم الرصيد على المرتجع، vu = الأرصدة والقسائم اللي اندفع منها [{v, a}] */
+      ...(p.vch && V.ret ? { vc: vCode() } : {}),
+      ...(p.vch && !V.ret ? { vu: o.vu } : {}),
       ...(o.cp ? { cp: o.cp, cn: o.cn || '' } : {}),
       ret: V.ret,
       sh: sh[0],
@@ -1046,7 +1062,7 @@ Object.assign(A, {
     V.cpre = null;
     V.cart = [];
     V.disc = null;
-    V.ret = false;
+    V.ret = V.cr = false;
     V.sel = -1;
     render(true);
     saleDone(no, t, rt);
@@ -1064,7 +1080,7 @@ Object.assign(A, {
       V.si = 0;
       V.cat = '';
       V.sel = -1;
-      V.ret = false;
+      V.ret = V.cr = false;
       V.cust = '';
       V.cpre = null;
       V.pt = false;
@@ -1092,6 +1108,7 @@ Object.assign(A, {
     V.pe = id;
     V.cart = inv.lines.map(l => ({ ...l }));
     V.ret = !!inv.ret;
+    V.cr = false;
     V.disc = null;
     V.sel = -1;
     V.tab = 'pos';

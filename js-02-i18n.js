@@ -1974,7 +1974,57 @@ window.I18N = (function () {
     '✓ وصلت قاعدة البيانات': '✓ Saved in the database',
     '⚠ محفوظة على الجهاز — تُرفع تلقائياً عند عودة الاتصال': '⚠ Saved on the device — uploads automatically when back online',
     'تم إغلاق الصندوق ✓ ووصل إلى قاعدة البيانات': 'Cash box closed ✓ and saved in the database',
-    'تم إغلاق الصندوق على الجهاز — يُرفع تلقائياً عند عودة الاتصال': 'Cash box closed on the device — uploads automatically when back online'
+    'تم إغلاق الصندوق على الجهاز — يُرفع تلقائياً عند عودة الاتصال': 'Cash box closed on the device — uploads automatically when back online',
+    /* v374 */
+    'رصيد / قسيمة': 'Credit / voucher',
+    'رصيد للزبون': 'Store credit',
+    'رصيد الزبائن': 'Customer credit',
+    'فاتورة رصيد': 'Credit invoice',
+    '＋ فاتورة رصيد': '＋ Credit invoice',
+    'إصدار فاتورة رصيد': 'Issue credit invoice',
+    '＋ إصدار Gift Voucher': '＋ New gift voucher',
+    'إصدار Gift Voucher': 'New gift voucher',
+    'إلغاء Gift Voucher': 'Cancel gift voucher',
+    'ابحث باسم الزبون أو رقم هاتفه أو رقم القسيمة': 'Search by customer name, phone or voucher number',
+    'المتاح للزبائن': 'Available to customers',
+    'مستخدم بالكامل': 'Fully used',
+    'منتهي الصلاحية': 'Expired',
+    'من أصل': 'of',
+    'مرتجع #': 'return #',
+    'صالح حتى (اختياري)': 'Valid until (optional)',
+    'صالح حتى': 'valid until',
+    'استُخدم': 'Used',
+    'في فاتورة #': 'on invoice #',
+    'لا يوجد رصيد متاح بهذا الاسم أو الرقم': 'No available credit for this name or number',
+    'لا يوجد رصيد متاح': 'No available credit',
+    'رصيد متاح للزبون': 'Available customer credit',
+    'اكتب رقم هاتف الزبون': 'Enter the customer phone',
+    'الدفع من رصيد أو قسيمة': 'Pay with credit or voucher',
+    'من الرصيد': 'From credit',
+    'الباقي على الزبون': 'Left to pay',
+    'تأكيد الدفع': 'Confirm payment',
+    'اختر الزبون من القائمة': 'Choose the customer from the list',
+    'اختر الرصيد أو القسيمة أولاً': 'Choose the credit or voucher first',
+    'اسم المستفيد': 'Recipient name',
+    'رقم هاتف المستفيد': 'Recipient phone',
+    'من (اسم صاحب الهدية — اختياري)': 'From (giver name — optional)',
+    'تم إصدار Gift Voucher بقيمة': 'Gift voucher issued for',
+    'اكتب قيمة القسيمة': 'Enter the voucher amount',
+    'اكتب اسم المستفيد': 'Enter the recipient name',
+    'اكتب رقم هاتف المستفيد': 'Enter the recipient phone',
+    'تاريخ الصلاحية مضى': 'The expiry date has passed',
+    'ستُلغى قسيمة': 'The voucher of',
+    'ويُرجع المبلغ (': 'will be cancelled and the amount refunded (',
+    ') من الصندوق الحالي.': ') from the current cash box.',
+    'نعم، إلغاء القسيمة': 'Yes, cancel the voucher',
+    'تم إلغاء القسيمة': 'Voucher cancelled',
+    'أضف المواد المرتجعة ثم اضغط «إصدار فاتورة رصيد»': 'Add the returned items, then press “Issue credit invoice”',
+    'فاتورة مرتبطة برصيد أو قسيمة — لا يمكن تعديلها، ألغِها وأنشئ فاتورة جديدة': 'This invoice is linked to a credit or voucher — it cannot be edited; cancel it and create a new one',
+    'مرتبطة برصيد أو قسيمة — للعرض فقط': 'Linked to a credit or voucher — view only',
+    'لا يمكن إلغاء فاتورة الرصيد: الزبون استخدم منها': 'Cannot cancel this credit invoice: the customer already used',
+    'قسائم هدايا مباعة (ليست مبيعات حتى تُستخدم)': 'Gift vouchers sold (not sales until used)',
+    'قسائم هدايا مباعة': 'Gift vouchers sold',
+    'أرصدة وقسائم مستحقة للزبائن (عليك)': 'Credit and vouchers owed to customers'
   };
   const keys = Object.keys(EN).sort((a, b) => b.length - a.length),
     esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'),
@@ -1985,7 +2035,7 @@ window.I18N = (function () {
   const ot = new WeakMap(),
     AT = ['placeholder', 'title', 'aria-label'];
   /* v283: كلمات قصيرة بتترجم بس لما تكون النص كامل (مثل خانة جدول) — لأنها بتيجي جوّا أسماء مواد (مثل «حجم صغير»، «كرو عريض») */
-  const EXACT = { البيع: 'Sales', حجم: 'Size', عريض: 'Bold', صنف: 'Category', نهاري: 'Day', ليلي: 'Night', ناعم: 'Soft', 'ملوّن': 'Colorful', ليموني: 'Lime', 'اسم الشركة': 'Company name' };
+  const EXACT = { البيع: 'Sales', حجم: 'Size', عريض: 'Bold', صنف: 'Category', نهاري: 'Day', ليلي: 'Night', ناعم: 'Soft', 'ملوّن': 'Colorful', ليموني: 'Lime', 'اسم الشركة': 'Company name', رصيد: 'Credit' };
   const tr = s => {
     const x = s.trim();
     if (EXACT[x]) return s.replace(x, EXACT[x]);

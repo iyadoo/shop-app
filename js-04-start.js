@@ -16,6 +16,8 @@ const T = [
   ['rep', 'التقارير', rep],
   ['debt', 'الديون', debt],
   ['cl', 'العملاء', cl],
+  ['gv', 'Gift Voucher', gv],
+  ['crd', 'رصيد', crd],
   ['imp', 'استيراد البيانات', imp],
   ['acc', 'المحاسبة', acc],
   ['arv', 'الأرشيف', arv],
@@ -72,6 +74,9 @@ document.addEventListener('input', ev => {
   } else if (t.id == 'cq') {
     V.cq = t.value;
     $('#cll').innerHTML = clList();
+  } else if (t.id == 'vq') {
+    V.vq = t.value;
+    $('#vql').innerHTML = vRows(V.tab);
   } else if (t.id == 'dq') {
     V.dq = t.value;
     $('#dl').innerHTML = debtList();

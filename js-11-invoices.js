@@ -2,7 +2,7 @@
 /* v191: شريط الفواتير + شاشة الفاتورة (عرض وتعديل وإنشاء) للمبيعات والمرتجعات والمشتريات */
 (function () {
   const KN = { sal: 'فاتورة مبيعات', ret: 'مرتجع مبيعات', pur: 'فاتورة مشتريات' };
-  const PAYN = { cash: 'نقداً', visa: 'فيزا', click: 'CliQ', debt: 'دين (آجل)', split: 'مقسّم (أكثر من طريقة)' };
+  const PAYN = { cash: 'نقداً', visa: 'فيزا', click: 'CliQ', debt: 'دين (آجل)', vch: 'رصيد / قسيمة', split: 'مقسّم (أكثر من طريقة)' };
   const p2 = x => String(x).padStart(2, '0'),
     dk = d => d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate()),
     tk = d => p2(d.getHours()) + ':' + p2(d.getMinutes());
@@ -47,10 +47,10 @@
         const pp = pm(r),
           ks = Object.keys(pp).filter(x => pp[x]);
         F.pay = ks.length == 1 ? ks[0] : ks.length ? 'split' : 'cash';
-        F.sp = { cash: +pp.cash || 0, visa: +pp.visa || 0, click: +pp.click || 0, debt: +pp.debt || 0 };
+        F.sp = { cash: +pp.cash || 0, visa: +pp.visa || 0, click: +pp.click || 0, debt: +pp.debt || 0, ...(pp.vch ? { vch: +pp.vch } : {}) };
         F.cust = r.cust || r.cn || '';
         F.lock = !canEd(r);
-        F.why = F.lock ? (r.imp ? 'imp' : 'old') : ''; /* سبب القفل بينكتب صح بالشريط */
+        F.why = F.lock ? (pp.vch ? 'vch' : r.imp ? 'imp' : 'old') : ''; /* سبب القفل بينكتب صح بالشريط */
       }
     } else {
       F.id = null;
@@ -137,12 +137,12 @@
     return `<div class=card id=ivf>
 <div class=ivh><div class=ivk>${['sal', 'ret', 'pur'].map(k => `<button data-a=ivk data-id=${k} class="${F.k == k ? 'on' : ''}">${KN[k]}</button>`).join('')}</div>
 <div class=ivn><button data-a=ivnav data-id=first title="أول فاتورة" ${n ? '' : 'disabled'}>⏮</button><button data-a=ivnav data-id=prev title="السابقة" ${n ? '' : 'disabled'}>◀</button><input id=ivno value="${e(F.no)}" title="اكتب رقم الفاتورة واضغط Enter"><button data-a=ivnav data-id=next title="التالية" ${n ? '' : 'disabled'}>▶</button><button data-a=ivnav data-id=last title="آخر فاتورة" ${n ? '' : 'disabled'}>⏭</button></div></div>
-<h3 style="margin:0 0 8px">${KN[F.k]} ${isNew ? '<span class=ivflag>جديدة</span>' : `#${e(F.no)}`}${F.dirty ? '<span class=ivflag>تعديلات غير محفوظة</span>' : ''}${F.lock ? '<span class=ivflag style="background:#fee2e2;color:#991b1b">' + (F.why == 'void' ? 'ملغاة — للعرض فقط' : F.why == 'closed' ? 'الصندوق مغلق — للعرض فقط' : F.why == 'imp' ? 'مستوردة من البرنامج القديم — للعرض فقط' : 'مضى عليها أكثر من شهر — للعرض فقط') + '</span>' : ''}</h3>
+<h3 style="margin:0 0 8px">${KN[F.k]} ${isNew ? '<span class=ivflag>جديدة</span>' : `#${e(F.no)}`}${F.dirty ? '<span class=ivflag>تعديلات غير محفوظة</span>' : ''}${F.lock ? '<span class=ivflag style="background:#fee2e2;color:#991b1b">' + (F.why == 'void' ? 'ملغاة — للعرض فقط' : F.why == 'closed' ? 'الصندوق مغلق — للعرض فقط' : F.why == 'vch' ? 'مرتبطة برصيد أو قسيمة — للعرض فقط' : F.why == 'imp' ? 'مستوردة من البرنامج القديم — للعرض فقط' : 'مضى عليها أكثر من شهر — للعرض فقط') + '</span>' : ''}</h3>
 <div class=ivg>
 <label>رقم الفاتورة<input value="${e(F.no)}" disabled></label>
 <label>التاريخ<input type=date data-fh=d value="${F.d}" ${dis} ${isNew && !pur ? 'disabled title="تُحفظ الفاتورة الجديدة بتاريخ اليوم"' : ''}></label>
 ${pur ? '' : `<label>الوقت<input type=time data-fh=t value="${F.t}" ${dis} ${isNew ? 'disabled' : ''}></label>`}
-${pur ? '' : `<label>طريقة الدفع<select data-fh=pay ${dis}>${['cash', 'visa', 'click', ...(F.pay == 'debt' ? ['debt'] : []), 'split'].map(k => `<option value=${k} ${F.pay == k ? 'selected' : ''}>${PAYN[k]}</option>`).join('')}</select></label>`}
+${pur ? '' : `<label>طريقة الدفع<select data-fh=pay ${dis}>${['cash', 'visa', 'click', ...(F.pay == 'debt' || F.pay == 'vch' ? [F.pay] : []), 'split'].map(k => `<option value=${k} ${F.pay == k ? 'selected' : ''}>${PAYN[k]}</option>`).join('')}</select></label>`}
 <label>${pur ? 'المورد' : 'العميل'}<input data-fh=cust list=ivcl value="${e(F.cust)}" ${dis} placeholder="${pur ? 'اسم المورد' : 'اسم العميل (إجباري للدين)'}"></label>
 <label style="grid-column:1/-1">ملاحظات<input data-fh=nt value="${e(F.nt)}" ${dis}></label>
 </div>${!pur && F.pay == 'split' ? splitHtml(F, dis) : ''}<datalist id=ivcl>${names.map(x => `<option value="${e(x)}">`).join('')}</datalist>
@@ -155,7 +155,7 @@ ${F.extra ? `<p class=mut>فيه ${F.extra} سطر لمواد محذوفة من 
   }
   function spPay(F) {
     const s = F.sp || {};
-    return { cash: r3(s.cash), visa: r3(s.visa), click: r3(s.click), debt: r3(s.debt) };
+    return { cash: r3(s.cash), visa: r3(s.visa), click: r3(s.click), debt: r3(s.debt), ...(s.vch ? { vch: r3(s.vch) } : {}) };
   }
   function payTxt(F) {
     if (F.pay != 'split') return PAYN[F.pay] || '';
@@ -169,12 +169,12 @@ ${F.extra ? `<p class=mut>فيه ${F.extra} سطر لمواد محذوفة من 
   }
   function remTxt(F) {
     const p = spPay(F);
-    return r3(sum(F) - p.cash - p.visa - p.click - p.debt);
+    return r3(sum(F) - p.cash - p.visa - p.click - p.debt - (p.vch || 0));
   }
   function splitHtml(F, dis) {
     const p = spPay(F),
       d = remTxt(F);
-    return `<div class=ivsp><b>تقسيم الدفع</b>${['cash', 'visa', 'click', ...(+p.debt > 0 ? ['debt'] : [])].map(k => `<label>${PAYN[k]}<input type=number step=any inputmode=decimal data-fs=${k} value="${p[k] || ''}" placeholder=0 ${dis}></label>`).join('')}<span id=ivrem style="color:${d ? '#b91c1c' : '#15803d'}">${d ? 'المتبقي: ' + M(d) : '✓ مطابق للمجموع'}</span></div>`;
+    return `<div class=ivsp><b>تقسيم الدفع</b>${['cash', 'visa', 'click', ...(+p.debt > 0 ? ['debt'] : []), ...(p.vch ? ['vch'] : [])].map(k => `<label>${PAYN[k]}<input type=number step=any inputmode=decimal data-fs=${k} value="${p[k] || ''}" placeholder=0 ${dis}></label>`).join('')}<span id=ivrem style="color:${d ? '#b91c1c' : '#15803d'}">${d ? 'المتبقي: ' + M(d) : '✓ مطابق للمجموع'}</span></div>`;
   }
   function upd() {
     const F = V.F;

@@ -460,7 +460,7 @@ ${R.noCost ? '<p class=mut>ملاحظة: ' + R.noCost + ' بند مباع بدو
       top.map(x => [x.tg ? '#' + e(x.tg) : '', e(x.n), N(x.q), M(x.s)])
     )}
 <h4>المقبوضات (صافي)</h4>${aRow('كاش', R.pay.cash)}` +
-    `${aRow('فيزا', R.pay.visa)}${aRow('CliQ', R.pay.click)}${aRow('دين (آجل)', R.pay.debt)}`
+    `${aRow('فيزا', R.pay.visa)}${aRow('CliQ', R.pay.click)}${aRow('دين (آجل)', R.pay.debt)}${R.pay.vch ? aRow('رصيد / قسيمة', R.pay.vch) : ''}`
   );
 }
 function kpiSet() {

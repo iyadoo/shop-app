@@ -41,7 +41,7 @@ function cl() {
       `<div class=card><button data-a=clback>← رجوع</button><h3>${e(c.name || 'بدون اسم')} · <span dir=ltr>${e(c.phone)}` +
       `</span></h3><div class=btns><button data-a=cledit data-id="${e(c.phone)}">تعديل الاسم</button><button data-a=cldel data-id="${e(c.phone)}">حذف العميل</button>` +
       `</div><div class=tot><span>${L.length} فاتورة — إجمالي المشتريات</span><b>${M(T)}</b>` +
-      `</div>${
+      `</div>${(v => (v ? `<div class=kv><span>رصيد متاح للزبون</span><b class=ok>${M(v)}</b></div>` : ''))(vDue(c.phone))}${
         L.map(
           ([id, i]) =>
             `<details class=sub><summary>#${i.no} · ${fd(i.ts)} · ${M(i.total)}${i.ret ? ' (مرتجع)' : ''}</summary>` +
